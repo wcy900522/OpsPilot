@@ -1,0 +1,44 @@
+# ===================== Secrets / local config =====================
+# NEVER commit real environment files — they hold DB passwords, JWT/AES keys
+# and any cloud credentials. Only the *.example templates are tracked.
+.env
+*.env
+!.env.example
+backend/.env
+frontend/.env
+*.local
+
+# ===================== Python (backend) =====================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===================== Node / Vite (frontend) =====================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+
+# ===================== Databases / dumps =====================
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz
+
+# ===================== Logs =====================
+*.log
+logs/
+
+# ===================== OS / Editor =====================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
