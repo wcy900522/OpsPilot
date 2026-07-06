@@ -1,0 +1,75 @@
+# ===================== Secrets / local config =====================
+# NEVER commit real environment files
+.env
+*.env
+!.env.example
+backend/.env
+frontend/.env
+*.local
+
+# ===================== Python (backend) =====================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===================== Node / Vite (frontend) =====================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+
+# ===================== Databases / dumps =====================
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+
+# ===================== Logs =====================
+*.log
+logs/
+log/
+
+# ===================== Runtime =====================
+*.pid
+*.sock
+
+# ===================== Docker =====================
+docker-data/
+docker-volumes/
+data/
+
+# ===================== Upload =====================
+media/
+uploads/
+
+# ===================== Certificates =====================
+*.pem
+*.key
+*.crt
+*.p12
+
+# ===================== Cache =====================
+.cache/
+tmp/
+temp/
+
+# ===================== OS / Editor =====================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ===================== Git =====================
+.gitmodules

@@ -1,0 +1,354 @@
+"""SFTP file operations service for remote file management."""
+from __future__ import annotations
+
+import logging
+import os
+import shlex
+import tarfile
+import tempfile
+from io import BytesIO
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+import paramiko
+from paramiko import SFTPClient, SSHClient
+
+logger = logging.getLogger(__name__)
+
+
+class SFTPFileInfo:
+    """File/directory information."""
+
+    def __init__(self, name: str, size: int, mode: int, is_dir: bool, mtime: int):
+        self.name = name
+        self.size = size
+        self.mode = f"{oct(mode)[-3:]}"  # Extract rwx bits
+        self.is_dir = is_dir
+        self.mtime = mtime
+        self.type = "directory" if is_dir else "file"
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "type": self.type,
+            "size": self.size,
+            "mode": self.mode,
+            "mtime": self.mtime,
+        }
+
+
+class SFTPService:
+    """SFTP file operations service."""
+
+    def __init__(self, ssh_client: SSHClient):
+        """Initialize SFTP service.
+
+        Args:
+            ssh_client: Connected Paramiko SSHClient
+        """
+        self.ssh_client = ssh_client
+        self.sftp: Optional[SFTPClient] = None
+        try:
+            transport = ssh_client.get_transport()
+            self.sftp = paramiko.SFTPClient.from_transport(transport)
+        except Exception as e:
+            logger.error(f"Failed to open SFTP: {e}")
+            raise
+
+    def list_files(self, path: str = "/") -> Tuple[str, List[SFTPFileInfo]]:
+        """List files in directory.
+
+        Args:
+            path: Remote directory path
+
+        Returns:
+            Tuple of (current_path, file_list)
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            # Normalize path
+            path = self._normalize_path(path)
+            stat_info = self.sftp.stat(path)
+            if not paramiko.stat.S_ISDIR(stat_info.st_mode):
+                raise ValueError(f"Not a directory: {path}")
+
+            files = []
+            for item in self.sftp.listdir_attr(path):
+                files.append(SFTPFileInfo(
+                    name=item.filename,
+                    size=item.st_size,
+                    mode=item.st_mode,
+                    is_dir=paramiko.stat.S_ISDIR(item.st_mode),
+                    mtime=int(item.st_atime) if item.st_atime else 0,
+                ))
+
+            return path, sorted(files, key=lambda x: (not x.is_dir, x.name))
+
+        except Exception as e:
+            logger.error(f"Error listing files: {e}")
+            raise
+
+    def upload_file(self, remote_path: str, data: bytes) -> int:
+        """Upload file.
+
+        Args:
+            remote_path: Remote file path
+            data: File content
+
+        Returns:
+            Bytes written
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            remote_path = self._normalize_path(remote_path)
+            self.sftp.putfo(BytesIO(data), remote_path)
+            return len(data)
+        except Exception as e:
+            logger.error(f"Upload failed: {e}")
+            raise
+
+    def download_file(self, remote_path: str) -> bytes:
+        """Download file.
+
+        Args:
+            remote_path: Remote file path
+
+        Returns:
+            File content
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            remote_path = self._normalize_path(remote_path)
+            buffer = BytesIO()
+            self.sftp.getfo(remote_path, buffer)
+            return buffer.getvalue()
+        except Exception as e:
+            logger.error(f"Download failed: {e}")
+            raise
+
+    def delete(self, path: str, recursive: bool = False) -> None:
+        """Delete file or directory.
+
+        Args:
+            path: Remote path
+            recursive: Recursively delete directory
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            path = self._normalize_path(path)
+            stat_info = self.sftp.stat(path)
+
+            if paramiko.stat.S_ISDIR(stat_info.st_mode):
+                if recursive:
+                    self._rmtree(path)
+                else:
+                    self.sftp.rmdir(path)
+            else:
+                self.sftp.remove(path)
+        except Exception as e:
+            logger.error(f"Delete failed: {e}")
+            raise
+
+    def rename(self, old_path: str, new_path: str) -> None:
+        """Rename/move file or directory.
+
+        Args:
+            old_path: Current path
+            new_path: New path
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            old_path = self._normalize_path(old_path)
+            new_path = self._normalize_path(new_path)
+            self.sftp.rename(old_path, new_path)
+        except Exception as e:
+            logger.error(f"Rename failed: {e}")
+            raise
+
+    def mkdir(self, path: str, mode: int = 0o755) -> None:
+        """Create directory.
+
+        Args:
+            path: Directory path
+            mode: Directory permissions
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            path = self._normalize_path(path)
+            self.sftp.mkdir(path, mode)
+        except Exception as e:
+            logger.error(f"mkdir failed: {e}")
+            raise
+
+    def chmod(self, path: str, mode: int, recursive: bool = False) -> None:
+        """Change file permissions.
+
+        Args:
+            path: Remote path
+            mode: Permission bits (octal)
+            recursive: Apply recursively
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            path = self._normalize_path(path)
+            stat_info = self.sftp.stat(path)
+
+            if recursive and paramiko.stat.S_ISDIR(stat_info.st_mode):
+                self._chmod_recursive(path, mode)
+            else:
+                self.sftp.chmod(path, mode)
+        except Exception as e:
+            logger.error(f"chmod failed: {e}")
+            raise
+
+    def compress(self, path: str, fmt: str = "tar.gz") -> str:
+        """Compress file or directory.
+
+        Args:
+            path: Source path
+            fmt: Compression format ('tar', 'tar.gz')
+
+        Returns:
+            Archive path on remote server
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            if fmt not in {"tar", "tar.gz"}:
+                raise ValueError("Unsupported archive format")
+            path = self._normalize_path(path)
+            base_name = os.path.basename(path.rstrip("/"))
+            archive_name = f"{base_name}.{fmt}" if fmt else f"{base_name}.tar"
+            archive_path = os.path.join(os.path.dirname(path), archive_name)
+
+            tar_flag = "-czf" if fmt == "tar.gz" else "-cf"
+            parent = os.path.dirname(path.rstrip("/")) or "/"
+            command = (
+                f"tar {tar_flag} {shlex.quote(archive_path)} "
+                f"-C {shlex.quote(parent)} {shlex.quote(base_name)}"
+            )
+            _, stdout, stderr = self.ssh_client.exec_command(command, timeout=120)
+            exit_code = stdout.channel.recv_exit_status()
+            if exit_code != 0:
+                raise RuntimeError(stderr.read().decode("utf-8", errors="replace"))
+
+            return archive_path
+        except Exception as e:
+            logger.error(f"Compress failed: {e}")
+            raise
+
+    def extract(self, archive_path: str, output_dir: Optional[str] = None) -> int:
+        """Extract archive.
+
+        Args:
+            archive_path: Archive file path
+            output_dir: Extraction directory (default: same as archive)
+
+        Returns:
+            Number of files extracted
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            archive_path = self._normalize_path(archive_path)
+            if not output_dir:
+                output_dir = os.path.dirname(archive_path)
+            output_dir = self._normalize_path(output_dir)
+
+            self.sftp.mkdir(output_dir)
+        except OSError:
+            pass
+        try:
+            command = (
+                f"tar -tf {shlex.quote(archive_path)} | wc -l && "
+                f"tar -xf {shlex.quote(archive_path)} -C {shlex.quote(output_dir)}"
+            )
+            _, stdout, stderr = self.ssh_client.exec_command(command, timeout=120)
+            output = stdout.read().decode("utf-8", errors="replace").strip().splitlines()
+            exit_code = stdout.channel.recv_exit_status()
+            if exit_code != 0:
+                raise RuntimeError(stderr.read().decode("utf-8", errors="replace"))
+            return int(output[0]) if output and output[0].isdigit() else 0
+        except Exception as e:
+            logger.error(f"Extract failed: {e}")
+            raise
+
+    def get_file_content(self, path: str, encoding: str = "utf-8") -> str:
+        """Get text file content.
+
+        Args:
+            path: Remote file path
+            encoding: File encoding
+
+        Returns:
+            File content as string
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+
+        try:
+            data = self.download_file(path)
+            return data.decode(encoding, errors="replace")
+        except Exception as e:
+            logger.error(f"Failed to get content: {e}")
+            raise
+
+    def _normalize_path(self, path: str) -> str:
+        """Normalize path to absolute path."""
+        if not path.startswith("/"):
+            path = "/" + path
+        return path
+
+    def _rmtree(self, path: str) -> None:
+        """Recursively remove directory."""
+        if not self.sftp:
+            return
+
+        try:
+            for item in self.sftp.listdir_attr(path):
+                item_path = os.path.join(path, item.filename)
+                if paramiko.stat.S_ISDIR(item.st_mode):
+                    self._rmtree(item_path)
+                else:
+                    self.sftp.remove(item_path)
+            self.sftp.rmdir(path)
+        except Exception as e:
+            logger.error(f"Error removing directory: {e}")
+            raise
+
+    def _chmod_recursive(self, path: str, mode: int) -> None:
+        """Recursively change permissions."""
+        if not self.sftp:
+            return
+
+        try:
+            self.sftp.chmod(path, mode)
+            stat_info = self.sftp.stat(path)
+            if paramiko.stat.S_ISDIR(stat_info.st_mode):
+                for item in self.sftp.listdir_attr(path):
+                    item_path = os.path.join(path, item.filename)
+                    self._chmod_recursive(item_path, mode)
+        except Exception as e:
+            logger.error(f"Error changing permissions: {e}")
+            raise
+
+    def close(self) -> None:
+        """Close SFTP connection."""
+        if self.sftp:
+            self.sftp.close()

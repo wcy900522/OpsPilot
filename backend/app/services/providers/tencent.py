@@ -1,0 +1,549 @@
+"""Tencent Cloud provider implementation.
+
+Uses the official ``tencentcloud-sdk-python`` plus ``cos-python-sdk-v5`` for
+object storage. Responses are parsed from ``resp.to_json_string()`` (the
+documented PascalCase API shape) into the unified resource model.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from datetime import datetime, timezone
+from typing import Any, List, Optional
+
+from app.models.enums import CloudType, ResourceStatus, ResourceType
+from app.services.providers.base import (
+    CloudProvider,
+    ConnectionTestResult,
+    CostItem,
+    CostResult,
+    NormalizedResource,
+    ProductCatalogResult,
+)
+from app.services.providers.status import normalize_status
+from app.utils.parsing import join_ips, parse_datetime, recent_months, to_tag_dict
+from app.utils.regions import TENCENT_DEFAULT_REGIONS
+
+logger = logging.getLogger("opspilot.providers.tencent")
+
+# --- Guarded SDK imports ---------------------------------------------------- #
+try:
+    from tencentcloud.common import credential
+    from tencentcloud.common.profile.client_profile import ClientProfile
+    from tencentcloud.common.profile.http_profile import HttpProfile
+    from tencentcloud.cvm.v20170312 import cvm_client, models as cvm_models
+    from tencentcloud.cdb.v20170320 import cdb_client, models as cdb_models
+    from tencentcloud.redis.v20180412 import redis_client, models as redis_models
+    from tencentcloud.clb.v20180317 import clb_client, models as clb_models
+    from tencentcloud.vpc.v20170312 import vpc_client, models as vpc_models
+    from tencentcloud.tke.v20180525 import tke_client, models as tke_models
+    from tencentcloud.billing.v20180709 import (
+        billing_client,
+        models as billing_models,
+    )
+
+    _SDK_OK = True
+    _SDK_ERR: Optional[str] = None
+except Exception as exc:  # noqa: BLE001
+    _SDK_OK = False
+    _SDK_ERR = f"{type(exc).__name__}: {exc}"
+
+try:
+    from qcloud_cos import CosConfig, CosS3Client  # type: ignore
+
+    _COS_OK = True
+    _COS_ERR: Optional[str] = None
+except Exception as exc:  # noqa: BLE001
+    _COS_OK = False
+    _COS_ERR = f"{type(exc).__name__}: {exc}"
+
+
+_MAX_PAGES = 20
+_LIMIT = 100
+
+
+def _err_text(exc: Exception) -> str:
+    code = getattr(exc, "code", None) or getattr(exc, "get_code", lambda: None)()
+    message = getattr(exc, "message", None) or getattr(exc, "get_message", lambda: None)()
+    if code or message:
+        return f"{code or ''}: {message or exc}".strip(": ")
+    return str(exc)
+
+
+def _resp_dict(resp: Any) -> dict:
+    try:
+        return json.loads(resp.to_json_string())
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+class TencentProvider(CloudProvider):
+    cloud_type = CloudType.TENCENT
+
+    @classmethod
+    def default_regions(cls) -> List[str]:
+        return list(TENCENT_DEFAULT_REGIONS)
+
+    def _format_error(self, exc: Exception) -> str:
+        return _err_text(exc)
+
+    # ------------------------------------------------------------------ #
+    # client builders
+    # ------------------------------------------------------------------ #
+    def _profile(self):
+        http_profile = HttpProfile()
+        http_profile.reqTimeout = 25
+        profile = ClientProfile()
+        profile.httpProfile = http_profile
+        return profile
+
+    def _cred(self):
+        if not _SDK_OK:
+            raise RuntimeError(f"Tencent SDK not available: {_SDK_ERR}")
+        return credential.Credential(self.access_key, self.secret_key)
+
+    def _client(self, builder, region: str):
+        return builder(self._cred(), region, self._profile())
+
+    def discover_regions(self) -> List[str]:
+        """Enumerate every CVM-enabled region for this account."""
+        client = self._client(cvm_client.CvmClient, "ap-guangzhou")
+        data = _resp_dict(client.DescribeRegions(cvm_models.DescribeRegionsRequest()))
+        regions = [
+            r.get("Region")
+            for r in (data.get("RegionSet") or [])
+            if r.get("Region")
+        ]
+        return regions
+
+    # ------------------------------------------------------------------ #
+    # connection test
+    # ------------------------------------------------------------------ #
+    def test_connection(self) -> ConnectionTestResult:
+        if not _SDK_OK:
+            return ConnectionTestResult(False, f"腾讯云 SDK 未安装: {_SDK_ERR}")
+        start = time.monotonic()
+        try:
+            client = self._client(cvm_client.CvmClient, "ap-guangzhou")
+            client.DescribeRegions(cvm_models.DescribeRegionsRequest())
+            latency = int((time.monotonic() - start) * 1000)
+            return ConnectionTestResult(True, "连接成功", latency_ms=latency)
+        except Exception as exc:  # noqa: BLE001
+            return ConnectionTestResult(False, f"连接失败: {_err_text(exc)}")
+
+    # ------------------------------------------------------------------ #
+    # billing — current-month spend by product
+    # ------------------------------------------------------------------ #
+    def get_monthly_cost(self) -> CostResult:
+        if not _SDK_OK:
+            return CostResult(supported=False, message=f"腾讯云 SDK 未安装: {_SDK_ERR}")
+        try:
+            # Billing is a region-agnostic global API; any region works.
+            client = self._client(billing_client.BillingClient, "ap-guangzhou")
+            today = datetime.now(timezone.utc).date()
+            begin = today.replace(day=1).isoformat()
+            end = today.isoformat()
+            req = billing_models.DescribeBillSummaryByProductRequest()
+            req.BeginTime = begin
+            req.EndTime = end
+            data = _resp_dict(client.DescribeBillSummaryByProduct(req))
+
+            items: List[CostItem] = []
+            for r in data.get("SummaryOverview") or []:
+                amount = float(r.get("RealTotalCost") or 0)
+                name = r.get("BusinessCodeName") or r.get("BusinessCode") or "其他"
+                if amount:
+                    items.append(CostItem(name=name, amount=amount))
+            total = float((data.get("SummaryTotal") or {}).get("RealTotalCost") or 0)
+            if not total:
+                total = sum(i.amount for i in items)
+            return CostResult(supported=True, total=total, items=items)
+        except Exception as exc:  # noqa: BLE001
+            msg = _err_text(exc)
+            # Finance permission is a separate grant from resource read access.
+            if "AuthFailure" in msg or "UnauthorizedOperation" in msg:
+                msg = f"无财务权限（需开通财务/账单读取权限）: {msg}"
+            return CostResult(supported=False, message=msg)
+
+    def get_product_types(self, months: int = 6) -> ProductCatalogResult:
+        if not _SDK_OK:
+            return ProductCatalogResult(
+                supported=False, message=f"腾讯云 SDK 未安装: {_SDK_ERR}"
+            )
+        try:
+            client = self._client(billing_client.BillingClient, "ap-guangzhou")
+            products: list[str] = []
+            seen: set[str] = set()
+            for month in recent_months(months):
+                req = billing_models.DescribeBillSummaryByProductRequest()
+                req.BeginTime = month
+                req.EndTime = month
+                data = _resp_dict(client.DescribeBillSummaryByProduct(req))
+                for r in data.get("SummaryOverview") or []:
+                    name = r.get("BusinessCodeName") or r.get("BusinessCode")
+                    if name and name not in seen:
+                        seen.add(name)
+                        products.append(name)
+            return ProductCatalogResult(supported=True, products=products)
+        except Exception as exc:  # noqa: BLE001
+            msg = _err_text(exc)
+            if "AuthFailure" in msg or "UnauthorizedOperation" in msg:
+                msg = f"无财务权限（需开通财务/账单读取权限）: {msg}"
+            return ProductCatalogResult(supported=False, message=msg)
+
+    # ------------------------------------------------------------------ #
+    # CVM
+    # ------------------------------------------------------------------ #
+    def get_ecs(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(cvm_client.CvmClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = cvm_models.DescribeInstancesRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeInstances(req))
+                rows = data.get("InstanceSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.ECS,
+                            instance_id=r.get("InstanceId"),
+                            instance_name=r.get("InstanceName"),
+                            region=region,
+                            zone=(r.get("Placement") or {}).get("Zone"),
+                            status=normalize_status(r.get("InstanceState")),
+                            public_ip=join_ips(r.get("PublicIpAddresses")),
+                            private_ip=join_ips(r.get("PrivateIpAddresses")),
+                            tags=to_tag_dict(r.get("Tags")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreatedTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # CDB (MySQL)
+    # ------------------------------------------------------------------ #
+    @staticmethod
+    def _cdb_status(code: Any) -> str:
+        try:
+            code = int(code)
+        except (TypeError, ValueError):
+            return ResourceStatus.UNKNOWN.value
+        if code == 1:
+            return ResourceStatus.RUNNING.value
+        if code in (4, 5):
+            return ResourceStatus.STOPPED.value
+        return ResourceStatus.AVAILABLE.value
+
+    def get_rds(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(cdb_client.CdbClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = cdb_models.DescribeDBInstancesRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeDBInstances(req))
+                rows = data.get("Items") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.RDS,
+                            instance_id=r.get("InstanceId"),
+                            instance_name=r.get("InstanceName"),
+                            region=r.get("Region") or region,
+                            zone=r.get("Zone"),
+                            status=self._cdb_status(r.get("Status")),
+                            public_ip=r.get("WanDomain"),
+                            private_ip=r.get("Vip"),
+                            tags=to_tag_dict(r.get("ResourceTags")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreateTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # Redis
+    # ------------------------------------------------------------------ #
+    @staticmethod
+    def _redis_status(code: Any) -> str:
+        try:
+            code = int(code)
+        except (TypeError, ValueError):
+            return ResourceStatus.UNKNOWN.value
+        if code == 2:
+            return ResourceStatus.RUNNING.value
+        if code in (-2, -3):
+            return ResourceStatus.STOPPED.value
+        return ResourceStatus.AVAILABLE.value
+
+    def get_redis(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(redis_client.RedisClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = redis_models.DescribeInstancesRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeInstances(req))
+                rows = data.get("InstanceSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.REDIS,
+                            instance_id=r.get("InstanceId"),
+                            instance_name=r.get("InstanceName"),
+                            region=region,
+                            zone=str(r.get("ZoneId")) if r.get("ZoneId") else None,
+                            status=self._redis_status(r.get("Status")),
+                            public_ip=r.get("WanIp") or None,
+                            private_ip=r.get("Vip"),
+                            tags=to_tag_dict(r.get("InstanceTags")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("Createtime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # CLB
+    # ------------------------------------------------------------------ #
+    @staticmethod
+    def _clb_status(code: Any) -> str:
+        try:
+            return (
+                ResourceStatus.RUNNING.value
+                if int(code) == 1
+                else ResourceStatus.AVAILABLE.value
+            )
+        except (TypeError, ValueError):
+            return ResourceStatus.AVAILABLE.value
+
+    def get_lb(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(clb_client.ClbClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = clb_models.DescribeLoadBalancersRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeLoadBalancers(req))
+                rows = data.get("LoadBalancerSet") or []
+                for r in rows:
+                    public = (r.get("LoadBalancerType") or "").lower() == "open"
+                    vips = r.get("LoadBalancerVips") or []
+                    addr = join_ips(vips)
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.LB,
+                            instance_id=r.get("LoadBalancerId"),
+                            instance_name=r.get("LoadBalancerName"),
+                            region=region,
+                            zone=None,
+                            status=self._clb_status(r.get("Status")),
+                            public_ip=addr if public else None,
+                            private_ip=addr if not public else None,
+                            tags=to_tag_dict(r.get("Tags")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreateTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # EIP
+    # ------------------------------------------------------------------ #
+    def get_eip(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(vpc_client.VpcClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = vpc_models.DescribeAddressesRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeAddresses(req))
+                rows = data.get("AddressSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.EIP,
+                            instance_id=r.get("AddressId"),
+                            instance_name=r.get("AddressName") or r.get("AddressIp"),
+                            region=region,
+                            zone=None,
+                            status=normalize_status(r.get("AddressStatus")),
+                            public_ip=r.get("AddressIp"),
+                            private_ip=None,
+                            tags=to_tag_dict(r.get("TagSet")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreatedTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # COS (object storage) — global listing
+    # ------------------------------------------------------------------ #
+    def get_oss(self) -> List[NormalizedResource]:
+        if not _COS_OK:
+            raise RuntimeError(f"cos-python-sdk-v5 not available: {_COS_ERR}")
+        config = CosConfig(
+            Region=self.regions[0] if self.regions else "ap-guangzhou",
+            SecretId=self.access_key,
+            SecretKey=self.secret_key,
+        )
+        client = CosS3Client(config)
+        data = client.list_buckets()
+        buckets = ((data or {}).get("Buckets") or {}).get("Bucket") or []
+        if isinstance(buckets, dict):
+            buckets = [buckets]
+        items: List[NormalizedResource] = []
+        for b in buckets:
+            items.append(
+                NormalizedResource(
+                    resource_type=ResourceType.OSS,
+                    instance_id=b.get("Name"),
+                    instance_name=b.get("Name"),
+                    region=b.get("Location"),
+                    zone=None,
+                    status="Available",
+                    public_ip=None,
+                    private_ip=None,
+                    tags=None,
+                    raw_data=b,
+                    created_time=parse_datetime(b.get("CreationDate")),
+                )
+            )
+        return items
+
+    # ------------------------------------------------------------------ #
+    # VPC
+    # ------------------------------------------------------------------ #
+    def get_vpc(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(vpc_client.VpcClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = vpc_models.DescribeVpcsRequest()
+                req.Limit = str(_LIMIT)
+                req.Offset = str(page * _LIMIT)
+                data = _resp_dict(client.DescribeVpcs(req))
+                rows = data.get("VpcSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.VPC,
+                            instance_id=r.get("VpcId"),
+                            instance_name=r.get("VpcName") or r.get("VpcId"),
+                            region=region,
+                            zone=None,
+                            status="Available",
+                            public_ip=None,
+                            private_ip=r.get("CidrBlock"),
+                            tags=to_tag_dict(r.get("TagSet")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreatedTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # Security Group
+    # ------------------------------------------------------------------ #
+    def get_security_group(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(vpc_client.VpcClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = vpc_models.DescribeSecurityGroupsRequest()
+                req.Limit = str(_LIMIT)
+                req.Offset = str(page * _LIMIT)
+                data = _resp_dict(client.DescribeSecurityGroups(req))
+                rows = data.get("SecurityGroupSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.SECURITY_GROUP,
+                            instance_id=r.get("SecurityGroupId"),
+                            instance_name=r.get("SecurityGroupName")
+                            or r.get("SecurityGroupId"),
+                            region=region,
+                            zone=None,
+                            status="Available",
+                            public_ip=None,
+                            private_ip=None,
+                            tags=to_tag_dict(r.get("TagSet")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreatedTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # TKE (managed Kubernetes)
+    # ------------------------------------------------------------------ #
+    def get_k8s(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(tke_client.TkeClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = tke_models.DescribeClustersRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeClusters(req))
+                rows = data.get("Clusters") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.K8S,
+                            instance_id=r.get("ClusterId"),
+                            instance_name=r.get("ClusterName"),
+                            region=region,
+                            zone=None,
+                            status=normalize_status(r.get("ClusterStatus")),
+                            public_ip=None,
+                            private_ip=(r.get("ClusterNetworkSettings") or {}).get(
+                                "ClusterCIDR"
+                            ),
+                            tags=to_tag_dict(r.get("TagSpecification")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreatedTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
