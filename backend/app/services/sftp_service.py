@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import os
 import shlex
+import stat
 import tarfile
 import tempfile
 from io import BytesIO
@@ -71,7 +72,7 @@ class SFTPService:
             # Normalize path
             path = self._normalize_path(path)
             stat_info = self.sftp.stat(path)
-            if not paramiko.stat.S_ISDIR(stat_info.st_mode):
+            if not stat.S_ISDIR(stat_info.st_mode):
                 raise ValueError(f"Not a directory: {path}")
 
             files = []
@@ -80,7 +81,7 @@ class SFTPService:
                     name=item.filename,
                     size=item.st_size,
                     mode=item.st_mode,
-                    is_dir=paramiko.stat.S_ISDIR(item.st_mode),
+                    is_dir=stat.S_ISDIR(item.st_mode),
                     mtime=int(item.st_atime) if item.st_atime else 0,
                 ))
 
@@ -146,7 +147,7 @@ class SFTPService:
             path = self._normalize_path(path)
             stat_info = self.sftp.stat(path)
 
-            if paramiko.stat.S_ISDIR(stat_info.st_mode):
+            if stat.S_ISDIR(stat_info.st_mode):
                 if recursive:
                     self._rmtree(path)
                 else:
@@ -207,7 +208,7 @@ class SFTPService:
             path = self._normalize_path(path)
             stat_info = self.sftp.stat(path)
 
-            if recursive and paramiko.stat.S_ISDIR(stat_info.st_mode):
+            if recursive and stat.S_ISDIR(stat_info.st_mode):
                 self._chmod_recursive(path, mode)
             else:
                 self.sftp.chmod(path, mode)
@@ -323,7 +324,7 @@ class SFTPService:
         try:
             for item in self.sftp.listdir_attr(path):
                 item_path = os.path.join(path, item.filename)
-                if paramiko.stat.S_ISDIR(item.st_mode):
+                if stat.S_ISDIR(item.st_mode):
                     self._rmtree(item_path)
                 else:
                     self.sftp.remove(item_path)
@@ -340,7 +341,7 @@ class SFTPService:
         try:
             self.sftp.chmod(path, mode)
             stat_info = self.sftp.stat(path)
-            if paramiko.stat.S_ISDIR(stat_info.st_mode):
+            if stat.S_ISDIR(stat_info.st_mode):
                 for item in self.sftp.listdir_attr(path):
                     item_path = os.path.join(path, item.filename)
                     self._chmod_recursive(item_path, mode)

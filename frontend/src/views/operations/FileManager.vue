@@ -4,17 +4,7 @@
 
     <el-card class="box-card">
       <template #header>
-        <div class="card-header">
-          <el-breadcrumb style="font-size: 14px">
-            <el-breadcrumb-item @click="navigateTo('/')">根目录</el-breadcrumb-item>
-            <el-breadcrumb-item
-              v-for="part in pathParts"
-              :key="part"
-              @click="navigateTo(part)"
-            >
-              {{ part.split('/').pop() || '/' }}
-            </el-breadcrumb-item>
-          </el-breadcrumb>
+        <div class="file-toolbar">
           <div class="header-actions">
             <el-select
               v-model="selectedResource"
@@ -48,17 +38,41 @@
                 :value="cred.id"
               />
             </el-select>
-            <el-button @click="loadFiles">刷新</el-button>
+            <el-button class="toolbar-button action-button" :icon="Refresh" @click="loadFiles">刷新</el-button>
             <el-upload
+              class="toolbar-upload"
               action="#"
               :auto-upload="false"
               @change="handleFileSelect"
             >
               <template #trigger>
-                <el-button type="primary">上传</el-button>
+                <el-button class="toolbar-button action-button is-primary" :icon="Upload">上传</el-button>
               </template>
             </el-upload>
-            <el-button @click="showMkdirDialog">新建目录</el-button>
+            <el-button class="toolbar-button action-button" :icon="FolderAdd" @click="showMkdirDialog">新建目录</el-button>
+          </div>
+
+          <div class="path-toolbar">
+            <el-button
+              class="toolbar-button"
+              :icon="ArrowUp"
+              :disabled="isRootPath"
+              @click="navigateUp"
+            >
+              上一级
+            </el-button>
+            <div class="path-shell">
+              <el-button class="path-node path-home" text :icon="HomeFilled" @click="navigateTo('/')">
+                根目录
+              </el-button>
+              <template v-for="segment in pathSegments" :key="segment.path">
+                <span class="path-separator">/</span>
+                <el-button class="path-node" text @click="navigateTo(segment.path)">
+                  {{ segment.name }}
+                </el-button>
+              </template>
+              <span v-if="pathSegments.length === 0" class="path-separator">/</span>
+            </div>
           </div>
         </div>
       </template>
@@ -71,10 +85,14 @@
       >
         <el-table-column prop="name" label="名称" width="300">
           <template #default="{ row }">
-            <span v-if="row.type === 'directory'" style="color: #409eff; cursor: pointer" @click="navigateTo(currentPath + '/' + row.name)">
-              📁 {{ row.name }}
+            <span v-if="row.type === 'directory'" class="file-name is-directory" @click="navigateTo(joinRemotePath(currentPath, row.name))">
+              <el-icon><FolderOpened /></el-icon>
+              <span>{{ row.name }}</span>
             </span>
-            <span v-else>📄 {{ row.name }}</span>
+            <span v-else class="file-name">
+              <el-icon><Document /></el-icon>
+              <span>{{ row.name }}</span>
+            </span>
           </template>
         </el-table-column>
         <el-table-column prop="type" label="类型" width="100">
@@ -158,7 +176,17 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
+import {
+  ArrowDown,
+  ArrowUp,
+  DataAnalysis,
+  Document,
+  FolderAdd,
+  FolderOpened,
+  HomeFilled,
+  Refresh,
+  Upload
+} from '@element-plus/icons-vue'
 import axios from 'axios'
 
 const route = useRoute()
@@ -183,9 +211,21 @@ const chmodTarget = ref(null)
 const chmodMode = ref('644')
 const chmodRecursive = ref(false)
 
-const pathParts = computed(() => {
+const pathSegments = computed(() => {
   const parts = currentPath.value.split('/').filter(p => p)
-  return parts.map((_, i) => '/' + parts.slice(0, i + 1).join('/'))
+  return parts.map((part, i) => ({
+    name: part,
+    path: '/' + parts.slice(0, i + 1).join('/')
+  }))
+})
+
+const isRootPath = computed(() => currentPath.value === '/')
+
+const parentPath = computed(() => {
+  if (isRootPath.value) return '/'
+  const parts = currentPath.value.split('/').filter(p => p)
+  parts.pop()
+  return parts.length ? '/' + parts.join('/') : '/'
 })
 
 const formatResourceLabel = (resource) => {
@@ -256,6 +296,11 @@ const loadFiles = async () => {
 const navigateTo = async (path) => {
   currentPath.value = path
   await loadFiles()
+}
+
+const navigateUp = async () => {
+  if (isRootPath.value) return
+  await navigateTo(parentPath.value)
 }
 
 const joinRemotePath = (base, name) => {
@@ -501,16 +546,172 @@ onMounted(async () => {
   padding: 20px;
 }
 
-.card-header {
+.file-toolbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+}
+
+.path-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toolbar-button {
+  height: 34px;
+  width: 104px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  justify-content: center;
+}
+
+.action-button {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 100%),
+    var(--bg-container-strong);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.action-button:hover,
+.action-button:focus {
+  background:
+    linear-gradient(180deg, rgba(79, 140, 255, 0.14), transparent 100%),
+    var(--bg-elevated);
+  border-color: rgba(79, 140, 255, 0.48);
+  color: var(--text-primary);
+}
+
+.action-button.is-primary {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10), transparent 100%),
+    var(--color-primary-strong);
+  border-color: rgba(138, 180, 255, 0.48);
+  color: #fff;
+}
+
+.action-button.is-primary:hover,
+.action-button.is-primary:focus {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 100%),
+    var(--color-primary);
+  border-color: rgba(138, 180, 255, 0.72);
+  color: #fff;
+}
+
+.toolbar-upload,
+.toolbar-upload :deep(.el-upload) {
+  display: inline-flex;
+  height: 34px;
+}
+
+.path-shell {
+  min-height: 34px;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 100%),
+    var(--bg-input);
+}
+
+.path-shell::-webkit-scrollbar {
+  height: 4px;
+}
+
+.path-node {
+  height: 26px;
+  padding: 0 6px;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  flex: 0 0 auto;
+}
+
+.path-node:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-hover);
+}
+
+.path-home {
+  color: var(--color-primary-light);
+}
+
+.path-separator {
+  flex: 0 0 auto;
+  color: var(--text-disabled);
+  font-size: 13px;
+}
+
+.file-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-secondary);
+}
+
+.file-name .el-icon {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.file-name.is-directory {
+  color: var(--color-primary-light);
+  cursor: pointer;
+}
+
+.file-name.is-directory:hover {
+  color: var(--text-primary);
+}
+
+.file-name.is-directory .el-icon {
+  color: var(--color-primary-light);
+}
+
+@media (max-width: 900px) {
+  .header-actions :deep(.el-select) {
+    width: 100% !important;
+  }
+
+  .toolbar-button {
+    flex: 1 1 112px;
+    width: auto;
+  }
+
+  .toolbar-upload,
+  .toolbar-upload :deep(.el-upload) {
+    flex: 1 1 112px;
+    width: 100%;
+  }
+
+  .toolbar-upload .toolbar-button {
+    width: 100%;
+  }
+
+  .path-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .path-shell {
+    width: 100%;
+  }
 }
 </style>

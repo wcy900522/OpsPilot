@@ -34,6 +34,14 @@
         <el-table-column prop="started_at" label="开始时间" width="180" />
         <el-table-column prop="duration_seconds" label="时长(秒)" width="120" />
         <el-table-column prop="command_count" label="命令数" width="100" />
+        <el-table-column prop="record_count" label="录像片段" width="100" />
+        <el-table-column label="来源" width="120">
+          <template #default="{ row }">
+            <el-tag :type="row.replay_source === 'terminal' ? 'success' : 'warning'" size="small">
+              {{ row.replay_source === 'terminal' ? '终端录像' : '命令审计' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
             <el-button
@@ -72,11 +80,19 @@
     </el-card>
 
     <!-- 播放器对话框 -->
-    <el-dialog v-model="playerVisible" title="会话回放播放器" width="90%">
+    <el-dialog v-model="playerVisible" title="会话回放播放器" width="90%" @closed="stopSession">
       <div class="replay-player">
+        <el-alert
+          v-if="replaySource === 'command_audit'"
+          type="warning"
+          :closable="false"
+          show-icon
+          title="该历史会话没有终端录像，当前使用命令审计内容生成回放。新会话将自动录制终端输出。"
+          style="margin-bottom: 12px"
+        />
         <div class="video-container" id="replay-container">
           <div class="terminal-output">
-            <pre>{{ terminalContent }}</pre>
+            <pre>{{ terminalContent || '暂无可回放内容' }}</pre>
           </div>
         </div>
         <div class="controls">
@@ -122,7 +138,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { DataAnalysis } from '@element-plus/icons-vue'
 import axios from 'axios'
@@ -142,6 +158,9 @@ const progressPercent = ref(0)
 const currentTime = ref('00:00:00')
 const totalTime = ref('00:00:00')
 const terminalContent = ref('')
+const replayRecords = ref([])
+const replaySource = ref('terminal')
+let playbackTimer = null
 
 const detailsVisible = ref(false)
 const currentSession = ref(null)
@@ -172,22 +191,41 @@ const refreshData = () => {
 }
 
 const playReplay = async (row) => {
+  stopPlaybackTimer()
   currentSession.value = row
   playerVisible.value = true
-  playerState.value = 'playing'
+  playerState.value = 'stopped'
+  terminalContent.value = ''
+  progressPercent.value = 0
+  currentTime.value = '00:00:00'
+  replaySource.value = row.replay_source || 'terminal'
 
   try {
     const response = await axios.get(`/api/ops/session-records/${row.id}`)
-    const records = response.data.data.records || []
+    const payload = response.data.data || {}
+    replaySource.value = payload.replay_source || row.replay_source || 'terminal'
+    replayRecords.value = normalizeReplayRecords(payload.records || [])
 
-    // 模拟显示会话内容
-    terminalContent.value = records
-      .map(r => r.data || '')
-      .join('')
-
-    // 计算总时间
-    const totalSeconds = row.duration_seconds || 0
+    const lastOffset = replayRecords.value.length
+      ? replayRecords.value[replayRecords.value.length - 1].offset
+      : 0
+    const rawDuration = payload.duration_seconds || row.duration_seconds || 0
+    const totalSeconds = replaySource.value === 'command_audit'
+      ? Math.max(lastOffset, replayRecords.value.length ? 1 : 0)
+      : Math.max(rawDuration, lastOffset)
     totalTime.value = formatTime(totalSeconds)
+    currentSession.value = {
+      ...row,
+      duration_seconds: totalSeconds,
+      record_count: payload.record_count ?? row.record_count,
+      command_count: payload.command_count ?? row.command_count
+    }
+
+    if (!replayRecords.value.length) {
+      ElMessage.warning('该会话没有可回放内容')
+      return
+    }
+    playSession()
   } catch (error) {
     ElMessage.error('加载回放失败: ' + (error.response?.data?.message || error.message))
     playerState.value = 'stopped'
@@ -195,18 +233,26 @@ const playReplay = async (row) => {
 }
 
 const playSession = () => {
+  if (!replayRecords.value.length) {
+    ElMessage.warning('暂无可播放内容')
+    return
+  }
   playerState.value = 'playing'
-  ElMessage.info('回放播放中...')
+  renderUntil(currentSeconds())
+  startPlaybackTimer()
 }
 
 const pauseSession = () => {
   playerState.value = 'paused'
+  stopPlaybackTimer()
 }
 
 const stopSession = () => {
+  stopPlaybackTimer()
   playerState.value = 'stopped'
   progressPercent.value = 0
   currentTime.value = '00:00:00'
+  terminalContent.value = ''
 }
 
 const seekProgress = (value) => {
@@ -214,7 +260,71 @@ const seekProgress = (value) => {
     const totalSeconds = currentSession.value.duration_seconds || 0
     const seekSeconds = Math.floor((value / 100) * totalSeconds)
     currentTime.value = formatTime(seekSeconds)
+    renderUntil(seekSeconds)
+    if (playerState.value === 'playing') {
+      startPlaybackTimer()
+    }
   }
+}
+
+const normalizeReplayRecords = (records) => {
+  const normalized = records
+    .map((record, index) => ({
+      ...record,
+      offset: Number.isFinite(Number(record.offset))
+        ? Number(record.offset)
+        : index,
+      data: record.data || ''
+    }))
+    .filter(record => record.data)
+    .sort((a, b) => a.offset - b.offset)
+  const firstOffset = normalized.length ? normalized[0].offset : 0
+  return normalized.map(record => ({
+    ...record,
+    offset: Math.max(0, record.offset - firstOffset)
+  }))
+}
+
+const startPlaybackTimer = () => {
+  stopPlaybackTimer()
+  const startedAt = Date.now()
+  const baseSeconds = currentSeconds()
+  playbackTimer = window.setInterval(() => {
+    const elapsed = ((Date.now() - startedAt) / 1000) * Number(playbackSpeed.value || 1)
+    const seconds = baseSeconds + elapsed
+    renderUntil(seconds)
+    updateProgress(seconds)
+    if (seconds >= (currentSession.value?.duration_seconds || 0)) {
+      stopPlaybackTimer()
+      playerState.value = 'stopped'
+    }
+  }, 120)
+}
+
+const stopPlaybackTimer = () => {
+  if (playbackTimer) {
+    window.clearInterval(playbackTimer)
+    playbackTimer = null
+  }
+}
+
+const currentSeconds = () => {
+  const totalSeconds = currentSession.value?.duration_seconds || 0
+  return Math.floor((progressPercent.value / 100) * totalSeconds)
+}
+
+const renderUntil = (seconds) => {
+  terminalContent.value = replayRecords.value
+    .filter(record => record.offset <= seconds)
+    .map(record => record.data)
+    .join('')
+}
+
+const updateProgress = (seconds) => {
+  const totalSeconds = currentSession.value?.duration_seconds || 0
+  const clamped = Math.min(seconds, totalSeconds)
+  currentTime.value = formatTime(Math.floor(clamped))
+  progressPercent.value = totalSeconds ? Math.min(100, Math.round((clamped / totalSeconds) * 100)) : 0
 }
 
 const downloadReplay = async (row) => {
@@ -251,6 +361,10 @@ const formatTime = (seconds) => {
 
 onMounted(() => {
   loadData()
+})
+
+onBeforeUnmount(() => {
+  stopPlaybackTimer()
 })
 </script>
 

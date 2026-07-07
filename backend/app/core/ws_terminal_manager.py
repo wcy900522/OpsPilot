@@ -11,7 +11,7 @@ from typing import Callable, Dict, Optional
 from fastapi import WebSocket
 from sqlalchemy.orm import Session
 
-from app.models.operations import OpsLoginLog, OpsSession
+from app.models.operations import OpsLoginLog, OpsSession, OpsSessionRecord
 from app.services.ssh_connection import SSHConnectionManager
 
 logger = logging.getLogger(__name__)
@@ -63,6 +63,10 @@ class TerminalSession:
         self.client_ip: str | None = None
         self.is_active = False
         self._send_lock = asyncio.Lock()
+        self._session_db_id: int | None = None
+        self._record_buffer: list[str] = []
+        self._record_buffer_size = 0
+        self._last_record_flush = self.created_at
 
     async def connect(self, websocket: WebSocket, *, accepted: bool = False) -> bool:
         """Accept WebSocket connection and open SSH shell.
@@ -109,6 +113,8 @@ class TerminalSession:
 
     async def disconnect(self) -> None:
         """Close WebSocket and SSH connection."""
+        self.flush_record_buffer()
+
         if self.channel:
             self.channel.close()
             self.channel = None
@@ -189,6 +195,7 @@ class TerminalSession:
 
         output = self.ssh_manager.receive_output(self.channel, timeout=0.1)
         if output:
+            self.record_output(output)
             await self.send_message("output", output)
 
     async def log_command(self, command: str) -> None:
@@ -241,11 +248,59 @@ class TerminalSession:
                 self.db.add(session_record)
             self.db.commit()
             self.db.refresh(session_record)
+            self._session_db_id = session_record.id
             return session_record
         except Exception as e:
             self.db.rollback()
             logger.error(f"Error saving session to DB: {e}")
             return None
+
+    def record_output(self, output: str) -> None:
+        """Buffer terminal output for replay recording."""
+        if not output:
+            return
+        self._record_buffer.append(output)
+        self._record_buffer_size += len(output)
+        now = datetime.utcnow()
+        should_flush = (
+            self._record_buffer_size >= 4096
+            or (now - self._last_record_flush).total_seconds() >= 1
+        )
+        if should_flush:
+            self.flush_record_buffer(event_time=now)
+
+    def flush_record_buffer(self, event_time: datetime | None = None) -> None:
+        """Persist buffered terminal output as one replay event."""
+        if not self._record_buffer:
+            return
+        try:
+            session_record = None
+            if self._session_db_id:
+                session_record = self.db.get(OpsSession, self._session_db_id)
+            if not session_record:
+                session_record = self.db.query(OpsSession).filter_by(
+                    session_id=self.session_id
+                ).first()
+            if not session_record:
+                session_record = self._save_session_to_db(status="online")
+            if not session_record:
+                return
+
+            content = "".join(self._record_buffer)
+            self.db.add(OpsSessionRecord(
+                session_id=session_record.id,
+                record_type="output",
+                content=content,
+                event_time=event_time or datetime.utcnow(),
+            ))
+            self.db.commit()
+            self._session_db_id = session_record.id
+            self._record_buffer.clear()
+            self._record_buffer_size = 0
+            self._last_record_flush = event_time or datetime.utcnow()
+        except Exception as e:
+            self.db.rollback()
+            logger.error(f"Error recording terminal output: {e}")
 
     def _save_login_log(self, status: str, failure_reason: str | None = None) -> None:
         """Persist one remote login audit record for the terminal session."""

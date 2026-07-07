@@ -7,12 +7,12 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
-from sqlalchemy import desc, func, select
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_permission
 from app.database.session import get_db
-from app.models.operations import OpsSession, OpsSessionRecord
+from app.models.operations import OpsCommandLog, OpsSession, OpsSessionRecord
 from app.models.user import User
 from app.schemas.common import ApiResponse, Page, ok
 from app.core.exceptions import AppException
@@ -38,41 +38,56 @@ def list_session_records(
     end_time: Optional[str] = Query(None),
 ):
     """List recorded session replays."""
-    query = select(OpsSession)
+    def apply_filters(stmt):
+        if keyword:
+            stmt = stmt.where(OpsSession.session_id.ilike(f"%{keyword}%"))
+        if user_id:
+            stmt = stmt.where(OpsSession.user_id == user_id)
+        if resource_id:
+            stmt = stmt.where(OpsSession.resource_id == resource_id)
+        if start_time:
+            try:
+                start = datetime.fromisoformat(start_time)
+                stmt = stmt.where(OpsSession.started_at >= start)
+            except ValueError:
+                pass
+        if end_time:
+            try:
+                end = datetime.fromisoformat(end_time)
+                stmt = stmt.where(OpsSession.started_at <= end)
+            except ValueError:
+                pass
+        return stmt
 
-    # 应用过滤
-    if keyword:
-        query = query.where(OpsSession.session_id.ilike(f"%{keyword}%"))
-    if user_id:
-        query = query.where(OpsSession.user_id == user_id)
-    if resource_id:
-        query = query.where(OpsSession.resource_id == resource_id)
-    if start_time:
-        try:
-            start = datetime.fromisoformat(start_time)
-            query = query.where(OpsSession.started_at >= start)
-        except ValueError:
-            pass
-    if end_time:
-        try:
-            end = datetime.fromisoformat(end_time)
-            query = query.where(OpsSession.started_at <= end)
-        except ValueError:
-            pass
+    query = apply_filters(select(OpsSession))
 
-    # 只显示已结束的会话（有回放记录的）
+    # 只显示已结束且有录像输出或命令审计的会话。
     query = query.where(OpsSession.status == "closed")
+    query = query.where(
+        or_(
+            select(OpsSessionRecord.id)
+            .where(OpsSessionRecord.session_id == OpsSession.id)
+            .exists(),
+            select(OpsCommandLog.id)
+            .where(OpsCommandLog.session_id == OpsSession.id)
+            .exists(),
+        )
+    )
 
     # 计数
-    count_query = select(func.count()).select_from(OpsSession).where(
+    count_query = apply_filters(select(func.count()).select_from(OpsSession)).where(
         OpsSession.status == "closed"
     )
-    if keyword:
-        count_query = count_query.where(OpsSession.session_id.ilike(f"%{keyword}%"))
-    if user_id:
-        count_query = count_query.where(OpsSession.user_id == user_id)
-    if resource_id:
-        count_query = count_query.where(OpsSession.resource_id == resource_id)
+    count_query = count_query.where(
+        or_(
+            select(OpsSessionRecord.id)
+            .where(OpsSessionRecord.session_id == OpsSession.id)
+            .exists(),
+            select(OpsCommandLog.id)
+            .where(OpsCommandLog.session_id == OpsSession.id)
+            .exists(),
+        )
+    )
     total = db.execute(count_query).scalar()
 
     # 排序和分页
@@ -81,8 +96,19 @@ def list_session_records(
 
     sessions = db.execute(query).scalars().all()
 
-    items = [
-        {
+    items = []
+    for s in sessions:
+        record_count = db.execute(
+            select(func.count()).select_from(OpsSessionRecord).where(
+                OpsSessionRecord.session_id == s.id
+            )
+        ).scalar() or 0
+        command_count = db.execute(
+            select(func.count()).select_from(OpsCommandLog).where(
+                OpsCommandLog.session_id == s.id
+            )
+        ).scalar() or 0
+        items.append({
             "id": s.id,
             "session_id": s.session_id,
             "user_id": s.user_id,
@@ -96,14 +122,11 @@ def list_session_records(
             ),
             "terminal_rows": None,
             "terminal_cols": None,
-            "command_count": db.execute(
-                select(func.count()).select_from(OpsSessionRecord).where(
-                    OpsSessionRecord.session_id == s.id
-                )
-            ).scalar(),
-        }
-        for s in sessions
-    ]
+            "record_count": record_count,
+            "command_count": command_count,
+            "has_replay": bool(record_count or command_count),
+            "replay_source": "terminal" if record_count else "command_audit",
+        })
 
     return ok(Page.create(items=items, total=total or 0, page=page, page_size=page_size))
 
@@ -127,6 +150,38 @@ def get_session_record(
     records = db.query(OpsSessionRecord).filter_by(session_id=session_id).order_by(
         OpsSessionRecord.created_at
     ).all()
+    commands = db.query(OpsCommandLog).filter_by(session_id=session_id).order_by(
+        OpsCommandLog.created_at
+    ).all()
+
+    if records:
+        replay_records = [
+            {
+                "id": r.id,
+                "timestamp": (
+                    r.event_time.isoformat()
+                    if r.event_time
+                    else r.created_at.isoformat() if r.created_at else None
+                ),
+                "offset": _offset_seconds(session.started_at, r.event_time or r.created_at),
+                "data": r.content or "",
+                "event_type": r.record_type,
+            }
+            for r in records
+        ]
+        replay_source = "terminal"
+    else:
+        replay_records = [
+            {
+                "id": f"cmd-{c.id}",
+                "timestamp": c.created_at.isoformat() if c.created_at else None,
+                "offset": _offset_seconds(session.started_at, c.created_at),
+                "data": _command_to_replay_text(c),
+                "event_type": "command",
+            }
+            for c in commands
+        ]
+        replay_source = "command_audit"
 
     return ok({
         "id": session.id,
@@ -142,20 +197,39 @@ def get_session_record(
         ),
         "terminal_rows": None,
         "terminal_cols": None,
-        "records": [
+        "record_count": len(records),
+        "command_count": len(commands),
+        "replay_source": replay_source,
+        "records": replay_records,
+        "commands": [
             {
-                "id": r.id,
-                "timestamp": (
-                    r.event_time.isoformat()
-                    if r.event_time
-                    else r.created_at.isoformat() if r.created_at else None
-                ),
-                "data": r.content or "",
-                "event_type": r.record_type,
+                "id": c.id,
+                "timestamp": c.created_at.isoformat() if c.created_at else None,
+                "offset": _offset_seconds(session.started_at, c.created_at),
+                "command": c.command,
+                "output": c.result or "",
+                "risk_level": c.risk_level,
             }
-            for r in records
+            for c in commands
         ],
     })
+
+
+def _offset_seconds(started_at, event_at) -> int:
+    if not started_at or not event_at:
+        return 0
+    if started_at.tzinfo and not event_at.tzinfo:
+        event_at = event_at.replace(tzinfo=started_at.tzinfo)
+    elif event_at.tzinfo and not started_at.tzinfo:
+        started_at = started_at.replace(tzinfo=event_at.tzinfo)
+    return max(0, int((event_at - started_at).total_seconds()))
+
+
+def _command_to_replay_text(command: OpsCommandLog) -> str:
+    result = command.result or ""
+    if result:
+        return f"$ {command.command}\n{result}\n"
+    return f"$ {command.command}\n"
 
 
 @router.get(
