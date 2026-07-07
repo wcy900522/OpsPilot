@@ -2,6 +2,8 @@
 
 > 统一管理阿里云、腾讯云的 ECS / RDS / Redis / 负载均衡 / EIP / OSS / VPC / 安全组 / K8S 等资源，支持自动发现、实时同步、可视化仪表盘。
 
+完整部署指南见：[DEPLOYMENT_FULL_GUIDE.md](DEPLOYMENT_FULL_GUIDE.md)，覆盖 Docker、Kubernetes、Linux Server、Windows Server 部署。
+
 ---
 
 ## 目录
