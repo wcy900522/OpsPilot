@@ -105,6 +105,8 @@ if [[ ! -f .env ]]; then
     # 生成随机密钥
     JWT_SECRET=$(openssl rand -hex 32)
     AES_SECRET=$(openssl rand -hex 32)
+    CREDENTIAL_MASTER_KEY=$(openssl rand -hex 32)
+    ADMIN_PASS="Admin-$(openssl rand -hex 12)"
     PG_PASS=$(openssl rand -base64 18 | tr -dc 'a-zA-Z0-9' | head -c 24)
 
     # 替换占位符（兼容 Linux / macOS）
@@ -112,6 +114,8 @@ if [[ ! -f .env ]]; then
     _sed "s/CHANGEME_DB_PASS/${PG_PASS}/"
     _sed "s/CHANGEME_JWT_SECRET/${JWT_SECRET}/"
     _sed "s/CHANGEME_AES_SECRET/${AES_SECRET}/"
+    _sed "s/CHANGEME_CREDENTIAL_MASTER_KEY/${CREDENTIAL_MASTER_KEY}/"
+    _sed "s/CHANGEME_ADMIN_PASSWORD/${ADMIN_PASS}/"
 
     # 如果指定了端口
     if [[ -n "$OPT_PORT" ]]; then
@@ -132,6 +136,12 @@ else
         exit 1
     fi
 
+    EXISTING_ADMIN_PASS=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2- | tr -d ' "')
+    if [[ "${EXISTING_ADMIN_PASS}" == "Admin@123456" || "${EXISTING_ADMIN_PASS^^}" == CHANGE_ME* ]]; then
+        log_warn ".env 中 ADMIN_PASSWORD 仍为默认或占位值，请更换为生产强密码后重试"
+        exit 1
+    fi
+
     # 端口覆盖
     if [[ -n "$OPT_PORT" ]]; then
         sed -i.bak "s/^HTTP_PORT=.*/HTTP_PORT=${OPT_PORT}/" .env && rm -f .env.bak
@@ -143,7 +153,7 @@ fi
 HTTP_PORT=$(grep '^HTTP_PORT=' .env | cut -d= -f2 | tr -d ' "')
 HTTP_PORT=${HTTP_PORT:-80}
 ADMIN_PASS=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2 | tr -d ' "')
-ADMIN_PASS=${ADMIN_PASS:-Admin@123456}
+ADMIN_PASS=${ADMIN_PASS:-未设置}
 
 # ── 步骤3: 构建镜像 ──────────────────────────────────────────────────────
 log_step "步骤 3/5  构建 Docker 镜像"

@@ -160,7 +160,7 @@ CORS_ORIGINS=http://你的服务器IP,https://你的域名
 检查是否还有占位符：
 
 ```bash
-grep -n "CHANGEME\|Admin@123456" .env
+grep -n "CHANGEME\|CHANGE_ME" .env
 ```
 
 如果有输出，继续修改。
@@ -1267,7 +1267,7 @@ sudo systemctl start opspilot-backend
 处理：
 
 ```bash
-grep -n "CHANGEME\|Admin@123456" .env backend/.env
+grep -n "CHANGEME\|CHANGE_ME" .env backend/.env
 ```
 
 替换所有弱密码和占位符后重启。

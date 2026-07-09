@@ -99,7 +99,7 @@ bash deploy.sh
 首次运行约需 **5-10 分钟**（下载基础镜像 + 编译前端 + 安装 Python 依赖）。
 
 完成后访问：**http://服务器IP:80**  
-默认账号：`admin` / `Admin@123456`
+管理员用户名默认为 `admin`，初始密码由 `deploy.sh` 自动生成，并会在部署完成页展示；也可以在 `.env` 的 `ADMIN_PASSWORD` 中查看。
 
 ### 常用部署选项
 
@@ -184,13 +184,14 @@ docker exec opspilot_postgres pg_isready -U opspilot
 | `JWT_SECRET_KEY`                  | —                | **必须修改**，JWT 签名密钥             |
 | `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | `720`            | Token 有效期（分钟，默认 12 小时）     |
 | `AES_SECRET_KEY`                  | —                | **必须修改**，云账号 AK/SK 加密密钥    |
+| `CREDENTIAL_MASTER_KEY`           | —                | **必须修改**，运维凭据加密主密钥       |
 | `ADMIN_USERNAME`                  | `admin`          | 初始管理员用户名（仅首次生效）         |
-| `ADMIN_PASSWORD`                  | `Admin@123456`   | 初始管理员密码（仅首次生效）           |
+| `ADMIN_PASSWORD`                  | —                | **必须修改**，初始管理员密码（仅首次生效） |
 | `SYNC_INTERVAL_HOURS`             | `6`              | 自动同步间隔（小时）                   |
 | `SCHEDULER_ENABLED`               | `true`           | 是否启用定时同步                        |
-| `CORS_ORIGINS`                    | `*`              | 允许的跨域来源，生产环境建议设置域名   |
+| `CORS_ORIGINS`                    | —                | 允许的跨域来源，生产环境必须设置实际域名 |
 
-> **安全提示：** 生产环境部署后请立即在系统内修改管理员密码，并确保 `.env` 文件权限为 `600`：
+> **安全提示：** 请妥善保管部署脚本生成的管理员密码，并确保 `.env` 文件权限为 `600`：
 > ```bash
 > chmod 600 .env
 > ```

@@ -49,6 +49,10 @@ services:
     container_name: opspilot_backend
     restart: unless-stopped
     environment:
+      # 应用
+      APP_ENV:          ${APP_ENV:-production}
+      APP_DEBUG:        ${APP_DEBUG:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
       # 数据库
       POSTGRES_HOST:     postgres
       POSTGRES_PORT:     5432

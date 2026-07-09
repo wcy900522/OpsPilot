@@ -62,6 +62,15 @@
           <el-descriptions-item label="版本">{{ detail.version || '-' }}</el-descriptions-item>
           <el-descriptions-item label="审批"><StatusTag :status="detail.approval_status" /></el-descriptions-item>
         </el-descriptions>
+        <div class="history-title">审批流</div>
+        <el-timeline v-if="detail.approval_flow?.steps?.length">
+          <el-timeline-item v-for="step in detail.approval_flow.steps" :key="step.index" :timestamp="step.decided_at || step.index">
+            <div class="strong">{{ step.index }}. {{ step.name }}</div>
+            <div class="muted">{{ step.role || '-' }} / {{ step.approver || '-' }}</div>
+            <div class="muted">{{ step.status }} {{ step.comment ? `- ${step.comment}` : '' }}</div>
+          </el-timeline-item>
+        </el-timeline>
+        <el-empty v-else description="暂无审批步骤配置" />
         <div class="history-title">操作历史</div>
         <el-timeline>
           <el-timeline-item v-for="item in detail.history" :key="item.id" :timestamp="item.created_at">

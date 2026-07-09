@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, onMounted } from 'vue'
+import { defineProps } from 'vue'
 import type { MenuItem } from '@/composables/useMenus'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
@@ -35,14 +35,6 @@ const getIcon = (iconName: string) => {
   return (ElementPlusIconsVue as Record<string, any>)[iconName] || null
 }
 
-onMounted(() => {
-  if (import.meta.env.DEV) {
-    console.log('[MenuItemRenderer] menu total:', props.menus.length)
-    props.menus.forEach((m, i) => {
-      console.log(`  ${i}. ${m.title} (children=${m.children?.length || 0})`)
-    })
-  }
-})
 </script>
 
 <style scoped lang="less">

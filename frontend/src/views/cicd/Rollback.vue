@@ -175,6 +175,8 @@
           <el-descriptions-item label="环境">{{ releaseDetail.environment_name || releaseDetail.environment_id }}</el-descriptions-item>
           <el-descriptions-item label="目标版本">{{ releaseDetail.version || '-' }}</el-descriptions-item>
           <el-descriptions-item label="构建号">{{ releaseDetail.build_number || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="回滚来源">{{ releaseDetail.config?.source_release_id || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="回滚目标">{{ releaseDetail.config?.target_release_id || '-' }}</el-descriptions-item>
           <el-descriptions-item label="状态"><StatusTag :status="releaseDetail.status" /></el-descriptions-item>
           <el-descriptions-item label="审批"><StatusTag :status="releaseDetail.approval_status" /></el-descriptions-item>
           <el-descriptions-item label="流水线">{{ releaseDetail.pipeline_name || '-' }}</el-descriptions-item>

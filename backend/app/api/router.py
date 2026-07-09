@@ -25,6 +25,10 @@ from app.api import (
     session_recording_api,
     permissions,
     statistics,
+    monitoring,
+    log_center,
+    automation,
+    cloud_resource_center,
 )
 
 api_router = APIRouter()
@@ -63,3 +67,7 @@ api_router.include_router(sessions_replay.router)
 api_router.include_router(session_recording_api.router)
 api_router.include_router(permissions.router)
 api_router.include_router(statistics.router)
+api_router.include_router(monitoring.router)
+api_router.include_router(log_center.router)
+api_router.include_router(automation.router)
+api_router.include_router(cloud_resource_center.router)

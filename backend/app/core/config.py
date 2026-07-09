@@ -103,6 +103,10 @@ class Settings(BaseSettings):
                 "CHANGE_ME_aes_key",
                 "",
             },
+            "CREDENTIAL_MASTER_KEY": {
+                "CHANGE_ME_32_bytes_credential_master_key_0001",
+                "",
+            },
             "ADMIN_PASSWORD": {
                 "Admin@123456",
                 "",
@@ -112,12 +116,17 @@ class Settings(BaseSettings):
             "POSTGRES_PASSWORD": self.postgres_password,
             "JWT_SECRET_KEY": self.jwt_secret_key,
             "AES_SECRET_KEY": self.aes_secret_key,
+            "CREDENTIAL_MASTER_KEY": self.credential_master_key,
             "ADMIN_PASSWORD": self.admin_password,
         }
         unsafe = [
             name
             for name, value in current.items()
-            if value in weak_values[name] or value.upper().startswith("CHANGE_ME")
+            if (
+                value in weak_values[name]
+                or value.upper().startswith("CHANGE_ME")
+                or value.upper().startswith("CHANGEME")
+            )
         ]
         if self.cors_origin_list == ["*"]:
             unsafe.append("CORS_ORIGINS")

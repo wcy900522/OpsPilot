@@ -15,7 +15,7 @@ from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Callable, ClassVar, Dict, List, Optional
+from typing import Any, Callable, ClassVar, Dict, List, Optional
 
 from app.models.enums import CloudType, ResourceType
 
@@ -82,6 +82,17 @@ class ProductCatalogResult:
     supported: bool
     products: List[str] = field(default_factory=list)
     message: Optional[str] = None
+
+
+@dataclass
+class ProviderActionResult:
+    """Outcome of a cloud lifecycle operation."""
+
+    supported: bool
+    success: bool = False
+    message: Optional[str] = None
+    request_id: Optional[str] = None
+    data: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -233,6 +244,22 @@ class CloudProvider(ABC):
     def get_k8s(self) -> List[NormalizedResource]:
         """Managed Kubernetes clusters (Aliyun ACK / Tencent TKE)."""
 
+    def get_disk(self) -> List[NormalizedResource]:
+        """Cloud block storage disks. Optional capability."""
+        return []
+
+    def get_snapshot(self) -> List[NormalizedResource]:
+        """Cloud disk snapshots. Optional capability."""
+        return []
+
+    def get_image(self) -> List[NormalizedResource]:
+        """Cloud machine images. Optional capability."""
+        return []
+
+    def get_dns(self) -> List[NormalizedResource]:
+        """Cloud DNS domains/records. Optional capability."""
+        return []
+
     # --- billing (optional capability) ------------------------------------ #
     def get_monthly_cost(self) -> "CostResult":
         """Current-month spend, broken down by product.
@@ -252,6 +279,19 @@ class CloudProvider(ABC):
         """
         return ProductCatalogResult(supported=False, message="该云厂商暂不支持产品查询")
 
+    # --- lifecycle actions (optional capability) -------------------------- #
+    def start_instance(self, *, region: str, instance_id: str) -> ProviderActionResult:
+        return ProviderActionResult(supported=False, message="该云厂商暂不支持启动实例")
+
+    def stop_instance(self, *, region: str, instance_id: str, force: bool = False) -> ProviderActionResult:
+        return ProviderActionResult(supported=False, message="该云厂商暂不支持停止实例")
+
+    def restart_instance(self, *, region: str, instance_id: str, force: bool = False) -> ProviderActionResult:
+        return ProviderActionResult(supported=False, message="该云厂商暂不支持重启实例")
+
+    def tag_resource(self, *, region: str, resource_id: str, resource_type: str, tags: dict[str, str]) -> ProviderActionResult:
+        return ProviderActionResult(supported=False, message="该云厂商暂不支持标签操作")
+
     # --- orchestration ----------------------------------------------------- #
     def collectors(self) -> Dict[ResourceType, Callable[[], List[NormalizedResource]]]:
         """Map each resource type to its collector method."""
@@ -265,6 +305,10 @@ class CloudProvider(ABC):
             ResourceType.VPC: self.get_vpc,
             ResourceType.SECURITY_GROUP: self.get_security_group,
             ResourceType.K8S: self.get_k8s,
+            ResourceType.DISK: self.get_disk,
+            ResourceType.SNAPSHOT: self.get_snapshot,
+            ResourceType.IMAGE: self.get_image,
+            ResourceType.DNS: self.get_dns,
         }
 
     def sync_resources(self) -> CollectResult:

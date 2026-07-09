@@ -2,11 +2,15 @@
 from typing import Optional, List
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.models.release_process import ReleaseStrategy, ReleaseProcess
 from app.models.release_history import ReleaseHistory
 from app.core.exceptions import AppException
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class ReleaseService:
@@ -212,7 +216,7 @@ class ReleaseService:
             raise AppException("发布单未经批准", status_code=400)
 
         release.status = "executing"
-        release.started_at = datetime.utcnow()
+        release.started_at = utcnow()
         db.commit()
 
         # Record execution start
@@ -240,7 +244,7 @@ class ReleaseService:
             raise AppException("发布单不存在", status_code=404)
 
         release.status = status
-        release.completed_at = datetime.utcnow()
+        release.completed_at = utcnow()
 
         if release.started_at:
             duration = (release.completed_at - release.started_at).total_seconds()
@@ -297,7 +301,7 @@ class ReleaseService:
         if not release:
             raise AppException("发布单不存在", status_code=404)
         release.status = "executing"
-        release.started_at = datetime.utcnow()
+        release.started_at = utcnow()
         db.commit()
         ReleaseService.add_history(
             db=db,
@@ -323,7 +327,7 @@ class ReleaseService:
             raise AppException("发布单不存在", status_code=404)
         release.status = "rolled_back"
         release.rollback_status = "succeeded"
-        release.completed_at = datetime.utcnow()
+        release.completed_at = utcnow()
         db.commit()
         ReleaseService.add_history(
             db=db,

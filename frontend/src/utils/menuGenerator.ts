@@ -165,27 +165,6 @@ export class MenuGenerator {
   }
 
   /**
-   * 导出菜单树（用于日志）
-   */
-  static exportMenuTree(menus: MenuInfo[]): void {
-    console.group('📊 菜单树结构')
-    const printTree = (items: MenuInfo[], level = 0) => {
-      for (const item of items) {
-        const indent = '  '.repeat(level)
-        const icon = item.icon ? `[${item.icon}] ` : ''
-        const path = item.component ? ` (${item.path})` : ''
-        console.log(`${indent}├─ ${icon}${item.title}${path}`)
-
-        if (item.children && item.children.length > 0) {
-          printTree(item.children, level + 1)
-        }
-      }
-    }
-    printTree(menus)
-    console.groupEnd()
-  }
-
-  /**
    * 验证菜单完整性
    */
   static validateMenus(menus: MenuInfo[]): string[] {

@@ -1,7 +1,7 @@
 """Unit tests for the production CI/CD service layer."""
 import hashlib
 import hmac
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 from starlette.requests import Request
@@ -21,6 +21,10 @@ from app.models.user import User
 from app.providers.ci.base import Build
 from app.services.release_service import ReleaseService
 from app.services.ci_service import CIService
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 @pytest.fixture
@@ -134,6 +138,20 @@ class TestCIService:
             _verify_webhook_signature(platform, self._request({"X-Webhook-Secret": "wrong"}), raw_body)
         assert exc.value.status_code == 403
 
+    def test_webhook_signature_validation_rejects_missing_secret(self, db):
+        platform = CIService.create_platform(
+            db=db,
+            name="Unsigned Webhook GitLab",
+            platform_type="gitlab_ci",
+            base_url="https://gitlab.example.com",
+            api_token="token",
+        )
+        raw_body = b'{"project_key":"group/app","pipeline_key":"deploy","build_number":"1","status":"success"}'
+
+        with pytest.raises(AppException) as exc:
+            _verify_webhook_signature(platform, self._request({}), raw_body)
+        assert exc.value.status_code == 403
+
     def test_release_execute_failure_is_persisted(self, db, user):
         release = ReleaseService.create_release(
             db=db,
@@ -142,7 +160,7 @@ class TestCIService:
             created_by=user.id,
             status="executing",
             approval_status="approved",
-            started_at=datetime.utcnow(),
+            started_at=utcnow(),
         )
 
         _mark_release_failed(db, release, user.id, "provider trigger failed")
@@ -230,14 +248,14 @@ class TestCIService:
             build_number="1001",
             status="running",
             branch="main",
-            started_at=datetime.utcnow(),
+            started_at=utcnow(),
         )
         same_build = CIService.record_build(
             db=db,
             pipeline_id=pipeline.id,
             build_number="1001",
             status="success",
-            completed_at=datetime.utcnow(),
+            completed_at=utcnow(),
             duration_seconds=60,
         )
         assert same_build.id == build.id
@@ -255,8 +273,8 @@ class TestCIService:
             commit_sha="abcdef1234567890",
             commit_message="release orders",
             triggered_by="developer",
-            started_at=datetime.utcnow().isoformat(),
-            completed_at=datetime.utcnow().isoformat(),
+            started_at=utcnow().isoformat(),
+            completed_at=utcnow().isoformat(),
             duration_seconds=90,
             url="https://ci.example.com/build/2001",
         )
@@ -286,7 +304,7 @@ class TestCIService:
             pipeline_id=pipeline.id,
             build_number="3001",
             status="failure",
-            completed_at=datetime.utcnow(),
+            completed_at=utcnow(),
         )
         updated = CIService.sync_release_for_build(db, build=completed, operator_id=user.id)
         assert updated.id == release.id
@@ -300,7 +318,7 @@ class TestCIService:
             build_number="4001",
             status="success",
             branch="main",
-            completed_at=datetime.utcnow(),
+            completed_at=utcnow(),
             duration_seconds=30,
         )
         CIService.sync_release_for_build(db, build=build, operator_id=user.id)

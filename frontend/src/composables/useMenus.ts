@@ -1,8 +1,7 @@
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import type { RouteMeta } from '@/router'
-import { MenuGenerator, type MenuStats } from '@/utils/menuGenerator'
 
 export interface MenuItem {
   path: string
@@ -12,6 +11,7 @@ export interface MenuItem {
   hidden?: boolean
   children?: MenuItem[]
   roles?: string[]
+  permissions?: string[]
 }
 
 /**
@@ -43,7 +43,8 @@ export function useMenus() {
             order: meta?.order ?? 999,
             hidden: meta?.hidden,
             children,
-            roles: meta?.roles
+            roles: meta?.roles,
+            permissions: meta?.permissions
           })
         }
       } else if (route.component) {
@@ -54,7 +55,8 @@ export function useMenus() {
             icon: meta?.icon,
             order: meta?.order ?? 999,
             hidden: meta?.hidden,
-            roles: meta?.roles
+            roles: meta?.roles,
+            permissions: meta?.permissions
           })
         }
       }
@@ -89,7 +91,8 @@ export function useMenus() {
             order: meta?.order ?? 999,
             hidden: meta?.hidden,
             children: subChildren,
-            roles: meta?.roles
+            roles: meta?.roles,
+            permissions: meta?.permissions
           })
         }
       } else if (child.component) {
@@ -99,7 +102,8 @@ export function useMenus() {
           icon: meta?.icon,
           order: meta?.order ?? 999,
           hidden: meta?.hidden,
-          roles: meta?.roles
+          roles: meta?.roles,
+          permissions: meta?.permissions
         })
       }
     }
@@ -113,33 +117,14 @@ export function useMenus() {
    */
   const menus = computed(() => {
     const allRoutes = router.getRoutes()
-    if (import.meta.env.DEV) {
-      console.log('[useMenus] router.getRoutes() total:', allRoutes.length)
-    }
-
     const rootRoute = allRoutes.find(r => r.path === '/')
     if (!rootRoute) {
-      if (import.meta.env.DEV) {
-        console.log('[useMenus] root route not found')
-      }
       return []
     }
 
     const childRoutes = rootRoute.children || []
-    if (import.meta.env.DEV) {
-      console.log('[useMenus] root children total:', childRoutes.length)
-      childRoutes.forEach((r, i) => {
-        console.log(`  ${i}. path=${r.path}, title=${r.meta?.title || '(无标题)'}`)
-      })
-    }
 
     const generatedMenus = generateMenusFromRoutes(childRoutes)
-    if (import.meta.env.DEV) {
-      console.log('[useMenus] generated menu total:', generatedMenus.length)
-      generatedMenus.forEach((m, i) => {
-        console.log(`  ${i}. ${m.title} (path=${m.path}, children=${m.children?.length || 0})`)
-      })
-    }
 
     return generatedMenus
   })
@@ -180,40 +165,9 @@ export function useMenus() {
     return flat
   })
 
-  /**
-   * 获取菜单总数
-   */
-  const menuCount = computed(() => {
-    return flatMenus.value.length
-  })
-
-  /**
-   * 获取菜单统计信息
-   */
-  const getMenuStats = computed(() => {
-    return MenuGenerator.calculateMenuStats(menus.value)
-  })
-
-  /**
-   * 初始化时输出菜单统计
-   */
-  onMounted(() => {
-    if (import.meta.env.DEV) {
-      MenuGenerator.exportMenuTree(menus.value)
-      const errors = MenuGenerator.validateMenus(menus.value)
-      if (errors.length > 0) {
-        console.error('菜单验证错误:', errors)
-      } else {
-        console.log('菜单配置验证通过')
-      }
-    }
-  })
-
   return {
     menus,
     flatMenus,
-    menuCount,
-    getActiveMenu,
-    getMenuStats
+    getActiveMenu
   }
 }

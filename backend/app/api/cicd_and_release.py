@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from pydantic import ValidationError
@@ -20,6 +20,7 @@ from app.models.ci_platform import CIPlatform, Pipeline
 from app.models.environment import Environment
 from app.models.pipeline_build import PipelineBuild
 from app.models.release_process import ReleaseProcess
+from app.models.strategy_management import StrategyRule
 from app.models.user import User
 from app.providers.ci.factory import ProviderFactory
 from app.schemas.cicd import (
@@ -36,6 +37,8 @@ from app.schemas.cicd import (
     PipelineTriggerResult,
     PipelineUpdate,
     ReleaseCreate,
+    ReleaseApprovalFlowItem,
+    ReleaseApprovalStepItem,
     ReleaseDetailItem,
     ReleaseHistoryItem,
     ReleaseItem,
@@ -54,6 +57,10 @@ from app.services.release_service import ReleaseService
 ci_router = APIRouter(prefix="/ci-platforms", tags=["CI/CD管理"])
 pipeline_router = APIRouter(prefix="/pipelines", tags=["流水线管理"])
 release_router = APIRouter(prefix="/releases", tags=["发布管理"])
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def _page_from_params(page: int, page_size: int, skip: Optional[int], limit: Optional[int]) -> tuple[int, int]:
@@ -140,6 +147,56 @@ def _release_detail(db: Session, release: ReleaseProcess) -> ReleaseDetailItem:
     return ReleaseDetailItem(**item.model_dump(), history=history)
 
 
+def _release_approval_flow(db: Session, release: ReleaseProcess) -> ReleaseApprovalFlowItem:
+    strategy = ReleaseService.get_strategy(db, release.strategy_id) if release.strategy_id else None
+    config = dict(strategy.config or {}) if strategy and isinstance(strategy.config, dict) else {}
+    release_config = release.config or {}
+    merged = {**config, **release_config}
+    raw_steps = []
+    if isinstance(merged.get("approval_steps"), list):
+        raw_steps = merged.get("approval_steps") or []
+    elif isinstance(merged.get("approval"), dict) and isinstance(merged["approval"].get("steps"), list):
+        raw_steps = merged["approval"]["steps"]
+    elif strategy:
+        rules = db.execute(
+            select(StrategyRule)
+            .where(
+                StrategyRule.strategy_id == strategy.id,
+                StrategyRule.rule_type == "approval_gate",
+                StrategyRule.is_enabled.is_(True),
+            )
+            .order_by(StrategyRule.priority.asc(), StrategyRule.id.asc())
+        ).scalars().all()
+        raw_steps = [{"name": rule.rule_name, **(rule.action or {})} for rule in rules]
+
+    steps: list[ReleaseApprovalStepItem] = []
+    for index, step in enumerate(raw_steps, start=1):
+        if not isinstance(step, dict):
+            continue
+        steps.append(
+            ReleaseApprovalStepItem(
+                index=index,
+                name=str(step.get("name") or step.get("title") or f"Step {index}"),
+                role=step.get("role") or step.get("approver_role"),
+                approver=step.get("approver") or step.get("approved_by"),
+                status=str(step.get("status") or ("approved" if release.approval_status == "approved" and index == len(raw_steps) else "pending")),
+                comment=step.get("comment"),
+                decided_at=None,
+            )
+        )
+    current_step = min(len(steps), 1 if release.approval_status == "pending" else len(steps))
+    next_step_name = steps[current_step].name if steps and current_step < len(steps) else None
+    return ReleaseApprovalFlowItem(
+        enabled=bool(steps),
+        strategy_id=release.strategy_id,
+        strategy_name=strategy.name if strategy else None,
+        step_count=len(steps),
+        current_step=current_step,
+        next_step_name=next_step_name,
+        steps=steps,
+    )
+
+
 def _release_item_by_id(db: Session, release_id: int) -> ReleaseItem:
     release = db.get(ReleaseProcess, release_id)
     if not release:
@@ -154,6 +211,7 @@ def _release_item_by_id(db: Session, release_id: int) -> ReleaseItem:
         environment_name=env.name if env else None,
         pipeline_name=pipeline.name if pipeline else None,
         creator_name=creator.username if creator else None,
+        approval_flow=_release_approval_flow(db, release),
     )
 
 
@@ -178,10 +236,20 @@ def _provider_for_pipeline(db: Session, pipeline: Pipeline):
     return _provider_for_platform(platform)
 
 
+async def _provider_call(db: Session, platform_id: int, call):
+    try:
+        result = await call()
+    except AppException:
+        CIService.update_platform(db, platform_id, status="inactive")
+        raise
+    CIService.update_platform(db, platform_id, status="active")
+    return result
+
+
 def _verify_webhook_signature(platform: CIPlatform, request: Request, raw_body: bytes) -> None:
     secret = decrypt(platform.webhook_secret)
     if not secret:
-        return
+        raise AppException("Webhook密钥未配置", status_code=403, code="webhook_secret_required")
 
     token_headers = (
         "x-webhook-secret",
@@ -204,7 +272,7 @@ def _verify_webhook_signature(platform: CIPlatform, request: Request, raw_body: 
 
 def _mark_release_failed(db: Session, release: ReleaseProcess, actor_id: int, message: str) -> None:
     release.status = "failed"
-    release.completed_at = datetime.utcnow()
+    release.completed_at = utcnow()
     if release.started_at:
         release.duration_seconds = max(0, int((release.completed_at - release.started_at).total_seconds()))
     db.commit()
@@ -295,7 +363,7 @@ async def test_platform_connection(
     if not platform:
         raise AppException("平台不存在", status_code=404)
     provider = _provider_for_platform(platform)
-    is_ok = await provider.test_connection()
+    is_ok = await _provider_call(db, platform_id, provider.test_connection)
     platform = CIService.update_platform(db, platform_id, status="active" if is_ok else "inactive")
     if not is_ok:
         raise AppException("CI平台连接失败", status_code=502)
@@ -311,7 +379,8 @@ async def list_remote_projects(
     platform = CIService.get_platform(db, platform_id)
     if not platform:
         raise AppException("平台不存在", status_code=404)
-    projects = await _provider_for_platform(platform).get_projects()
+    provider = _provider_for_platform(platform)
+    projects = await _provider_call(db, platform_id, provider.get_projects)
     return ok([CIProjectItem(**project.__dict__) for project in projects])
 
 
@@ -325,7 +394,8 @@ async def list_remote_pipelines(
     platform = CIService.get_platform(db, platform_id)
     if not platform:
         raise AppException("平台不存在", status_code=404)
-    pipelines = await _provider_for_platform(platform).get_pipelines(project_key)
+    provider = _provider_for_platform(platform)
+    pipelines = await _provider_call(db, platform_id, lambda: provider.get_pipelines(project_key))
     return ok([RemotePipelineItem(**pipeline.__dict__) for pipeline in pipelines])
 
 
@@ -462,11 +532,15 @@ async def trigger_pipeline(
         raise AppException("流水线不存在", status_code=404)
     provider = _provider_for_pipeline(db, pipeline)
     branch = body.branch or pipeline.default_branch
-    build_number = await provider.trigger_pipeline(
-        project_key=pipeline.project_key or pipeline.pipeline_key,
-        pipeline_key=pipeline.pipeline_key,
-        branch=branch,
-        parameters=body.parameters,
+    build_number = await _provider_call(
+        db,
+        pipeline.ci_platform_id,
+        lambda: provider.trigger_pipeline(
+            project_key=pipeline.project_key or pipeline.pipeline_key,
+            pipeline_key=pipeline.pipeline_key,
+            branch=branch,
+            parameters=body.parameters,
+        ),
     )
     build = CIService.record_build(
         db=db,
@@ -475,7 +549,7 @@ async def trigger_pipeline(
         status="running",
         branch=branch,
         triggered_by=current_user.username,
-        started_at=datetime.utcnow(),
+        started_at=utcnow(),
     )
     release = CIService.sync_release_for_build(db, build=build, operator_id=current_user.id)
     return ok(
@@ -523,10 +597,15 @@ async def sync_build(
     build = CIService.get_build(db, build_id)
     if not build or build.pipeline_id != pipeline_id:
         raise AppException("构建不存在", status_code=404)
-    provider_build = await _provider_for_pipeline(db, pipeline).get_build_status(
-        project_key=pipeline.project_key or pipeline.pipeline_key,
-        pipeline_key=pipeline.pipeline_key,
-        build_number=build.build_number,
+    provider = _provider_for_pipeline(db, pipeline)
+    provider_build = await _provider_call(
+        db,
+        pipeline.ci_platform_id,
+        lambda: provider.get_build_status(
+            project_key=pipeline.project_key or pipeline.pipeline_key,
+            pipeline_key=pipeline.pipeline_key,
+            build_number=build.build_number,
+        ),
     )
     updated = CIService.record_provider_build(db, pipeline_id=pipeline.id, provider_build=provider_build)
     release = CIService.sync_release_for_build(db, build=updated, operator_id=current_user.id)
@@ -552,10 +631,15 @@ async def sync_latest_build(
             build_number=pipeline.last_build_number,
             status=pipeline.last_build_status or "unknown",
         )
-    provider_build = await _provider_for_pipeline(db, pipeline).get_build_status(
-        project_key=pipeline.project_key or pipeline.pipeline_key,
-        pipeline_key=pipeline.pipeline_key,
-        build_number=build.build_number,
+    provider = _provider_for_pipeline(db, pipeline)
+    provider_build = await _provider_call(
+        db,
+        pipeline.ci_platform_id,
+        lambda: provider.get_build_status(
+            project_key=pipeline.project_key or pipeline.pipeline_key,
+            pipeline_key=pipeline.pipeline_key,
+            build_number=build.build_number,
+        ),
     )
     updated = CIService.record_provider_build(db, pipeline_id=pipeline.id, provider_build=provider_build)
     release = CIService.sync_release_for_build(db, build=updated, operator_id=current_user.id)
@@ -575,10 +659,15 @@ async def get_build_logs(
     build = CIService.get_build(db, build_id)
     if not build or build.pipeline_id != pipeline_id:
         raise AppException("构建不存在", status_code=404)
-    log = await _provider_for_pipeline(db, pipeline).get_logs(
-        project_key=pipeline.project_key or pipeline.pipeline_key,
-        pipeline_key=pipeline.pipeline_key,
-        build_number=build.build_number,
+    provider = _provider_for_pipeline(db, pipeline)
+    log = await _provider_call(
+        db,
+        pipeline.ci_platform_id,
+        lambda: provider.get_logs(
+            project_key=pipeline.project_key or pipeline.pipeline_key,
+            pipeline_key=pipeline.pipeline_key,
+            build_number=build.build_number,
+        ),
     )
     return ok(BuildLogData(pipeline_id=pipeline_id, build_id=build_id, build_number=build.build_number, log=log))
 
@@ -596,10 +685,15 @@ async def cancel_build(
     build = CIService.get_build(db, build_id)
     if not build or build.pipeline_id != pipeline_id:
         raise AppException("构建不存在", status_code=404)
-    cancelled = await _provider_for_pipeline(db, pipeline).cancel_build(
-        project_key=pipeline.project_key or pipeline.pipeline_key,
-        pipeline_key=pipeline.pipeline_key,
-        build_number=build.build_number,
+    provider = _provider_for_pipeline(db, pipeline)
+    cancelled = await _provider_call(
+        db,
+        pipeline.ci_platform_id,
+        lambda: provider.cancel_build(
+            project_key=pipeline.project_key or pipeline.pipeline_key,
+            pipeline_key=pipeline.pipeline_key,
+            build_number=build.build_number,
+        ),
     )
     if not cancelled:
         raise AppException("取消构建失败", status_code=502)
@@ -608,7 +702,7 @@ async def cancel_build(
         pipeline_id=pipeline_id,
         build_number=build.build_number,
         status="cancelled",
-        completed_at=datetime.utcnow(),
+        completed_at=utcnow(),
     )
     release = CIService.sync_release_for_build(db, build=updated, operator_id=current_user.id)
     return ok(_build_item(updated, release.id if release else None), message="取消成功")
@@ -1049,7 +1143,7 @@ async def execute_release(
         raise AppException(f"触发流水线失败: {message}", status_code=502) from exc
     release.build_number = build_number
     release.branch = branch
-    release.started_at = release.started_at or datetime.utcnow()
+    release.started_at = release.started_at or utcnow()
     db.commit()
     build = CIService.record_build(
         db=db,

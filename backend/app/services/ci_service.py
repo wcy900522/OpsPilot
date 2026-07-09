@@ -1,5 +1,5 @@
 """CI/CD platform and pipeline service."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional, List
 
 from sqlalchemy import select, func, or_
@@ -15,6 +15,7 @@ from app.models.user import User
 from app.providers.ci.base import Build
 from app.schemas.cicd import (
     ReleaseItem,
+    ReleaseApprovalFlowItem,
     ReleaseStatisticsData,
     ReleaseStatsSummary,
     ReleaseStatusDistribution,
@@ -25,6 +26,10 @@ from app.schemas.common import Page
 from app.core.crypto import encrypt
 from app.core.exceptions import AppException
 from app.services.release_service import ReleaseService
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class CIService:
@@ -422,7 +427,7 @@ class CIService:
         # Update pipeline's last build info
         pipeline.last_build_number = build_number
         pipeline.last_build_status = status
-        pipeline.last_build_time = completed_at or started_at or datetime.utcnow()
+        pipeline.last_build_time = completed_at or started_at or utcnow()
         db.commit()
 
         return build
@@ -553,7 +558,7 @@ class CIService:
         started_at = build.started_at
         completed_at = build.completed_at
         if not completed_at and build.status in CIService.TERMINAL_BUILD_STATUSES:
-            completed_at = datetime.utcnow()
+            completed_at = utcnow()
 
         version = build.commit_sha[:12] if build.commit_sha else f"{build.branch or pipeline.default_branch}-{build.build_number}"
         if release:
@@ -635,6 +640,7 @@ class CIService:
         environment_name: Optional[str] = None,
         pipeline_name: Optional[str] = None,
         creator_name: Optional[str] = None,
+        approval_flow: Optional[ReleaseApprovalFlowItem] = None,
     ) -> ReleaseItem:
         return ReleaseItem(
             id=release.id,
@@ -655,6 +661,8 @@ class CIService:
             branch=release.branch,
             build_number=release.build_number,
             release_notes=release.release_notes,
+            config=release.config,
+            approval_flow=approval_flow,
             started_at=release.started_at,
             completed_at=release.completed_at,
             duration_seconds=release.duration_seconds,

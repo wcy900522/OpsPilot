@@ -11,15 +11,6 @@ import App from './App.vue'
 import router from './router'
 import './styles/index.css'
 
-if (import.meta.env.DEV) {
-  window.__LOGS__ = []
-  const originalLog = console.log
-  console.log = function(...args) {
-    window.__LOGS__.push(args.map(a => String(a)).join(' '))
-    originalLog.apply(console, args)
-  }
-}
-
 const app = createApp(App)
 const pinia = createPinia()
 

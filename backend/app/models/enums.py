@@ -37,8 +37,12 @@ class ResourceType(str, Enum):
         EIP            -> Aliyun EIP        / Tencent EIP
         OSS            -> Aliyun OSS        / Tencent COS
         VPC            -> Aliyun VPC        / Tencent VPC
-        SECURITY_GROUP -> Aliyun SG         / Tencent SG
-        K8S            -> Aliyun ACK        / Tencent TKE
+    SECURITY_GROUP -> Aliyun SG         / Tencent SG
+    K8S            -> Aliyun ACK        / Tencent TKE
+    DISK           -> Aliyun Disk       / Tencent CBS
+    SNAPSHOT       -> Aliyun Snapshot   / Tencent CBS Snapshot
+    IMAGE          -> Aliyun Image      / Tencent CVM Image
+    DNS            -> Aliyun DNS        / Tencent DNSPod
     """
 
     ECS = "ECS"
@@ -50,6 +54,10 @@ class ResourceType(str, Enum):
     VPC = "VPC"
     SECURITY_GROUP = "SECURITY_GROUP"
     K8S = "K8S"
+    DISK = "DISK"
+    SNAPSHOT = "SNAPSHOT"
+    IMAGE = "IMAGE"
+    DNS = "DNS"
 
     @property
     def label(self) -> str:
@@ -63,6 +71,10 @@ class ResourceType(str, Enum):
             "VPC": "专有网络",
             "SECURITY_GROUP": "安全组",
             "K8S": "容器集群",
+            "DISK": "云盘",
+            "SNAPSHOT": "快照",
+            "IMAGE": "镜像",
+            "DNS": "DNS",
         }[self.value]
 
 

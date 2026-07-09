@@ -1,0 +1,161 @@
+<template>
+  <div class="page">
+    <div class="head">
+      <div>
+        <h2>{{ pageTitle }}</h2>
+        <p>{{ pageDescription }}</p>
+      </div>
+      <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
+    </div>
+
+    <section class="panel">
+      <div class="title">执行记录</div>
+      <el-table
+        v-loading="loading"
+        :data="rows"
+        empty-text="暂无执行记录"
+        highlight-current-row
+        @row-click="loadLogs"
+      >
+        <el-table-column prop="execution_id" label="执行ID" min-width="190" />
+        <el-table-column prop="script_id" label="脚本" width="90" />
+        <el-table-column prop="status" label="状态" width="120">
+          <template #default="{ row }">
+            <el-tag :type="statusType(row.status)">{{ row.status }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="approval_status" label="审批" width="120" />
+        <el-table-column prop="duration_ms" label="耗时(ms)" width="110" />
+        <el-table-column label="错误摘要" min-width="260">
+          <template #default="{ row }">
+            <span class="single-line">{{ row.error_message || '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="created_at" label="创建时间" min-width="180" />
+      </el-table>
+    </section>
+
+    <section class="panel">
+      <div class="title">
+        <span>日志明细</span>
+        <small v-if="selectedExecution">当前执行：{{ selectedExecution.execution_id }}</small>
+      </div>
+      <el-table :data="logs" empty-text="选择执行记录查看日志">
+        <el-table-column prop="created_at" label="时间" min-width="180" />
+        <el-table-column prop="stream" label="流" width="100">
+          <template #default="{ row }">
+            <el-tag :type="streamType(row.stream)" effect="plain">{{ row.stream }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="status" label="状态" width="100" />
+        <el-table-column label="内容" min-width="420">
+          <template #default="{ row }">
+            <div class="log-cell">
+              <pre>{{ compact(row.content) }}</pre>
+              <el-button link type="primary" @click.stop="openDetail(row)">查看</el-button>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+    </section>
+
+    <el-dialog v-model="detailVisible" title="日志详情" width="760px" class="log-dialog">
+      <div class="detail-meta">
+        <el-tag :type="streamType(detailRow?.stream)" effect="plain">{{ detailRow?.stream || '-' }}</el-tag>
+        <span>{{ detailRow?.created_at || '-' }}</span>
+        <span>ExitCode: {{ detailRow?.exit_code ?? '-' }}</span>
+      </div>
+      <pre class="detail-content">{{ detailRow?.content || '' }}</pre>
+      <template #footer>
+        <el-button @click="detailVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { Refresh } from '@element-plus/icons-vue'
+import * as api from '@/api/automation'
+
+const route = useRoute()
+const loading = ref(false)
+const rows = ref([])
+const logs = ref([])
+const selectedExecution = ref(null)
+const detailVisible = ref(false)
+const detailRow = ref(null)
+
+const pageTitle = computed(() => route.meta.title || '执行历史')
+const pageDescription = computed(() => (
+  route.name === 'AutomationLogs'
+    ? '按执行记录查看 stdout、stderr 和 system 日志输出'
+    : '查看每次自动化执行的状态、目标、耗时、审批和失败原因'
+))
+
+function statusType(status) {
+  if (status === 'success') return 'success'
+  if (status === 'failed' || status === 'rejected') return 'danger'
+  if (status === 'pending_approval' || status === 'running') return 'warning'
+  return 'info'
+}
+
+function streamType(stream) {
+  if (stream === 'stdout') return 'success'
+  if (stream === 'stderr') return 'danger'
+  return 'info'
+}
+
+function compact(content) {
+  const value = content || ''
+  return value.length > 260 ? `${value.slice(0, 260)}...` : value
+}
+
+async function loadData() {
+  loading.value = true
+  try {
+    const data = await api.listExecutions({ page_size: 100 })
+    rows.value = data?.items || []
+    if (route.name === 'AutomationLogs' && rows.value.length && !selectedExecution.value) {
+      await loadLogs(rows.value[0])
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+async function loadLogs(row) {
+  selectedExecution.value = row
+  const data = await api.listExecutionLogs(row.id, { page_size: 200 })
+  logs.value = data?.items || []
+}
+
+function openDetail(row) {
+  detailRow.value = row
+  detailVisible.value = true
+}
+
+onMounted(loadData)
+</script>
+
+<style scoped>
+.page { color: #dbeafe; }
+.head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+h2 { margin: 0; font-size: 22px; }
+p { margin: 6px 0 0; color: #94a3b8; }
+.panel { margin-bottom: 16px; padding: 16px; border: 1px solid #1f3a5f; border-radius: 8px; background: #0b1220; }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #f8fafc; font-weight: 700; }
+.title small { color: #94a3b8; font-weight: 400; }
+.single-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cbd5e1; }
+.log-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.log-cell pre { max-height: 72px; margin: 0; overflow: hidden; white-space: pre-wrap; word-break: break-word; color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.45; }
+.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; color: #94a3b8; }
+.detail-content { max-height: 58vh; margin: 0; padding: 14px; overflow: auto; border: 1px solid #1f3a5f; border-radius: 8px; background: #020617; color: #dbeafe; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.55; }
+:deep(.el-table) { --el-table-bg-color: #0b1220; --el-table-tr-bg-color: #0b1220; --el-table-header-bg-color: #111c31; --el-table-border-color: #1f3a5f; color: #dbeafe; }
+:deep(.log-dialog .el-dialog) { max-width: calc(100vw - 32px); }
+@media (max-width: 760px) {
+  .head { flex-direction: column; }
+  .log-cell { grid-template-columns: 1fr; }
+}
+</style>

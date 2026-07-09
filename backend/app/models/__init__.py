@@ -33,7 +33,18 @@ from app.models.risk_center import RiskAsset, RiskAssessment, RiskHistory
 from app.models.app_topology import ApplicationTopology, ApplicationTopologyEdge
 from app.models.helm_management import HelmRepository, HelmChart, HelmRelease as HelmReleaseModel
 from app.models.argocd_management import ArgoCDApp, ArgoCDSync, ArgoCDSource
-from app.models.log_center import LogEntry, LogAggregate
+from app.models.log_center import (
+    LogEntry,
+    LogAggregate,
+    LogProviderConfig,
+    LogSourceConfig,
+    LogArchive,
+    LogFavorite,
+    LogHistory,
+    LogSavedQuery,
+    LogAlert,
+    LogStatistics,
+)
 from app.models.release_stats import ReleaseMetrics, ReleaseStats, ReleaseTopStats
 from app.models.operations import (
     OpsHostCredential,
@@ -43,6 +54,44 @@ from app.models.operations import (
     OpsSessionRecord,
     OpsFileAuditLog,
     OpsResourceGrant,
+)
+from app.models.monitoring import (
+    MonitorDatasource,
+    MonitorTarget,
+    MonitorMetric,
+    MonitorDashboard,
+    MonitorDashboardWidget,
+    MonitorAlert,
+    MonitorAlertRule,
+    MonitorNotification,
+    MonitorSla,
+    MonitorHistory,
+    MonitorAnnotation,
+    MonitorTag,
+)
+from app.models.automation import (
+    AutomationScript,
+    AutomationJob,
+    AutomationSchedule,
+    AutomationExecution,
+    AutomationLog,
+    AutomationTemplate,
+    AutomationPolicy,
+    AutomationPermission,
+    AutomationStatistics,
+)
+from app.models.cloud_resource_center import (
+    CloudProviderRegistry,
+    CloudRegion,
+    CloudResourceOperation,
+    CloudResourceTask,
+    CloudResourceSnapshot,
+    CloudResourceImage,
+    CloudResourceMonitor,
+    CloudResourceTag,
+    CloudResourceCost,
+    CloudRequestLog,
+    CloudResourceHistory,
 )
 
 __all__ = [
@@ -91,4 +140,50 @@ __all__ = [
     "OpsSessionRecord",
     "OpsFileAuditLog",
     "OpsResourceGrant",
+    # Log Center
+    "LogEntry",
+    "LogAggregate",
+    "LogProviderConfig",
+    "LogSourceConfig",
+    "LogArchive",
+    "LogFavorite",
+    "LogHistory",
+    "LogSavedQuery",
+    "LogAlert",
+    "LogStatistics",
+    # Monitoring Center
+    "MonitorDatasource",
+    "MonitorTarget",
+    "MonitorMetric",
+    "MonitorDashboard",
+    "MonitorDashboardWidget",
+    "MonitorAlert",
+    "MonitorAlertRule",
+    "MonitorNotification",
+    "MonitorSla",
+    "MonitorHistory",
+    "MonitorAnnotation",
+    "MonitorTag",
+    # Automation Center
+    "AutomationScript",
+    "AutomationJob",
+    "AutomationSchedule",
+    "AutomationExecution",
+    "AutomationLog",
+    "AutomationTemplate",
+    "AutomationPolicy",
+    "AutomationPermission",
+    "AutomationStatistics",
+    # Cloud Resource Center
+    "CloudProviderRegistry",
+    "CloudRegion",
+    "CloudResourceOperation",
+    "CloudResourceTask",
+    "CloudResourceSnapshot",
+    "CloudResourceImage",
+    "CloudResourceMonitor",
+    "CloudResourceTag",
+    "CloudResourceCost",
+    "CloudRequestLog",
+    "CloudResourceHistory",
 ]

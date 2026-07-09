@@ -19,6 +19,7 @@ from app.services.providers.base import (
     CostItem,
     CostResult,
     NormalizedResource,
+    ProviderActionResult,
     ProductCatalogResult,
 )
 from app.services.providers.status import normalize_status
@@ -38,6 +39,7 @@ try:
     from tencentcloud.clb.v20180317 import clb_client, models as clb_models
     from tencentcloud.vpc.v20170312 import vpc_client, models as vpc_models
     from tencentcloud.tke.v20180525 import tke_client, models as tke_models
+    from tencentcloud.cbs.v20170312 import cbs_client, models as cbs_models
     from tencentcloud.billing.v20180709 import (
         billing_client,
         models as billing_models,
@@ -106,6 +108,10 @@ class TencentProvider(CloudProvider):
     def _client(self, builder, region: str):
         return builder(self._cred(), region, self._profile())
 
+    @staticmethod
+    def _request_id(data: dict[str, Any]) -> str | None:
+        return data.get("RequestId") or (data.get("Response") or {}).get("RequestId")
+
     def discover_regions(self) -> List[str]:
         """Enumerate every CVM-enabled region for this account."""
         client = self._client(cvm_client.CvmClient, "ap-guangzhou")
@@ -131,6 +137,38 @@ class TencentProvider(CloudProvider):
             return ConnectionTestResult(True, "连接成功", latency_ms=latency)
         except Exception as exc:  # noqa: BLE001
             return ConnectionTestResult(False, f"连接失败: {_err_text(exc)}")
+
+    # ------------------------------------------------------------------ #
+    # CVM lifecycle actions
+    # ------------------------------------------------------------------ #
+    def start_instance(self, *, region: str, instance_id: str) -> ProviderActionResult:
+        try:
+            req = cvm_models.StartInstancesRequest()
+            req.InstanceIds = [instance_id]
+            data = _resp_dict(self._client(cvm_client.CvmClient, region).StartInstances(req))
+            return ProviderActionResult(True, True, "启动实例请求已提交", self._request_id(data), data)
+        except Exception as exc:  # noqa: BLE001
+            return ProviderActionResult(True, False, _err_text(exc))
+
+    def stop_instance(self, *, region: str, instance_id: str, force: bool = False) -> ProviderActionResult:
+        try:
+            req = cvm_models.StopInstancesRequest()
+            req.InstanceIds = [instance_id]
+            req.ForceStop = force
+            data = _resp_dict(self._client(cvm_client.CvmClient, region).StopInstances(req))
+            return ProviderActionResult(True, True, "停止实例请求已提交", self._request_id(data), data)
+        except Exception as exc:  # noqa: BLE001
+            return ProviderActionResult(True, False, _err_text(exc))
+
+    def restart_instance(self, *, region: str, instance_id: str, force: bool = False) -> ProviderActionResult:
+        try:
+            req = cvm_models.RebootInstancesRequest()
+            req.InstanceIds = [instance_id]
+            req.ForceReboot = force
+            data = _resp_dict(self._client(cvm_client.CvmClient, region).RebootInstances(req))
+            return ProviderActionResult(True, True, "重启实例请求已提交", self._request_id(data), data)
+        except Exception as exc:  # noqa: BLE001
+            return ProviderActionResult(True, False, _err_text(exc))
 
     # ------------------------------------------------------------------ #
     # billing — current-month spend by product
@@ -501,6 +539,113 @@ class TencentProvider(CloudProvider):
                             public_ip=None,
                             private_ip=None,
                             tags=to_tag_dict(r.get("TagSet")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreatedTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # CBS disks
+    # ------------------------------------------------------------------ #
+    def get_disk(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(cbs_client.CbsClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = cbs_models.DescribeDisksRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeDisks(req))
+                rows = data.get("DiskSet") or []
+                for r in rows:
+                    placement = r.get("Placement") or {}
+                    attached_instances = r.get("AttachedInstances") or []
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.DISK,
+                            instance_id=r.get("DiskId"),
+                            instance_name=r.get("DiskName") or r.get("DiskId"),
+                            region=region,
+                            zone=placement.get("Zone"),
+                            status=normalize_status(r.get("DiskState")),
+                            public_ip=None,
+                            private_ip=join_ips(attached_instances),
+                            tags=to_tag_dict(r.get("Tags")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreateTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # CBS snapshots
+    # ------------------------------------------------------------------ #
+    def get_snapshot(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(cbs_client.CbsClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = cbs_models.DescribeSnapshotsRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeSnapshots(req))
+                rows = data.get("SnapshotSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.SNAPSHOT,
+                            instance_id=r.get("SnapshotId"),
+                            instance_name=r.get("SnapshotName") or r.get("SnapshotId"),
+                            region=region,
+                            zone=None,
+                            status=normalize_status(r.get("SnapshotState")),
+                            public_ip=None,
+                            private_ip=r.get("DiskId"),
+                            tags=to_tag_dict(r.get("Tags")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreateTime")),
+                        )
+                    )
+                if len(rows) < _LIMIT:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # CVM images
+    # ------------------------------------------------------------------ #
+    def get_image(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(cvm_client.CvmClient, region)
+            items: List[NormalizedResource] = []
+            for page in range(_MAX_PAGES):
+                req = cvm_models.DescribeImagesRequest()
+                req.Limit = _LIMIT
+                req.Offset = page * _LIMIT
+                data = _resp_dict(client.DescribeImages(req))
+                rows = data.get("ImageSet") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.IMAGE,
+                            instance_id=r.get("ImageId"),
+                            instance_name=r.get("ImageName") or r.get("ImageId"),
+                            region=region,
+                            zone=None,
+                            status=normalize_status(r.get("ImageState")),
+                            public_ip=None,
+                            private_ip=r.get("OsName") or r.get("Platform"),
+                            tags=to_tag_dict(r.get("Tags")),
                             raw_data=r,
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )

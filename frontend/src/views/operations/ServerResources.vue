@@ -26,7 +26,6 @@
         :data="tableData"
         stripe
         style="width: 100%"
-        @row-click="expandRow"
       >
         <el-table-column prop="instance_name" label="主机名" width="180" />
         <el-table-column prop="private_ip" label="私有IP" width="140" />
@@ -667,10 +666,6 @@ const executeWindowsFileOperation = async () => {
   } finally {
     windowsFileOperating.value = false
   }
-}
-
-const expandRow = (row) => {
-  console.log('Row clicked:', row)
 }
 
 onMounted(() => {

@@ -38,17 +38,6 @@
         </el-menu>
       </div>
 
-      <!-- 菜单统计信息（仅开发环境显示） -->
-      <div v-if="showMenuStats && !isCollapsed" class="menu-stats">
-        <div class="stat-item">
-          <span class="stat-label">菜单统计:</span>
-          <span class="stat-value">{{ totalMenus }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">分类:</span>
-          <span class="stat-value">{{ categoryCount }}</span>
-        </div>
-      </div>
     </aside>
 
     <!-- 主容器 -->
@@ -67,8 +56,8 @@
             <strong class="workspace-title">{{ currentTitle }}</strong>
           </div>
           <el-breadcrumb :separator-icon="ArrowRight" class="breadcrumb">
-            <el-breadcrumb-item href="/">首页</el-breadcrumb-item>
-            <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.path" :href="item.path">
+            <el-breadcrumb-item :to="{ path: '/dashboard' }">首页</el-breadcrumb-item>
+            <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.path" :to="{ path: item.path }">
               {{ item.title }}
             </el-breadcrumb-item>
           </el-breadcrumb>
@@ -111,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ArrowRight, ArrowLeft, Bell, Search } from '@element-plus/icons-vue'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
@@ -122,10 +111,9 @@ import MenuItemRenderer from '@/components/MenuItemRenderer.vue'
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
-const { menus, flatMenus, menuCount, getMenuStats } = useMenus()
+const { menus, flatMenus } = useMenus()
 
 const isCollapsed = ref(false)
-const showMenuStats = import.meta.env.DEV
 const quickSearch = ref('')
 
 const ROLE_LABELS: Record<string, string> = {
@@ -139,7 +127,25 @@ const ROLE_LABELS: Record<string, string> = {
  * 获取所有可见的菜单（过滤隐藏项）
  */
 const visibleMenus = computed(() => {
-  return menus.value.filter(m => !m.hidden)
+  const permissions = new Set(auth.user?.permissions || [])
+  const isAdmin = (auth.user?.role || '') === 'admin'
+
+  const allowed = (item) => {
+    if (item.hidden) return false
+    if (isAdmin) return true
+    if (item.permissions && item.permissions.length > 0) {
+      return item.permissions.some((perm) => permissions.has(perm))
+    }
+    return true
+  }
+
+  const filterMenus = (items) =>
+    items
+      .filter((item) => allowed(item))
+      .map((item) => item.children ? { ...item, children: filterMenus(item.children) } : item)
+      .filter((item) => !item.children || item.children.length > 0 || !item.permissions?.length)
+
+  return filterMenus(menus.value)
 })
 
 /**
@@ -185,20 +191,6 @@ const userInitial = computed(() => {
 })
 
 /**
- * 菜单总数统计
- */
-const totalMenus = computed(() => {
-  return menuCount.value
-})
-
-/**
- * 菜单分类数（父菜单数）
- */
-const categoryCount = computed(() => {
-  return menus.value.length
-})
-
-/**
  * 切换菜单折叠状态
  */
 const toggleCollapse = () => {
@@ -220,40 +212,6 @@ const handleLogout = async () => {
   router.push('/login')
 }
 
-/**
- * 初始化时输出菜单统计
- */
-onMounted(() => {
-  if (import.meta.env.DEV) {
-    console.log('[DefaultLayout] mounted menu data:')
-    console.log('  menus.value.length:', menus.value.length)
-    console.log('  visibleMenus.length:', visibleMenus.value.length)
-    menus.value.forEach((m, i) => {
-      console.log(`    ${i}. ${m.title} (path=${m.path}, children=${m.children?.length || 0}, hidden=${m.hidden})`)
-    })
-
-    setTimeout(() => {
-      if (window.__LOGS__) {
-        window.__MENU_DEBUG__ = {
-          timestamp: new Date().toISOString(),
-          menus_count: menus.value.length,
-          visible_menus_count: visibleMenus.value.length,
-          logs: window.__LOGS__
-        }
-        console.log('菜单调试信息已保存到 window.__MENU_DEBUG__')
-        console.log(JSON.stringify(window.__MENU_DEBUG__, null, 2))
-      }
-    }, 2000)
-
-    const stats = getMenuStats.value
-    console.log('菜单统计信息:', {
-      总菜单数: stats.total,
-      菜单分类: stats.categories,
-      菜单项: stats.items,
-      详情: stats.details
-    })
-  }
-})
 </script>
 
 <style scoped lang="less">

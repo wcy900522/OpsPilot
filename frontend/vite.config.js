@@ -30,6 +30,30 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       chunkSizeWarningLimit: 1500,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) {
+              return undefined
+            }
+            if (
+              id.includes('/vue') ||
+              id.includes('/pinia') ||
+              id.includes('/element-plus') ||
+              id.includes('/@element-plus')
+            ) {
+              return 'vendor-ui'
+            }
+            if (id.includes('/echarts')) {
+              return 'vendor-echarts'
+            }
+            if (id.includes('/xterm')) {
+              return 'vendor-terminal'
+            }
+            return 'vendor'
+          },
+        },
+      },
     },
   }
 })

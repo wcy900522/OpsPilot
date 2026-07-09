@@ -1,7 +1,7 @@
 """Application Center domain service."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 from typing import Any, Optional
 
@@ -50,6 +50,10 @@ from app.schemas.application import (
 )
 from app.schemas.common import Page
 from app.services.release_service import ReleaseService
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class ApplicationService:
@@ -1973,7 +1977,7 @@ class ApplicationService:
                 application_id=app_id,
                 status="unconfigured",
                 scope="none",
-                queried_at=datetime.utcnow(),
+                queried_at=utcnow(),
                 message="未配置 Prometheus 监控集成",
             )
 
@@ -2018,7 +2022,7 @@ class ApplicationService:
             provider_name=integration.name,
             status="ok" if any_success else "error",
             scope=scope,
-            queried_at=datetime.utcnow(),
+            queried_at=utcnow(),
             message=None if any_success else integration.last_error,
             metrics=metrics,
         )

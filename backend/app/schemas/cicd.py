@@ -249,6 +249,26 @@ class ReleaseHistoryItem(BaseModel):
     created_at: Optional[datetime] = None
 
 
+class ReleaseApprovalStepItem(BaseModel):
+    index: int
+    name: str
+    role: str | None = None
+    approver: str | None = None
+    status: str = "pending"
+    comment: str | None = None
+    decided_at: datetime | None = None
+
+
+class ReleaseApprovalFlowItem(BaseModel):
+    enabled: bool = False
+    strategy_id: int | None = None
+    strategy_name: str | None = None
+    step_count: int = 0
+    current_step: int = 0
+    next_step_name: str | None = None
+    steps: list[ReleaseApprovalStepItem] = Field(default_factory=list)
+
+
 class ReleaseItem(BaseModel):
     id: int
     application_id: int
@@ -268,6 +288,8 @@ class ReleaseItem(BaseModel):
     branch: Optional[str] = None
     build_number: Optional[str] = None
     release_notes: Optional[str] = None
+    config: Optional[dict[str, Any]] = None
+    approval_flow: Optional[ReleaseApprovalFlowItem] = None
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
     duration_seconds: Optional[int] = None

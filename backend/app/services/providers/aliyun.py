@@ -19,6 +19,7 @@ from app.services.providers.base import (
     CloudProvider,
     ConnectionTestResult,
     NormalizedResource,
+    ProviderActionResult,
     ProductCatalogResult,
 )
 from app.services.providers.status import normalize_status
@@ -112,6 +113,10 @@ class AliyunProvider(CloudProvider):
     def _ecs(self, region: str):
         return EcsClient(self._config(f"ecs.{region}.aliyuncs.com"))
 
+    @staticmethod
+    def _request_id(body: dict[str, Any]) -> str | None:
+        return body.get("RequestId") or body.get("requestId")
+
     def _rds(self, region: str):
         return RdsClient(self._config(f"rds.{region}.aliyuncs.com"))
 
@@ -150,6 +155,30 @@ class AliyunProvider(CloudProvider):
         body = client.describe_regions(ecs_models.DescribeRegionsRequest()).body.to_map()
         rows = (body.get("Regions") or {}).get("Region") or []
         return [r.get("RegionId") for r in rows if r.get("RegionId")]
+
+    # ------------------------------------------------------------------ #
+    # ECS lifecycle actions
+    # ------------------------------------------------------------------ #
+    def start_instance(self, *, region: str, instance_id: str) -> ProviderActionResult:
+        try:
+            body = self._ecs(region).start_instance(ecs_models.StartInstanceRequest(instance_id=instance_id)).body.to_map()
+            return ProviderActionResult(True, True, "启动实例请求已提交", self._request_id(body), body)
+        except Exception as exc:  # noqa: BLE001
+            return ProviderActionResult(True, False, _err_text(exc))
+
+    def stop_instance(self, *, region: str, instance_id: str, force: bool = False) -> ProviderActionResult:
+        try:
+            body = self._ecs(region).stop_instance(ecs_models.StopInstanceRequest(instance_id=instance_id, force_stop=force)).body.to_map()
+            return ProviderActionResult(True, True, "停止实例请求已提交", self._request_id(body), body)
+        except Exception as exc:  # noqa: BLE001
+            return ProviderActionResult(True, False, _err_text(exc))
+
+    def restart_instance(self, *, region: str, instance_id: str, force: bool = False) -> ProviderActionResult:
+        try:
+            body = self._ecs(region).reboot_instance(ecs_models.RebootInstanceRequest(instance_id=instance_id, force_stop=force)).body.to_map()
+            return ProviderActionResult(True, True, "重启实例请求已提交", self._request_id(body), body)
+        except Exception as exc:  # noqa: BLE001
+            return ProviderActionResult(True, False, _err_text(exc))
 
     # ------------------------------------------------------------------ #
     # billing — products billed over the trailing window
@@ -475,6 +504,122 @@ class AliyunProvider(CloudProvider):
                         )
                     )
                 if len(rows) < 50:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # Cloud disks
+    # ------------------------------------------------------------------ #
+    def get_disk(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._ecs(region)
+            items: List[NormalizedResource] = []
+            for page in range(1, _MAX_PAGES + 1):
+                req = ecs_models.DescribeDisksRequest(
+                    region_id=region, page_size=100, page_number=page
+                )
+                body = client.describe_disks(req).body.to_map()
+                rows = (body.get("Disks") or {}).get("Disk") or []
+                for r in rows:
+                    size = r.get("Size")
+                    category = r.get("Category") or r.get("DiskCategory")
+                    disk_type = r.get("Type") or r.get("DiskType")
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.DISK,
+                            instance_id=r.get("DiskId"),
+                            instance_name=r.get("DiskName") or r.get("DiskId"),
+                            region=r.get("RegionId") or region,
+                            zone=r.get("ZoneId"),
+                            status=normalize_status(r.get("Status")),
+                            public_ip=None,
+                            private_ip=r.get("InstanceId"),
+                            tags=to_tag_dict((r.get("Tags") or {}).get("Tag")),
+                            raw_data={
+                                **r,
+                                "normalized_size_gb": size,
+                                "normalized_category": category,
+                                "normalized_disk_type": disk_type,
+                            },
+                            created_time=parse_datetime(r.get("CreationTime")),
+                        )
+                    )
+                if len(rows) < 100:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # Disk snapshots
+    # ------------------------------------------------------------------ #
+    def get_snapshot(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._ecs(region)
+            items: List[NormalizedResource] = []
+            for page in range(1, _MAX_PAGES + 1):
+                req = ecs_models.DescribeSnapshotsRequest(
+                    region_id=region, page_size=100, page_number=page
+                )
+                body = client.describe_snapshots(req).body.to_map()
+                rows = (body.get("Snapshots") or {}).get("Snapshot") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.SNAPSHOT,
+                            instance_id=r.get("SnapshotId"),
+                            instance_name=r.get("SnapshotName") or r.get("SnapshotId"),
+                            region=region,
+                            zone=None,
+                            status=normalize_status(r.get("Status")),
+                            public_ip=None,
+                            private_ip=r.get("SourceDiskId"),
+                            tags=to_tag_dict((r.get("Tags") or {}).get("Tag")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreationTime")),
+                        )
+                    )
+                if len(rows) < 100:
+                    break
+            return items
+
+        return self._scan_regions(self.regions, scan)
+
+    # ------------------------------------------------------------------ #
+    # ECS images
+    # ------------------------------------------------------------------ #
+    def get_image(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._ecs(region)
+            items: List[NormalizedResource] = []
+            for page in range(1, _MAX_PAGES + 1):
+                req = ecs_models.DescribeImagesRequest(
+                    region_id=region,
+                    page_size=100,
+                    page_number=page,
+                    image_owner_alias="self",
+                )
+                body = client.describe_images(req).body.to_map()
+                rows = (body.get("Images") or {}).get("Image") or []
+                for r in rows:
+                    items.append(
+                        NormalizedResource(
+                            resource_type=ResourceType.IMAGE,
+                            instance_id=r.get("ImageId"),
+                            instance_name=r.get("ImageName") or r.get("ImageId"),
+                            region=region,
+                            zone=None,
+                            status=normalize_status(r.get("Status")),
+                            public_ip=None,
+                            private_ip=r.get("OSType") or r.get("Platform"),
+                            tags=to_tag_dict((r.get("Tags") or {}).get("Tag")),
+                            raw_data=r,
+                            created_time=parse_datetime(r.get("CreationTime")),
+                        )
+                    )
+                if len(rows) < 100:
                     break
             return items
 
