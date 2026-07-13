@@ -36,16 +36,16 @@
             <div class="muted">{{ row.branch || '-' }} / {{ row.build_number || '-' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="应用环境" min-width="190">
+        <el-table-column label="应用环境" width="200">
           <template #default="{ row }">
             <div>{{ row.application_name || row.application_id }}</div>
             <div class="muted">{{ row.environment_name || row.environment_id }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="流水线" min-width="160">
+        <el-table-column label="流水线" width="160" show-overflow-tooltip>
           <template #default="{ row }">{{ row.pipeline_name || '-' }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status" />
           </template>
@@ -57,12 +57,9 @@
         </el-table-column>
         <el-table-column prop="creator_name" label="发布人" width="120" />
         <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="280" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="row.approval_status === 'pending'" link type="success" @click="approve(row)">批准</el-button>
-            <el-button v-if="row.approval_status === 'pending'" link type="danger" @click="reject(row)">拒绝</el-button>
-            <el-button v-if="row.approval_status === 'approved' && row.status === 'pending'" link type="primary" @click="execute(row)">执行</el-button>
-            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+            <TableActions :max="1" :actions="releaseActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -141,9 +138,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, CircleCheck, CircleClose, VideoPlay, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as appApi from '@/api/applications'
 import * as cicdApi from '@/api/cicd'
 
@@ -294,6 +292,13 @@ const openDetail = async (release) => {
   releaseDetail.value = await cicdApi.getRelease(release.id)
   detailVisible.value = true
 }
+
+const releaseActions = (row) => [
+  { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
+  { label: '批准', icon: CircleCheck, type: 'success', show: row.approval_status === 'pending', onClick: () => approve(row) },
+  { label: '拒绝', icon: CircleClose, type: 'danger', show: row.approval_status === 'pending', onClick: () => reject(row) },
+  { label: '执行', icon: VideoPlay, type: 'primary', show: row.approval_status === 'approved' && row.status === 'pending', onClick: () => execute(row) },
+]
 
 onMounted(async () => {
   await loadApplications()

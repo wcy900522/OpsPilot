@@ -160,7 +160,7 @@
                 <div class="mono text-muted" style="font-size:11px">{{ row.instance_id }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="状态" width="100">
+            <el-table-column label="状态" width="120">
               <template #default="{ row }">
                 <StatusTag :status="row.status" />
               </template>

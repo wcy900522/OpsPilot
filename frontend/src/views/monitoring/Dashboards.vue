@@ -13,11 +13,13 @@
         <section class="panel">
           <div class="panel-title">Dashboard列表</div>
           <el-table v-loading="loading" :data="dashboards" height="520" empty-text="暂无Dashboard" @row-click="selectDashboard">
-            <el-table-column prop="name" label="名称" min-width="140" />
-            <el-table-column label="操作" width="110">
+            <el-table-column prop="name" label="名称" min-width="180" />
+            <el-table-column label="操作" width="120">
               <template #default="{ row }">
-                <el-button link type="primary" @click.stop="openDashboard(row)">编辑</el-button>
-                <el-button link type="danger" @click.stop="removeDashboard(row)">删</el-button>
+                <TableActions :max="1" :actions="[
+                  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openDashboard(row) },
+                  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removeDashboard(row) },
+                ]" />
               </template>
             </el-table-column>
           </el-table>
@@ -96,8 +98,9 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Edit, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const dashboards = ref([])

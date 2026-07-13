@@ -9,11 +9,11 @@
     </div>
     <section class="panel">
       <el-table v-loading="loading" :data="rows" height="620" empty-text="暂无标签数据">
-        <el-table-column prop="key" label="标签键" min-width="220" />
-        <el-table-column prop="value" label="标签值" min-width="220">
+        <el-table-column prop="key" label="标签键" min-width="180" />
+        <el-table-column prop="value" label="标签值" min-width="180">
           <template #default="{ row }">{{ row.value || '全部值' }}</template>
         </el-table-column>
-        <el-table-column prop="count" label="资源数" width="140" />
+        <el-table-column prop="count" label="资源数" width="100" />
       </el-table>
     </section>
   </div>

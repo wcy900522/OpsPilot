@@ -30,14 +30,14 @@
             <div class="muted">{{ row.branch || '-' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="应用环境" min-width="190">
+        <el-table-column label="应用环境" width="200">
           <template #default="{ row }">
             <div>{{ row.application_name || row.application_id }}</div>
             <div class="muted">{{ row.environment_name || row.environment_id }}</div>
           </template>
         </el-table-column>
-        <el-table-column prop="pipeline_name" label="流水线" min-width="160" />
-        <el-table-column label="状态" width="110">
+        <el-table-column prop="pipeline_name" label="流水线" width="160" show-overflow-tooltip />
+        <el-table-column label="状态" width="120">
           <template #default="{ row }"><StatusTag :status="row.status" /></template>
         </el-table-column>
         <el-table-column prop="creator_name" label="发布人" width="120" />
@@ -47,7 +47,7 @@
         <el-table-column prop="created_at" label="创建时间" width="180" />
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -87,9 +87,10 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { Refresh } from '@element-plus/icons-vue'
+import { Refresh, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as appApi from '@/api/applications'
 import * as cicdApi from '@/api/cicd'
 
@@ -143,6 +144,10 @@ const openDetail = async (record) => {
   detail.value = await cicdApi.getRelease(record.id)
   detailVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
+]
 
 onMounted(async () => {
   await loadApplications()

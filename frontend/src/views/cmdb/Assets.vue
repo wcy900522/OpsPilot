@@ -129,48 +129,50 @@
         @sort-change="onSortChange"
         @row-click="openDetail"
       >
-        <el-table-column label="云厂商" width="105">
+        <el-table-column label="云厂商" width="110">
           <template #default="{ row }">
             <el-tag :type="CLOUD_TAG_TYPE[row.cloud_type] || 'info'" effect="light" size="small">
               {{ cloudLabel(row.cloud_type) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="资源类型" width="130">
+        <el-table-column label="资源类型" width="110">
           <template #default="{ row }">{{ resourceTypeLabel(row.resource_type) }}</template>
         </el-table-column>
-        <el-table-column label="实例名称 / ID" min-width="240">
+        <el-table-column label="实例名称 / ID" min-width="180">
           <template #default="{ row }">
             <div class="asset-name">{{ row.instance_name || '—' }}</div>
             <div class="mono text-muted">{{ row.instance_id }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status" :label="resourceStatusLabel(row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="IP 地址" min-width="170">
+        <el-table-column label="IP 地址" width="160">
           <template #default="{ row }">
             <div v-if="row.public_ip" class="mono ip-public">公 {{ row.public_ip }}</div>
             <div v-if="row.private_ip" class="mono text-muted">私 {{ row.private_ip }}</div>
             <span v-if="!row.public_ip && !row.private_ip" class="text-muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="地域 / 可用区" min-width="150">
+        <el-table-column label="地域 / 可用区" width="140">
           <template #default="{ row }">
             <span>{{ row.region || '—' }}</span>
             <span v-if="row.zone" class="text-muted"> / {{ row.zone }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="account_name" label="云账号" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="sync_time" label="同步时间" width="170" sortable="custom">
+        <el-table-column prop="account_name" label="云账号" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="sync_time" label="同步时间" width="190" sortable="custom">
           <template #default="{ row }">{{ formatTime(row.sync_time) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="130" fixed="right">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click.stop="openDetail(row)">详情</el-button>
-            <el-button link type="info" :loading="refreshingId === row.id" @click.stop="refreshAsset(row)">刷新</el-button>
+            <TableActions :max="2" :actions="[
+              { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
+              { label: '刷新', icon: Refresh, loading: refreshingId === row.id, onClick: () => refreshAsset(row) },
+            ]" />
           </template>
         </el-table-column>
         <template #empty>
@@ -255,7 +257,8 @@
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Refresh, RefreshLeft, Search } from '@element-plus/icons-vue'
+import { Refresh, RefreshLeft, Search, View } from '@element-plus/icons-vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as accountsApi from '@/api/accounts'
 import * as dashboardApi from '@/api/dashboard'
 import * as resourcesApi from '@/api/resources'

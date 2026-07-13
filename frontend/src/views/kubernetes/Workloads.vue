@@ -40,21 +40,16 @@
         </el-table-column>
         <el-table-column prop="replicas" label="副本数" width="100" />
         <el-table-column prop="ready_replicas" label="就绪副本" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'Running' ? 'success' : 'warning'">
               {{ row.status || 'Unknown' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="130">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleViewPods(row)">
-              查看Pod
-            </el-button>
-            <el-button link type="info" @click="handleViewDetails(row)">
-              详情
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -65,7 +60,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { View, Document } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const clusters = ref([])
@@ -114,6 +111,11 @@ const handleViewPods = (workload: any) => {
 const handleViewDetails = (workload: any) => {
   ElMessage.info(`查看 ${workload.name} 的详细信息`)
 }
+
+const rowActions = (row: any) => [
+  { label: '查看Pod', icon: View, pinned: true, type: 'primary', onClick: () => handleViewPods(row) },
+  { label: '详情', icon: Document, type: 'info', onClick: () => handleViewDetails(row) },
+]
 
 onMounted(() => {
   loadClusters()

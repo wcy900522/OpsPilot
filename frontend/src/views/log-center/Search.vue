@@ -17,13 +17,13 @@
     <section class="panel">
       <div class="title">检索结果 <span>{{ total }}</span></div>
       <el-table v-loading="loading" :data="rows" empty-text="暂无日志结果">
-        <el-table-column label="时间" min-width="180">
+        <el-table-column label="时间" width="170">
           <template #default="{ row }">{{ row['@timestamp'] || row.timestamp || row.time || '-' }}</template>
         </el-table-column>
-        <el-table-column label="级别" width="100">
+        <el-table-column label="级别" width="110">
           <template #default="{ row }">{{ row.level || row.severity || '-' }}</template>
         </el-table-column>
-        <el-table-column label="消息" min-width="420" show-overflow-tooltip>
+        <el-table-column label="消息" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">{{ row.message || row.msg || row.log || JSON.stringify(row) }}</template>
         </el-table-column>
       </el-table>

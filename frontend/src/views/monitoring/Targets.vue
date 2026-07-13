@@ -14,15 +14,15 @@
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无同步目标">
         <el-table-column prop="name" label="Target" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="address" label="地址" min-width="220" show-overflow-tooltip />
-        <el-table-column prop="target_type" label="类型" width="120" />
-        <el-table-column prop="status" label="状态" width="110">
+        <el-table-column prop="address" label="地址" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="target_type" label="类型" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'up' ? 'success' : row.status === 'down' ? 'danger' : 'info'">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="last_scrape_at" label="最近采集" min-width="180" />
-        <el-table-column label="关联对象" min-width="220">
+        <el-table-column prop="last_scrape_at" label="最近采集" width="170" />
+        <el-table-column label="关联对象" width="180">
           <template #default="{ row }">
             <el-space wrap>
               <el-tag v-if="row.resource_id" type="success">资源 #{{ row.resource_id }}</el-tag>
@@ -32,7 +32,7 @@
             </el-space>
           </template>
         </el-table-column>
-        <el-table-column label="Labels" min-width="260">
+        <el-table-column label="Labels" width="200">
           <template #default="{ row }">
             <el-tooltip placement="top" :content="JSON.stringify(row.labels || {})">
               <span class="labels">{{ compactLabels(row.labels) }}</span>

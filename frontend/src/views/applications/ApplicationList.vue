@@ -65,7 +65,7 @@
         <el-table-column label="等级" width="100">
           <template #default="{ row }">{{ row.level || '—' }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status" :label="appStatusLabel(row.status)" />
           </template>
@@ -85,12 +85,9 @@
         <el-table-column label="更新时间" width="170">
           <template #default="{ row }">{{ formatTime(row.updated_at) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click.stop="openEdit(row)">编辑</el-button>
-            <el-button link type="info" @click.stop="goEnvironments(row)">环境</el-button>
-            <el-button link type="success" @click.stop="goTopology(row)">拓扑</el-button>
-            <el-button link type="danger" @click.stop="removeApplication(row)">删除</el-button>
+            <TableActions :max="1" :actions="appActions(row)" />
           </template>
         </el-table-column>
         <template #empty>
@@ -217,11 +214,12 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, RefreshLeft, Search } from '@element-plus/icons-vue'
+import { Plus, Refresh, RefreshLeft, Search, Edit, Management, Position, Delete } from '@element-plus/icons-vue'
 
 import * as appApi from '@/api/applications'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import { formatTime } from '@/utils/format'
 
 const router = useRouter()
@@ -422,6 +420,13 @@ const goEnvironments = (row) => {
 const goTopology = (row) => {
   router.push({ name: 'Topology', query: { app_id: row.id } })
 }
+
+const appActions = (row) => [
+  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openEdit(row) },
+  { label: '环境', icon: Management, type: 'info', onClick: () => goEnvironments(row) },
+  { label: '拓扑', icon: Position, type: 'success', onClick: () => goTopology(row) },
+  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removeApplication(row) },
+]
 
 onMounted(loadApplications)
 </script>

@@ -31,13 +31,13 @@
             <div class="muted">{{ row.project_key || '-' }} / {{ row.pipeline_key }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="应用环境" min-width="190">
+        <el-table-column label="应用环境" width="200">
           <template #default="{ row }">
             <div>{{ row.application_name || '-' }}</div>
             <div class="muted">{{ row.environment_name || '-' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="平台" min-width="160">
+        <el-table-column label="平台" width="150">
           <template #default="{ row }">
             <div>{{ row.platform_name || '-' }}</div>
             <div class="muted">{{ platformLabel(row.platform_type) }}</div>
@@ -50,7 +50,7 @@
             <div class="muted">{{ row.last_build_number || '' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <el-switch
               :model-value="row.status"
@@ -60,13 +60,9 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="360" fixed="right">
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" :disabled="row.status === 'disabled'" @click="openTrigger(row)">触发</el-button>
-            <el-button link type="primary" @click="openBuilds(row)">构建</el-button>
-            <el-button link type="primary" :disabled="!row.last_build_number" @click="syncLatest(row)">同步</el-button>
-            <el-button link type="warning" @click="openDialog(row)">编辑</el-button>
-            <el-button link type="danger" @click="removePipeline(row)">删除</el-button>
+            <TableActions :max="1" :actions="pipelineActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -149,11 +145,9 @@
         <el-table-column prop="duration_seconds" label="耗时" width="90">
           <template #default="{ row }">{{ row.duration_seconds ? `${row.duration_seconds}s` : '-' }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="syncBuild(row)">同步</el-button>
-            <el-button link type="primary" @click="openLogs(row)">日志</el-button>
-            <el-button link type="danger" :disabled="!isRunning(row.status)" @click="cancelBuild(row)">取消</el-button>
+            <TableActions :max="1" :actions="buildActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -178,9 +172,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, VideoPlay, Document, RefreshRight, Edit, Delete, Connection, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as appApi from '@/api/applications'
 import * as cicdApi from '@/api/cicd'
 
@@ -446,6 +441,20 @@ const openLogs = async (build) => {
   buildLog.value = data.log || ''
   logVisible.value = true
 }
+
+const pipelineActions = (row) => [
+  { label: '触发', icon: VideoPlay, type: 'primary', pinned: true, disabled: row.status === 'disabled', onClick: () => openTrigger(row) },
+  { label: '构建', icon: Connection, onClick: () => openBuilds(row) },
+  { label: '同步', icon: RefreshRight, disabled: !row.last_build_number, onClick: () => syncLatest(row) },
+  { label: '编辑', icon: Edit, type: 'warning', onClick: () => openDialog(row) },
+  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removePipeline(row) },
+]
+
+const buildActions = (row) => [
+  { label: '日志', icon: View, type: 'primary', pinned: true, onClick: () => openLogs(row) },
+  { label: '同步', icon: RefreshRight, onClick: () => syncBuild(row) },
+  { label: '取消', icon: Delete, type: 'danger', disabled: !isRunning(row.status), divided: true, onClick: () => cancelBuild(row) },
+]
 
 onMounted(async () => {
   await Promise.all([loadApplications(), loadPlatforms()])

@@ -26,10 +26,10 @@
         v-loading="loading"
       >
         <el-table-column prop="name" label="权限名称" min-width="180" />
-        <el-table-column prop="code" label="编码" min-width="160" />
+        <el-table-column prop="code" label="编码" width="160" />
         <el-table-column prop="resource" label="资源" width="140" />
         <el-table-column prop="action" label="动作" width="120" />
-        <el-table-column prop="description" label="描述" show-overflow-tooltip />
+        <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
       </el-table>
     </el-card>
 

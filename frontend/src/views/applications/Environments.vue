@@ -55,7 +55,7 @@
             <el-tag :type="envTypeTag(row.env_type)" effect="light">{{ envTypeLabel(row.env_type) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status" :label="envStatusLabel(row.status)" />
           </template>
@@ -67,11 +67,9 @@
         <el-table-column label="更新时间" width="170">
           <template #default="{ row }">{{ formatTime(row.updated_at) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="230" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button link type="success" @click="goTopology(row)">资源</el-button>
-            <el-button link type="danger" @click="removeEnvironment(row)">删除</el-button>
+            <TableActions :max="1" :actions="envActions(row)" />
           </template>
         </el-table-column>
         <template #empty>
@@ -140,11 +138,12 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, RefreshLeft, Search } from '@element-plus/icons-vue'
+import { Plus, Refresh, RefreshLeft, Search, Edit, Coin, Delete } from '@element-plus/icons-vue'
 
 import * as appApi from '@/api/applications'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import { formatTime } from '@/utils/format'
 
 const route = useRoute()
@@ -323,6 +322,12 @@ const removeEnvironment = async (row) => {
 const goTopology = (row) => {
   router.push({ name: 'Topology', query: { app_id: row.application_id, env_id: row.id } })
 }
+
+const envActions = (row) => [
+  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openEdit(row) },
+  { label: '资源', icon: Coin, type: 'success', onClick: () => goTopology(row) },
+  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removeEnvironment(row) },
+]
 
 onMounted(async () => {
   const appId = Number(route.query.app_id)

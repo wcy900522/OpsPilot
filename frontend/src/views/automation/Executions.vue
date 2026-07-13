@@ -47,8 +47,8 @@
             <el-tag :type="streamType(row.stream)" effect="plain">{{ row.stream }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100" />
-        <el-table-column label="内容" min-width="420">
+        <el-table-column prop="status" label="状态" width="120" />
+        <el-table-column label="内容" min-width="260">
           <template #default="{ row }">
             <div class="log-cell">
               <pre>{{ compact(row.content) }}</pre>

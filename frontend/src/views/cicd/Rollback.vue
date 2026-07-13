@@ -63,21 +63,21 @@
               <div class="muted">{{ row.branch || '-' }} / {{ row.build_number || '-' }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="应用环境" min-width="170">
+          <el-table-column label="应用环境" width="190">
             <template #default="{ row }">
               <div>{{ row.application_name || row.application_id }}</div>
               <div class="muted">{{ row.environment_name || row.environment_id }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="流水线" min-width="140">
+          <el-table-column label="流水线" width="150" show-overflow-tooltip>
             <template #default="{ row }">{{ row.pipeline_name || '-' }}</template>
           </el-table-column>
           <el-table-column label="发布时间" width="170">
             <template #default="{ row }">{{ row.completed_at || row.created_at || '-' }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="110" fixed="right">
+          <el-table-column label="操作" width="120" fixed="right">
             <template #default="{ row }">
-              <el-button link type="danger" :disabled="row.is_current" @click="openRollback(row)">回滚</el-button>
+              <TableActions :max="1" :actions="candidateActions(row)" />
             </template>
           </el-table-column>
         </el-table>
@@ -114,18 +114,15 @@
               <div class="muted">{{ row.environment_name || row.environment_id }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="105">
+          <el-table-column label="状态" width="120">
             <template #default="{ row }"><StatusTag :status="row.status || 'pending'" /></template>
           </el-table-column>
           <el-table-column label="审批" width="105">
             <template #default="{ row }"><StatusTag :status="row.approval_status || 'pending'" /></template>
           </el-table-column>
-          <el-table-column label="操作" width="190" fixed="right">
+          <el-table-column label="操作" width="120" fixed="right">
             <template #default="{ row }">
-              <el-button v-if="row.approval_status === 'pending'" link type="success" @click="approve(row)">批准</el-button>
-              <el-button v-if="row.approval_status === 'pending'" link type="danger" @click="reject(row)">拒绝</el-button>
-              <el-button v-if="row.approval_status === 'approved' && row.status === 'pending'" link type="primary" @click="execute(row)">执行</el-button>
-              <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+              <TableActions :max="1" :actions="rollbackActions(row)" />
             </template>
           </el-table-column>
         </el-table>
@@ -197,9 +194,10 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
+import { Refresh, RefreshLeft, CircleCheck, CircleClose, VideoPlay, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as appApi from '@/api/applications'
 import * as cicdApi from '@/api/cicd'
 
@@ -379,6 +377,17 @@ const openDetail = async (rollback) => {
   releaseDetail.value = await cicdApi.getRelease(rollback.release_id)
   detailVisible.value = true
 }
+
+const candidateActions = (row) => [
+  { label: '回滚', icon: RefreshLeft, type: 'danger', pinned: true, disabled: row.is_current, onClick: () => openRollback(row) },
+]
+
+const rollbackActions = (row) => [
+  { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
+  { label: '批准', icon: CircleCheck, type: 'success', show: row.approval_status === 'pending', onClick: () => approve(row) },
+  { label: '拒绝', icon: CircleClose, type: 'danger', show: row.approval_status === 'pending', onClick: () => reject(row) },
+  { label: '执行', icon: VideoPlay, type: 'primary', show: row.approval_status === 'approved' && row.status === 'pending', onClick: () => execute(row) },
+]
 
 onMounted(async () => {
   await loadApplications()

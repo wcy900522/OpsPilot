@@ -39,7 +39,7 @@
         <el-table-column prop="name" label="Release名称" />
         <el-table-column prop="chart" label="Chart" width="200" />
         <el-table-column prop="namespace" label="命名空间" width="150" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'deployed' ? 'success' : 'warning'">
               {{ row.status || 'unknown' }}
@@ -48,20 +48,9 @@
         </el-table-column>
         <el-table-column prop="version" label="版本" width="100" />
         <el-table-column prop="updated_at" label="更新时间" width="180" />
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleUpgrade(row)">
-              升级
-            </el-button>
-            <el-button link type="info" @click="handleViewValues(row)">
-              查看Values
-            </el-button>
-            <el-button link type="warning" @click="handleRollback(row)">
-              回滚
-            </el-button>
-            <el-button link type="danger" @click="handleUninstall(row)">
-              卸载
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -109,7 +98,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Top, View, RefreshLeft, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const clusters = ref([])
@@ -213,6 +204,13 @@ const handleUninstall = async (release: any) => {
 const handleViewValues = (release: any) => {
   ElMessage.info(`查看 ${release.name} 的Values`)
 }
+
+const rowActions = (row: any) => [
+  { label: '升级', icon: Top, type: 'primary', pinned: true, onClick: () => handleUpgrade(row) },
+  { label: '查看Values', icon: View, type: 'info', onClick: () => handleViewValues(row) },
+  { label: '回滚', icon: RefreshLeft, type: 'warning', onClick: () => handleRollback(row) },
+  { label: '卸载', icon: Delete, type: 'danger', onClick: () => handleUninstall(row) },
+]
 
 onMounted(() => {
   loadClusters()

@@ -25,20 +25,20 @@
       <!-- 日志列表 -->
       <el-table :data="logs" stripe style="margin-top: 20px" v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="user_id" label="操作人" width="150" />
+        <el-table-column prop="user_id" label="操作人" width="120" />
         <el-table-column prop="action" label="操作" width="120" />
-        <el-table-column prop="resource" label="资源/路径" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="resource" label="资源/路径" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'success' ? 'success' : 'danger'">
               {{ row.status === 'success' ? '成功' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="时间" width="180" />
-        <el-table-column label="详情" width="90" fixed="right">
+        <el-table-column prop="created_at" label="时间" width="170" />
+        <el-table-column label="详情" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleViewDetail(row)">查看</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -79,7 +79,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { View } from '@element-plus/icons-vue'
 import * as systemApi from '@/api/system'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const logs = ref<any[]>([])
@@ -124,6 +126,10 @@ const handleViewDetail = (log: any) => {
   selectedLog.value = log
   showDetailDialog.value = true
 }
+
+const rowActions = (row: any) => [
+  { label: '查看', icon: View, onClick: () => handleViewDetail(row), type: 'primary', pinned: true },
+]
 
 onMounted(() => {
   loadLogs()

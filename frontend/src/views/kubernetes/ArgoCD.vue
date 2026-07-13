@@ -56,17 +56,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="source_repo" label="源仓库" width="200" />
-        <el-table-column label="操作" width="300">
+        <el-table-column label="操作" width="140">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleSync(row)">
-              同步
-            </el-button>
-            <el-button link type="info" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-            <el-button link type="warning" @click="handleRollback(row)">
-              回滚
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -102,7 +94,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Refresh, View, RefreshLeft } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const clusters = ref([])
@@ -212,6 +206,12 @@ const handleRollback = async (app: any) => {
 const handleViewDetail = (app: any) => {
   ElMessage.info(`查看Application ${app.name} 的详情`)
 }
+
+const rowActions = (row: any) => [
+  { label: '同步', icon: Refresh, type: 'primary', pinned: true, onClick: () => handleSync(row) },
+  { label: '详情', icon: View, type: 'info', onClick: () => handleViewDetail(row) },
+  { label: '回滚', icon: RefreshLeft, type: 'warning', onClick: () => handleRollback(row) },
+]
 
 onMounted(() => {
   loadClusters()

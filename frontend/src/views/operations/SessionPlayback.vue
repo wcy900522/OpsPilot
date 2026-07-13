@@ -25,8 +25,8 @@
         style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="session_id" label="会话 ID" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="session_id" label="会话 ID" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag
               :type="row.status === 'recording' ? 'warning' : 'success'"
@@ -40,19 +40,10 @@
             {{ formatDuration(row.duration) }}
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column prop="created_at" label="创建时间" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              @click="playRecording(row)"
-            >
-              播放
-            </el-button>
-            <el-button type="danger" size="small" @click="deleteRecording(row)">
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="recordingActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -165,8 +156,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { VideoPlay, Pause, Stop, Expand, Collapse } from '@element-plus/icons-vue'
+import { VideoPlay, Pause, Stop, Expand, Collapse, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const recordings = ref([])
@@ -209,6 +201,22 @@ const searchRecordings = async () => {
   currentPage.value = 1
   await loadRecordings()
 }
+
+const recordingActions = (row) => [
+  {
+    label: '播放',
+    icon: VideoPlay,
+    type: 'primary',
+    pinned: true,
+    onClick: () => playRecording(row),
+  },
+  {
+    label: '删除',
+    icon: Delete,
+    type: 'danger',
+    onClick: () => deleteRecording(row),
+  },
+]
 
 const playRecording = async (row) => {
   try {

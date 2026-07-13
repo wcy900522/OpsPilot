@@ -53,30 +53,22 @@
         style="width: 100%; margin-top: 20px"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="session_id" label="会话ID" width="150" show-overflow-tooltip />
-        <el-table-column prop="user_id" label="用户ID" width="100" />
-        <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="session_id" label="会话ID" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="user_id" label="用户ID" width="80" />
+        <el-table-column prop="resource_id" label="资源ID" width="80" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'online' ? 'success' : 'info'">
               {{ row.status === 'online' ? '在线' : '离线' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="started_at" label="开始时间" width="180" />
-        <el-table-column prop="ended_at" label="结束时间" width="180" />
-        <el-table-column prop="duration_seconds" label="时长(秒)" width="120" />
-        <el-table-column label="操作" width="220" fixed="right">
+        <el-table-column prop="started_at" label="开始时间" width="170" />
+        <el-table-column prop="ended_at" label="结束时间" width="170" />
+        <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="viewDetails(row)">详情</el-button>
-            <el-button
-              v-if="row.status === 'online'"
-              type="danger"
-              size="small"
-              @click="terminateSession(row)"
-            >
-              断开
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -126,8 +118,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataAnalysis } from '@element-plus/icons-vue'
+import { DataAnalysis, View, SwitchButton } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const sessionList = ref([])
@@ -188,6 +181,11 @@ const terminateSession = (row) => {
   currentSession.value = row
   terminateVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, onClick: () => viewDetails(row), pinned: true },
+  { label: '断开', icon: SwitchButton, onClick: () => terminateSession(row), type: 'danger', show: row.status === 'online' },
+]
 
 const getSessionIdentifier = (session) => {
   return session?.session_id || session?.id

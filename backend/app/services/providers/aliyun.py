@@ -594,33 +594,40 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._ecs(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
-                req = ecs_models.DescribeImagesRequest(
-                    region_id=region,
-                    page_size=100,
-                    page_number=page,
-                    image_owner_alias="self",
-                )
-                body = client.describe_images(req).body.to_map()
-                rows = (body.get("Images") or {}).get("Image") or []
-                for r in rows:
-                    items.append(
-                        NormalizedResource(
-                            resource_type=ResourceType.IMAGE,
-                            instance_id=r.get("ImageId"),
-                            instance_name=r.get("ImageName") or r.get("ImageId"),
-                            region=region,
-                            zone=None,
-                            status=normalize_status(r.get("Status")),
-                            public_ip=None,
-                            private_ip=r.get("OSType") or r.get("Platform"),
-                            tags=to_tag_dict((r.get("Tags") or {}).get("Tag")),
-                            raw_data=r,
-                            created_time=parse_datetime(r.get("CreationTime")),
-                        )
+            seen_ids: set[str] = set()
+            for owner_alias, image_scope in (("self", "custom"), ("others", "shared")):
+                for page in range(1, _MAX_PAGES + 1):
+                    req = ecs_models.DescribeImagesRequest(
+                        region_id=region,
+                        page_size=100,
+                        page_number=page,
+                        image_owner_alias=owner_alias,
                     )
-                if len(rows) < 100:
-                    break
+                    body = client.describe_images(req).body.to_map()
+                    rows = (body.get("Images") or {}).get("Image") or []
+                    for r in rows:
+                        image_id = r.get("ImageId")
+                        if not image_id or image_id in seen_ids:
+                            continue
+                        seen_ids.add(image_id)
+                        raw = {**r, "normalized_image_scope": image_scope}
+                        items.append(
+                            NormalizedResource(
+                                resource_type=ResourceType.IMAGE,
+                                instance_id=image_id,
+                                instance_name=r.get("ImageName") or image_id,
+                                region=region,
+                                zone=None,
+                                status=normalize_status(r.get("Status")),
+                                public_ip=None,
+                                private_ip=r.get("OSType") or r.get("Platform"),
+                                tags=to_tag_dict((r.get("Tags") or {}).get("Tag")),
+                                raw_data=raw,
+                                created_time=parse_datetime(r.get("CreationTime")),
+                            )
+                        )
+                    if len(rows) < 100:
+                        break
             return items
 
         return self._scan_regions(self.regions, scan)

@@ -52,13 +52,13 @@
       <el-table v-loading="loading" :data="rows" height="580" empty-text="暂无成本数据，请先同步账单或检查云账号财务权限">
         <el-table-column prop="billing_cycle" label="账期" width="120" />
         <el-table-column prop="cloud_type" label="云厂商" width="110" />
-        <el-table-column prop="account_id" label="账号ID" width="100" />
-        <el-table-column prop="product_name" label="产品" min-width="220" />
-        <el-table-column prop="amount" label="金额" width="140">
+        <el-table-column prop="account_id" label="账号ID" width="120" />
+        <el-table-column prop="product_name" label="产品" min-width="180" />
+        <el-table-column prop="amount" label="金额" width="100">
           <template #default="{ row }">{{ Number(row.amount || 0).toFixed(2) }}</template>
         </el-table-column>
         <el-table-column prop="currency" label="币种" width="100" />
-        <el-table-column prop="updated_at" label="更新时间" min-width="170" />
+        <el-table-column prop="updated_at" label="更新时间" width="170" />
       </el-table>
       <div class="footer">
         <el-pagination v-model:current-page="query.page" v-model:page-size="query.page_size" background layout="total, sizes, prev, pager, next" :total="total" @current-change="loadData" @size-change="loadData" />

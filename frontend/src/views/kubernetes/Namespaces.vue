@@ -40,7 +40,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'Active' ? 'success' : 'warning'">
               {{ row.status }}
@@ -48,22 +48,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="250">
+        <el-table-column label="操作" width="140">
           <template #default="{ row }">
-            <el-button link type="info" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-            <el-button link type="warning" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.name !== 'default' && row.name !== 'kube-system'"
-              link
-              type="danger"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -90,7 +77,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { View, Edit, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const clusters = ref([])
@@ -173,6 +162,18 @@ const handleEdit = (ns: any) => {
 const handleViewDetail = (ns: any) => {
   ElMessage.info(`查看命名空间 ${ns.name} 的详情`)
 }
+
+const rowActions = (row: any) => [
+  { label: '编辑', icon: Edit, type: 'warning', pinned: true, onClick: () => handleEdit(row) },
+  { label: '详情', icon: View, type: 'info', onClick: () => handleViewDetail(row) },
+  {
+    label: '删除',
+    icon: Delete,
+    type: 'danger',
+    show: row.name !== 'default' && row.name !== 'kube-system',
+    onClick: () => handleDelete(row),
+  },
+]
 
 onMounted(() => {
   loadClusters()

@@ -28,42 +28,34 @@
         style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="subject_type" label="主体类型" width="120">
+        <el-table-column prop="subject_type" label="主体类型" width="110">
           <template #default="{ row }">
             <el-tag :type="row.subject_type === 'user' ? 'info' : 'primary'">
               {{ row.subject_type === 'user' ? '用户' : '角色' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="subject_id" label="主体ID" width="100" />
-        <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="permission" label="权限" width="120">
+        <el-table-column prop="subject_id" label="主体ID" width="80" />
+        <el-table-column prop="resource_id" label="资源ID" width="80" />
+        <el-table-column prop="permission" label="权限" width="110">
           <template #default="{ row }">
             <el-tag :type="getPermissionType(row.permission)">
               {{ getPermissionLabel(row.permission) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'info'">
               {{ row.status === 'active' ? '活跃' : '已禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="granted_at" label="授予时间" width="180" />
-        <el-table-column prop="granted_by" label="授予人" width="100" />
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column prop="granted_at" label="授予时间" width="170" />
+        <el-table-column prop="granted_by" label="授予人" width="120" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="viewDetails(row)">详情</el-button>
-            <el-button
-              type="danger"
-              size="small"
-              @click="revokePermission(row)"
-              :loading="revokingId === row.id"
-            >
-              撤销
-            </el-button>
+            <TableActions :max="1" :actions="permissionActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -154,8 +146,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataAnalysis } from '@element-plus/icons-vue'
+import { DataAnalysis, View, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const grantList = ref([])
@@ -286,6 +279,23 @@ const viewDetails = (row) => {
   currentGrant.value = row
   detailsVisible.value = true
 }
+
+const permissionActions = (row) => [
+  {
+    label: '详情',
+    icon: View,
+    type: 'info',
+    pinned: true,
+    onClick: () => viewDetails(row),
+  },
+  {
+    label: '撤销',
+    icon: Delete,
+    type: 'danger',
+    loading: revokingId.value === row.id,
+    onClick: () => revokePermission(row),
+  },
+]
 
 const revokePermission = (row) => {
   ElMessageBox.confirm(`确定要撤销该权限吗？`, '警告', {

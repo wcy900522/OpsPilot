@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <div class="head"><div><h2>{{ route.meta.title || '模板管理' }}</h2><p>巡检、自动修复、自动发布等模板配置真实落库</p></div><el-button type="primary" :icon="Plus" @click="openDialog">新增模板</el-button></div>
-    <section class="panel"><el-table v-loading="loading" :data="rows" empty-text="暂无模板"><el-table-column prop="name" label="名称" min-width="160"/><el-table-column prop="template_type" label="类型" width="130"/><el-table-column prop="enabled" label="启用" width="90"><template #default="{row}"><el-switch v-model="row.enabled" disabled/></template></el-table-column><el-table-column prop="created_at" label="创建时间" min-width="180"/></el-table></section>
+    <section class="panel"><el-table v-loading="loading" :data="rows" empty-text="暂无模板"><el-table-column prop="name" label="名称" min-width="180"/><el-table-column prop="template_type" label="类型" width="110"/><el-table-column prop="enabled" label="启用" width="120"><template #default="{row}"><el-switch v-model="row.enabled" disabled/></template></el-table-column><el-table-column prop="created_at" label="创建时间" width="170"/></el-table></section>
     <el-dialog v-model="visible" title="新增模板" width="680px"><el-form label-width="100px"><el-form-item label="名称"><el-input v-model="form.name"/></el-form-item><el-form-item label="类型"><el-input v-model="form.template_type"/></el-form-item><el-form-item label="配置JSON"><el-input v-model="configText" type="textarea" :rows="8"/></el-form-item><el-form-item label="启用"><el-switch v-model="form.enabled"/></el-form-item></el-form><template #footer><el-button @click="visible=false">取消</el-button><el-button type="primary" @click="save">保存</el-button></template></el-dialog>
   </div>
 </template>

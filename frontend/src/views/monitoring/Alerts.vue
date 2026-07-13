@@ -37,11 +37,11 @@
             <el-tag :type="severityType(row.severity)">{{ row.severity }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="130" />
-        <el-table-column prop="source" label="来源" width="150" />
-        <el-table-column prop="summary" label="摘要" min-width="260" show-overflow-tooltip />
-        <el-table-column prop="starts_at" label="开始时间" min-width="180" />
-        <el-table-column prop="ends_at" label="恢复时间" min-width="180" />
+        <el-table-column prop="status" label="状态" width="120" />
+        <el-table-column prop="source" label="来源" width="120" />
+        <el-table-column prop="summary" label="摘要" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="starts_at" label="开始时间" width="170" />
+        <el-table-column prop="ends_at" label="恢复时间" width="170" />
       </el-table>
       <div class="pagination">
         <el-pagination

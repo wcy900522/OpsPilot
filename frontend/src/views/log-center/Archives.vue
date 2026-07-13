@@ -3,12 +3,12 @@
     <div class="head"><div><h2>日志归档</h2><p>创建按时间范围归档到 OSS/COS/MinIO/NAS 的真实任务记录</p></div><el-button type="primary" :icon="Plus" @click="openDialog">新增归档</el-button></div>
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无归档任务">
-        <el-table-column prop="name" label="名称" min-width="160" />
+        <el-table-column prop="name" label="名称" min-width="180" />
         <el-table-column prop="storage_type" label="存储" width="110" />
         <el-table-column prop="compression" label="压缩" width="110" />
         <el-table-column prop="status" label="状态" width="120" />
-        <el-table-column prop="storage_path" label="路径" min-width="260" show-overflow-tooltip />
-        <el-table-column prop="created_at" label="创建时间" min-width="180" />
+        <el-table-column prop="storage_path" label="路径" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="created_at" label="创建时间" width="170" />
       </el-table>
     </section>
     <el-dialog v-model="visible" title="新增归档" width="620px">

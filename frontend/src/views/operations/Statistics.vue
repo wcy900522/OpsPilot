@@ -76,9 +76,9 @@
             <div class="card-header">🎯 Top 10 活跃运维人员</div>
           </template>
           <el-table :data="topActiveUsers" stripe style="width: 100%">
-            <el-table-column prop="username" label="用户" width="150" />
-            <el-table-column prop="login_count" label="登录次数" width="120" />
-            <el-table-column prop="command_count" label="命令数" width="120" />
+            <el-table-column prop="username" label="用户" min-width="180" />
+            <el-table-column prop="login_count" label="登录次数" width="100" />
+            <el-table-column prop="command_count" label="命令数" width="100" />
           </el-table>
         </el-card>
       </el-col>
@@ -88,9 +88,9 @@
             <div class="card-header">📊 Top 10 访问服务器</div>
           </template>
           <el-table :data="topAccessedResources" stripe style="width: 100%">
-            <el-table-column prop="instance_name" label="服务器" width="150" />
-            <el-table-column prop="login_count" label="登录次数" width="120" />
-            <el-table-column prop="command_count" label="命令数" width="120" />
+            <el-table-column prop="instance_name" label="服务器" min-width="180" />
+            <el-table-column prop="login_count" label="登录次数" width="100" />
+            <el-table-column prop="command_count" label="命令数" width="100" />
           </el-table>
         </el-card>
       </el-col>
@@ -104,9 +104,9 @@
             <div class="card-header">⚠️ Top 10 高危命令</div>
           </template>
           <el-table :data="topRiskyCommands" stripe style="width: 100%">
-            <el-table-column prop="command" label="命令" width="300" show-overflow-tooltip />
-            <el-table-column prop="count" label="执行次数" width="120" />
-            <el-table-column prop="risk_level" label="风险等级" width="120">
+            <el-table-column prop="command" label="命令" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="count" label="执行次数" width="100" />
+            <el-table-column prop="risk_level" label="风险等级" width="110">
               <template #default="{ row }">
                 <el-tag :type="row.risk_level === 'danger' ? 'danger' : 'warning'">
                   {{ row.risk_level === 'danger' ? '危险' : '警告' }}

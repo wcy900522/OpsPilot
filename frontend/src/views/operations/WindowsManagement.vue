@@ -67,9 +67,9 @@
             stripe
             style="width: 100%; margin-top: 10px"
           >
-            <el-table-column prop="command" label="命令" width="300" show-overflow-tooltip />
-            <el-table-column prop="exit_code" label="退出码" width="80" />
-            <el-table-column prop="risk_level" label="风险等级" width="100">
+            <el-table-column prop="command" label="命令" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="exit_code" label="退出码" width="100" />
+            <el-table-column prop="risk_level" label="风险等级" width="110">
               <template #default="{ row }">
                 <el-tag :type="getRiskLevelType(row.risk_level)">
                   {{ row.risk_level }}
@@ -77,12 +77,10 @@
               </template>
             </el-table-column>
             <el-table-column prop="execution_time_ms" label="执行时间(ms)" width="100" />
-            <el-table-column prop="created_at" label="执行时间" width="180" />
-            <el-table-column label="操作" width="80" fixed="right">
+            <el-table-column prop="created_at" label="执行时间" width="170" />
+            <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button type="info" size="small" @click="viewCommandResult(row)">
-                  查看
-                </el-button>
+                <TableActions :max="1" :actions="commandActions(row)" />
               </template>
             </el-table-column>
           </el-table>
@@ -125,44 +123,20 @@
             stripe
             style="width: 100%"
           >
-            <el-table-column prop="service_name" label="服务名称" width="150" />
-            <el-table-column prop="display_name" label="显示名称" width="200" show-overflow-tooltip />
-            <el-table-column prop="state" label="状态" width="100">
+            <el-table-column prop="service_name" label="服务名称" min-width="180" />
+            <el-table-column prop="display_name" label="显示名称" width="180" show-overflow-tooltip />
+            <el-table-column prop="state" label="状态" width="120">
               <template #default="{ row }">
                 <el-tag :type="row.state === 'Running' ? 'success' : 'info'">
                   {{ row.state }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="startup_type" label="启动类型" width="100" />
-            <el-table-column prop="description" label="描述" width="250" show-overflow-tooltip />
-            <el-table-column label="操作" width="200" fixed="right">
+            <el-table-column prop="startup_type" label="启动类型" width="110" />
+            <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
+            <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button
-                  v-if="row.state === 'Running'"
-                  type="danger"
-                  size="small"
-                  @click="controlService(row, 'stop')"
-                  :loading="row.id === controllingServiceId"
-                >
-                  停止
-                </el-button>
-                <el-button
-                  v-else
-                  type="success"
-                  size="small"
-                  @click="controlService(row, 'start')"
-                  :loading="row.id === controllingServiceId"
-                >
-                  启动
-                </el-button>
-                <el-button
-                  size="small"
-                  @click="controlService(row, 'restart')"
-                  :loading="row.id === controllingServiceId"
-                >
-                  重启
-                </el-button>
+                <TableActions :max="1" :actions="serviceActions(row)" />
               </template>
             </el-table-column>
           </el-table>
@@ -237,8 +211,8 @@
             stripe
             style="width: 100%; margin-top: 10px"
           >
-            <el-table-column prop="operation" label="操作" width="100" />
-            <el-table-column prop="file_path" label="文件路径" width="300" show-overflow-tooltip />
+            <el-table-column prop="operation" label="操作" width="120" />
+            <el-table-column prop="file_path" label="文件路径" min-width="160" show-overflow-tooltip />
             <el-table-column prop="result" label="结果" width="80">
               <template #default="{ row }">
                 <el-tag :type="row.result === 'success' ? 'success' : 'danger'">
@@ -246,7 +220,7 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="created_at" label="操作时间" width="180" />
+            <el-table-column prop="created_at" label="操作时间" width="170" />
           </el-table>
         </el-card>
       </el-tab-pane>
@@ -285,8 +259,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Monitor } from '@element-plus/icons-vue'
+import { Monitor, View, VideoPause, VideoPlay, RefreshRight } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 // 状态
 const windowsResources = ref([])
@@ -414,6 +389,45 @@ const viewCommandResult = (row) => {
   selectedCommandResult.value = row.result || '无结果'
   commandDetailVisible.value = true
 }
+
+// 命令审计行操作
+const commandActions = (row) => [
+  {
+    label: '查看',
+    icon: View,
+    type: 'info',
+    pinned: true,
+    onClick: () => viewCommandResult(row),
+  },
+]
+
+// 服务行操作
+const serviceActions = (row) => [
+  {
+    label: '停止',
+    icon: VideoPause,
+    type: 'danger',
+    pinned: true,
+    show: row.state === 'Running',
+    loading: row.id === controllingServiceId.value,
+    onClick: () => controlService(row, 'stop'),
+  },
+  {
+    label: '启动',
+    icon: VideoPlay,
+    type: 'success',
+    pinned: true,
+    show: row.state !== 'Running',
+    loading: row.id === controllingServiceId.value,
+    onClick: () => controlService(row, 'start'),
+  },
+  {
+    label: '重启',
+    icon: RefreshRight,
+    loading: row.id === controllingServiceId.value,
+    onClick: () => controlService(row, 'restart'),
+  },
+]
 
 // 获取风险等级颜色
 const getRiskLevelType = (level) => {

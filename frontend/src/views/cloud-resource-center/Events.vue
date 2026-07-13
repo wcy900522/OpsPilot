@@ -28,18 +28,18 @@
         <el-button :icon="Search" @click="loadData">查询</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" height="620" empty-text="暂无事件">
-        <el-table-column prop="created_at" label="时间" min-width="170" />
+        <el-table-column prop="created_at" label="时间" width="170" />
         <el-table-column prop="source" label="来源" width="120" />
-        <el-table-column prop="event_type" label="事件类型" min-width="180" />
+        <el-table-column prop="event_type" label="事件类型" width="140" />
         <el-table-column prop="severity" label="级别" width="100">
           <template #default="{ row }">
             <el-tag :type="row.severity === 'critical' ? 'danger' : row.severity === 'warning' ? 'warning' : 'info'">{{ row.severity }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="title" label="标题" min-width="240" show-overflow-tooltip />
-        <el-table-column prop="summary" label="摘要" min-width="260" show-overflow-tooltip />
+        <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="summary" label="摘要" min-width="160" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="120" />
-        <el-table-column label="详情" width="90" fixed="right">
+        <el-table-column label="详情" width="120" fixed="right">
           <template #default="{ row }">
             <el-button size="small" @click="current = row; visible = true">查看</el-button>
           </template>

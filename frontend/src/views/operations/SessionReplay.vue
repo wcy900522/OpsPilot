@@ -28,43 +28,23 @@
         style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="session_id" label="会话ID" width="180" show-overflow-tooltip />
-        <el-table-column prop="user_id" label="用户ID" width="100" />
-        <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="started_at" label="开始时间" width="180" />
-        <el-table-column prop="duration_seconds" label="时长(秒)" width="120" />
+        <el-table-column prop="session_id" label="会话ID" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="user_id" label="用户ID" width="80" />
+        <el-table-column prop="resource_id" label="资源ID" width="80" />
+        <el-table-column prop="started_at" label="开始时间" width="170" />
+        <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
         <el-table-column prop="command_count" label="命令数" width="100" />
         <el-table-column prop="record_count" label="录像片段" width="100" />
-        <el-table-column label="来源" width="120">
+        <el-table-column label="来源" width="110">
           <template #default="{ row }">
             <el-tag :type="row.replay_source === 'terminal' ? 'success' : 'warning'" size="small">
               {{ row.replay_source === 'terminal' ? '终端录像' : '命令审计' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              @click="playReplay(row)"
-            >
-              播放
-            </el-button>
-            <el-button
-              type="default"
-              size="small"
-              @click="downloadReplay(row)"
-            >
-              下载
-            </el-button>
-            <el-button
-              type="info"
-              size="small"
-              @click="viewDetails(row)"
-            >
-              详情
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -140,8 +120,9 @@
 <script setup>
 import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { DataAnalysis } from '@element-plus/icons-vue'
+import { DataAnalysis, VideoPlay, Download, View } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const sessionList = ref([])
@@ -351,6 +332,12 @@ const viewDetails = (row) => {
   currentSession.value = row
   detailsVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '播放', icon: VideoPlay, onClick: () => playReplay(row), type: 'primary', pinned: true },
+  { label: '下载', icon: Download, onClick: () => downloadReplay(row) },
+  { label: '详情', icon: View, onClick: () => viewDetails(row) },
+]
 
 const formatTime = (seconds) => {
   const hours = Math.floor(seconds / 3600)

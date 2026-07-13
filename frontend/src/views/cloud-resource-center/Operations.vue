@@ -15,19 +15,19 @@
         <el-button :icon="Search" @click="loadData">查询</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" height="600" empty-text="暂无操作记录">
-        <el-table-column prop="operation" label="操作" width="110" />
+        <el-table-column prop="operation" label="操作" width="120" />
         <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="cloud_type" label="云厂商" width="100" />
-        <el-table-column prop="region" label="Region" width="130" />
-        <el-table-column prop="status" label="状态" width="110">
+        <el-table-column prop="cloud_type" label="云厂商" width="110" />
+        <el-table-column prop="region" label="Region" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }"><el-tag :type="row.status === 'success' ? 'success' : row.status === 'failed' ? 'danger' : 'warning'">{{ row.status }}</el-tag></template>
         </el-table-column>
-        <el-table-column prop="request_id" label="RequestID" min-width="170" show-overflow-tooltip />
+        <el-table-column prop="request_id" label="RequestID" width="160" show-overflow-tooltip />
         <el-table-column prop="duration_ms" label="耗时ms" width="100" />
-        <el-table-column prop="error_message" label="错误信息" min-width="220" show-overflow-tooltip />
-        <el-table-column prop="created_at" label="操作时间" min-width="170" />
-        <el-table-column label="详情" width="90" fixed="right">
-          <template #default="{ row }"><el-button size="small" @click="current = row; visible = true">查看</el-button></template>
+        <el-table-column prop="error_message" label="错误信息" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="created_at" label="操作时间" width="170" />
+        <el-table-column label="详情" width="120" fixed="right">
+          <template #default="{ row }"><TableActions :max="1" :actions="rowActions(row)" /></template>
         </el-table-column>
       </el-table>
       <div class="footer">
@@ -42,7 +42,8 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { Refresh, Search } from '@element-plus/icons-vue'
+import { Refresh, Search, View } from '@element-plus/icons-vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as api from '@/api/cloudResourceCenter'
 
 const loading = ref(false)
@@ -51,6 +52,10 @@ const total = ref(0)
 const visible = ref(false)
 const current = ref(null)
 const query = reactive({ page: 1, page_size: 20, keyword: '', status: '', operation: '' })
+
+const rowActions = (row) => [
+  { label: '查看', icon: View, type: 'primary', pinned: true, onClick: () => { current.value = row; visible.value = true } },
+]
 
 async function loadData() {
   loading.value = true

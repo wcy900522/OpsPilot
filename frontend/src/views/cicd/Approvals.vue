@@ -34,11 +34,9 @@
         </el-table-column>
         <el-table-column prop="creator_name" label="申请人" width="120" />
         <el-table-column prop="created_at" label="申请时间" width="180" />
-        <el-table-column label="操作" width="240" fixed="right">
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="row.approval_status === 'pending'" link type="success" @click="approve(row)">批准</el-button>
-            <el-button v-if="row.approval_status === 'pending'" link type="danger" @click="reject(row)">拒绝</el-button>
-            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -86,9 +84,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
+import { Refresh, View, Check, Close } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as cicdApi from '@/api/cicd'
 
 const loading = ref(false)
@@ -151,6 +150,12 @@ const openDetail = async (release) => {
   detail.value = await cicdApi.getRelease(release.id)
   detailVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
+  { label: '批准', icon: Check, type: 'success', show: row.approval_status === 'pending', onClick: () => approve(row) },
+  { label: '拒绝', icon: Close, type: 'danger', show: row.approval_status === 'pending', onClick: () => reject(row) },
+]
 
 onMounted(loadApprovals)
 </script>

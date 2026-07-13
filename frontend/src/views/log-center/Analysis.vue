@@ -4,9 +4,9 @@
     <section class="panel">
       <el-empty v-if="!providers.length" description="暂无日志Provider，配置后可进行日志分析" />
       <el-table v-else :data="providers">
-        <el-table-column prop="name" label="Provider" />
-        <el-table-column prop="provider_type" label="类型" />
-        <el-table-column prop="status" label="状态" />
+        <el-table-column prop="name" label="Provider" min-width="180" />
+        <el-table-column prop="provider_type" label="类型" width="110" />
+        <el-table-column prop="status" label="状态" width="120" />
       </el-table>
     </section>
   </div>

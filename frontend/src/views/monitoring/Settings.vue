@@ -10,26 +10,28 @@
 
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无数据源">
-        <el-table-column prop="name" label="名称" min-width="160" />
-        <el-table-column prop="datasource_type" label="类型" width="130" />
-        <el-table-column prop="base_url" label="地址" min-width="260" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="110">
+        <el-table-column prop="name" label="名称" min-width="180" />
+        <el-table-column prop="datasource_type" label="类型" width="110" />
+        <el-table-column prop="base_url" label="地址" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : row.status === 'error' ? 'danger' : 'info'">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="enabled" label="启用" width="90">
+        <el-table-column prop="enabled" label="启用" width="120">
           <template #default="{ row }"><el-switch v-model="row.enabled" disabled /></template>
         </el-table-column>
-        <el-table-column prop="last_sync_at" label="最近同步" min-width="170" />
-        <el-table-column label="操作" width="360" fixed="right">
+        <el-table-column prop="last_sync_at" label="最近同步" width="170" />
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="test(row)">测试</el-button>
-            <el-button v-if="row.datasource_type === 'prometheus'" link type="primary" @click="sync(row, 'targets')">Targets</el-button>
-            <el-button v-if="row.datasource_type === 'prometheus'" link type="primary" @click="sync(row, 'metrics')">Metrics</el-button>
-            <el-button link type="primary" @click="sync(row, 'alerts')">Alerts</el-button>
-            <el-button link type="primary" @click="openDialog(row)">编辑</el-button>
-            <el-button link type="danger" @click="remove(row)">删除</el-button>
+            <TableActions :max="1" :actions="[
+              { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openDialog(row) },
+              { label: '测试', icon: MagicStick, onClick: () => test(row) },
+              { label: '同步 Targets', icon: Refresh, show: row.datasource_type === 'prometheus', onClick: () => sync(row, 'targets') },
+              { label: '同步 Metrics', icon: Refresh, show: row.datasource_type === 'prometheus', onClick: () => sync(row, 'metrics') },
+              { label: '同步 Alerts', icon: Refresh, onClick: () => sync(row, 'alerts') },
+              { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => remove(row) },
+            ]" />
           </template>
         </el-table-column>
       </el-table>
@@ -69,8 +71,9 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Edit, Delete, MagicStick, Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const visible = ref(false)

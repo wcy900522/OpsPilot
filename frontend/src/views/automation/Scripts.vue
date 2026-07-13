@@ -3,8 +3,8 @@
     <div class="head"><div><h2>{{ route.meta.title || 'Script仓库' }}</h2><p>脚本真实落库，执行目标必须来自 CMDB 服务器资源</p></div><el-button type="primary" :icon="Plus" @click="openDialog()">新增脚本</el-button></div>
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无脚本">
-        <el-table-column prop="name" label="名称" min-width="160" /><el-table-column prop="script_type" label="类型" width="120" /><el-table-column prop="version" label="版本" width="110" /><el-table-column prop="risk_level" label="风险" width="110" /><el-table-column prop="status" label="状态" width="100" />
-        <el-table-column label="操作" width="220"><template #default="{ row }"><el-button link type="primary" @click="execute(row)">执行</el-button><el-button link type="primary" @click="openDialog(row)">编辑</el-button><el-button link type="danger" @click="remove(row)">删除</el-button></template></el-table-column>
+        <el-table-column prop="name" label="名称" min-width="160" /><el-table-column prop="script_type" label="类型" width="120" /><el-table-column prop="version" label="版本" width="110" /><el-table-column prop="risk_level" label="风险" width="110" /><el-table-column prop="status" label="状态" width="120" />
+        <el-table-column label="操作" width="120"><template #default="{ row }"><TableActions :max="1" :actions="rowActions(row)" /></template></el-table-column>
       </el-table>
     </section>
     <el-dialog v-model="visible" :title="form.id ? '编辑脚本' : '新增脚本'" width="760px">
@@ -26,8 +26,9 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, VideoPlay, Edit, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/automation'
+import TableActions from '@/components/common/TableActions.vue'
 const route=useRoute(), loading=ref(false), visible=ref(false), execVisible=ref(false), rows=ref([]), targetText=ref(''), selectedScript=ref(null)
 const form=reactive({id:null,name:'',script_type:'shell',description:'',content:'',version:'1.0.0',risk_level:'normal',status:'active'})
 function openDialog(row){ Object.assign(form,{id:null,name:'',script_type:route.meta.scriptType||'shell',description:'',content:'',version:'1.0.0',risk_level:'normal',status:'active'},row||{}); visible.value=true }
@@ -35,6 +36,7 @@ async function loadData(){ loading.value=true; try{ const data=await api.listScr
 async function save(){ const payload={...form}; delete payload.id; if(form.id) await api.updateScript(form.id,payload); else await api.createScript(payload); ElMessage.success('保存成功'); visible.value=false; loadData() }
 async function remove(row){ await ElMessageBox.confirm(`确认删除脚本 ${row.name}？`,'删除脚本',{type:'warning'}); await api.deleteScript(row.id); ElMessage.success('已删除'); loadData() }
 function execute(row){ selectedScript.value=row; targetText.value=''; execVisible.value=true }
+function rowActions(row){return[{label:'执行',icon:VideoPlay,pinned:true,type:'primary',onClick:()=>execute(row)},{label:'编辑',icon:Edit,type:'primary',onClick:()=>openDialog(row)},{label:'删除',icon:Delete,type:'danger',onClick:()=>remove(row)}]}
 async function submitExecution(){ const ids=targetText.value.split(',').map(v=>Number(v.trim())).filter(Boolean); await api.execute({script_id:selectedScript.value.id,target_scope:{resource_ids:ids},strategy:'parallel'}); ElMessage.success('执行记录已创建'); execVisible.value=false }
 watch(()=>route.meta.scriptType, loadData); onMounted(loadData)
 </script>

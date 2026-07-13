@@ -32,31 +32,35 @@
       >
         <el-table-column type="selection" width="44" />
         <el-table-column prop="instance_name" label="名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="instance_id" label="实例ID" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="cloud_type" label="云厂商" width="100" />
+        <el-table-column prop="instance_id" label="实例ID" width="160" show-overflow-tooltip />
+        <el-table-column prop="cloud_type" label="云厂商" width="110" />
         <el-table-column prop="resource_type" label="类型" width="110" />
-        <el-table-column prop="region" label="Region" width="130" />
-        <el-table-column prop="status" label="状态" width="110">
+        <el-table-column prop="region" label="Region" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)">{{ row.status || 'Unknown' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="secondaryColumn.label" min-width="150" show-overflow-tooltip>
+        <el-table-column :label="secondaryColumn.label" width="140" show-overflow-tooltip>
           <template #default="{ row }">{{ secondaryValue(row) }}</template>
         </el-table-column>
-        <el-table-column :label="extraColumn.label" min-width="150" show-overflow-tooltip>
+        <el-table-column :label="extraColumn.label" width="140" show-overflow-tooltip>
           <template #default="{ row }">{{ extraValue(row) }}</template>
         </el-table-column>
-        <el-table-column prop="sync_time" label="同步时间" min-width="170" />
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column prop="sync_time" label="同步时间" width="170" />
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="openDetail(row)">详情</el-button>
-            <el-button size="small" @click="reconcile(row)">对账</el-button>
-            <template v-if="row.resource_type === 'ECS'">
-              <el-button size="small" type="success" plain @click="runAction(row, 'start')">启动</el-button>
-              <el-button size="small" type="warning" plain @click="runAction(row, 'stop')">停止</el-button>
-              <el-button size="small" type="primary" plain @click="runAction(row, 'restart')">重启</el-button>
-            </template>
+            <ResourceActionDropdown
+              :resource="row"
+              @detail="openDetail"
+              @start="(r) => runAction(r, 'start')"
+              @stop="(r) => runAction(r, 'stop')"
+              @restart="(r) => runAction(r, 'restart')"
+              @reconcile="reconcile"
+              @ssh="openTerminal"
+              @rdp="openTerminal"
+              @tags="openTags"
+            />
           </template>
         </el-table-column>
       </el-table>
@@ -102,13 +106,13 @@
       <el-table :data="drift?.items || []" empty-text="暂无漂移结果">
         <el-table-column prop="instance_id" label="实例ID" min-width="180" show-overflow-tooltip />
         <el-table-column prop="resource_type" label="类型" width="110" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'drifted' ? 'danger' : 'success'">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="drift_count" label="差异" width="80" />
-        <el-table-column label="详情" min-width="260">
+        <el-table-column prop="drift_count" label="差异" width="100" />
+        <el-table-column label="详情" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">
             <code>{{ JSON.stringify(row.details || {}) }}</code>
           </template>
@@ -120,12 +124,14 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, Search } from '@element-plus/icons-vue'
 import * as api from '@/api/cloudResourceCenter'
+import ResourceActionDropdown from '@/components/ResourceActionDropdown.vue'
 
 const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const rows = ref([])
 const total = ref(0)
@@ -137,6 +143,7 @@ const driftVisible = ref(false)
 
 const title = computed(() => route.meta.title || '云资源')
 const fixedType = computed(() => route.meta.resourceType || '')
+
 const secondaryColumn = computed(() => {
   if (fixedType.value === 'DISK') return { label: '挂载实例' }
   if (fixedType.value === 'SNAPSHOT') return { label: '源云盘' }
@@ -234,11 +241,31 @@ async function reconcile(row) {
   ElMessage[result.status === 'drifted' ? 'warning' : 'success'](`对账完成：${result.drift_count} 项差异`)
 }
 
+const ACTION_LABELS = { start: '启动', stop: '停止', restart: '重启' }
+
 async function runAction(row, action) {
-  await ElMessageBox.confirm(`确认对 ${row.instance_name || row.instance_id} 执行 ${action} 操作？`, '生命周期操作', { type: 'warning' })
+  const label = ACTION_LABELS[action] || action
+  await ElMessageBox.confirm(
+    `确认${label}实例 ${row.instance_name || row.instance_id}？操作将异步提交至任务中心执行。`,
+    `${label}确认`,
+    { type: 'warning', confirmButtonText: `确认${label}`, cancelButtonText: '取消' },
+  )
   const task = await api.lifecycle(row.id, { action })
-  ElMessage.success(`任务已记录：${task.task_no}，状态 ${task.status}`)
+  ElMessage.success(`任务已提交：${task.task_no}（状态：${task.status}）`)
   loadData()
+}
+
+// SSH / RDP：跳转运维终端页，带上实例检索信息
+function openTerminal(row) {
+  router.push({
+    name: 'OpsSshTerminal',
+    query: { instance_id: row.instance_id, keyword: row.instance_name || row.instance_id },
+  })
+}
+
+// 管理标签：跳转标签管理页并按实例检索
+function openTags(row) {
+  router.push({ name: 'CloudTags', query: { keyword: row.instance_name || row.instance_id } })
 }
 
 async function runBatch(action) {

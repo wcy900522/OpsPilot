@@ -134,25 +134,9 @@ async function onSubmit() {
   justify-content: center;
   overflow: hidden;
   background:
-    linear-gradient(rgba(137, 154, 178, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(137, 154, 178, 0.055) 1px, transparent 1px),
-    linear-gradient(135deg, #080c12 0%, #111923 52%, #0b1118 100%);
-  background-size: 44px 44px, 44px 44px, auto;
-}
-
-.login-page::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 42%;
-  background: linear-gradient(
-    180deg,
-    rgba(79, 140, 255, 0.16),
-    rgba(45, 212, 191, 0.05),
-    transparent
-  );
-  opacity: 0.72;
-  z-index: -1;
+    radial-gradient(1000px 500px at 20% -10%, rgba(59, 130, 246, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 90% 110%, rgba(34, 211, 238, 0.06), transparent 55%),
+    var(--bg-page);
 }
 
 .login-shell {
@@ -162,14 +146,14 @@ async function onSubmit() {
   min-height: 560px;
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.014)),
-    rgba(17, 25, 35, 0.9);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.055);
-  animation: fade-up 0.6s ease both;
+  box-shadow: var(--glass-shadow);
+  animation: fade-up 0.6s var(--ease-out) both;
 }
 
 .login-insight {
@@ -178,7 +162,7 @@ async function onSubmit() {
   flex-direction: column;
   justify-content: space-between;
   background:
-    linear-gradient(135deg, rgba(79, 140, 255, 0.16), rgba(45, 212, 191, 0.06)),
+    linear-gradient(150deg, rgba(59, 130, 246, 0.12), rgba(34, 211, 238, 0.04)),
     rgba(255, 255, 255, 0.02);
   border-right: 1px solid var(--divider);
 }
@@ -193,15 +177,15 @@ async function onSubmit() {
 .login-brand .logo {
   width: 48px;
   height: 48px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  background: var(--color-primary);
   color: #fff;
   font-size: 17px;
   font-weight: 800;
-  box-shadow: 0 14px 30px rgba(79, 140, 255, 0.28);
+  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.32);
 }
 
 .brand-lockup h1 {
@@ -228,7 +212,7 @@ async function onSubmit() {
   min-height: 118px;
   padding: 16px;
   border: 1px solid rgba(161, 176, 197, 0.24);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: rgba(8, 12, 18, 0.24);
   display: flex;
   flex-direction: column;
@@ -260,7 +244,7 @@ async function onSubmit() {
 
 .insight-footer span {
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid rgba(161, 176, 197, 0.22);
   color: var(--text-secondary);

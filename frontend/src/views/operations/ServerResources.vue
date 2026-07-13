@@ -27,46 +27,34 @@
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="instance_name" label="主机名" width="180" />
+        <el-table-column prop="instance_name" label="主机名" min-width="180" />
         <el-table-column prop="private_ip" label="私有IP" width="140" />
         <el-table-column prop="public_ip" label="公有IP" width="140" />
-        <el-table-column prop="cloud_type" label="云厂商" width="100" />
-        <el-table-column prop="os_type" label="操作系统" width="100">
+        <el-table-column prop="cloud_type" label="云厂商" width="110" />
+        <el-table-column prop="os_type" label="操作系统" width="110">
           <template #default="{ row }">
             <el-tag :type="row.os_type === 'windows' ? 'warning' : 'info'">
               {{ row.os_type === 'windows' ? 'Windows' : 'Linux' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="region" label="地域" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="region" label="地域" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="isRunning(row.status) ? 'success' : 'info'">
               {{ row.status }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="380" fixed="right">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
-            <template v-if="row.os_type === 'windows'">
-              <el-button type="primary" size="small" @click="openRDP(row)">
-                RDP登录
-              </el-button>
-              <el-button type="primary" size="small" @click="openWindowsTerminal(row)">
-                PowerShell
-              </el-button>
-            </template>
-            <template v-else>
-              <el-button type="primary" size="small" @click="openTerminal(row)">
-                SSH登录
-              </el-button>
-              <el-button type="primary" size="small" @click="openFileManager(row)">
-                文件管理
-              </el-button>
-            </template>
-            <el-button type="info" size="small" @click="viewCredentials(row)">
-              凭据
-            </el-button>
+            <TableActions :max="1" :actions="[
+              { label: 'RDP登录', icon: Monitor, type: 'primary', pinned: true, show: row.os_type === 'windows', onClick: () => openRDP(row) },
+              { label: 'PowerShell', icon: Connection, show: row.os_type === 'windows', onClick: () => openWindowsTerminal(row) },
+              { label: 'SSH登录', icon: Connection, type: 'primary', pinned: true, show: row.os_type !== 'windows', onClick: () => openTerminal(row) },
+              { label: '文件管理', icon: FolderOpened, show: row.os_type !== 'windows', onClick: () => openFileManager(row) },
+              { label: '凭据管理', icon: Key, divided: true, onClick: () => viewCredentials(row) },
+            ]" />
           </template>
         </el-table-column>
       </el-table>
@@ -160,27 +148,25 @@
         style="width: 100%"
       >
         <el-table-column prop="username" label="用户名" width="120" />
-        <el-table-column prop="auth_type" label="认证方式" width="100">
+        <el-table-column prop="auth_type" label="认证方式" width="110">
           <template #default="{ row }">
             {{ row.auth_type === 'password' ? '密码' : '私钥' }}
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'info'">
               {{ row.status }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="last_used_at" label="最后使用" width="150" />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column prop="last_used_at" label="最后使用" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="testCredentialConnection(row)">
-              测试
-            </el-button>
-            <el-button type="danger" size="small" @click="deleteCredential(row)">
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="[
+              { label: '测试', icon: MagicStick, type: 'primary', pinned: true, onClick: () => testCredentialConnection(row) },
+              { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => deleteCredential(row) },
+            ]" />
           </template>
         </el-table-column>
       </el-table>
@@ -223,27 +209,23 @@
             stripe
             style="width: 100%; margin-top: 10px"
           >
-            <el-table-column prop="service_name" label="服务名称" width="150" />
-            <el-table-column prop="display_name" label="显示名称" width="200" />
-            <el-table-column prop="state" label="状态" width="100">
+            <el-table-column prop="service_name" label="服务名称" min-width="180" />
+            <el-table-column prop="display_name" label="显示名称" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="state" label="状态" width="120">
               <template #default="{ row }">
                 <el-tag :type="row.state === 'Running' ? 'success' : 'info'">
                   {{ row.state }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="startup_type" label="启动类型" width="100" />
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column prop="startup_type" label="启动类型" width="110" />
+            <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button v-if="row.state === 'Running'" size="small" @click="controlService(row, 'stop')">
-                  停止
-                </el-button>
-                <el-button v-else size="small" @click="controlService(row, 'start')">
-                  启动
-                </el-button>
-                <el-button size="small" @click="controlService(row, 'restart')">
-                  重启
-                </el-button>
+                <TableActions :max="1" :actions="[
+                  { label: '停止', icon: VideoPause, type: 'warning', pinned: true, show: row.state === 'Running', onClick: () => controlService(row, 'stop') },
+                  { label: '启动', icon: VideoPlay, type: 'success', pinned: true, show: row.state !== 'Running', onClick: () => controlService(row, 'start') },
+                  { label: '重启', icon: RefreshRight, onClick: () => controlService(row, 'restart') },
+                ]" />
               </template>
             </el-table-column>
           </el-table>
@@ -284,7 +266,8 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataAnalysis } from '@element-plus/icons-vue'
+import { DataAnalysis, Monitor, Connection, FolderOpened, Key, MagicStick, Delete, VideoPause, VideoPlay, RefreshRight } from '@element-plus/icons-vue'
+import TableActions from '@/components/common/TableActions.vue'
 import axios from 'axios'
 
 const router = useRouter()

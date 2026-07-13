@@ -12,15 +12,15 @@
     </div>
     <section class="panel">
       <el-table v-loading="loading" :data="rows" height="600" empty-text="暂无 Provider">
-        <el-table-column prop="name" label="名称" min-width="160" />
-        <el-table-column prop="provider_type" label="Provider" width="130" />
+        <el-table-column prop="name" label="名称" min-width="180" />
+        <el-table-column prop="provider_type" label="Provider" width="110" />
         <el-table-column prop="account_count" label="账号数" width="100" />
         <el-table-column prop="resource_count" label="资源数" width="100" />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }"><el-tag :type="['active', 'available'].includes(row.status) ? 'success' : row.status === 'invalid' ? 'danger' : 'info'">{{ row.status }}</el-tag></template>
         </el-table-column>
-        <el-table-column prop="health_message" label="健康信息" min-width="260" show-overflow-tooltip />
-        <el-table-column prop="last_checked_at" label="检查时间" min-width="170" />
+        <el-table-column prop="health_message" label="健康信息" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="last_checked_at" label="检查时间" width="170" />
       </el-table>
     </section>
   </div>

@@ -76,16 +76,16 @@
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="user_id" label="用户ID" width="80" />
         <el-table-column prop="username" label="远程用户" width="120" />
-        <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="client_ip" label="客户端IP" width="150" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="resource_id" label="资源ID" width="80" />
+        <el-table-column prop="client_ip" label="客户端IP" width="140" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'success' ? 'success' : 'danger'">
               {{ row.status === 'success' ? '成功' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="anomaly_type" label="异常类型" width="120">
+        <el-table-column prop="anomaly_type" label="异常类型" width="110">
           <template #default="{ row }">
             <el-tag v-if="row.anomaly_type" type="warning">
               {{ getAnomalyLabel(row.anomaly_type) }}
@@ -93,11 +93,11 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="login_at" label="登录时间" width="180" />
+        <el-table-column prop="login_at" label="登录时间" width="170" />
         <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="viewDetails(row)">详情</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -146,14 +146,14 @@
         :closable="false"
       />
       <el-table v-else :data="anomalies" stripe style="width: 100%">
-        <el-table-column prop="log_id" label="日志ID" width="100" />
-        <el-table-column prop="user_id" label="用户ID" width="100" />
-        <el-table-column prop="anomaly_type" label="异常类型" width="150">
+        <el-table-column prop="log_id" label="日志ID" width="80" />
+        <el-table-column prop="user_id" label="用户ID" width="80" />
+        <el-table-column prop="anomaly_type" label="异常类型" width="110">
           <template #default="{ row }">
             <el-tag type="warning">{{ getAnomalyLabel(row.anomaly_type) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="risk_score" label="风险分数" width="120" />
+        <el-table-column prop="risk_score" label="风险分数" width="100" />
       </el-table>
     </el-dialog>
   </div>
@@ -162,8 +162,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { DataAnalysis } from '@element-plus/icons-vue'
+import { DataAnalysis, View } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const logList = ref([])
@@ -321,6 +322,10 @@ const viewDetails = (row) => {
   currentLog.value = row
   detailsVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, onClick: () => viewDetails(row), pinned: true },
+]
 
 onMounted(() => {
   loadLogs()

@@ -32,9 +32,9 @@
         style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="command" label="执行的命令" width="300" show-overflow-tooltip />
-        <el-table-column prop="exit_code" label="退出码" width="80" />
-        <el-table-column prop="risk_level" label="风险等级" width="100">
+        <el-table-column prop="command" label="执行的命令" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="exit_code" label="退出码" width="100" />
+        <el-table-column prop="risk_level" label="风险等级" width="110">
           <template #default="{ row }">
             <el-tag :type="getRiskLevelType(row.risk_level)">
               {{ getRiskLevelLabel(row.risk_level) }}
@@ -42,12 +42,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="execution_time_ms" label="执行时间(ms)" width="100" />
-        <el-table-column prop="created_at" label="执行时间" width="180" />
-        <el-table-column label="操作" width="100" fixed="right">
+        <el-table-column prop="created_at" label="执行时间" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="viewDetails(row)">
-              详情
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -94,8 +92,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { DocumentCopy } from '@element-plus/icons-vue'
+import { DocumentCopy, View } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const auditLogs = ref([])
@@ -174,6 +173,10 @@ const viewDetails = (row) => {
   selectedLog.value = row
   detailVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, onClick: () => viewDetails(row), pinned: true },
+]
 
 onMounted(() => {
   loadWindowsResources()

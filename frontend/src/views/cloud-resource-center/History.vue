@@ -14,11 +14,11 @@
         <el-button :icon="Search" @click="loadData">查询</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" height="620" empty-text="暂无资源变更记录">
-        <el-table-column prop="created_at" label="时间" min-width="170" />
+        <el-table-column prop="created_at" label="时间" width="170" />
         <el-table-column prop="resource_id" label="资源ID" width="100" />
         <el-table-column prop="event_type" label="事件类型" min-width="180" />
-        <el-table-column prop="operator_id" label="操作人" width="100" />
-        <el-table-column label="前后数据" min-width="200">
+        <el-table-column prop="operator_id" label="操作人" width="120" />
+        <el-table-column label="前后数据" width="120">
           <template #default="{ row }">
             <el-button size="small" @click="current = row; visible = true">查看</el-button>
           </template>

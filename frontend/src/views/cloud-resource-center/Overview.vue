@@ -36,7 +36,7 @@
       <div class="panel-title">异常与状态分布</div>
       <el-table v-loading="loading" :data="overview.by_status || []" height="280" empty-text="暂无状态数据">
         <el-table-column prop="name" label="状态" min-width="180" />
-        <el-table-column prop="value" label="数量" width="140" />
+        <el-table-column prop="value" label="数量" width="100" />
       </el-table>
     </section>
   </div>

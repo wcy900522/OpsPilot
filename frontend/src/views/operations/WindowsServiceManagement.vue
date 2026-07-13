@@ -43,8 +43,8 @@
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="service_name" label="服务名称" width="150" />
-        <el-table-column prop="display_name" label="显示名称" width="250" show-overflow-tooltip />
+        <el-table-column prop="service_name" label="服务名称" min-width="180" />
+        <el-table-column prop="display_name" label="显示名称" width="180" show-overflow-tooltip />
         <el-table-column prop="state" label="运行状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.state === 'Running' ? 'success' : 'info'">
@@ -52,35 +52,11 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="startup_type" label="启动类型" width="100" />
-        <el-table-column prop="description" label="描述" width="300" show-overflow-tooltip />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="startup_type" label="启动类型" width="110" />
+        <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button
-              v-if="row.state === 'Running'"
-              type="danger"
-              size="small"
-              @click="handleServiceAction(row, 'stop')"
-              :loading="operatingServiceId === row.service_name"
-            >
-              停止
-            </el-button>
-            <el-button
-              v-else
-              type="success"
-              size="small"
-              @click="handleServiceAction(row, 'start')"
-              :loading="operatingServiceId === row.service_name"
-            >
-              启动
-            </el-button>
-            <el-button
-              size="small"
-              @click="handleServiceAction(row, 'restart')"
-              :loading="operatingServiceId === row.service_name"
-            >
-              重启
-            </el-button>
+            <TableActions :max="1" :actions="serviceActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -100,8 +76,8 @@
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="service_name" label="服务名称" width="150" />
-        <el-table-column prop="action" label="操作" width="100" />
+        <el-table-column prop="service_name" label="服务名称" min-width="180" />
+        <el-table-column prop="action" label="操作" width="120" />
         <el-table-column prop="previous_state" label="之前状态" width="100" />
         <el-table-column prop="new_state" label="新状态" width="100" />
         <el-table-column prop="result" label="结果" width="80">
@@ -111,7 +87,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="操作时间" width="180" />
+        <el-table-column prop="created_at" label="操作时间" width="170" />
       </el-table>
 
       <el-pagination
@@ -129,8 +105,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Tools } from '@element-plus/icons-vue'
+import { Tools, VideoPause, VideoPlay, RefreshRight } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const auditLoading = ref(false)
@@ -213,6 +190,33 @@ const loadAuditLogs = async () => {
     auditLoading.value = false
   }
 }
+
+const serviceActions = (row) => [
+  {
+    label: '停止',
+    icon: VideoPause,
+    type: 'danger',
+    pinned: true,
+    show: row.state === 'Running',
+    loading: operatingServiceId.value === row.service_name,
+    onClick: () => handleServiceAction(row, 'stop'),
+  },
+  {
+    label: '启动',
+    icon: VideoPlay,
+    type: 'success',
+    pinned: true,
+    show: row.state !== 'Running',
+    loading: operatingServiceId.value === row.service_name,
+    onClick: () => handleServiceAction(row, 'start'),
+  },
+  {
+    label: '重启',
+    icon: RefreshRight,
+    loading: operatingServiceId.value === row.service_name,
+    onClick: () => handleServiceAction(row, 'restart'),
+  },
+]
 
 const handleServiceAction = async (service, action) => {
   const actionName = {

@@ -93,7 +93,11 @@
 
       <!-- 内容区域 -->
       <section class="content">
-        <router-view />
+        <router-view v-slot="{ Component }">
+          <transition name="route-fade" mode="out-in">
+            <component :is="Component" />
+          </transition>
+        </router-view>
       </section>
     </main>
   </div>
@@ -218,71 +222,63 @@ const handleLogout = async () => {
 .default-layout {
   display: flex;
   height: 100vh;
-  background:
-    linear-gradient(180deg, rgba(79, 140, 255, 0.035), transparent 280px),
-    var(--bg-page);
+  gap: 16px;
+  padding: 16px;
+  background: var(--bg-page);
 
+  /* ── 浮岛 Sidebar ───────────────────────────────────────────── */
   .sidebar {
-    width: 236px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 220px),
-      var(--menu-bg);
-    border-right: 1px solid var(--menu-border);
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--menu-bg);
+    border: 1px solid var(--menu-border);
+    border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-    box-shadow: 14px 0 38px rgba(0, 0, 0, 0.26);
-    transition: width 0.3s ease;
+    overflow: hidden;
+    box-shadow: var(--shadow-float);
+    transition: width var(--motion-slow) var(--ease-out);
 
     &.collapsed {
-      width: 64px;
+      width: var(--sidebar-w-collapsed);
 
       .logo {
-        padding: 15px 8px;
+        padding: 0 8px;
+        justify-content: center;
 
         .logo-text {
           display: none;
         }
-
-        .logo-icon {
-          font-size: 24px;
-        }
-      }
-
-      .menu-stats {
-        display: none;
       }
     }
 
     .logo {
-      min-height: 74px;
-      padding: 18px 16px;
-      text-align: left;
+      min-height: var(--header-h);
+      padding: 0 20px;
       border-bottom: 1px solid var(--divider);
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background var(--motion-fast) var(--ease-out);
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 12px;
 
       &:hover {
-        background: rgba(79, 140, 255, 0.07);
+        background: var(--menu-bg-hover);
       }
 
       .logo-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
+        width: 38px;
+        height: 38px;
+        border-radius: var(--radius);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+        background: var(--color-primary);
         color: #ffffff;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 800;
-        letter-spacing: 0;
-        box-shadow: 0 10px 24px rgba(79, 140, 255, 0.28);
+        letter-spacing: 0.02em;
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.32);
         flex-shrink: 0;
       }
 
@@ -291,11 +287,12 @@ const handleLogout = async () => {
         font-weight: 700;
         color: var(--text-primary);
         letter-spacing: 0;
+        white-space: nowrap;
 
         .version {
-          font-size: 12px;
+          font-size: 11px;
           color: var(--text-tertiary);
-          margin-left: 4px;
+          margin-left: 6px;
           font-weight: 600;
         }
       }
@@ -304,22 +301,24 @@ const handleLogout = async () => {
     .menu-container {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
 
       :deep(.el-menu) {
         border: none;
         background: transparent;
-        padding: 12px 10px 16px;
+        padding: 12px 12px 16px;
       }
 
       :deep(.el-menu-item),
       :deep(.el-sub-menu__title) {
-        height: 40px;
-        line-height: 40px;
-        margin: 4px 0;
+        height: 44px;
+        line-height: 44px;
+        margin: 3px 0;
         border-radius: var(--radius);
         color: var(--menu-text);
-        transition: background 0.2s ease, color 0.2s ease;
-        font-weight: 560;
+        transition: background var(--motion-fast) var(--ease-out),
+                    color var(--motion-fast) var(--ease-out);
+        font-weight: 500;
         letter-spacing: 0;
       }
 
@@ -327,6 +326,7 @@ const handleLogout = async () => {
       :deep(.el-sub-menu__title .el-icon) {
         color: currentColor;
         margin-right: 10px;
+        transition: transform var(--motion) var(--ease-out);
       }
 
       :deep(.el-menu-item:hover),
@@ -335,10 +335,20 @@ const handleLogout = async () => {
         color: var(--menu-text-hover);
       }
 
+      :deep(.el-menu-item:hover .el-icon),
+      :deep(.el-sub-menu__title:hover .el-icon) {
+        transform: scale(1.08);
+      }
+
       :deep(.el-menu-item.is-active) {
         background: var(--menu-bg-active);
         color: var(--menu-text-active);
+        font-weight: 600;
         box-shadow: inset 3px 0 0 var(--color-primary);
+      }
+
+      :deep(.el-menu-item.is-active .el-icon) {
+        color: var(--color-primary-light);
       }
 
       :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
@@ -346,78 +356,56 @@ const handleLogout = async () => {
       }
 
       :deep(.el-menu--inline) {
-        background: rgba(3, 7, 12, 0.18);
+        background: rgba(0, 0, 0, 0.16);
         border-radius: var(--radius);
-        margin: 4px 0 8px;
+        margin: 3px 0 6px;
         padding: 4px 6px;
-      }
-    }
-
-    .menu-stats {
-      padding: 12px 14px;
-      border-top: 1px solid var(--divider);
-      background: rgba(255, 255, 255, 0.025);
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.8;
-
-      .stat-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        .stat-label {
-          color: var(--text-tertiary);
-        }
-
-        .stat-value {
-          font-weight: 600;
-          color: var(--text-primary);
-          background: rgba(79, 140, 255, 0.12);
-          border: 1px solid rgba(138, 180, 255, 0.24);
-          padding: 2px 8px;
-          border-radius: 999px;
-        }
       }
     }
   }
 
+  /* ── 主区（Header + Content） ───────────────────────────────── */
   .main-container {
     flex: 1;
     display: flex;
     flex-direction: column;
+    gap: 16px;
     overflow: hidden;
+    min-width: 0;
 
+    /* Glass Header 独立浮岛 */
     .topbar {
-      min-height: 68px;
-      background: rgba(16, 23, 32, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--divider);
+      height: var(--header-h);
+      flex-shrink: 0;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 22px;
+      padding: 0 24px;
       gap: 20px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+      box-shadow: var(--shadow-md);
 
       .topbar-left {
         display: flex;
         align-items: center;
-        gap: 15px;
+        gap: 16px;
         flex: 1;
         min-width: 0;
 
         .collapse-btn {
           font-size: 18px;
           color: var(--text-secondary);
-          width: 34px;
-          height: 34px;
+          width: 36px;
+          height: 36px;
           border-radius: var(--radius);
 
           &:hover {
             color: var(--text-primary);
-            background: rgba(79, 140, 255, 0.1);
+            background: var(--menu-bg-hover);
           }
         }
 
@@ -426,7 +414,7 @@ const handleLogout = async () => {
           flex-direction: column;
           gap: 3px;
           min-width: 128px;
-          padding-right: 16px;
+          padding-right: 20px;
           border-right: 1px solid var(--divider);
         }
 
@@ -434,7 +422,7 @@ const handleLogout = async () => {
           color: var(--text-tertiary);
           font-size: 11px;
           font-weight: 700;
-          letter-spacing: 0;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
           line-height: 1;
         }
@@ -442,6 +430,7 @@ const handleLogout = async () => {
         .workspace-title {
           color: var(--text-primary);
           font-size: 16px;
+          font-weight: 600;
           line-height: 1.2;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -474,16 +463,16 @@ const handleLogout = async () => {
         }
 
         .icon-action {
-          width: 34px;
-          height: 34px;
-          background: rgba(255, 255, 255, 0.035);
+          width: 36px;
+          height: 36px;
+          background: var(--surface-muted);
           border-color: var(--border-color);
           color: var(--text-secondary);
 
           &:hover {
             color: var(--text-primary);
-            border-color: rgba(138, 180, 255, 0.42);
-            background: rgba(79, 140, 255, 0.1);
+            border-color: var(--border-light);
+            background: var(--menu-bg-hover);
           }
         }
 
@@ -493,23 +482,24 @@ const handleLogout = async () => {
           gap: 9px;
           cursor: pointer;
           color: var(--text-primary);
-          padding: 5px 8px 5px 5px;
+          padding: 5px 10px 5px 5px;
           border-radius: var(--radius);
           border: 1px solid var(--border-color);
-          background: rgba(255, 255, 255, 0.035);
-          transition: all 0.2s;
+          background: var(--surface-muted);
+          transition: border-color var(--motion-fast) var(--ease-out),
+                      background var(--motion-fast) var(--ease-out);
 
           &:hover {
-            border-color: rgba(138, 180, 255, 0.42);
-            background: rgba(79, 140, 255, 0.08);
+            border-color: var(--border-light);
+            background: var(--menu-bg-hover);
           }
         }
 
         .user-avatar {
-          background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+          background: var(--color-primary);
           color: #fff;
           font-size: 12px;
-          font-weight: 800;
+          font-weight: 700;
         }
 
         .user-meta {
@@ -522,7 +512,7 @@ const handleLogout = async () => {
         .user-name {
           color: var(--text-primary);
           font-size: 13px;
-          font-weight: 700;
+          font-weight: 600;
         }
 
         .user-role {
@@ -532,27 +522,28 @@ const handleLogout = async () => {
       }
     }
 
+    /* 内容滚动区：卡片浮于页面背景，padding 由 .page-container 提供 */
     .content {
       flex: 1;
       overflow: auto;
-      padding: 0;
-      background:
-        linear-gradient(180deg, rgba(79, 140, 255, 0.045), transparent 260px),
-        var(--bg-page);
+      border-radius: var(--radius-lg);
     }
+  }
+}
+
+@media (max-width: 1280px) {
+  .default-layout .main-container .topbar .topbar-actions .quick-search {
+    width: 180px;
   }
 }
 
 @media (max-width: 980px) {
   .default-layout {
-    .main-container {
-      .topbar {
-        .topbar-actions {
-          .quick-search {
-            display: none;
-          }
-        }
-      }
+    padding: 12px;
+    gap: 12px;
+
+    .main-container .topbar .topbar-actions .quick-search {
+      display: none;
     }
   }
 }

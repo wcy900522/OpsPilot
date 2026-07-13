@@ -28,16 +28,16 @@
         <section class="panel">
           <div class="panel-title">数据源状态</div>
           <el-table v-loading="loading" :data="datasources" height="310">
-            <el-table-column prop="name" label="名称" min-width="140" />
-            <el-table-column prop="datasource_type" label="类型" width="120" />
-            <el-table-column prop="status" label="状态" width="100">
+            <el-table-column prop="name" label="名称" min-width="180" />
+            <el-table-column prop="datasource_type" label="类型" width="110" />
+            <el-table-column prop="status" label="状态" width="120">
               <template #default="{ row }">
                 <el-tag :type="row.status === 'active' ? 'success' : row.status === 'error' ? 'danger' : 'info'">
                   {{ row.status }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="last_sync_at" label="同步时间" min-width="170" />
+            <el-table-column prop="last_sync_at" label="同步时间" width="170" />
           </el-table>
         </section>
       </el-col>
@@ -53,9 +53,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="120" />
-        <el-table-column prop="source" label="来源" width="140" />
-        <el-table-column prop="summary" label="摘要" min-width="260" show-overflow-tooltip />
-        <el-table-column prop="starts_at" label="开始时间" min-width="180" />
+        <el-table-column prop="source" label="来源" width="120" />
+        <el-table-column prop="summary" label="摘要" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="starts_at" label="开始时间" width="170" />
       </el-table>
     </section>
   </div>

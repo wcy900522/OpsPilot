@@ -106,14 +106,16 @@
             <el-table-column label="类型" width="120">
               <template #default="{ row }">{{ targetTypeLabel(row.target_type) }}</template>
             </el-table-column>
-            <el-table-column label="状态" width="100">
+            <el-table-column label="状态" width="120">
               <template #default="{ row }">
                 <StatusTag :status="row.status || 'unknown'" />
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="90" fixed="right">
+            <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button link type="danger" @click="unbindResource(row)">解绑</el-button>
+                <TableActions :max="1" :actions="[
+                  { label: '解绑', icon: Delete, type: 'danger', pinned: true, onClick: () => unbindResource(row) },
+                ]" />
               </template>
             </el-table-column>
             <template #empty>
@@ -168,7 +170,7 @@
           <el-table :data="monitoring?.resources || []" size="small" stripe max-height="220">
             <el-table-column prop="name" label="资源" min-width="170" show-overflow-tooltip />
             <el-table-column prop="display_type" label="类型" width="90" />
-            <el-table-column label="健康" width="90">
+            <el-table-column label="健康" width="120">
               <template #default="{ row }">
                 <StatusTag :status="row.health" />
               </template>
@@ -184,16 +186,18 @@
                 <div class="text-muted">{{ providerLabel(row.provider_type) }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="状态" width="90">
+            <el-table-column label="状态" width="120">
               <template #default="{ row }">
                 <StatusTag :status="row.status || 'unknown'" />
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="testMonitoring(row)">测试</el-button>
-                <el-button link type="warning" @click="openMonitoringDialog(row)">编辑</el-button>
-                <el-button link type="danger" @click="deleteMonitoring(row)">删除</el-button>
+                <TableActions :max="1" :actions="[
+                  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openMonitoringDialog(row) },
+                  { label: '测试', icon: MagicStick, onClick: () => testMonitoring(row) },
+                  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => deleteMonitoring(row) },
+                ]" />
               </template>
             </el-table-column>
             <template #empty>
@@ -245,7 +249,7 @@
                 <div class="text-muted">{{ row.environment_name || '-' }} / {{ row.pipeline_name || '-' }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="状态" width="105">
+            <el-table-column label="状态" width="120">
               <template #default="{ row }">
                 <StatusTag :status="row.status" />
               </template>
@@ -258,11 +262,13 @@
             <el-table-column label="时间" width="145">
               <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="160" fixed="right">
+            <el-table-column label="操作" width="130" fixed="right">
               <template #default="{ row }">
-                <el-button link type="success" :disabled="row.status === 'success'" @click="markRelease(row, 'success')">成功</el-button>
-                <el-button link type="danger" :disabled="row.status === 'failed'" @click="markRelease(row, 'failed')">失败</el-button>
-                <el-button link type="warning" @click="rollbackRelease(row)">回滚</el-button>
+                <TableActions :max="1" :actions="[
+                  { label: '标记成功', icon: Check, type: 'success', pinned: true, disabled: row.status === 'success', onClick: () => markRelease(row, 'success') },
+                  { label: '标记失败', icon: Close, type: 'danger', disabled: row.status === 'failed', onClick: () => markRelease(row, 'failed') },
+                  { label: '回滚', icon: RefreshLeft, type: 'warning', divided: true, onClick: () => rollbackRelease(row) },
+                ]" />
               </template>
             </el-table-column>
             <template #empty>
@@ -334,14 +340,16 @@
           </template>
         </el-table-column>
         <el-table-column prop="display_type" label="类型" width="120" />
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status || 'unknown'" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="90" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" :loading="bindingCandidateId === row.id" @click="bindCandidate(row)">绑定</el-button>
+            <TableActions :max="1" :actions="[
+              { label: '绑定', icon: Link, type: 'primary', pinned: true, loading: bindingCandidateId === row.id, onClick: () => bindCandidate(row) },
+            ]" />
           </template>
         </el-table-column>
         <template #empty>
@@ -456,7 +464,8 @@
 import { computed, defineComponent, h, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { FullScreen, Plus, Refresh, Search } from '@element-plus/icons-vue'
+import { FullScreen, Plus, Refresh, Search, Edit, Delete, MagicStick, Check, Close, RefreshLeft, Link } from '@element-plus/icons-vue'
+import TableActions from '@/components/common/TableActions.vue'
 
 import * as appApi from '@/api/applications'
 import PageHeader from '@/components/common/PageHeader.vue'

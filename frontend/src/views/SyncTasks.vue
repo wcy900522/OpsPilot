@@ -53,11 +53,11 @@
     <!-- ── 同步任务表格 ── -->
     <el-card shadow="never">
       <el-table v-loading="loading" :data="rows" stripe :max-height="600">
-        <el-table-column prop="id" label="#" width="64" />
-        <el-table-column label="云账号" min-width="150" show-overflow-tooltip>
+        <el-table-column prop="id" label="#" width="80" />
+        <el-table-column label="云账号" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">{{ row.account_name || `账号#${row.account_id}` }}</template>
         </el-table-column>
-        <el-table-column label="云厂商" width="100">
+        <el-table-column label="云厂商" width="110">
           <template #default="{ row }">
             <el-tag v-if="row.cloud_type" :type="CLOUD_TAG_TYPE[row.cloud_type] || 'info'" effect="light" size="small">
               {{ cloudLabel(row.cloud_type) }}
@@ -65,7 +65,7 @@
             <span v-else class="text-muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="触发方式" width="100">
+        <el-table-column label="触发方式" width="110">
           <template #default="{ row }">
             <el-tag size="small" effect="plain" :type="row.trigger_type === 'auto' ? 'info' : 'primary'">
               {{ syncTriggerLabel(row.trigger_type) }}
@@ -77,7 +77,7 @@
             <StatusTag :status="row.status" :label="syncStatusLabel(row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="资源数" width="90" align="right">
+        <el-table-column label="资源数" width="100" align="right">
           <template #default="{ row }">
             <span class="text-neon fw-bold">{{ row.resource_count ?? 0 }}</span>
           </template>
@@ -92,7 +92,7 @@
         <el-table-column label="开始时间" width="170">
           <template #default="{ row }">{{ formatTime(row.start_time) }}</template>
         </el-table-column>
-        <el-table-column label="耗时" width="90">
+        <el-table-column label="耗时" width="100">
           <template #default="{ row }">
             <span class="text-muted">{{ formatDuration(row.start_time, row.end_time) }}</span>
           </template>

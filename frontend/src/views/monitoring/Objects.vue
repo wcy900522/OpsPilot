@@ -14,14 +14,14 @@
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无监控对象">
         <el-table-column prop="name" label="对象名称" min-width="180" />
-        <el-table-column prop="object_type" label="类型" width="130" />
+        <el-table-column prop="object_type" label="类型" width="110" />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)">{{ row.status || 'unknown' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="primary_ip" label="主地址" min-width="180" show-overflow-tooltip />
-        <el-table-column label="关联信息" min-width="320">
+        <el-table-column prop="primary_ip" label="主地址" width="140" show-overflow-tooltip />
+        <el-table-column label="关联信息" min-width="160">
           <template #default="{ row }">
             <el-space wrap>
               <el-tag v-for="(value, key) in row.metadata || {}" :key="key" type="info" effect="plain">

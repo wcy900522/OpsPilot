@@ -10,8 +10,8 @@
         <el-table-column prop="source_type" label="类型" width="130" />
         <el-table-column prop="collection_mode" label="采集方式" width="130" />
         <el-table-column prop="path_pattern" label="路径/模式" min-width="260" show-overflow-tooltip />
-        <el-table-column prop="enabled" label="启用" width="90"><template #default="{ row }"><el-switch v-model="row.enabled" disabled /></template></el-table-column>
-        <el-table-column label="操作" width="140"><template #default="{ row }"><el-button link type="primary" @click="openDialog(row)">编辑</el-button><el-button link type="danger" @click="remove(row)">删除</el-button></template></el-table-column>
+        <el-table-column prop="enabled" label="启用" width="120"><template #default="{ row }"><el-switch v-model="row.enabled" disabled /></template></el-table-column>
+        <el-table-column label="操作" width="120"><template #default="{ row }"><TableActions :max="1" :actions="rowActions(row)" /></template></el-table-column>
       </el-table>
     </section>
     <el-dialog v-model="visible" :title="form.id ? '编辑日志源' : '新增日志源'" width="680px">
@@ -33,8 +33,9 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Edit, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/logCenter'
+import TableActions from '@/components/common/TableActions.vue'
 
 const route = useRoute()
 const loading = ref(false)
@@ -58,6 +59,10 @@ async function save() {
   ElMessage.success('保存成功'); visible.value = false; loadData()
 }
 async function remove(row) { await ElMessageBox.confirm(`确认删除日志源 ${row.name}？`, '删除日志源', { type: 'warning' }); await api.deleteSource(row.id); ElMessage.success('已删除'); loadData() }
+const rowActions = (row) => [
+  { label: '编辑', icon: Edit, onClick: () => openDialog(row), type: 'primary', pinned: true },
+  { label: '删除', icon: Delete, onClick: () => remove(row), type: 'danger' },
+]
 watch(() => route.meta.sourceType, loadData)
 onMounted(loadData)
 </script>

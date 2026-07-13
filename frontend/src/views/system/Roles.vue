@@ -10,9 +10,9 @@
 
       <el-table :data="roles" stripe style="margin-top: 20px" v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="角色名称" />
+        <el-table-column prop="name" label="角色名称" min-width="180" />
         <el-table-column prop="code" label="编码" width="140" />
-        <el-table-column prop="description" label="描述" show-overflow-tooltip />
+        <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
         <el-table-column label="类型" width="100">
           <template #default="{ row }">
             <el-tag :type="row.is_builtin ? 'info' : 'success'">
@@ -20,18 +20,10 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column prop="created_at" label="创建时间" width="170" />
+        <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" :disabled="row.is_builtin" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button link type="info" :disabled="row.is_builtin" @click="handleAssignPermissions(row)">
-              分配权限
-            </el-button>
-            <el-button link type="danger" :disabled="row.is_builtin" @click="handleDelete(row)">
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -93,8 +85,10 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Edit, Key, Delete } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as systemApi from '@/api/system'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -251,6 +245,12 @@ const handleConfirmPermissions = async () => {
     savingPerm.value = false
   }
 }
+
+const rowActions = (row: any) => [
+  { label: '编辑', icon: Edit, type: 'primary', pinned: true, disabled: row.is_builtin, onClick: () => handleEdit(row) },
+  { label: '分配权限', icon: Key, type: 'info', disabled: row.is_builtin, onClick: () => handleAssignPermissions(row) },
+  { label: '删除', icon: Delete, type: 'danger', disabled: row.is_builtin, divided: true, onClick: () => handleDelete(row) },
+]
 
 onMounted(() => {
   loadRoles()

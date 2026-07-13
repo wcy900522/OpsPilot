@@ -3,8 +3,8 @@
     <div class="head"><div><h2>日志配置</h2><p>配置 Elasticsearch、OpenSearch、Loki、Graylog Provider</p></div><el-button type="primary" :icon="Plus" @click="openDialog()">新增Provider</el-button></div>
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无Provider">
-        <el-table-column prop="name" label="名称" min-width="150" /><el-table-column prop="provider_type" label="类型" width="140" /><el-table-column prop="base_url" label="地址" min-width="260" show-overflow-tooltip /><el-table-column prop="status" label="状态" width="100" />
-        <el-table-column label="操作" width="220"><template #default="{ row }"><el-button link type="primary" @click="test(row)">测试</el-button><el-button link type="primary" @click="openDialog(row)">编辑</el-button><el-button link type="danger" @click="remove(row)">删除</el-button></template></el-table-column>
+        <el-table-column prop="name" label="名称" min-width="150" /><el-table-column prop="provider_type" label="类型" width="140" /><el-table-column prop="base_url" label="地址" min-width="260" show-overflow-tooltip /><el-table-column prop="status" label="状态" width="120" />
+        <el-table-column label="操作" width="120"><template #default="{ row }"><TableActions :max="1" :actions="rowActions(row)" /></template></el-table-column>
       </el-table>
     </section>
     <el-dialog v-model="visible" :title="form.id ? '编辑Provider' : '新增Provider'" width="680px">
@@ -26,8 +26,9 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Connection, Edit, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/logCenter'
+import TableActions from '@/components/common/TableActions.vue'
 const loading=ref(false), visible=ref(false), rows=ref([])
 const form=reactive({id:null,name:'',provider_type:'elasticsearch',base_url:'',auth_type:'none',username:'',password:'',token:'',index_pattern:'',verify_tls:true,enabled:true})
 function openDialog(row){ Object.assign(form,{id:null,name:'',provider_type:'elasticsearch',base_url:'',auth_type:'none',username:'',password:'',token:'',index_pattern:'',verify_tls:true,enabled:true},row||{},{password:'',token:''}); visible.value=true }
@@ -35,6 +36,11 @@ async function loadData(){ loading.value=true; try{ const data=await api.listPro
 async function save(){ const payload={...form}; delete payload.id; if(!payload.password) delete payload.password; if(!payload.token) delete payload.token; if(form.id) await api.updateProvider(form.id,payload); else await api.createProvider(payload); ElMessage.success('保存成功'); visible.value=false; loadData() }
 async function test(row){ await api.testProvider(row.id); ElMessage.success('连接成功'); loadData() }
 async function remove(row){ await ElMessageBox.confirm(`确认删除Provider ${row.name}？`,'删除Provider',{type:'warning'}); await api.deleteProvider(row.id); ElMessage.success('已删除'); loadData() }
+const rowActions = (row) => [
+  { label: '测试', icon: Connection, onClick: () => test(row), type: 'primary', pinned: true },
+  { label: '编辑', icon: Edit, onClick: () => openDialog(row), type: 'primary' },
+  { label: '删除', icon: Delete, onClick: () => remove(row), type: 'danger' },
+]
 onMounted(loadData)
 </script>
 <style scoped>

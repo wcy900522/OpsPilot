@@ -21,15 +21,15 @@
 
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无SLA记录">
-        <el-table-column prop="scope_type" label="范围" width="120" />
+        <el-table-column prop="scope_type" label="范围" width="110" />
         <el-table-column prop="scope_id" label="范围ID" width="100" />
-        <el-table-column prop="availability" label="可用性(%)" width="130" />
-        <el-table-column prop="mttr_seconds" label="MTTR(s)" width="120" />
-        <el-table-column prop="mtbf_seconds" label="MTBF(s)" width="120" />
-        <el-table-column prop="incident_count" label="故障次数" width="110" />
-        <el-table-column prop="alert_count" label="告警次数" width="110" />
-        <el-table-column prop="period_start" label="开始" min-width="180" />
-        <el-table-column prop="period_end" label="结束" min-width="180" />
+        <el-table-column prop="availability" label="可用性(%)" width="100" />
+        <el-table-column prop="mttr_seconds" label="MTTR(s)" width="100" />
+        <el-table-column prop="mtbf_seconds" label="MTBF(s)" width="100" />
+        <el-table-column prop="incident_count" label="故障次数" width="100" />
+        <el-table-column prop="alert_count" label="告警次数" width="100" />
+        <el-table-column prop="period_start" label="开始" width="170" />
+        <el-table-column prop="period_end" label="结束" min-width="170" />
       </el-table>
     </section>
   </div>

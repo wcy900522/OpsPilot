@@ -10,23 +10,25 @@
 
     <section class="panel">
       <el-table v-loading="loading" :data="rows" empty-text="暂无通知渠道">
-        <el-table-column prop="name" label="名称" min-width="150" />
-        <el-table-column prop="channel_type" label="类型" width="130" />
-        <el-table-column label="配置" min-width="300">
+        <el-table-column prop="name" label="名称" min-width="180" />
+        <el-table-column prop="channel_type" label="类型" width="110" />
+        <el-table-column label="配置" min-width="160">
           <template #default="{ row }">
             <code>{{ JSON.stringify(row.config || {}) }}</code>
           </template>
         </el-table-column>
-        <el-table-column prop="enabled" label="启用" width="90">
+        <el-table-column prop="enabled" label="启用" width="120">
           <template #default="{ row }"><el-switch v-model="row.enabled" disabled /></template>
         </el-table-column>
-        <el-table-column prop="last_test_at" label="最近测试" min-width="170" />
-        <el-table-column prop="last_error" label="错误" min-width="180" show-overflow-tooltip />
-        <el-table-column label="操作" width="190" fixed="right">
+        <el-table-column prop="last_test_at" label="最近测试" width="170" />
+        <el-table-column prop="last_error" label="错误" width="160" show-overflow-tooltip />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="test(row)">测试</el-button>
-            <el-button link type="primary" @click="openDialog(row)">编辑</el-button>
-            <el-button link type="danger" @click="remove(row)">删除</el-button>
+            <TableActions :max="1" :actions="[
+              { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openDialog(row) },
+              { label: '测试', icon: MagicStick, onClick: () => test(row) },
+              { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => remove(row) },
+            ]" />
           </template>
         </el-table-column>
       </el-table>
@@ -62,8 +64,9 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Edit, Delete, MagicStick } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const visible = ref(false)

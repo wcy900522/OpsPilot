@@ -14,21 +14,21 @@
         <el-button :icon="Search" @click="loadData">查询</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" height="600" empty-text="暂无任务记录">
-        <el-table-column prop="task_no" label="任务号" min-width="190" />
-        <el-table-column prop="action" label="操作" width="110" />
+        <el-table-column prop="task_no" label="任务号" min-width="180" />
+        <el-table-column prop="action" label="操作" width="120" />
         <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="cloud_type" label="云厂商" width="100" />
+        <el-table-column prop="cloud_type" label="云厂商" width="110" />
         <el-table-column prop="resource_type" label="类型" width="110" />
-        <el-table-column prop="region" label="Region" width="130" />
-        <el-table-column prop="status" label="状态" width="110">
+        <el-table-column prop="region" label="Region" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }"><el-tag :type="row.status === 'success' ? 'success' : row.status === 'failed' ? 'danger' : 'warning'">{{ row.status }}</el-tag></template>
         </el-table-column>
         <el-table-column prop="duration_ms" label="耗时ms" width="100" />
-        <el-table-column prop="error_message" label="失败原因" min-width="240" show-overflow-tooltip />
-        <el-table-column prop="created_at" label="创建时间" min-width="170" />
-        <el-table-column label="操作" width="100" fixed="right">
+        <el-table-column prop="error_message" label="失败原因" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="created_at" label="创建时间" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" :disabled="row.status !== 'failed'" @click="retry(row)">重试</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -42,7 +42,8 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh, Search } from '@element-plus/icons-vue'
+import { Refresh, Search, RefreshRight } from '@element-plus/icons-vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as api from '@/api/cloudResourceCenter'
 
 const loading = ref(false)

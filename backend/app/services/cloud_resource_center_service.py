@@ -119,6 +119,15 @@ def _resource_summary(resource: CloudResource) -> dict[str, Any]:
     return {}
 
 
+def _allowed_image_condition():
+    return or_(
+        func.lower(CloudResource.raw_data["normalized_image_scope"].astext).in_(["custom", "shared"]),
+        func.lower(CloudResource.raw_data["ImageOwnerAlias"].astext).in_(["self", "others", "shared"]),
+        func.upper(CloudResource.raw_data["ImageType"].astext).in_(["PRIVATE_IMAGE", "SHARED_IMAGE", "CUSTOM_IMAGE"]),
+        func.lower(CloudResource.raw_data["ImageSource"].astext).in_(["self", "private", "custom", "shared"]),
+    )
+
+
 def _short_text(value: Any, limit: int = 180) -> str:
     if value is None:
         return ""
@@ -192,6 +201,8 @@ class CloudResourceCenterService:
         normalized_type = normalize_resource_type(resource_type)
         if normalized_type:
             conditions.append(func.upper(CloudResource.resource_type) == normalized_type.upper())
+            if normalized_type.upper() == ResourceType.IMAGE.value:
+                conditions.append(_allowed_image_condition())
         if region:
             conditions.append(CloudResource.region == region)
         if status:

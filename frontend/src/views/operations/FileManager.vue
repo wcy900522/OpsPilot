@@ -83,7 +83,7 @@
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="name" label="名称" width="300">
+        <el-table-column prop="name" label="名称" min-width="180">
           <template #default="{ row }">
             <span v-if="row.type === 'directory'" class="file-name is-directory" @click="navigateTo(joinRemotePath(currentPath, row.name))">
               <el-icon><FolderOpened /></el-icon>
@@ -95,39 +95,20 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="type" label="类型" width="100">
+        <el-table-column prop="type" label="类型" width="110">
           <template #default="{ row }">
             {{ row.type === 'directory' ? '目录' : '文件' }}
           </template>
         </el-table-column>
-        <el-table-column prop="size" label="大小" width="120">
+        <el-table-column prop="size" label="大小" width="100">
           <template #default="{ row }">
             {{ formatSize(row.size) }}
           </template>
         </el-table-column>
         <el-table-column prop="mode" label="权限" width="100" />
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="row.type === 'file'" type="info" size="small" @click="downloadFile(row)">
-              下载
-            </el-button>
-            <el-button type="danger" size="small" @click="deleteFile(row)">
-              删除
-            </el-button>
-            <el-dropdown @command="(cmd) => moreActions(cmd, row)">
-              <el-button type="primary" link size="small">
-                更多
-                <el-icon class="el-icon--right"><arrow-down /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="rename">重命名</el-dropdown-item>
-                  <el-dropdown-item command="compress">压缩</el-dropdown-item>
-                  <el-dropdown-item v-if="row.type === 'file' && isArchive(row.name)" command="extract">解压</el-dropdown-item>
-                  <el-dropdown-item command="chmod">修改权限</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+            <TableActions :max="1" :actions="fileActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -177,7 +158,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  ArrowDown,
   ArrowUp,
   DataAnalysis,
   Document,
@@ -185,9 +165,16 @@ import {
   FolderOpened,
   HomeFilled,
   Refresh,
-  Upload
+  Upload,
+  Download,
+  Delete,
+  Edit,
+  Lock,
+  Box,
+  Files
 } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const route = useRoute()
 const loading = ref(false)
@@ -416,6 +403,45 @@ const createDirectory = async () => {
     ElMessage.error('创建失败: ' + (error.response?.data?.message || error.message))
   }
 }
+
+const fileActions = (row) => [
+  {
+    label: '下载',
+    icon: Download,
+    type: 'info',
+    pinned: true,
+    show: row.type === 'file',
+    onClick: () => downloadFile(row),
+  },
+  {
+    label: '重命名',
+    icon: Edit,
+    onClick: () => moreActions('rename', row),
+  },
+  {
+    label: '压缩',
+    icon: Box,
+    onClick: () => compressFile(row),
+  },
+  {
+    label: '解压',
+    icon: Files,
+    show: row.type === 'file' && isArchive(row.name),
+    onClick: () => extractFile(row),
+  },
+  {
+    label: '修改权限',
+    icon: Lock,
+    onClick: () => moreActions('chmod', row),
+  },
+  {
+    label: '删除',
+    icon: Delete,
+    type: 'danger',
+    divided: true,
+    onClick: () => deleteFile(row),
+  },
+]
 
 const moreActions = (cmd, row) => {
   if (cmd === 'rename') {

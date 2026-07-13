@@ -64,39 +64,28 @@
         style="width: 100%"
         row-key="id"
       >
-        <el-table-column prop="instance_name" label="主机名" width="180" />
+        <el-table-column prop="instance_name" label="主机名" min-width="180" />
         <el-table-column prop="private_ip" label="私有IP" width="140" />
         <el-table-column prop="public_ip" label="公有IP" width="140" />
-        <el-table-column prop="os_type" label="操作系统" width="100">
+        <el-table-column prop="os_type" label="操作系统" width="110">
           <template #default="{ row }">
             <el-tag :type="row.os_type === 'windows' ? 'warning' : 'info'">
               {{ row.os_type === 'windows' ? 'Windows' : 'Linux' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="cloud_type" label="云厂商" width="100" />
-        <el-table-column prop="region" label="地域" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="cloud_type" label="云厂商" width="110" />
+        <el-table-column prop="region" label="地域" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="isRunning(row.status) ? 'success' : 'info'">
               {{ isRunning(row.status) ? '在线' : '离线' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="row.os_type === 'windows'" type="primary" size="small" @click="openRDP(row)">
-              远程桌面
-            </el-button>
-            <el-button v-else type="primary" size="small" @click="openTerminal(row)">
-              终端连接
-            </el-button>
-            <el-button type="info" size="small" @click="viewCredentials(row)">
-              凭据管理
-            </el-button>
-            <el-button type="default" size="small" @click="viewAudit(row)">
-              审计记录
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -120,27 +109,25 @@
         style="width: 100%"
       >
         <el-table-column prop="username" label="用户名" width="120" />
-        <el-table-column prop="protocol" label="协议" width="100" />
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column prop="protocol" label="协议" width="110" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'info'">
               {{ row.status === 'active' ? '活跃' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="端口" width="80">
+        <el-table-column label="端口" width="100">
           <template #default="{ row }">
             {{ row.protocol === 'ssh' ? (row.ssh_port || 22) : (row.rdp_port || 3389) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="testCredential(row)">
-              测试
-            </el-button>
-            <el-button type="danger" size="small" @click="deleteCredential(row)">
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="[
+              { label: '测试', icon: MagicStick, type: 'primary', pinned: true, onClick: () => testCredential(row) },
+              { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => deleteCredential(row) },
+            ]" />
           </template>
         </el-table-column>
       </el-table>
@@ -157,13 +144,13 @@
             style="width: 100%; margin-top: 10px"
           >
             <el-table-column prop="session_id" label="会话ID" width="150" show-overflow-tooltip />
-            <el-table-column prop="session_type" label="类型" width="80">
+            <el-table-column prop="session_type" label="类型" width="110">
               <template #default="{ row }">
                 <el-tag>{{ row.session_type.toUpperCase() }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="status" label="状态" width="80" />
-            <el-table-column prop="started_at" label="开始时间" width="180" />
+            <el-table-column prop="status" label="状态" width="120" />
+            <el-table-column prop="started_at" label="开始时间" width="170" />
             <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
           </el-table>
         </el-tab-pane>
@@ -174,16 +161,16 @@
             stripe
             style="width: 100%; margin-top: 10px"
           >
-            <el-table-column prop="command" label="命令" width="300" show-overflow-tooltip />
-            <el-table-column prop="risk_level" label="风险等级" width="100">
+            <el-table-column prop="command" label="命令" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="risk_level" label="风险等级" width="110">
               <template #default="{ row }">
                 <el-tag :type="row.risk_level === 'critical' ? 'danger' : 'info'">
                   {{ row.risk_level }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="exit_code" label="退出码" width="80" />
-            <el-table-column prop="created_at" label="执行时间" width="180" />
+            <el-table-column prop="exit_code" label="退出码" width="100" />
+            <el-table-column prop="created_at" label="执行时间" width="170" />
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -195,8 +182,9 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Monitor } from '@element-plus/icons-vue'
+import { Monitor, Connection, Key, Document, MagicStick, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const router = useRouter()
 const loading = ref(false)
@@ -207,6 +195,17 @@ const pageSize = ref(20)
 const total = ref(0)
 
 const isRunning = (status) => String(status || '').toLowerCase() === 'running'
+
+const rowActions = (row) => {
+  const isWindows = row.os_type === 'windows'
+  return [
+    isWindows
+      ? { label: '远程桌面', icon: Monitor, type: 'primary', pinned: true, onClick: () => openRDP(row) }
+      : { label: '终端连接', icon: Connection, type: 'primary', pinned: true, onClick: () => openTerminal(row) },
+    { label: '凭据管理', icon: Key, onClick: () => viewCredentials(row) },
+    { label: '审计记录', icon: Document, onClick: () => viewAudit(row) },
+  ]
+}
 
 const filters = ref({
   osType: null,

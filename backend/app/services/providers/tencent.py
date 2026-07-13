@@ -625,6 +625,8 @@ class TencentProvider(CloudProvider):
     # CVM images
     # ------------------------------------------------------------------ #
     def get_image(self) -> List[NormalizedResource]:
+        allowed_image_types = {"PRIVATE_IMAGE", "SHARED_IMAGE"}
+
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(cvm_client.CvmClient, region)
             items: List[NormalizedResource] = []
@@ -635,6 +637,11 @@ class TencentProvider(CloudProvider):
                 data = _resp_dict(client.DescribeImages(req))
                 rows = data.get("ImageSet") or []
                 for r in rows:
+                    image_type = str(r.get("ImageType") or "").upper()
+                    if image_type not in allowed_image_types:
+                        continue
+                    image_scope = "custom" if image_type == "PRIVATE_IMAGE" else "shared"
+                    raw = {**r, "normalized_image_scope": image_scope}
                     items.append(
                         NormalizedResource(
                             resource_type=ResourceType.IMAGE,
@@ -646,7 +653,7 @@ class TencentProvider(CloudProvider):
                             public_ip=None,
                             private_ip=r.get("OsName") or r.get("Platform"),
                             tags=to_tag_dict(r.get("Tags")),
-                            raw_data=r,
+                            raw_data=raw,
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )

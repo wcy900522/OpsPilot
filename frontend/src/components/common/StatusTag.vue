@@ -1,14 +1,8 @@
 <template>
-  <el-tag
-    :type="tagType"
-    effect="plain"
-    :size="size"
-    class="status-tag"
-    :class="`status-${statusKey}`"
-  >
+  <span class="status-badge" :class="`is-${tagType}`">
     <span class="status-dot" :class="{ pulse: isActive }"></span>
     {{ displayLabel }}
-  </el-tag>
+  </span>
 </template>
 
 <script setup>
@@ -57,28 +51,64 @@ const statusKey = computed(() => (props.status || 'unknown').toLowerCase())
 const entry = computed(() => STATUS_MAP[statusKey.value] || { type: 'info', label: props.status || '未知' })
 const tagType = computed(() => entry.value.type)
 const displayLabel = computed(() => props.label || entry.value.label)
-const isActive = computed(() => ['running', 'available', 'active', 'success', 'executing'].includes(statusKey.value))
+const isActive = computed(() => ['running', 'available', 'active', 'success', 'executing', 'healthy'].includes(statusKey.value))
 </script>
 
 <style scoped>
-.status-tag {
+.status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
 }
+
 .status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
   background: currentColor;
-  opacity: 0.85;
 }
+
 .status-dot.pulse {
-  animation: dot-pulse 2.2s ease-in-out infinite;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: dot-pulse 2s ease-in-out infinite;
 }
+
+.is-success {
+  color: var(--color-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.24);
+}
+
+.is-danger {
+  color: var(--color-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.24);
+}
+
+.is-warning {
+  color: var(--color-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.24);
+}
+
+.is-info {
+  color: var(--text-tertiary);
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
 @keyframes dot-pulse {
-  0%, 100% { opacity: 0.85; transform: scale(1); }
-  50%       { opacity: 1;    transform: scale(1.3); }
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+  70% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
 </style>

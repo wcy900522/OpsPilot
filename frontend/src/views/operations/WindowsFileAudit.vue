@@ -37,9 +37,9 @@
         style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="operation" label="操作" width="100" />
-        <el-table-column prop="file_path" label="文件路径" width="300" show-overflow-tooltip />
-        <el-table-column prop="target_path" label="目标路径" width="250" show-overflow-tooltip />
+        <el-table-column prop="operation" label="操作" width="120" />
+        <el-table-column prop="file_path" label="文件路径" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="target_path" label="目标路径" min-width="160" show-overflow-tooltip />
         <el-table-column prop="file_size" label="文件大小" width="100" />
         <el-table-column prop="result" label="结果" width="80">
           <template #default="{ row }">
@@ -48,12 +48,10 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="操作时间" width="180" />
-        <el-table-column label="操作" width="100" fixed="right">
+        <el-table-column prop="created_at" label="操作时间" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="viewDetails(row)">
-              详情
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -103,8 +101,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { DocumentCopy } from '@element-plus/icons-vue'
+import { DocumentCopy, View } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const auditLogs = ref([])
@@ -166,6 +165,10 @@ const viewDetails = (row) => {
   selectedLog.value = row
   detailVisible.value = true
 }
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, onClick: () => viewDetails(row), pinned: true },
+]
 
 onMounted(() => {
   loadWindowsResources()

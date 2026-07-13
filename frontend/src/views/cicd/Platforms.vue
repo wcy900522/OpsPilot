@@ -15,18 +15,15 @@
         </el-table-column>
         <el-table-column prop="base_url" label="地址" min-width="240" show-overflow-tooltip />
         <el-table-column prop="pipeline_count" label="流水线" width="100" />
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status || 'unknown'" />
           </template>
         </el-table-column>
         <el-table-column prop="updated_at" label="更新时间" width="180" />
-        <el-table-column label="操作" width="330" fixed="right">
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="testConnection(row)">测试</el-button>
-            <el-button link type="primary" @click="openRemote(row)">远端</el-button>
-            <el-button link type="warning" @click="openDialog(row)">编辑</el-button>
-            <el-button link type="danger" @click="removePlatform(row)">删除</el-button>
+            <TableActions :max="1" :actions="platformActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -73,13 +70,13 @@
       </div>
       <el-table :data="remotePipelines" stripe v-loading="remoteLoading" max-height="360">
         <el-table-column prop="name" label="流水线" min-width="180" />
-        <el-table-column prop="key" label="Key" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="key" label="Key" width="200" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <StatusTag :status="row.status || 'unknown'" />
           </template>
         </el-table-column>
-        <el-table-column prop="url" label="地址" min-width="260" show-overflow-tooltip />
+        <el-table-column prop="url" label="地址" min-width="240" show-overflow-tooltip />
       </el-table>
     </el-dialog>
   </div>
@@ -88,9 +85,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, Connection, Link, Edit, Delete } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import TableActions from '@/components/common/TableActions.vue'
 import * as cicdApi from '@/api/cicd'
 
 const loading = ref(false)
@@ -225,6 +223,13 @@ const loadRemotePipelines = async () => {
     remoteLoading.value = false
   }
 }
+
+const platformActions = (row) => [
+  { label: '测试', icon: Connection, type: 'primary', pinned: true, onClick: () => testConnection(row) },
+  { label: '远端', icon: Link, onClick: () => openRemote(row) },
+  { label: '编辑', icon: Edit, type: 'warning', onClick: () => openDialog(row) },
+  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removePlatform(row) },
+]
 
 onMounted(loadPlatforms)
 </script>

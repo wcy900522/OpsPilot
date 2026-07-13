@@ -25,23 +25,22 @@
       <!-- 字典列表 -->
       <el-table :data="dictionaries" stripe style="margin-top: 20px" v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="字典名称" />
+        <el-table-column prop="name" label="字典名称" min-width="180" />
         <el-table-column prop="key" label="字典键" width="150" />
-        <el-table-column prop="value" label="字典值" show-overflow-tooltip />
-        <el-table-column prop="sort" label="排序" width="80" />
-        <el-table-column prop="description" label="描述" show-overflow-tooltip />
-        <el-table-column label="状态" width="90">
+        <el-table-column prop="value" label="字典值" width="160" show-overflow-tooltip />
+        <el-table-column prop="sort" label="排序" width="100" />
+        <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.enabled ? 'success' : 'info'">
               {{ row.enabled ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="160" fixed="right">
+        <el-table-column prop="created_at" label="创建时间" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -105,8 +104,10 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Edit, Delete } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as systemApi from '@/api/system'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -232,6 +233,11 @@ const handleDelete = async (dict: any) => {
     /* handled by interceptor */
   }
 }
+
+const rowActions = (row: any) => [
+  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => handleEdit(row) },
+  { label: '删除', icon: Delete, type: 'danger', onClick: () => handleDelete(row) },
+]
 
 onMounted(() => {
   loadDictionaries()

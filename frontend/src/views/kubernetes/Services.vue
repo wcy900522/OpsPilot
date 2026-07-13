@@ -49,14 +49,9 @@
             {{ row.ports?.join(', ') || '-' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="120">
           <template #default="{ row }">
-            <el-button link type="info" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(row)">
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -94,7 +89,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Document, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const clusters = ref([])
@@ -173,6 +170,11 @@ const handleDelete = async (service: any) => {
 const handleViewDetail = (service: any) => {
   ElMessage.info(`查看Service ${service.name} 的详情`)
 }
+
+const rowActions = (row: any) => [
+  { label: '详情', icon: Document, pinned: true, type: 'info', onClick: () => handleViewDetail(row) },
+  { label: '删除', icon: Delete, type: 'danger', onClick: () => handleDelete(row) },
+]
 
 onMounted(() => {
   loadClusters()

@@ -38,7 +38,7 @@
             <el-tag>{{ row.cluster_type?.toUpperCase() || '-' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag
               :type="row.status === 'active' ? 'success' : 'warning'"
@@ -50,20 +50,9 @@
         <el-table-column prop="environment" label="环境" width="100" />
         <el-table-column prop="api_server" label="API Server" />
         <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleTestConnection(row)">
-              连接测试
-            </el-button>
-            <el-button link type="info" @click="handleSyncResources(row)">
-              同步资源
-            </el-button>
-            <el-button link type="warning" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(row)">
-              删除
-            </el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -130,7 +119,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Connection, Refresh, Edit, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const clusters = ref([])
@@ -233,6 +224,13 @@ const handleSyncResources = async (cluster: any) => {
     ElMessage.error('资源同步失败')
   }
 }
+
+const rowActions = (row: any) => [
+  { label: '连接测试', icon: Connection, type: 'primary', pinned: true, onClick: () => handleTestConnection(row) },
+  { label: '同步资源', icon: Refresh, type: 'info', onClick: () => handleSyncResources(row) },
+  { label: '编辑', icon: Edit, type: 'warning', onClick: () => handleEdit(row) },
+  { label: '删除', icon: Delete, type: 'danger', onClick: () => handleDelete(row) },
+]
 
 onMounted(() => {
   loadClusters()

@@ -69,10 +69,10 @@
         style="width: 100%; margin-top: 20px"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="command" label="命令" width="400" show-overflow-tooltip />
-        <el-table-column prop="user_id" label="用户ID" width="100" />
-        <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="risk_level" label="高危程度" width="120">
+        <el-table-column prop="command" label="命令" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="user_id" label="用户ID" width="80" />
+        <el-table-column prop="resource_id" label="资源ID" width="80" />
+        <el-table-column prop="risk_level" label="高危程度" width="110">
           <template #default="{ row }">
             <el-tag
               :type="
@@ -87,24 +87,12 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="risk_reason" label="风险原因" width="200" show-overflow-tooltip />
-        <el-table-column prop="exit_code" label="返回码" width="80" />
-        <el-table-column prop="created_at" label="执行时间" width="180" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="risk_reason" label="风险原因" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="exit_code" label="返回码" width="100" />
+        <el-table-column prop="created_at" label="执行时间" width="170" />
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="info" size="small" @click="viewDetails(row)">详情</el-button>
-            <el-dropdown @command="(cmd) => handleAction(cmd, row)">
-              <el-button type="primary" link size="small">
-                操作
-                <el-icon class="el-icon--right"><arrow-down /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item v-if="row.risk_level === 'normal'" command="mark-danger">标记为危险</el-dropdown-item>
-                  <el-dropdown-item v-if="row.risk_level !== 'normal'" command="unmark">取消标记</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -142,8 +130,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
+import { DataAnalysis, View, Warning, Close } from '@element-plus/icons-vue'
 import axios from 'axios'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const logList = ref([])
@@ -285,27 +274,33 @@ const viewDetails = (row) => {
   detailsVisible.value = true
 }
 
-const handleAction = async (cmd, row) => {
-  if (cmd === 'mark-danger') {
-    try {
-      await axios.post(`/api/ops/command-logs-v2/${row.id}/mark-risky`, null, {
-        params: { risk_level: 'danger', risk_reason: '管理员标记' },
-      })
-      ElMessage.success('已标记为危险命令')
-      loadLogs()
-    } catch (error) {
-      ElMessage.error('标记失败')
-    }
-  } else if (cmd === 'unmark') {
-    try {
-      await axios.post(`/api/ops/command-logs-v2/${row.id}/unmark-risky`)
-      ElMessage.success('已取消标记')
-      loadLogs()
-    } catch (error) {
-      ElMessage.error('取消标记失败')
-    }
+const markDanger = async (row) => {
+  try {
+    await axios.post(`/api/ops/command-logs-v2/${row.id}/mark-risky`, null, {
+      params: { risk_level: 'danger', risk_reason: '管理员标记' },
+    })
+    ElMessage.success('已标记为危险命令')
+    loadLogs()
+  } catch (error) {
+    ElMessage.error('标记失败')
   }
 }
+
+const unmark = async (row) => {
+  try {
+    await axios.post(`/api/ops/command-logs-v2/${row.id}/unmark-risky`)
+    ElMessage.success('已取消标记')
+    loadLogs()
+  } catch (error) {
+    ElMessage.error('取消标记失败')
+  }
+}
+
+const rowActions = (row) => [
+  { label: '详情', icon: View, onClick: () => viewDetails(row), pinned: true },
+  { label: '标记为危险', icon: Warning, onClick: () => markDanger(row), type: 'warning', show: row.risk_level === 'normal' },
+  { label: '取消标记', icon: Close, onClick: () => unmark(row), show: row.risk_level !== 'normal' },
+]
 
 const riskLevelType = (level) => {
   return level === 'danger' ? 'danger' : level === 'warning' ? 'warning' : 'success'

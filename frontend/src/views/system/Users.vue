@@ -41,34 +41,25 @@
       <!-- 用户列表 -->
       <el-table :data="users" stripe style="margin-top: 20px" v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="username" label="用户名" />
-        <el-table-column prop="email" label="邮箱" show-overflow-tooltip />
-        <el-table-column prop="full_name" label="姓名" />
+        <el-table-column prop="username" label="用户名" min-width="180" />
+        <el-table-column prop="email" label="邮箱" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="full_name" label="姓名" width="120" />
         <el-table-column prop="role" label="角色" width="120">
           <template #default="{ row }">
             <el-tag>{{ roleLabel(row.role) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'warning'">
               {{ row.status === 'active' ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="320" fixed="right">
+        <el-table-column prop="created_at" label="创建时间" width="170" />
+        <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button link type="info" @click="handleAssignRole(row)">分配角色</el-button>
-            <el-button
-              link
-              :type="row.status === 'active' ? 'danger' : 'success'"
-              @click="handleToggleStatus(row)"
-            >
-              {{ row.status === 'active' ? '禁用' : '启用' }}
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+            <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -165,8 +156,10 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Edit, UserFilled, SwitchButton, Delete } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as systemApi from '@/api/system'
+import TableActions from '@/components/common/TableActions.vue'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -372,6 +365,18 @@ const handleConfirmRole = async () => {
     savingRole.value = false
   }
 }
+
+const rowActions = (row: any) => [
+  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => handleEdit(row) },
+  { label: '分配角色', icon: UserFilled, type: 'info', onClick: () => handleAssignRole(row) },
+  {
+    label: row.status === 'active' ? '禁用' : '启用',
+    icon: SwitchButton,
+    type: row.status === 'active' ? 'danger' : 'success',
+    onClick: () => handleToggleStatus(row),
+  },
+  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => handleDelete(row) },
+]
 
 onMounted(() => {
   loadUsers()

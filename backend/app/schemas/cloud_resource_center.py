@@ -44,6 +44,7 @@ class CloudCenterResourceItem(BaseModel):
     account_name: str | None = None
     cloud_type: str
     resource_type: str
+    os_type: str | None = None
     instance_id: str
     instance_name: str | None = None
     region: str | None = None
@@ -200,7 +201,9 @@ class OperationalEventOut(BaseModel):
     application_id: int | None = None
     environment_id: int | None = None
     created_at: datetime
-    payload: dict[str, Any] | None = None
+    # payload 可能是对象(dict)也可能是资源列表(list)，两者都放行，避免
+    # 事件流因个别记录的 payload 结构不同而整体 500。
+    payload: dict[str, Any] | list[Any] | None = None
 
 
 class UnifiedAuditEventOut(BaseModel):

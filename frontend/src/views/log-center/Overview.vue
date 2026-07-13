@@ -12,9 +12,9 @@
     <section class="panel">
       <div class="title">Provider状态</div>
       <el-table v-loading="loading" :data="providers" empty-text="暂无日志Provider">
-        <el-table-column prop="name" label="名称" min-width="160" />
-        <el-table-column prop="provider_type" label="类型" width="140" />
-        <el-table-column prop="base_url" label="地址" min-width="260" show-overflow-tooltip />
+        <el-table-column prop="name" label="名称" min-width="180" />
+        <el-table-column prop="provider_type" label="类型" width="110" />
+        <el-table-column prop="base_url" label="地址" min-width="160" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="120" />
       </el-table>
     </section>
