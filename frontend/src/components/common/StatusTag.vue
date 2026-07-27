@@ -22,6 +22,7 @@ const STATUS_MAP = {
   failure:   { type: 'danger',  label: '失败' },
   building:  { type: 'warning', label: '构建中' },
   partial:   { type: 'warning', label: '部分成功' },
+  queued:    { type: 'info',    label: '排队中' },
   pending:   { type: 'warning', label: '待处理' },
   executing: { type: 'warning', label: '执行中' },
   cancelled: { type: 'info',    label: '已取消' },
@@ -39,6 +40,7 @@ const STATUS_MAP = {
   healthy:   { type: 'success', label: '健康' },
   warning:   { type: 'warning', label: '告警' },
   unhealthy: { type: 'danger',  label: '异常' },
+  missing:   { type: 'danger',  label: '云端缺失' },
 }
 
 const props = defineProps({
@@ -51,7 +53,7 @@ const statusKey = computed(() => (props.status || 'unknown').toLowerCase())
 const entry = computed(() => STATUS_MAP[statusKey.value] || { type: 'info', label: props.status || '未知' })
 const tagType = computed(() => entry.value.type)
 const displayLabel = computed(() => props.label || entry.value.label)
-const isActive = computed(() => ['running', 'available', 'active', 'success', 'executing', 'healthy'].includes(statusKey.value))
+const isActive = computed(() => ['running', 'executing'].includes(statusKey.value))
 </script>
 
 <style scoped>
@@ -67,6 +69,7 @@ const isActive = computed(() => ['running', 'available', 'active', 'success', 'e
   line-height: 1;
   white-space: nowrap;
   border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 .status-dot {
@@ -80,6 +83,7 @@ const isActive = computed(() => ['running', 'available', 'active', 'success', 'e
 .status-dot.pulse {
   box-shadow: 0 0 0 0 currentColor;
   animation: dot-pulse 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px currentColor);
 }
 
 .is-success {
@@ -107,8 +111,8 @@ const isActive = computed(() => ['running', 'available', 'active', 'success', 'e
 }
 
 @keyframes dot-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-  70% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(57, 201, 145, 0.45); }
+  70% { box-shadow: 0 0 0 5px rgba(57, 201, 145, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(57, 201, 145, 0); }
 }
 </style>

@@ -105,6 +105,39 @@ class JobOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ScheduleCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+    job_id: int = Field(..., ge=1)
+    cron_expr: str = Field(..., min_length=9, max_length=128)
+    timezone: str = Field("Asia/Shanghai", min_length=1, max_length=64)
+    enabled: bool = True
+
+
+class ScheduleUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=128)
+    job_id: int | None = Field(None, ge=1)
+    cron_expr: str | None = Field(None, min_length=9, max_length=128)
+    timezone: str | None = Field(None, min_length=1, max_length=64)
+    enabled: bool | None = None
+
+
+class ScheduleOut(BaseModel):
+    id: int
+    name: str
+    job_id: int
+    job_name: str | None = None
+    cron_expr: str
+    timezone: str
+    enabled: bool
+    next_run_at: datetime | None
+    last_run_at: datetime | None
+    created_by: int | None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class ExecuteRequest(BaseModel):
     script_id: int | None = None
     job_id: int | None = None

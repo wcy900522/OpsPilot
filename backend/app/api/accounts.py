@@ -6,7 +6,7 @@ from typing import List
 from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import require_permission
 from app.database.session import get_db
 from app.models.enums import SyncTrigger
 from app.models.user import User
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/accounts", tags=["云账号 Accounts"])
 
 @router.get("", response_model=ApiResponse[List[CloudAccountOut]], summary="云账号列表")
 def list_accounts(
-    db: Session = Depends(get_db), _: User = Depends(get_current_user)
+    db: Session = Depends(get_db), _: User = Depends(require_permission("cloud_resource", "view"))
 ):
     return ok(account_service.list_accounts(db))
 
@@ -33,10 +33,16 @@ def list_accounts(
 @router.post("", response_model=ApiResponse[CloudAccountOut], summary="新增云账号")
 def create_account(
     payload: CloudAccountCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_permission("cloud_provider", "manage")),
 ):
-    return ok(account_service.create_account(db, payload), message="创建成功")
+    created = account_service.create_account(db, payload)
+    account = account_service.get_account_or_404(db, created.id)
+    sync_service.start_sync(
+        db, account, background_tasks, trigger=SyncTrigger.MANUAL
+    )
+    return ok(created, message="创建成功，已开始全资源区同步")
 
 
 @router.put("/{account_id}", response_model=ApiResponse[CloudAccountOut], summary="编辑云账号")
@@ -44,7 +50,7 @@ def update_account(
     account_id: int,
     payload: CloudAccountUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_permission("cloud_provider", "manage")),
 ):
     return ok(account_service.update_account(db, account_id, payload), message="更新成功")
 
@@ -53,7 +59,7 @@ def update_account(
 def delete_account(
     account_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_permission("cloud_provider", "manage")),
 ):
     account_service.delete_account(db, account_id)
     return ok(Message(message="删除成功"))
@@ -67,7 +73,7 @@ def delete_account(
 def test_connection(
     account_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_permission("cloud_provider", "manage")),
 ):
     result = account_service.test_connection(db, account_id)
     return ok(result, message=result.message)
@@ -82,7 +88,7 @@ def sync_account(
     account_id: int,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_permission("resource", "sync")),
 ):
     account = account_service.get_account_or_404(db, account_id)
     task = sync_service.start_sync(

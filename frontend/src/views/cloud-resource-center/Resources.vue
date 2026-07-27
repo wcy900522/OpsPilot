@@ -7,7 +7,7 @@
       </div>
       <div class="head-actions">
         <el-button :icon="Search" @click="scanDrift">漂移检查</el-button>
-        <el-button :icon="Refresh" type="primary" @click="loadData">刷新</el-button>
+        <el-button :icon="Refresh" type="primary" @click="refreshView">刷新</el-button>
       </div>
     </div>
 
@@ -15,11 +15,18 @@
       <div class="toolbar">
         <el-input v-model="query.keyword" clearable placeholder="搜索名称 / 实例ID / IP" class="search" @keyup.enter="loadData" />
         <el-select v-model="query.cloud_type" clearable placeholder="云厂商" class="filter">
-          <el-option label="阿里云" value="aliyun" />
-          <el-option label="腾讯云" value="tencent" />
+          <el-option v-for="cloud in cloudTypes" :key="cloud.value" :label="cloud.label" :value="cloud.value" />
+        </el-select>
+        <el-select v-if="!fixedType" v-model="query.resource_type" clearable placeholder="资源类型" class="filter">
+          <el-option v-for="type in resourceTypes" :key="type.value" :label="type.label" :value="type.value" />
         </el-select>
         <el-input v-model="query.region" clearable placeholder="Region" class="filter" @keyup.enter="loadData" />
         <el-input v-model="query.status" clearable placeholder="状态" class="filter" @keyup.enter="loadData" />
+        <el-select v-model="query.drift_status" clearable placeholder="漂移事实" class="filter">
+          <el-option label="配置一致" value="matched" />
+          <el-option label="存在漂移" value="drifted" />
+          <el-option label="探测不可用" value="unavailable" />
+        </el-select>
         <el-button :icon="Search" @click="loadData">查询</el-button>
       </div>
 
@@ -39,6 +46,12 @@
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)">{{ row.status || 'Unknown' }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="drift_status" label="漂移事实" width="120">
+          <template #default="{ row }">
+            <el-tag v-if="row.drift_status" :type="driftType(row.drift_status)">{{ driftLabel(row.drift_status) }}</el-tag>
+            <span v-else class="muted">未检查</span>
           </template>
         </el-table-column>
         <el-table-column :label="secondaryColumn.label" width="140" show-overflow-tooltip>
@@ -102,13 +115,15 @@
         <el-tag type="info">扫描 {{ drift.scanned }}</el-tag>
         <el-tag type="danger">漂移 {{ drift.drifted }}</el-tag>
         <el-tag type="success">一致 {{ drift.matched }}</el-tag>
+        <el-tag type="warning">不可用 {{ drift.unavailable || 0 }}</el-tag>
+        <span class="drift-observed">观测时间 {{ drift.observed_at || '-' }}</span>
       </div>
       <el-table :data="drift?.items || []" empty-text="暂无漂移结果">
         <el-table-column prop="instance_id" label="实例ID" min-width="180" show-overflow-tooltip />
         <el-table-column prop="resource_type" label="类型" width="110" />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
-            <el-tag :type="row.status === 'drifted' ? 'danger' : 'success'">{{ row.status }}</el-tag>
+            <el-tag :type="driftType(row.status)">{{ driftLabel(row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="drift_count" label="差异" width="100" />
@@ -128,6 +143,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, Search } from '@element-plus/icons-vue'
 import * as api from '@/api/cloudResourceCenter'
+import { fetchFilters } from '@/api/resources'
 import ResourceActionDropdown from '@/components/ResourceActionDropdown.vue'
 
 const route = useRoute()
@@ -140,6 +156,8 @@ const detail = ref(null)
 const detailVisible = ref(false)
 const drift = ref(null)
 const driftVisible = ref(false)
+const cloudTypes = ref([])
+const resourceTypes = ref([])
 
 const title = computed(() => route.meta.title || '云资源')
 const fixedType = computed(() => route.meta.resourceType || '')
@@ -162,8 +180,11 @@ const query = reactive({
   page_size: 20,
   keyword: '',
   cloud_type: '',
+  resource_type: '',
   region: '',
   status: '',
+  inventory_state: 'active',
+  drift_status: '',
 })
 
 function statusType(status) {
@@ -174,14 +195,26 @@ function statusType(status) {
   return 'warning'
 }
 
+function driftType(status) {
+  if (status === 'drifted') return 'danger'
+  if (status === 'matched') return 'success'
+  return 'warning'
+}
+
+function driftLabel(status) {
+  return { drifted: '存在漂移', matched: '配置一致', unavailable: '探测不可用' }[status] || status
+}
+
 function buildQuery() {
   return {
     ...query,
-    resource_type: fixedType.value || undefined,
+    resource_type: fixedType.value || query.resource_type || undefined,
     keyword: query.keyword || undefined,
     cloud_type: query.cloud_type || undefined,
     region: query.region || undefined,
     status: query.status || undefined,
+    inventory_state: query.inventory_state || undefined,
+    drift_status: query.drift_status || undefined,
   }
 }
 
@@ -219,6 +252,20 @@ async function loadData() {
   } finally {
     loading.value = false
   }
+}
+
+async function loadCloudTypes() {
+  try {
+    const filters = await fetchFilters()
+    cloudTypes.value = filters?.cloud_types || []
+    resourceTypes.value = filters?.resource_types || []
+  } catch {
+    cloudTypes.value = []
+  }
+}
+
+async function refreshView() {
+  await Promise.all([loadCloudTypes(), loadData()])
 }
 
 async function openDetail(row) {
@@ -280,27 +327,44 @@ async function runBatch(action) {
   loadData()
 }
 
+function applyRouteQuery() {
+  query.keyword = String(route.query.keyword || '')
+  query.cloud_type = String(route.query.cloud_type || '')
+  query.resource_type = fixedType.value || String(route.query.resource_type || '')
+  query.region = String(route.query.region || '')
+  query.status = String(route.query.status || '')
+  query.inventory_state = String(route.query.inventory_state || 'active')
+  query.drift_status = String(route.query.drift_status || '')
+  query.page = Number(route.query.page || 1)
+}
+
 watch(() => route.fullPath, () => {
+  applyRouteQuery()
   query.page = 1
-  loadData()
+  refreshView()
 })
 
-onMounted(loadData)
+onMounted(() => {
+  applyRouteQuery()
+  refreshView()
+})
 </script>
 
 <style scoped>
 .cloud-page { display: flex; flex-direction: column; gap: 16px; }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .head-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
-.page-head h2 { margin: 0 0 6px; color: #f8fafc; font-size: 22px; }
-.page-head p { margin: 0; color: #8ea4bf; }
-.panel { border: 1px solid rgba(148, 163, 184, .18); border-radius: 8px; background: #101827; padding: 16px; }
+.page-head { padding-bottom: 14px; border-bottom: 1px solid var(--divider); }
+.page-head h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 20px; }
+.page-head p { margin: 0; color: var(--text-tertiary); font-size: 12px; }
+.panel { border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 16px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .search { width: 280px; }
 .filter { width: 160px; }
 .footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
 .batch-actions { display: flex; gap: 8px; }
-.json-view { margin-top: 16px; max-height: 420px; overflow: auto; padding: 12px; border-radius: 8px; background: #0b1220; color: #d7e3f4; font-size: 12px; line-height: 1.5; }
+.json-view { margin-top: 16px; max-height: 420px; overflow: auto; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-input); color: var(--text-secondary); font: 12px/1.55 var(--font-mono); }
 .drift-summary { display: flex; gap: 10px; margin-bottom: 14px; }
-code { color: #bae6fd; white-space: nowrap; }
+.drift-observed, .muted { color: var(--text-tertiary); font-size: 12px; }
+code { color: var(--color-primary-light); white-space: nowrap; }
 </style>

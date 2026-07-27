@@ -19,6 +19,20 @@ from app.schemas.cloud_account import (
     TestConnectionResult,
 )
 from app.services.providers import provider_from_account
+from app.services.region_directory_service import record_provider_regions
+
+
+def _provider_config(cloud_type: str, value: dict | None) -> dict | None:
+    if not isinstance(value, dict):
+        return value
+    normalized = dict(value)
+    normalized.pop("regions", None)
+    normalized.pop("region_id", None)
+    # Huawei project IDs are region-scoped and are resolved from IAM per
+    # region. Persisting one on the account reintroduces single-region binding.
+    if cloud_type == "huawei":
+        normalized.pop("project_id", None)
+    return normalized or None
 
 
 def _resource_counts(db: Session) -> Dict[int, int]:
@@ -39,6 +53,7 @@ def _to_out(account: CloudAccount, resource_count: int = 0) -> CloudAccountOut:
         remark=account.remark,
         access_key_masked=mask_secret(account.access_key),
         resource_count=resource_count,
+        provider_config=account.provider_config,
         created_at=account.created_at,
         updated_at=account.updated_at,
     )
@@ -75,6 +90,9 @@ def create_account(db: Session, payload: CloudAccountCreate) -> CloudAccountOut:
         secret_key=encrypt(payload.secret_key),
         remark=payload.remark,
         status=AccountStatus.UNKNOWN.value,
+        provider_config=_provider_config(
+            payload.cloud_type.value, payload.provider_config
+        ),
     )
     db.add(account)
     db.commit()
@@ -97,6 +115,11 @@ def update_account(
     if payload.secret_key:
         account.secret_key = encrypt(payload.secret_key)
         account.status = AccountStatus.UNKNOWN.value
+    if payload.provider_config is not None:
+        account.provider_config = _provider_config(
+            account.cloud_type, payload.provider_config
+        )
+        account.status = AccountStatus.UNKNOWN.value
     db.commit()
     db.refresh(account)
     counts = _resource_counts(db)
@@ -113,7 +136,14 @@ def test_connection(db: Session, account_id: int) -> TestConnectionResult:
     account = get_account_or_404(db, account_id)
     provider = provider_from_account(account)
     start = time.monotonic()
-    result = provider.test_connection()
+    try:
+        regions = provider.regions
+        record_provider_regions(db, account.cloud_type, regions)
+        result = provider.test_connection()
+        if result.success:
+            result.message = f"{result.message}，已发现 {len(regions)} 个资源区"
+    except Exception as exc:  # noqa: BLE001
+        result = TestConnectionResult(success=False, message=str(exc))
     latency = result.latency_ms or int((time.monotonic() - start) * 1000)
 
     account.status = (

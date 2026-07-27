@@ -29,6 +29,8 @@ from app.api import (
     log_center,
     automation,
     cloud_resource_center,
+    finops,
+    kubernetes_center,
 )
 
 api_router = APIRouter()
@@ -55,6 +57,7 @@ api_router.include_router(k8s_management.k8s_router)
 api_router.include_router(k8s_management.helm_router)
 api_router.include_router(k8s_management.argocd_router)
 api_router.include_router(k8s_management.argocd_compat_router)
+api_router.include_router(kubernetes_center.router)
 
 # Operations center routes
 api_router.include_router(server_management.router)  # New unified server management
@@ -71,3 +74,4 @@ api_router.include_router(monitoring.router)
 api_router.include_router(log_center.router)
 api_router.include_router(automation.router)
 api_router.include_router(cloud_resource_center.router)
+api_router.include_router(finops.router)

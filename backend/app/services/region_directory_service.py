@@ -1,0 +1,110 @@
+"""Provider-scoped cloud region catalogue discovery and persistence."""
+from __future__ import annotations
+
+import logging
+from collections import defaultdict
+from typing import Iterable
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.cloud_account import CloudAccount
+from app.models.cloud_resource_center import CloudRegion
+from app.services.providers import provider_from_account
+
+logger = logging.getLogger("opspilot.regions")
+
+
+def record_provider_regions(
+    db: Session,
+    provider_type: str,
+    regions: Iterable[str],
+    *,
+    disable_missing: bool = False,
+) -> list[str]:
+    """Upsert one provider's catalogue without sharing it with other clouds."""
+    codes = list(dict.fromkeys(
+        str(region).strip() for region in regions if str(region).strip()
+    ))
+    if not codes:
+        raise ValueError(f"{provider_type} 区域接口返回空列表")
+
+    rows = db.execute(
+        select(CloudRegion).where(CloudRegion.provider_type == provider_type)
+    ).scalars().all()
+    existing = {row.region_id: row for row in rows}
+    active = set(codes)
+
+    for code in codes:
+        row = existing.get(code)
+        if row is None:
+            db.add(CloudRegion(
+                provider_type=provider_type,
+                region_id=code,
+                region_name=code,
+                enabled=True,
+                is_deleted=False,
+            ))
+            continue
+        row.enabled = True
+        row.is_deleted = False
+        row.region_name = code
+
+    if disable_missing:
+        for code, row in existing.items():
+            if code not in active:
+                row.enabled = False
+
+    db.flush()
+    return codes
+
+
+def refresh_account_regions(db: Session, account: CloudAccount) -> list[str]:
+    """Discover and record the complete live catalogue for one account."""
+    provider = provider_from_account(account)
+    regions = provider.regions
+    record_provider_regions(
+        db, account.cloud_type, regions, disable_missing=True
+    )
+    db.commit()
+    logger.info(
+        "region catalogue refreshed provider=%s account=%s count=%d",
+        account.cloud_type,
+        account.name,
+        len(regions),
+    )
+    return regions
+
+
+def refresh_all_regions(db: Session) -> dict[str, dict]:
+    """Refresh every configured provider and reconcile each catalogue alone."""
+    accounts = db.execute(select(CloudAccount).order_by(CloudAccount.id)).scalars().all()
+    by_provider: dict[str, list[CloudAccount]] = defaultdict(list)
+    for account in accounts:
+        by_provider[account.cloud_type].append(account)
+
+    result: dict[str, dict] = {}
+    for provider_type, provider_accounts in by_provider.items():
+        discovered: list[str] = []
+        errors: list[str] = []
+        for account in provider_accounts:
+            try:
+                discovered.extend(provider_from_account(account).regions)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{account.name}: {exc}")
+                logger.warning(
+                    "region refresh failed provider=%s account=%s: %s",
+                    provider_type,
+                    account.name,
+                    exc,
+                )
+        if discovered:
+            codes = record_provider_regions(
+                db, provider_type, discovered, disable_missing=True
+            )
+            db.commit()
+            result[provider_type] = {"regions": codes, "errors": errors}
+        else:
+            db.rollback()
+            result[provider_type] = {"regions": [], "errors": errors}
+    return result

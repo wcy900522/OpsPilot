@@ -23,6 +23,8 @@ LifecycleAction = Literal[
 
 class CloudResourceCenterOverview(BaseModel):
     total_resources: int
+    new_resources_24h: int
+    missing_resources: int
     active_accounts: int
     running_resources: int
     stopped_resources: int
@@ -31,7 +33,11 @@ class CloudResourceCenterOverview(BaseModel):
     expired_soon_resources: int
     snapshots: int
     images: int
-    monthly_cost: float
+    drifted_resources: int = 0
+    drift_unavailable_resources: int = 0
+    drift_fact_count: int = 0
+    drift_stale_resources: int = 0
+    drift_observed_at: datetime | None = None
     by_cloud: list[dict[str, Any]]
     by_type: list[dict[str, Any]]
     by_region: list[dict[str, Any]]
@@ -55,7 +61,12 @@ class CloudCenterResourceItem(BaseModel):
     tags: dict[str, Any] | None = None
     resource_summary: dict[str, Any] | None = None
     created_time: datetime | None = None
+    first_seen_at: datetime
     sync_time: datetime
+    inventory_state: str = "active"
+    missing_since: datetime | None = None
+    drift_status: str | None = None
+    drift_observed_at: datetime | None = None
 
     model_config = {"from_attributes": True}
 
@@ -132,6 +143,7 @@ class ProviderOut(BaseModel):
     health_message: str | None = None
     account_count: int = 0
     resource_count: int = 0
+    region_count: int = 0
     last_checked_at: datetime | None = None
     supported: bool = True
 
@@ -230,10 +242,16 @@ class DriftCheckOut(BaseModel):
     status: str
     drift_count: int
     details: dict[str, Any] | None = None
+    observed_at: datetime | None = None
+    source: str | None = None
+    error: str | None = None
 
 
 class ReconcileResultOut(BaseModel):
     scanned: int
     drifted: int
     matched: int
+    unavailable: int = 0
+    observed_at: datetime | None = None
+    scan_id: str | None = None
     items: list[DriftCheckOut]

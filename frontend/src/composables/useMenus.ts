@@ -12,6 +12,7 @@ export interface MenuItem {
   children?: MenuItem[]
   roles?: string[]
   permissions?: string[]
+  menuGroup?: { key: string; title: string; icon?: string; order?: number }
 }
 
 /**
@@ -92,7 +93,8 @@ export function useMenus() {
             hidden: meta?.hidden,
             children: subChildren,
             roles: meta?.roles,
-            permissions: meta?.permissions
+            permissions: meta?.permissions,
+            menuGroup: meta?.menuGroup
           })
         }
       } else if (child.component) {
@@ -103,13 +105,39 @@ export function useMenus() {
           order: meta?.order ?? 999,
           hidden: meta?.hidden,
           roles: meta?.roles,
-          permissions: meta?.permissions
+          permissions: meta?.permissions,
+          menuGroup: meta?.menuGroup
         })
       }
     }
 
-    items.sort((a, b) => a.order - b.order)
-    return items
+    const grouped = new Map<string, MenuItem>()
+    const result: MenuItem[] = []
+    for (const item of items) {
+      if (!item.menuGroup) {
+        result.push(item)
+        continue
+      }
+      const config = item.menuGroup
+      let group = grouped.get(config.key)
+      if (!group) {
+        group = {
+          path: `/${parentPath}/__group_${config.key}`,
+          title: config.title,
+          icon: config.icon,
+          order: config.order ?? 500,
+          children: [],
+        }
+        grouped.set(config.key, group)
+        result.push(group)
+      }
+      const child = { ...item }
+      delete child.menuGroup
+      group.children?.push(child)
+    }
+    for (const group of grouped.values()) group.children?.sort((a, b) => a.order - b.order)
+    result.sort((a, b) => a.order - b.order)
+    return result
   }
 
   /**

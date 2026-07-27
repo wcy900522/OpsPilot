@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <PageHeader title="资产中心" icon="Briefcase" accent="#4f8cff">
+    <PageHeader title="资产中心" description="统一检索和管理多云资产" icon="Briefcase" accent="#4dcbff">
       <template #actions>
         <el-button :icon="Refresh" :loading="loading" @click="reloadAll">刷新</el-button>
       </template>
@@ -26,6 +26,7 @@
         @click="applyTypeFilter(card.resource_type)"
       >
         <span class="kpi-label">{{ card.label }}</span>
+        <span class="kpi-code">{{ card.resource_type }}</span>
         <span class="kpi-value">{{ card.value }}</span>
       </button>
     </div>
@@ -103,22 +104,7 @@
       </el-collapse-transition>
     </div>
 
-    <div class="result-strip">
-      <div class="result-item">
-        <span class="result-value text-neon">{{ total }}</span>
-        <span class="result-label text-muted">当前结果</span>
-      </div>
-      <div class="result-divider"></div>
-      <div class="result-item">
-        <span class="result-value" style="color: var(--color-success)">{{ stats.running }}</span>
-        <span class="result-label text-muted">运行中</span>
-      </div>
-      <div class="result-divider"></div>
-      <div class="result-item">
-        <span class="result-value" style="color: var(--text-tertiary)">{{ stats.stopped }}</span>
-        <span class="result-label text-muted">已停止</span>
-      </div>
-    </div>
+    <MetricRail :items="resultMetrics" />
 
     <el-card shadow="never">
       <el-table
@@ -271,6 +257,7 @@ import {
 } from '@/constants'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import MetricRail from '@/components/common/MetricRail.vue'
 import { formatTime } from '@/utils/format'
 
 const loading = ref(false)
@@ -326,12 +313,17 @@ const typeCards = computed(() =>
     const name = item.name || resourceTypeLabel(code)
     return {
       resource_type: code,
-      label: name === code ? code : `${name}(${code})`,
+      label: name === code ? '其他资源' : name,
       value: item.value || 0,
       color: CHART_COLORS[index % CHART_COLORS.length],
     }
   }),
 )
+const resultMetrics = computed(() => [
+  { key: 'result', label: '当前结果', value: total.value, tone: 'accent' },
+  { key: 'running', label: '运行中', value: stats.running, tone: 'success' },
+  { key: 'stopped', label: '已停止', value: stats.stopped },
+])
 
 function buildParams() {
   return Object.fromEntries(
@@ -456,53 +448,65 @@ onMounted(init)
 <style scoped>
 .asset-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
 }
 .asset-kpi-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  min-height: 92px;
-  padding: 18px;
+  gap: 3px;
+  min-height: 82px;
+  padding: 12px 14px;
   border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 120px),
-    var(--panel);
+  border-radius: var(--radius-card);
+  background: var(--panel);
   color: var(--txt-strong);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.2s ease, transform 0.18s ease, background 0.2s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
 }
 .asset-kpi-card:hover,
 .asset-kpi-card.active {
   border-color: color-mix(in srgb, var(--kpi-accent, var(--color-primary-light)) 55%, transparent);
-  transform: translateY(-1px);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--kpi-accent, var(--color-primary-light)) 12%, transparent), transparent 120px),
-    var(--panel);
+  background: color-mix(in srgb, var(--kpi-accent, var(--color-primary-light)) 7%, var(--panel));
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--kpi-accent, var(--color-primary-light)) 70%, transparent),
+              0 0 18px color-mix(in srgb, var(--kpi-accent, var(--color-primary-light)) 7%, transparent);
 }
 .kpi-label {
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kpi-code {
+  color: var(--text-disabled);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kpi-value {
   color: var(--kpi-accent, var(--txt-strong));
-  font-size: 30px;
+  margin-top: 5px;
+  font-size: 25px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--kpi-accent, var(--color-primary-light)) 18%, transparent);
 }
 .total-card {
   --kpi-accent: var(--color-accent);
 }
 
 .search-panel {
-  margin-bottom: 12px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
   background: var(--panel);
@@ -529,8 +533,7 @@ onMounted(init)
 }
 
 .result-strip {
-  margin-bottom: 12px;
-  padding: 10px 16px;
+  padding: 8px 14px;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
   background: var(--panel);
@@ -545,7 +548,7 @@ onMounted(init)
   padding-left: 0;
 }
 .result-value {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -638,7 +641,7 @@ onMounted(init)
 
 @media (max-width: 720px) {
   .asset-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .search-keyword,
   .search-select,
@@ -652,5 +655,9 @@ onMounted(init)
   .result-divider {
     display: none;
   }
+}
+
+@media (max-width: 420px) {
+  .asset-kpis { grid-template-columns: 1fr; }
 }
 </style>

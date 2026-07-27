@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin
@@ -66,3 +66,44 @@ class ApplicationResource(Base, TimestampMixin):
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<ApplicationResource env_id={self.environment_id} res_id={self.resource_id}>"
+
+
+class ApplicationRuntimeBinding(Base, TimestampMixin):
+    """Canonical application ownership for Kubernetes runtime targets."""
+
+    __tablename__ = "application_runtime_bindings"
+    __table_args__ = (
+        Index("ix_app_runtime_binding_application_env", "application_id", "environment_id"),
+        Index("ix_app_runtime_binding_target", "target_type", "k8s_cluster_id", "namespace"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    application_id: Mapped[int] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    environment_id: Mapped[int] = mapped_column(
+        ForeignKey("environments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    target_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    k8s_cluster_id: Mapped[int | None] = mapped_column(
+        ForeignKey("k8s_clusters.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    k8s_deployment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("k8s_deployments.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    k8s_service_id: Mapped[int | None] = mapped_column(
+        ForeignKey("k8s_services.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    k8s_ingress_id: Mapped[int | None] = mapped_column(
+        ForeignKey("k8s_ingresses.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    namespace: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    relation_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    mapping_source: Mapped[str] = mapped_column(String(32), nullable=False, default="manual", index=True)
+    legacy_application_resource_id: Mapped[int | None] = mapped_column(Integer, nullable=True, unique=True, index=True)
+
+    environment: Mapped["Environment"] = relationship()
+    k8s_cluster: Mapped["K8sCluster"] = relationship(foreign_keys=[k8s_cluster_id])
+    k8s_deployment: Mapped["K8sDeployment"] = relationship(foreign_keys=[k8s_deployment_id])
+    k8s_service: Mapped["K8sServiceResource"] = relationship(foreign_keys=[k8s_service_id])
+    k8s_ingress: Mapped["K8sIngressResource"] = relationship(foreign_keys=[k8s_ingress_id])

@@ -175,7 +175,7 @@ function onCommand(action) {
 }
 
 .ta-menu-popper .el-dropdown-menu__item:not(.is-disabled):hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(77, 203, 255, 0.065);
   color: var(--text-primary);
 }
 

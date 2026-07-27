@@ -100,15 +100,15 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.monitoring-page { color: #dbeafe; }
+.monitoring-page { color: var(--text-secondary); }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .page-head h2 { margin: 0; font-size: 22px; }
-.page-head p { margin: 6px 0 0; color: #94a3b8; }
+.page-head p { margin: 6px 0 0; color: var(--text-tertiary); }
 .actions { display: flex; gap: 10px; min-width: min(520px, 100%); }
 .actions .el-input { max-width: 320px; }
-.panel { padding: 16px; border: 1px solid #1f3a5f; border-radius: 8px; background: #0b1220; }
+.panel { padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
 .pagination { display: flex; justify-content: flex-end; padding-top: 16px; }
-:deep(.el-table) { --el-table-bg-color: #0b1220; --el-table-tr-bg-color: #0b1220; --el-table-header-bg-color: #111c31; --el-table-border-color: #1f3a5f; color: #dbeafe; }
+:deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 @media (max-width: 760px) {
   .page-head, .actions { flex-direction: column; align-items: stretch; }
   .actions .el-input { max-width: none; }

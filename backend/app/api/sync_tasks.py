@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import require_permission
 from app.database.session import get_db
 from app.models.user import User
 from app.schemas.common import ApiResponse, Page, ok
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/sync-tasks", tags=["同步日志 SyncTasks"])
 )
 def list_sync_tasks(
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_permission("cloud_resource", "view")),
     account_id: Optional[int] = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),

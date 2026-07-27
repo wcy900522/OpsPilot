@@ -89,14 +89,14 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.page { color: #dbeafe; }
+.page { color: var(--text-secondary); }
 .head { display:flex; justify-content:space-between; gap:16px; margin-bottom:16px; }
 h2{margin:0;font-size:22px}
-p{margin:6px 0 0;color:#94a3b8}
-.panel{padding:16px;border:1px solid #1f3a5f;border-radius:8px;background:#0b1220}
+p{margin:6px 0 0;color:var(--text-tertiary)}
+.panel{padding:16px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-container)}
 .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
 .filter { width: 180px; }
 .footer { display:flex; justify-content:flex-end; margin-top:14px; }
-.json-view { max-height: 520px; overflow:auto; padding:12px; border-radius:8px; background:#0b1220; color:#d7e3f4; font-size:12px; line-height:1.5; }
-:deep(.el-table){--el-table-bg-color:#0b1220;--el-table-tr-bg-color:#0b1220;--el-table-header-bg-color:#111c31;--el-table-border-color:#1f3a5f;color:#dbeafe}
+.json-view { max-height: 520px; overflow:auto; padding:12px; border-radius:8px; background:var(--bg-container); color:#d7e3f4; font-size:12px; line-height:1.5; }
+:deep(.el-table){--el-table-bg-color:var(--bg-container);--el-table-tr-bg-color:var(--bg-container);--el-table-header-bg-color:var(--bg-container-strong);--el-table-border-color:var(--border-color);color:var(--text-secondary)}
 </style>

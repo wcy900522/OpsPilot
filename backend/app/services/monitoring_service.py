@@ -136,7 +136,7 @@ class MonitoringService:
         db.commit()
 
     @staticmethod
-    def _http_client(ds: MonitorDatasource) -> httpx.Client:
+    def _http_client(ds: MonitorDatasource, *, timeout: float = 10) -> httpx.Client:
         headers = {}
         auth = None
         if ds.auth_type == "bearer" and ds.token_encrypted:
@@ -148,7 +148,7 @@ class MonitoringService:
             headers=headers,
             auth=auth,
             verify=ds.verify_tls,
-            timeout=10,
+            timeout=timeout,
         )
 
     @staticmethod

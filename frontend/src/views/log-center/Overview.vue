@@ -49,15 +49,15 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.page { color: #dbeafe; }
+.page { color: var(--text-secondary); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 h2 { margin: 0; font-size: 22px; }
-p { margin: 6px 0 0; color: #94a3b8; }
-.tile, .panel { border: 1px solid #1f3a5f; border-radius: 8px; background: #0b1220; }
+p { margin: 6px 0 0; color: var(--text-tertiary); }
+.tile, .panel { border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
 .tile { min-height: 92px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 16px; }
-.tile span { color: #94a3b8; }
-.tile strong { font-size: 30px; color: #f8fafc; }
+.tile span { color: var(--text-tertiary); }
+.tile strong { font-size: 30px; color: var(--text-primary); }
 .panel { padding: 16px; }
-.title { margin-bottom: 12px; font-weight: 700; color: #f8fafc; }
-:deep(.el-table) { --el-table-bg-color: #0b1220; --el-table-tr-bg-color: #0b1220; --el-table-header-bg-color: #111c31; --el-table-border-color: #1f3a5f; color: #dbeafe; }
+.title { margin-bottom: 12px; font-weight: 700; color: var(--text-primary); }
+:deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 </style>

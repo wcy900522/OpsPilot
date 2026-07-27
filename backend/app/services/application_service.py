@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from decimal import Decimal
 import re
 from typing import Any, Optional
 
@@ -13,11 +14,12 @@ from app.core.exceptions import AppException
 from app.models.application import Application
 from app.models.application_audit import ApplicationAuditLog
 from app.models.application_monitoring import ApplicationMonitoringIntegration
-from app.models.application_resource import ApplicationResource
+from app.models.application_resource import ApplicationRuntimeBinding
 from app.models.ci_platform import CIPlatform, Pipeline
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
 from app.models.environment import Environment
+from app.models.finops import ApplicationResourceBinding, BusinessSystem
 from app.models.k8s import K8sCluster, K8sDeployment, K8sIngressResource, K8sNamespace, K8sServiceResource
 from app.models.pipeline_build import PipelineBuild
 from app.models.release_process import ReleaseProcess
@@ -76,6 +78,11 @@ class ApplicationService:
         return user
 
     @staticmethod
+    def _ensure_business_system(db: Session, system_id: int | None) -> None:
+        if system_id is not None and not db.get(BusinessSystem, system_id):
+            raise AppException("所属业务系统不存在", status_code=422)
+
+    @staticmethod
     def _application_query(
         *,
         keyword: Optional[str] = None,
@@ -126,13 +133,23 @@ class ApplicationService:
             .where(Environment.application_id.in_(app_ids))
             .group_by(Environment.application_id)
         ).all()
-        resource_rows = db.execute(
-            select(Environment.application_id, func.count(ApplicationResource.id))
-            .join(ApplicationResource, ApplicationResource.environment_id == Environment.id)
-            .where(Environment.application_id.in_(app_ids))
-            .group_by(Environment.application_id)
+        cloud_rows = db.execute(
+            select(ApplicationResourceBinding.application_id, func.count(ApplicationResourceBinding.id))
+            .where(
+                ApplicationResourceBinding.application_id.in_(app_ids),
+                ApplicationResourceBinding.valid_to.is_(None),
+            )
+            .group_by(ApplicationResourceBinding.application_id)
         ).all()
-        return ({app_id: count for app_id, count in env_rows}, {app_id: count for app_id, count in resource_rows})
+        runtime_rows = db.execute(
+            select(ApplicationRuntimeBinding.application_id, func.count(ApplicationRuntimeBinding.id))
+            .where(ApplicationRuntimeBinding.application_id.in_(app_ids))
+            .group_by(ApplicationRuntimeBinding.application_id)
+        ).all()
+        resource_counts: dict[int, int] = {}
+        for app_id, count in [*cloud_rows, *runtime_rows]:
+            resource_counts[app_id] = resource_counts.get(app_id, 0) + int(count)
+        return ({app_id: count for app_id, count in env_rows}, resource_counts)
 
     @staticmethod
     def _to_application_item(
@@ -290,17 +307,21 @@ class ApplicationService:
         if not actual_owner_id:
             raise AppException("负责人不能为空", status_code=422)
         ApplicationService._ensure_user(db, actual_owner_id)
+        ApplicationService._ensure_business_system(db, payload.business_system_id)
         ApplicationService._assert_unique_application(db, name=payload.name, code=payload.code)
         app = Application(
             name=payload.name,
             code=payload.code,
             owner_id=actual_owner_id,
+            business_system_id=payload.business_system_id,
             business_line=payload.business_line,
             department=payload.department,
+            cost_center_code=payload.cost_center_code,
             git_repo=payload.git_repo,
             access_url=str(payload.access_url) if payload.access_url else None,
             service_type=payload.service_type,
             level=payload.level,
+            criticality=payload.criticality,
             tags=payload.tags,
             description=payload.description,
             status=payload.status,
@@ -338,6 +359,8 @@ class ApplicationService:
             return app
         if "owner_id" in data and data["owner_id"] is not None:
             ApplicationService._ensure_user(db, data["owner_id"])
+        if "business_system_id" in data:
+            ApplicationService._ensure_business_system(db, data["business_system_id"])
         ApplicationService._assert_unique_application(
             db,
             name=data.get("name"),
@@ -412,12 +435,23 @@ class ApplicationService:
     def _environment_resource_counts(db: Session, env_ids: list[int]) -> dict[int, int]:
         if not env_ids:
             return {}
-        rows = db.execute(
-            select(ApplicationResource.environment_id, func.count(ApplicationResource.id))
-            .where(ApplicationResource.environment_id.in_(env_ids))
-            .group_by(ApplicationResource.environment_id)
+        cloud_rows = db.execute(
+            select(ApplicationResourceBinding.environment_id, func.count(ApplicationResourceBinding.id))
+            .where(
+                ApplicationResourceBinding.environment_id.in_(env_ids),
+                ApplicationResourceBinding.valid_to.is_(None),
+            )
+            .group_by(ApplicationResourceBinding.environment_id)
         ).all()
-        return {env_id: count for env_id, count in rows}
+        runtime_rows = db.execute(
+            select(ApplicationRuntimeBinding.environment_id, func.count(ApplicationRuntimeBinding.id))
+            .where(ApplicationRuntimeBinding.environment_id.in_(env_ids))
+            .group_by(ApplicationRuntimeBinding.environment_id)
+        ).all()
+        counts: dict[int, int] = {}
+        for env_id, count in [*cloud_rows, *runtime_rows]:
+            counts[env_id] = counts.get(env_id, 0) + int(count)
+        return counts
 
     @staticmethod
     def _to_environment_item(
@@ -685,25 +719,33 @@ class ApplicationService:
 
     @staticmethod
     def _assert_unique_binding(db: Session, env_id: int, payload: ResourceBindingCreate) -> None:
-        stmt = select(ApplicationResource).where(
-            ApplicationResource.environment_id == env_id,
-            ApplicationResource.target_type == payload.target_type,
-        )
         if payload.target_type == "cloud_resource":
-            stmt = stmt.where(ApplicationResource.resource_id == payload.resource_id)
-        elif payload.target_type == "k8s_cluster":
-            stmt = stmt.where(ApplicationResource.k8s_cluster_id == payload.k8s_cluster_id)
+            existing = db.scalar(select(ApplicationResourceBinding).where(
+                ApplicationResourceBinding.cloud_resource_id == payload.resource_id,
+                ApplicationResourceBinding.valid_to.is_(None),
+            ))
+            if existing:
+                if existing.environment_id == env_id:
+                    raise AppException("资源已绑定到该环境", status_code=409)
+                raise AppException("云资源已有有效归属；共享归属请在应用架构中显式配置分摊比例", status_code=409)
+            return
+        stmt = select(ApplicationRuntimeBinding).where(
+            ApplicationRuntimeBinding.environment_id == env_id,
+            ApplicationRuntimeBinding.target_type == payload.target_type,
+        )
+        if payload.target_type == "k8s_cluster":
+            stmt = stmt.where(ApplicationRuntimeBinding.k8s_cluster_id == payload.k8s_cluster_id)
         elif payload.target_type == "k8s_namespace":
             stmt = stmt.where(
-                ApplicationResource.k8s_cluster_id == payload.k8s_cluster_id,
-                ApplicationResource.namespace == payload.namespace,
+                ApplicationRuntimeBinding.k8s_cluster_id == payload.k8s_cluster_id,
+                ApplicationRuntimeBinding.namespace == payload.namespace,
             )
         elif payload.target_type == "k8s_deployment":
-            stmt = stmt.where(ApplicationResource.k8s_deployment_id == payload.k8s_deployment_id)
+            stmt = stmt.where(ApplicationRuntimeBinding.k8s_deployment_id == payload.k8s_deployment_id)
         elif payload.target_type == "k8s_service":
-            stmt = stmt.where(ApplicationResource.k8s_service_id == payload.k8s_service_id)
+            stmt = stmt.where(ApplicationRuntimeBinding.k8s_service_id == payload.k8s_service_id)
         elif payload.target_type == "k8s_ingress":
-            stmt = stmt.where(ApplicationResource.k8s_ingress_id == payload.k8s_ingress_id)
+            stmt = stmt.where(ApplicationRuntimeBinding.k8s_ingress_id == payload.k8s_ingress_id)
         if db.scalar(stmt):
             raise AppException("资源已绑定到该环境", status_code=409)
 
@@ -715,21 +757,37 @@ class ApplicationService:
         env_id: int,
         payload: ResourceBindingCreate,
         operator_id: Optional[int] = None,
-    ) -> ApplicationResource:
+    ) -> ApplicationResourceBinding | ApplicationRuntimeBinding:
         env = ApplicationService._ensure_environment(db, app_id, env_id)
         target = ApplicationService._validate_binding_target(db, payload)
         ApplicationService._assert_unique_binding(db, env_id, payload)
-        binding = ApplicationResource(
-            environment_id=env.id,
-            target_type=payload.target_type,
-            resource_id=payload.resource_id if payload.target_type == "cloud_resource" else None,
-            k8s_cluster_id=payload.k8s_cluster_id,
-            k8s_deployment_id=payload.k8s_deployment_id,
-            k8s_service_id=payload.k8s_service_id,
-            k8s_ingress_id=payload.k8s_ingress_id,
-            namespace=payload.namespace,
-            relation_type=payload.relation_type,
-        )
+        if payload.target_type == "cloud_resource":
+            binding = ApplicationResourceBinding(
+                application_id=app_id,
+                environment_id=env.id,
+                cloud_resource_id=payload.resource_id,
+                relation_role=payload.relation_type,
+                ownership_type="dedicated",
+                mapping_source="manual",
+                confidence="confirmed",
+                allocation_ratio=Decimal("1"),
+                valid_from=datetime.now(timezone.utc).strftime("%Y-%m"),
+                confirmed_by=operator_id,
+                confirmed_at=datetime.now(timezone.utc),
+            )
+        else:
+            binding = ApplicationRuntimeBinding(
+                application_id=app_id,
+                environment_id=env.id,
+                target_type=payload.target_type,
+                k8s_cluster_id=payload.k8s_cluster_id,
+                k8s_deployment_id=payload.k8s_deployment_id,
+                k8s_service_id=payload.k8s_service_id,
+                k8s_ingress_id=payload.k8s_ingress_id,
+                namespace=payload.namespace,
+                relation_type=payload.relation_type,
+                mapping_source="manual",
+            )
         db.add(binding)
         db.flush()
         ApplicationService.create_audit_log(
@@ -754,11 +812,20 @@ class ApplicationService:
         app_id: int,
         env_id: int,
         binding_id: int,
+        binding_source: str | None = None,
         operator_id: Optional[int] = None,
     ) -> None:
         env = ApplicationService._ensure_environment(db, app_id, env_id)
-        binding = db.get(ApplicationResource, binding_id)
-        if not binding or binding.environment_id != env_id:
+        cloud_binding = db.get(ApplicationResourceBinding, binding_id) if binding_source in {None, "cloud"} else None
+        runtime_binding = db.get(ApplicationRuntimeBinding, binding_id) if binding_source in {None, "runtime"} else None
+        if cloud_binding and (cloud_binding.environment_id != env_id or cloud_binding.application_id != app_id or cloud_binding.valid_to is not None):
+            cloud_binding = None
+        if runtime_binding and (runtime_binding.environment_id != env_id or runtime_binding.application_id != app_id):
+            runtime_binding = None
+        if cloud_binding and runtime_binding and binding_source is None:
+            raise AppException("绑定 ID 存在跨类型冲突，请指定 binding_source", status_code=409)
+        binding = cloud_binding or runtime_binding
+        if not binding:
             raise AppException("资源绑定关系不存在", status_code=404)
         item = ApplicationService._to_resource_binding_item(db, binding)
         ApplicationService.create_audit_log(
@@ -767,16 +834,60 @@ class ApplicationService:
             environment_id=env_id,
             operator_id=operator_id,
             action="resource.unbind",
-            target_type=binding.target_type,
+            target_type=item.target_type,
             target_id=str(binding.id),
             summary=f"解绑资源 {item.name} 从环境 {env.name}",
             detail=item.model_dump(mode="json"),
         )
-        db.delete(binding)
+        if isinstance(binding, ApplicationResourceBinding):
+            binding.valid_to = datetime.now(timezone.utc).strftime("%Y-%m")
+            binding.note = "应用中心人工解绑"
+        else:
+            db.delete(binding)
         db.commit()
 
     @staticmethod
-    def _to_resource_binding_item(db: Session, binding: ApplicationResource) -> ResourceBindingItem:
+    def _to_resource_binding_item(
+        db: Session,
+        binding: ApplicationResourceBinding | ApplicationRuntimeBinding,
+    ) -> ResourceBindingItem:
+        if isinstance(binding, ApplicationResourceBinding):
+            row = db.execute(
+                select(CloudResource, CloudAccount.name)
+                .join(CloudAccount, CloudAccount.id == CloudResource.account_id)
+                .where(CloudResource.id == binding.cloud_resource_id)
+            ).first()
+            if row:
+                resource, account_name = row
+                return ResourceBindingItem(
+                    id=binding.id,
+                    binding_source="cloud",
+                    environment_id=binding.environment_id,
+                    target_type="cloud_resource",
+                    relation_type=binding.relation_role,
+                    resource_id=resource.id,
+                    name=resource.instance_name or resource.instance_id,
+                    display_type=resource.resource_type,
+                    status=resource.status,
+                    cloud_type=resource.cloud_type,
+                    resource_type=resource.resource_type,
+                    region=resource.region,
+                    private_ip=resource.private_ip,
+                    public_ip=resource.public_ip,
+                    account_name=account_name,
+                    created_at=binding.created_at,
+                )
+            return ResourceBindingItem(
+                id=binding.id,
+                binding_source="cloud",
+                environment_id=binding.environment_id,
+                target_type="cloud_resource",
+                relation_type=binding.relation_role,
+                resource_id=binding.cloud_resource_id,
+                name="已删除资源",
+                display_type="unknown",
+                created_at=binding.created_at,
+            )
         if binding.target_type == "cloud_resource" and binding.resource_id:
             row = db.execute(
                 select(CloudResource, CloudAccount.name)
@@ -889,10 +1000,10 @@ class ApplicationService:
                 )
         return ResourceBindingItem(
             id=binding.id,
+            binding_source="runtime",
             environment_id=binding.environment_id,
             target_type=binding.target_type,
             relation_type=binding.relation_type,
-            resource_id=binding.resource_id,
             k8s_cluster_id=binding.k8s_cluster_id,
             k8s_deployment_id=binding.k8s_deployment_id,
             k8s_service_id=binding.k8s_service_id,
@@ -904,12 +1015,22 @@ class ApplicationService:
         )
 
     @staticmethod
-    def list_environment_resources(db: Session, environment_id: int) -> list[ApplicationResource]:
-        return db.scalars(
-            select(ApplicationResource)
-            .where(ApplicationResource.environment_id == environment_id)
-            .order_by(ApplicationResource.created_at.desc(), ApplicationResource.id.desc())
+    def list_environment_resources(
+        db: Session,
+        environment_id: int,
+    ) -> list[ApplicationResourceBinding | ApplicationRuntimeBinding]:
+        cloud = db.scalars(
+            select(ApplicationResourceBinding).where(
+                ApplicationResourceBinding.environment_id == environment_id,
+                ApplicationResourceBinding.valid_to.is_(None),
+            )
         ).all()
+        runtime = db.scalars(
+            select(ApplicationRuntimeBinding).where(
+                ApplicationRuntimeBinding.environment_id == environment_id
+            )
+        ).all()
+        return [*cloud, *runtime]
 
     @staticmethod
     def list_resource_bindings(
@@ -918,15 +1039,27 @@ class ApplicationService:
         app_id: Optional[int] = None,
         env_id: Optional[int] = None,
     ) -> list[ResourceBindingItem]:
-        stmt = select(ApplicationResource)
+        cloud_stmt = select(ApplicationResourceBinding).where(
+            ApplicationResourceBinding.valid_to.is_(None)
+        )
+        runtime_stmt = select(ApplicationRuntimeBinding)
         if env_id:
-            stmt = stmt.where(ApplicationResource.environment_id == env_id)
+            cloud_stmt = cloud_stmt.where(ApplicationResourceBinding.environment_id == env_id)
+            runtime_stmt = runtime_stmt.where(ApplicationRuntimeBinding.environment_id == env_id)
         if app_id:
-            stmt = stmt.join(Environment, Environment.id == ApplicationResource.environment_id).where(
-                Environment.application_id == app_id
-            )
-        bindings = db.scalars(stmt.order_by(ApplicationResource.created_at.desc(), ApplicationResource.id.desc())).all()
-        return [ApplicationService._to_resource_binding_item(db, binding) for binding in bindings]
+            cloud_stmt = cloud_stmt.where(ApplicationResourceBinding.application_id == app_id)
+            runtime_stmt = runtime_stmt.where(ApplicationRuntimeBinding.application_id == app_id)
+        cloud_bindings = db.scalars(cloud_stmt).all()
+        runtime_bindings = db.scalars(runtime_stmt).all()
+        items = [
+            ApplicationService._to_resource_binding_item(db, binding)
+            for binding in [*cloud_bindings, *runtime_bindings]
+        ]
+        return sorted(
+            items,
+            key=lambda item: item.created_at.timestamp() if item.created_at else 0,
+            reverse=True,
+        )
 
     @staticmethod
     def list_resource_candidates(

@@ -545,8 +545,8 @@ onMounted(init)
 .topo-node.active {
   border-color: rgba(89, 164, 255, 0.5);
   color: var(--color-primary-light);
-  background: rgba(47, 125, 246, 0.1);
-  box-shadow: 0 0 12px rgba(47, 125, 246, 0.15);
+  background: rgba(77, 203, 255, 0.08);
+  box-shadow: 0 0 12px rgba(77, 203, 255, 0.14);
 }
 .topo-slb  { border-color: rgba(124, 92, 255, 0.4); color: #7c5cff; }
 .topo-redis { border-color: rgba(255, 77, 79, 0.35); color: #ff5c8a; }

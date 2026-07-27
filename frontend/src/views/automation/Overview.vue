@@ -18,5 +18,5 @@ async function loadData(){ overview.value=await api.getOverview() || {} }
 onMounted(loadData)
 </script>
 <style scoped>
-.page{color:#dbeafe}.head{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}h2{margin:0;font-size:22px}p{margin:6px 0 0;color:#94a3b8}.tile{min-height:92px;padding:16px;border:1px solid #1f3a5f;border-radius:8px;background:#0b1220;display:flex;flex-direction:column;justify-content:space-between}.tile span{color:#94a3b8}.tile strong{font-size:30px;color:#f8fafc}
+.page{color:var(--text-secondary)}.head{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}h2{margin:0;font-size:22px}p{margin:6px 0 0;color:var(--text-tertiary)}.tile{min-height:92px;padding:16px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-container);display:flex;flex-direction:column;justify-content:space-between}.tile span{color:var(--text-tertiary)}.tile strong{font-size:30px;color:var(--text-primary)}
 </style>

@@ -1,10 +1,20 @@
 """Kubernetes cluster management service."""
+import base64
+import binascii
+import hashlib
+import json
+import os
+import tempfile
+import time
 from typing import Any, Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 import ssl
+from urllib.parse import urlparse
 
 import httpx
-from sqlalchemy import select, func, or_
+import yaml
+from cryptography import x509
+from sqlalchemy import false, select, func, or_
 from sqlalchemy.orm import Session
 
 from app.models.k8s import (
@@ -24,17 +34,254 @@ class K8sService:
     """Service for Kubernetes cluster management."""
 
     @staticmethod
+    def _validate_api_server(value: str) -> str:
+        parsed = urlparse((value or "").strip())
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise AppException(
+                "Kubernetes API Server必须是无内嵌凭据、无查询参数的HTTPS地址",
+                status_code=422,
+            )
+        return value.rstrip("/")
+
+    @staticmethod
     def _k8s_headers(cluster: K8sCluster) -> dict[str, str]:
+        if (cluster.auth_type or "token") == "client_certificate":
+            if not decrypt(cluster.client_cert) or not decrypt(cluster.client_key):
+                raise AppException(
+                    "K8S客户端证书或私钥未配置",
+                    status_code=401,
+                    code="k8s_client_certificate_missing",
+                )
+            return {"Accept": "application/json"}
         token = (decrypt(cluster.token) or "").strip()
+        if not token:
+            raise AppException(
+                "K8S访问Token未配置",
+                status_code=401,
+                code="k8s_token_missing",
+            )
+        raw_token = token[7:].strip() if token.lower().startswith("bearer ") else token
         authorization = token if token.lower().startswith("bearer ") else f"Bearer {token}"
+        K8sService._validate_token_expiry(raw_token)
         return {"Authorization": authorization, "Accept": "application/json"}
 
     @staticmethod
+    def _validate_token_expiry(token: str) -> None:
+        """Fail early with a useful message when a JWT has already expired.
+
+        The payload is decoded only to provide diagnostics. Kubernetes remains
+        responsible for signature, issuer and audience validation.
+        """
+        parts = token.split(".")
+        if len(parts) != 3:
+            return
+        try:
+            payload = json.loads(
+                base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4))
+            )
+            expires_at = int(payload.get("exp"))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return
+        if expires_at > time.time():
+            return
+        expired_text = datetime.fromtimestamp(
+            expires_at,
+            tz=timezone.utc,
+        ).astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
+        raise AppException(
+            f"K8S访问Token已过期（{expired_text}），请更新集群Token",
+            status_code=401,
+            code="k8s_token_expired",
+        )
+
+    @staticmethod
+    def _raise_for_k8s_status(response: httpx.Response) -> None:
+        if response.status_code == 401:
+            raise AppException(
+                "K8S访问凭据无效或已过期，请更新集群凭据",
+                status_code=401,
+                code="k8s_credential_unauthorized",
+            )
+        if response.status_code == 403:
+            raise AppException(
+                "K8S访问凭据权限不足，请检查用户或ServiceAccount的RBAC授权",
+                status_code=403,
+                code="k8s_credential_forbidden",
+            )
+        response.raise_for_status()
+
+    @staticmethod
     def _k8s_verify(cluster: K8sCluster) -> ssl.SSLContext | bool:
-        if cluster.ca_cert:
-            context = ssl.create_default_context(cadata=cluster.ca_cert)
-            return context
-        return True
+        auth_type = cluster.auth_type or "token"
+        if auth_type != "client_certificate":
+            if cluster.verify_tls is False:
+                return False
+            if cluster.ca_cert:
+                return ssl.create_default_context(cadata=cluster.ca_cert)
+            return True
+
+        context = (
+            ssl.create_default_context(cadata=cluster.ca_cert) if cluster.verify_tls and cluster.ca_cert
+            else ssl.create_default_context() if cluster.verify_tls
+            else ssl._create_unverified_context()  # noqa: SLF001 - explicit operator setting
+        )
+        cert_pem = decrypt(cluster.client_cert)
+        key_pem = decrypt(cluster.client_key)
+        if not cert_pem or not key_pem:
+            raise AppException("K8S客户端证书或私钥未配置", status_code=401, code="k8s_client_certificate_missing")
+        cert_path = key_path = None
+        try:
+            with tempfile.NamedTemporaryFile("w", prefix="opspilot-k8s-cert-", delete=False) as cert_file:
+                cert_path = cert_file.name
+                cert_file.write(cert_pem)
+            with tempfile.NamedTemporaryFile("w", prefix="opspilot-k8s-key-", delete=False) as key_file:
+                key_path = key_file.name
+                key_file.write(key_pem)
+            os.chmod(cert_path, 0o600)
+            os.chmod(key_path, 0o600)
+            context.load_cert_chain(cert_path, key_path)
+        except (ssl.SSLError, ValueError) as exc:
+            raise AppException("K8S客户端证书或私钥无效", status_code=422, code="k8s_client_certificate_invalid") from exc
+        finally:
+            for path in (cert_path, key_path):
+                if path:
+                    try:
+                        os.unlink(path)
+                    except FileNotFoundError:
+                        pass
+        return context
+
+    @staticmethod
+    def _credential_metadata(
+        auth_type: str,
+        *,
+        token: str | None = None,
+        client_cert: str | None = None,
+    ) -> tuple[str, datetime | None]:
+        value = token if auth_type == "token" else client_cert
+        if not value:
+            raise AppException("集群凭据未配置", status_code=422, code="k8s_credential_missing")
+        fingerprint = hashlib.sha256(value.encode("utf-8")).hexdigest()
+        expires_at: datetime | None = None
+        if auth_type == "token":
+            raw = value[7:].strip() if value.lower().startswith("bearer ") else value
+            parts = raw.split(".")
+            if len(parts) == 3:
+                try:
+                    payload = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+                    expires_at = datetime.fromtimestamp(int(payload.get("exp")), tz=timezone.utc)
+                except (TypeError, ValueError, json.JSONDecodeError, binascii.Error):
+                    pass
+        else:
+            try:
+                certificate = x509.load_pem_x509_certificate(value.encode("utf-8"))
+                expires_at = certificate.not_valid_after_utc
+            except ValueError as exc:
+                raise AppException("K8S客户端证书格式无效", status_code=422, code="k8s_client_certificate_invalid") from exc
+        return fingerprint, expires_at
+
+    @staticmethod
+    def credential_status(cluster: K8sCluster) -> dict[str, Any]:
+        auth_type = cluster.auth_type or "token"
+        now = datetime.now(timezone.utc)
+        expires_at = cluster.credential_expires_at
+        if expires_at and expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        remaining = int((expires_at - now).total_seconds()) if expires_at else None
+        rotation_status = (
+            "unknown" if remaining is None
+            else "expired" if remaining <= 0
+            else "expiring" if remaining <= 7 * 86400
+            else "healthy"
+        )
+        return {
+            "auth_type": auth_type,
+            "configured": bool(cluster.token) if auth_type == "token" else bool(cluster.client_cert and cluster.client_key),
+            "fingerprint": cluster.credential_fingerprint,
+            "expires_at": expires_at.isoformat() if expires_at else None,
+            "expires_in_seconds": remaining,
+            "rotation_status": rotation_status,
+            "last_rotated_at": cluster.credential_last_rotated_at.isoformat() if cluster.credential_last_rotated_at else None,
+            "verify_tls": cluster.verify_tls,
+            "custom_ca": bool(cluster.ca_cert),
+        }
+
+    @staticmethod
+    def parse_kubeconfig(kubeconfig: str, *, context_name: str | None = None) -> dict[str, Any]:
+        try:
+            payload = yaml.safe_load(kubeconfig)
+        except yaml.YAMLError as exc:
+            raise AppException("Kubeconfig YAML格式无效", status_code=422) from exc
+        if not isinstance(payload, dict) or payload.get("kind") not in {None, "Config"}:
+            raise AppException("Kubeconfig结构无效", status_code=422)
+        contexts = {item.get("name"): item.get("context") or {} for item in payload.get("contexts") or []}
+        selected_name = context_name or payload.get("current-context")
+        selected = contexts.get(selected_name)
+        if not selected:
+            raise AppException("Kubeconfig未找到指定Context", status_code=422)
+        clusters = {item.get("name"): item.get("cluster") or {} for item in payload.get("clusters") or []}
+        users = {item.get("name"): item.get("user") or {} for item in payload.get("users") or []}
+        cluster_data = clusters.get(selected.get("cluster"))
+        user_data = users.get(selected.get("user"))
+        if not cluster_data or not user_data:
+            raise AppException("Kubeconfig的Cluster或User引用无效", status_code=422)
+        if user_data.get("exec") or user_data.get("auth-provider"):
+            raise AppException(
+                "安全策略禁止导入exec/auth-provider凭据，请改用Token或内嵌客户端证书",
+                status_code=422,
+                code="k8s_kubeconfig_dynamic_auth_unsupported",
+            )
+        forbidden_files = (
+            cluster_data.get("certificate-authority"), user_data.get("tokenFile"),
+            user_data.get("client-certificate"), user_data.get("client-key"),
+        )
+        if any(forbidden_files):
+            raise AppException("Kubeconfig禁止引用服务端本地文件，请使用内嵌data字段", status_code=422)
+
+        server = str(cluster_data.get("server") or "").strip()
+        parsed = urlparse(server)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
+            raise AppException("Kubeconfig API Server必须是无用户信息的HTTPS地址", status_code=422)
+
+        def decode_data(value: str | None, label: str) -> str | None:
+            if not value:
+                return None
+            try:
+                decoded = base64.b64decode(value, validate=True)
+                if len(decoded) > 65536:
+                    raise ValueError("too large")
+                return decoded.decode("utf-8")
+            except (ValueError, UnicodeDecodeError, binascii.Error) as exc:
+                raise AppException(f"Kubeconfig {label}内嵌数据无效", status_code=422) from exc
+
+        ca_cert = decode_data(cluster_data.get("certificate-authority-data"), "CA")
+        token = str(user_data.get("token") or "").strip() or None
+        client_cert = decode_data(user_data.get("client-certificate-data"), "客户端证书")
+        client_key = decode_data(user_data.get("client-key-data"), "客户端私钥")
+        if token:
+            auth_type = "token"
+        elif client_cert and client_key:
+            auth_type = "client_certificate"
+        else:
+            raise AppException("Kubeconfig未包含可用Token或内嵌客户端证书", status_code=422)
+        return {
+            "api_server": server,
+            "auth_type": auth_type,
+            "token": token,
+            "client_cert": client_cert,
+            "client_key": client_key,
+            "ca_cert": ca_cert,
+            "verify_tls": not bool(cluster_data.get("insecure-skip-tls-verify")),
+            "context": selected_name,
+            "default_namespace": selected.get("namespace") or "default",
+        }
 
     @staticmethod
     async def test_connection(cluster: K8sCluster) -> dict[str, Any]:
@@ -45,12 +292,20 @@ class K8sService:
                     f"{cluster.api_server.rstrip('/')}/version",
                     headers=K8sService._k8s_headers(cluster),
                 )
-                response.raise_for_status()
+                K8sService._raise_for_k8s_status(response)
                 data = response.json()
+                permission_response = await client.get(
+                    f"{cluster.api_server.rstrip('/')}/api/v1/namespaces",
+                    params={"limit": 1},
+                    headers=K8sService._k8s_headers(cluster),
+                )
+                K8sService._raise_for_k8s_status(permission_response)
                 return {
                     "status": "active",
                     "version": data.get("gitVersion") or data.get("major"),
                 }
+        except AppException:
+            raise
         except Exception as exc:  # noqa: BLE001
             raise AppException(f"K8S集群连接失败: {exc}", status_code=502) from exc
 
@@ -61,7 +316,7 @@ class K8sService:
                 f"{cluster.api_server.rstrip('/')}{path}",
                 headers=K8sService._k8s_headers(cluster),
             )
-            response.raise_for_status()
+            K8sService._raise_for_k8s_status(response)
             return response.json()
 
     @staticmethod
@@ -79,6 +334,8 @@ class K8sService:
             cluster.status = "error"
             cluster.last_sync_at = datetime.utcnow()
             db.commit()
+            if isinstance(exc, AppException):
+                raise
             raise AppException(f"K8S资源同步失败: {exc}", status_code=502) from exc
 
         namespace_count = 0
@@ -189,33 +446,62 @@ class K8sService:
         db: Session,
         name: str,
         api_server: str,
-        token: str,
+        token: str | None,
+        auth_type: str = "token",
+        client_cert: str | None = None,
+        client_key: str | None = None,
         cluster_type: Optional[str] = None,
         ca_cert: Optional[str] = None,
+        verify_tls: bool = True,
         namespace_filter: Optional[dict] = None,
         environment_id: Optional[int] = None,
         cloud_account_id: Optional[int] = None,
+        discovery_enabled: bool = True,
+        discovery_interval_minutes: int = 360,
+        discovery_timeout_seconds: int = 300,
+        discovery_maintenance_start: str | None = None,
+        discovery_maintenance_end: str | None = None,
     ) -> K8sCluster:
         """Create a new Kubernetes cluster."""
         existing = db.scalar(select(K8sCluster).where(K8sCluster.name == name))
         if existing:
             raise AppException("集群名称已存在", status_code=409)
 
+        if auth_type == "token" and not token:
+            raise AppException("Token认证必须提供Token", status_code=422)
+        if auth_type == "client_certificate" and (not client_cert or not client_key):
+            raise AppException("客户端证书认证必须同时提供证书和私钥", status_code=422)
+        fingerprint, expires_at = K8sService._credential_metadata(
+            auth_type,
+            token=token,
+            client_cert=client_cert,
+        )
         cluster = K8sCluster(
             name=name,
-            api_server=api_server,
-            token=encrypt(token),
+            api_server=K8sService._validate_api_server(api_server),
+            auth_type=auth_type,
+            token=encrypt(token) if auth_type == "token" else None,
+            client_cert=encrypt(client_cert) if auth_type == "client_certificate" else None,
+            client_key=encrypt(client_key) if auth_type == "client_certificate" else None,
+            credential_fingerprint=fingerprint,
+            credential_expires_at=expires_at,
+            credential_last_rotated_at=datetime.now(timezone.utc),
             cluster_type=cluster_type or "generic",
             ca_cert=ca_cert,
+            verify_tls=verify_tls,
             namespace_filter=namespace_filter,
             environment_id=environment_id,
             cloud_account_id=cloud_account_id,
+            discovery_enabled=discovery_enabled,
+            discovery_interval_minutes=discovery_interval_minutes,
+            discovery_timeout_seconds=discovery_timeout_seconds,
+            discovery_maintenance_start=discovery_maintenance_start,
+            discovery_maintenance_end=discovery_maintenance_end,
             status="unknown",
         )
         db.add(cluster)
         db.commit()
         db.refresh(cluster)
-        K8sService.create_namespace(db, cluster_id=cluster.id, name="default", labels={}, status="Active")
         return cluster
 
     @staticmethod
@@ -229,11 +515,14 @@ class K8sService:
         skip: int = 0,
         limit: int = 100,
         environment_id: Optional[int] = None,
+        cluster_ids: set[int] | None = None,
     ) -> tuple[List[K8sCluster], int]:
         """List clusters with optional filtering."""
         query = select(K8sCluster)
         if environment_id:
             query = query.where(K8sCluster.environment_id == environment_id)
+        if cluster_ids is not None:
+            query = query.where(K8sCluster.id.in_(cluster_ids) if cluster_ids else false())
 
         total = db.execute(select(func.count()).select_from(query.subquery())).scalar_one()
         clusters = db.scalars(query.order_by(K8sCluster.updated_at.desc(), K8sCluster.id.desc()).offset(skip).limit(limit)).all()
@@ -254,24 +543,69 @@ class K8sService:
             "name",
             "api_server",
             "token",
+            "auth_type",
+            "client_cert",
+            "client_key",
             "cluster_type",
             "ca_cert",
+            "verify_tls",
             "namespace_filter",
             "environment_id",
             "cloud_account_id",
             "status",
+            "discovery_enabled",
+            "discovery_interval_minutes",
+            "discovery_timeout_seconds",
+            "discovery_maintenance_start",
+            "discovery_maintenance_end",
         }
+        requested_auth_type = kwargs.get("auth_type") or cluster.auth_type or "token"
+        if kwargs.get("api_server"):
+            kwargs["api_server"] = K8sService._validate_api_server(kwargs["api_server"])
+        credential_changed = any(kwargs.get(key) for key in ("token", "client_cert", "client_key"))
+        if kwargs.get("auth_type") and kwargs["auth_type"] != cluster.auth_type:
+            credential_changed = True
+        if credential_changed:
+            plain_token = kwargs.get("token") or (decrypt(cluster.token) if requested_auth_type == "token" else None)
+            plain_cert = kwargs.get("client_cert") or (decrypt(cluster.client_cert) if requested_auth_type == "client_certificate" else None)
+            plain_key = kwargs.get("client_key") or (decrypt(cluster.client_key) if requested_auth_type == "client_certificate" else None)
+            if requested_auth_type == "token" and not plain_token:
+                raise AppException("Token认证必须提供Token", status_code=422)
+            if requested_auth_type == "client_certificate" and (not plain_cert or not plain_key):
+                raise AppException("客户端证书认证必须同时提供证书和私钥", status_code=422)
+            fingerprint, expires_at = K8sService._credential_metadata(
+                requested_auth_type, token=plain_token, client_cert=plain_cert
+            )
+            kwargs.update({
+                "auth_type": requested_auth_type,
+                "token": plain_token if requested_auth_type == "token" else None,
+                "client_cert": plain_cert if requested_auth_type == "client_certificate" else None,
+                "client_key": plain_key if requested_auth_type == "client_certificate" else None,
+            })
+            cluster.credential_fingerprint = fingerprint
+            cluster.credential_expires_at = expires_at
+            cluster.credential_last_rotated_at = datetime.now(timezone.utc)
+
         for key, value in kwargs.items():
-            if key in allowed_fields and value is not None:
+            if key in allowed_fields and (
+                value is not None
+                or key in {"discovery_maintenance_start", "discovery_maintenance_end"}
+            ):
                 if key == "name":
                     existing = db.scalar(
                         select(K8sCluster).where(K8sCluster.name == value, K8sCluster.id != cluster_id)
                     )
                     if existing:
                         raise AppException("集群名称已存在", status_code=409)
-                if key == "token":
+                if key in {"token", "client_cert", "client_key"}:
                     value = encrypt(value)
                 setattr(cluster, key, value)
+        if credential_changed:
+            if requested_auth_type == "token":
+                cluster.client_cert = None
+                cluster.client_key = None
+            else:
+                cluster.token = None
 
         db.commit()
         db.refresh(cluster)

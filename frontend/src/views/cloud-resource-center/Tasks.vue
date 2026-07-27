@@ -74,9 +74,9 @@ onMounted(loadData)
 <style scoped>
 .cloud-page { display: flex; flex-direction: column; gap: 16px; }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.page-head h2 { margin: 0 0 6px; color: #f8fafc; font-size: 22px; }
-.page-head p { margin: 0; color: #8ea4bf; }
-.panel { border: 1px solid rgba(148, 163, 184, .18); border-radius: 8px; background: #101827; padding: 16px; }
+.page-head h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 20px; }
+.page-head p { margin: 0; color: var(--text-tertiary); }
+.panel { border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 16px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .filter { width: 180px; }
 .footer { display: flex; justify-content: flex-end; margin-top: 14px; }

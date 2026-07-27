@@ -6,6 +6,7 @@
         <p>展示已接入云厂商、账号数量、资源数量和真实连接健康检查结果。</p>
       </div>
       <div class="actions">
+        <el-button :icon="Map" :loading="refreshingRegions" @click="refreshRegionCatalogues">刷新资源区</el-button>
         <el-button :icon="Connection" @click="checkAll">健康检查</el-button>
         <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
       </div>
@@ -15,6 +16,7 @@
         <el-table-column prop="name" label="名称" min-width="180" />
         <el-table-column prop="provider_type" label="Provider" width="110" />
         <el-table-column prop="account_count" label="账号数" width="100" />
+        <el-table-column prop="region_count" label="资源区" width="100" />
         <el-table-column prop="resource_count" label="资源数" width="100" />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }"><el-tag :type="['active', 'available'].includes(row.status) ? 'success' : row.status === 'invalid' ? 'danger' : 'info'">{{ row.status }}</el-tag></template>
@@ -29,10 +31,11 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Connection, Refresh } from '@element-plus/icons-vue'
+import { Connection, MapLocation as Map, Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/cloudResourceCenter'
 
 const loading = ref(false)
+const refreshingRegions = ref(false)
 const rows = ref([])
 
 async function loadData() {
@@ -50,14 +53,26 @@ async function checkAll() {
   loadData()
 }
 
+async function refreshRegionCatalogues() {
+  refreshingRegions.value = true
+  try {
+    const result = await api.refreshRegions()
+    const count = Object.values(result).reduce((sum, item) => sum + (item.regions?.length || 0), 0)
+    ElMessage.success(`资源区刷新完成：${count} 个`)
+    await loadData()
+  } finally {
+    refreshingRegions.value = false
+  }
+}
+
 onMounted(loadData)
 </script>
 
 <style scoped>
 .cloud-page { display: flex; flex-direction: column; gap: 16px; }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.page-head h2 { margin: 0 0 6px; color: #f8fafc; font-size: 22px; }
-.page-head p { margin: 0; color: #8ea4bf; }
+.page-head h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 20px; }
+.page-head p { margin: 0; color: var(--text-tertiary); }
 .actions { display: flex; gap: 10px; }
-.panel { border: 1px solid rgba(148, 163, 184, .18); border-radius: 8px; background: #101827; padding: 16px; }
+.panel { border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 16px; }
 </style>

@@ -1,12 +1,12 @@
 <template>
   <div class="page-container">
 
-    <!-- ── 顶部操作栏 ── -->
-    <div class="page-toolbar">
-      <el-button type="primary" :icon="Plus" @click="openCreate">新增云账号</el-button>
-      <div class="grow"></div>
-      <el-button :icon="Refresh" circle @click="load" />
-    </div>
+    <PageHeader title="云账号" description="管理云厂商凭证、连接状态与资源同步" icon="Key" accent="#4dcbff">
+      <template #actions>
+        <el-button :icon="Refresh" circle title="刷新" @click="load" />
+        <el-button type="primary" :icon="Plus" @click="openCreate">新增云账号</el-button>
+      </template>
+    </PageHeader>
 
     <!-- ── 空状态 ── -->
     <el-empty
@@ -141,16 +141,23 @@ import {
 } from '@/constants'
 import { formatTime } from '@/utils/format'
 import StatusTag from '@/components/common/StatusTag.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
 
 const CLOUD_OPTIONS = Object.entries(CLOUD_LABELS).map(([value, label]) => ({ value, label }))
 
 const CRED_LABELS = {
   aliyun: { ak: 'AccessKey ID', sk: 'AccessKey Secret' },
   tencent: { ak: 'SecretId', sk: 'SecretKey' },
+  volcengine: { ak: 'Access Key ID', sk: 'Secret Access Key' },
+  huawei: { ak: 'Access Key', sk: 'Secret Key' },
+  ctyun: { ak: 'Access Key', sk: 'Secret Key' },
+  baidu: { ak: 'Access Key ID', sk: 'Secret Access Key' },
+  jdcloud: { ak: 'Access Key', sk: 'Secret Key' },
+  ucloud: { ak: 'Public Key', sk: 'Private Key' },
 }
 
 // 云厂商首字母标识
-const CLOUD_INITIALS = { aliyun: '阿', tencent: '腾' }
+const CLOUD_INITIALS = { aliyun: '阿', tencent: '腾', volcengine: '火', huawei: '华', ctyun: '天', baidu: '百', jdcloud: '京', ucloud: 'U' }
 const cloudInitial = (type) => CLOUD_INITIALS[type] || type?.charAt(0)?.toUpperCase() || 'C'
 
 const loading = ref(false)
@@ -163,6 +170,7 @@ const isEdit = ref(false)
 const submitting = ref(false)
 const formRef = ref()
 const editingId = ref(null)
+const editingProviderConfig = ref({})
 const form = reactive({ name: '', cloud_type: 'aliyun', access_key: '', secret_key: '', remark: '' })
 
 const akLabel = computed(() => CRED_LABELS[form.cloud_type]?.ak || 'AccessKey')
@@ -188,6 +196,7 @@ function resetForm() {
   formRef.value?.resetFields()
   Object.assign(form, { name: '', cloud_type: 'aliyun', access_key: '', secret_key: '', remark: '' })
   editingId.value = null
+  editingProviderConfig.value = {}
 }
 
 function openCreate() {
@@ -198,6 +207,7 @@ function openCreate() {
 function openEdit(row) {
   isEdit.value = true
   editingId.value = row.id
+  editingProviderConfig.value = { ...(row.provider_config || {}) }
   Object.assign(form, { name: row.name, cloud_type: row.cloud_type, access_key: '', secret_key: '', remark: row.remark || '' })
   dialogVisible.value = true
 }
@@ -207,8 +217,11 @@ async function onSubmit() {
   if (!valid) return
   submitting.value = true
   try {
+    const provider_config = isEdit.value ? { ...editingProviderConfig.value } : {}
+    delete provider_config.regions
+    delete provider_config.region_id
     if (isEdit.value) {
-      const payload = { name: form.name, remark: form.remark }
+      const payload = { name: form.name, remark: form.remark, provider_config }
       if (form.access_key) payload.access_key = form.access_key
       if (form.secret_key) payload.secret_key = form.secret_key
       await accountsApi.updateAccount(editingId.value, payload)
@@ -220,6 +233,7 @@ async function onSubmit() {
         access_key: form.access_key,
         secret_key: form.secret_key,
         remark: form.remark || null,
+        provider_config,
       })
       ElMessage.success('创建成功')
     }
@@ -276,8 +290,8 @@ onMounted(load)
 }
 .accounts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
 }
 
 /* ── 账号卡片 ── */
@@ -290,9 +304,9 @@ onMounted(load)
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .account-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(89, 164, 255, 0.4);
-  box-shadow: var(--shadow-md);
+  transform: none;
+  border-color: var(--border-light);
+  box-shadow: none;
 }
 
 /* 卡片头 */
@@ -303,25 +317,51 @@ onMounted(load)
   padding: 18px 18px 14px;
 }
 .ac-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   font-size: 18px;
   font-weight: 700;
+  box-shadow: 0 0 16px color-mix(in srgb, currentColor 12%, transparent);
 }
 .logo-aliyun  {
-  background: linear-gradient(135deg, rgba(255, 102, 0, 0.25), rgba(255, 102, 0, 0.1));
+  background: rgba(255, 102, 0, 0.10);
   border: 1px solid rgba(255, 102, 0, 0.35);
   color: #ff8533;
 }
 .logo-tencent {
-  background: linear-gradient(135deg, rgba(47, 123, 255, 0.25), rgba(47, 123, 255, 0.1));
+  background: rgba(47, 123, 255, 0.10);
   border: 1px solid rgba(47, 123, 255, 0.35);
   color: #5b97ff;
+}
+.logo-volcengine, .logo-huawei {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #f87171;
+}
+.logo-ctyun {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  color: #60a5fa;
+}
+.logo-baidu {
+  background: rgba(41, 98, 255, 0.10);
+  border: 1px solid rgba(82, 125, 255, 0.30);
+  color: #78a0ff;
+}
+.logo-jdcloud {
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: #f87171;
+}
+.logo-ucloud {
+  background: rgba(57, 201, 145, 0.10);
+  border: 1px solid rgba(57, 201, 145, 0.28);
+  color: var(--color-success);
 }
 .ac-logo-text { font-family: inherit; }
 
@@ -344,7 +384,7 @@ onMounted(load)
   padding: 12px 18px;
   border-top: 1px solid var(--panel-border);
   border-bottom: 1px solid var(--panel-border);
-  background: rgba(120, 160, 255, 0.03);
+  background: var(--surface-muted);
 }
 .ac-metric {
   display: flex;
@@ -370,8 +410,8 @@ onMounted(load)
 .ac-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 12px 18px;
+  gap: 8px;
+  padding: 10px 18px;
   border-top: 1px solid var(--panel-border);
 }
 .ac-actions .el-button { flex: 1; }

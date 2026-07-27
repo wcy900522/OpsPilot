@@ -15,6 +15,7 @@ from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
+from threading import Lock
 from typing import Any, Callable, ClassVar, Dict, List, Optional
 
 from app.models.enums import CloudType, ResourceType
@@ -71,6 +72,54 @@ class CostResult:
 
 
 @dataclass
+class CostLineItem:
+    """A resource-level bill entry, normalized before FinOps allocation."""
+
+    provider_bill_id: str | None
+    resource_identifier: str | None
+    product_name: str
+    amount: float
+    billing_date: str | None = None
+    region: str | None = None
+    currency: str = "CNY"
+    payable_amount: float | None = None
+    paid_amount: float | None = None
+    discount_amount: float | None = None
+    original_amount: float | None = None
+    coupon_amount: float | None = None
+    refund_amount: float | None = None
+    arrears_amount: float | None = None
+    billing_status: str | None = None
+    raw_data: dict | None = None
+
+
+@dataclass
+class CostLineItemsResult:
+    supported: bool
+    items: List[CostLineItem] = field(default_factory=list)
+    message: Optional[str] = None
+
+
+@dataclass
+class ResourceMetricSample:
+    """One normalized resource-monitoring point from a provider API."""
+
+    resource_identifier: str
+    metric_name: str
+    value: float
+    collected_at: datetime
+    unit: str = "percent"
+    dimensions: dict[str, Any] | None = None
+
+
+@dataclass
+class ResourceMetricsResult:
+    supported: bool
+    items: List[ResourceMetricSample] = field(default_factory=list)
+    message: Optional[str] = None
+
+
+@dataclass
 class ProductCatalogResult:
     """Outcome of a ``get_product_types`` query.
 
@@ -102,6 +151,9 @@ class CollectResult:
     resources: List[NormalizedResource] = field(default_factory=list)
     # resource_type value -> error message, for partial-failure reporting
     errors: Dict[str, str] = field(default_factory=dict)
+    # Types with one or more deliberately skipped regions/capabilities. These
+    # are not task failures, but stale inventory must not be pruned from them.
+    incomplete_types: set[str] = field(default_factory=set)
 
 
 class CloudProvider(ABC):
@@ -114,36 +166,44 @@ class CloudProvider(ABC):
         access_key: str,
         secret_key: str,
         regions: Optional[List[str]] = None,
+        provider_config: Optional[dict[str, Any]] = None,
     ) -> None:
         self.access_key = access_key
         self.secret_key = secret_key
+        self.provider_config = provider_config or {}
         # Explicit override wins; otherwise regions are discovered lazily on
         # first access (see the ``regions`` property) and cached.
         self._regions_override = regions
         self._regions_cache: Optional[List[str]] = None
+        self._region_scan_failures: list[tuple[str, str]] = []
+        self._region_scan_skips: list[tuple[str, str]] = []
+        self._region_scan_failures_lock = Lock()
 
     # --- region resolution ------------------------------------------------- #
     @property
     def regions(self) -> List[str]:
         """Regions to scan, resolved lazily.
 
-        Priority: explicit constructor override > dynamically discovered
-        account regions > the static ``default_regions`` fallback. The
-        discovered list is cached so a sync only calls ``DescribeRegions`` once.
+        Explicit regions are only used by single-resource lifecycle calls.
+        Inventory syncs dynamically discover the provider's complete region
+        catalogue and cache it for the duration of that sync.
         """
         if self._regions_override:
             return self._regions_override
         if self._regions_cache is None:
             try:
                 discovered = self.discover_regions()
-            except Exception as exc:  # noqa: BLE001 - never let discovery abort a sync
-                logger.warning(
-                    "[%s] region discovery failed, falling back to defaults: %s",
-                    self.cloud_type.value,
-                    exc,
+            except Exception as exc:  # noqa: BLE001
+                raise RuntimeError(
+                    f"{self.cloud_type.label}全部资源区获取失败，请检查 AK/SK 的区域查询权限或官方目录网络连接: {exc}"
+                ) from exc
+            self._regions_cache = list(dict.fromkeys(
+                str(region).strip() for region in discovered if str(region).strip()
+            ))
+            if not self._regions_cache:
+                raise RuntimeError(
+                    f"{self.cloud_type.label}区域接口未返回任何资源区，请检查账号权限或云服务开通状态"
                 )
-                discovered = []
-            self._regions_cache = discovered or self.default_regions()
             logger.info(
                 "[%s] scanning %d region(s)",
                 self.cloud_type.value,
@@ -154,10 +214,11 @@ class CloudProvider(ABC):
     def discover_regions(self) -> List[str]:
         """Discover every region the account can access.
 
-        Default implementation returns the static defaults; providers override
-        this to query their cloud's region-listing API for full coverage.
+        Every provider must override this with its own cloud API. Inventory
+        sync intentionally has no static fallback because a stale list silently
+        loses resources created in newer regions.
         """
-        return self.default_regions()
+        raise NotImplementedError(f"{self.cloud_type.label}尚未实现动态区域发现")
 
     def _format_error(self, exc: Exception) -> str:
         """Render an SDK exception concisely for logs.
@@ -166,6 +227,15 @@ class CloudProvider(ABC):
         (e.g. Aliyun's multi-KB ``EncodedDiagnosticMessage`` blobs).
         """
         return str(exc)
+
+    def _is_skippable_region_error(self, region: str, exc: Exception) -> bool:
+        """Whether a regional capability failure should be treated as absent.
+
+        Providers may opt in for precise vendor errors such as an unopened
+        product. Skipped scans remain incomplete so reconciliation preserves
+        previously collected inventory.
+        """
+        return False
 
     def _scan_regions(
         self, regions: List[str], fn: Callable[[str], List[NormalizedResource]]
@@ -184,12 +254,27 @@ class CloudProvider(ABC):
             try:
                 return fn(region) or []
             except Exception as exc:  # noqa: BLE001 - isolate per-region failures
-                logger.warning(
-                    "[%s] region %s scan failed: %s",
-                    self.cloud_type.value,
-                    region,
-                    self._format_error(exc),
-                )
+                message = self._format_error(exc)
+                skippable = self._is_skippable_region_error(region, exc)
+                with self._region_scan_failures_lock:
+                    if skippable:
+                        self._region_scan_skips.append((region, message))
+                    else:
+                        self._region_scan_failures.append((region, message))
+                if skippable:
+                    logger.info(
+                        "[%s] region %s scan skipped: %s",
+                        self.cloud_type.value,
+                        region,
+                        message,
+                    )
+                else:
+                    logger.warning(
+                        "[%s] region %s scan failed: %s",
+                        self.cloud_type.value,
+                        region,
+                        message,
+                    )
                 return []
 
         with ThreadPoolExecutor(max_workers=min(8, len(regions))) as pool:
@@ -199,9 +284,9 @@ class CloudProvider(ABC):
 
     # --- lifecycle / capability -------------------------------------------- #
     @classmethod
-    @abstractmethod
     def default_regions(cls) -> List[str]:
-        """Regions scanned by default when none are supplied."""
+        """Legacy compatibility hook; inventory sync never uses this list."""
+        return []
 
     @abstractmethod
     def test_connection(self) -> ConnectionTestResult:
@@ -260,6 +345,10 @@ class CloudProvider(ABC):
         """Cloud DNS domains/records. Optional capability."""
         return []
 
+    def get_subnet(self) -> List[NormalizedResource]:
+        """Virtual-network subnets. Optional capability."""
+        return []
+
     # --- billing (optional capability) ------------------------------------ #
     def get_monthly_cost(self) -> "CostResult":
         """Current-month spend, broken down by product.
@@ -269,6 +358,25 @@ class CloudProvider(ABC):
         degrade gracefully instead of erroring.
         """
         return CostResult(supported=False, message="该云厂商暂不支持费用查询")
+
+    def get_cost_line_items(self, billing_cycle: str) -> "CostLineItemsResult":
+        """Resource-level bill details for a billing cycle.
+
+        Providers implement this independently from product summaries. A cloud
+        without a documented resource bill API returns unsupported instead of
+        fabricating a resource allocation from product totals.
+        """
+        return CostLineItemsResult(supported=False, message="该云厂商暂不支持资源级账单查询")
+
+    def get_resource_metrics(
+        self,
+        *,
+        resources: list[dict[str, Any]],
+        start_time: datetime,
+        end_time: datetime,
+    ) -> "ResourceMetricsResult":
+        """Read provider monitoring samples for normalized CMDB resources."""
+        return ResourceMetricsResult(supported=False, message="该云厂商暂不支持资源监控采集")
 
     def get_product_types(self, months: int = 6) -> "ProductCatalogResult":
         """Distinct cloud products billed over the trailing ``months`` window.
@@ -309,6 +417,7 @@ class CloudProvider(ABC):
             ResourceType.SNAPSHOT: self.get_snapshot,
             ResourceType.IMAGE: self.get_image,
             ResourceType.DNS: self.get_dns,
+            ResourceType.SUBNET: self.get_subnet,
         }
 
     def sync_resources(self) -> CollectResult:
@@ -319,9 +428,28 @@ class CloudProvider(ABC):
         """
         result = CollectResult()
         for rtype, collector in self.collectors().items():
+            self._region_scan_failures = []
+            self._region_scan_skips = []
             try:
                 items = collector() or []
                 result.resources.extend(items)
+                if self._region_scan_skips:
+                    result.incomplete_types.add(rtype.value)
+                if self._region_scan_failures:
+                    details = "; ".join(
+                        f"{region}: {message}"
+                        for region, message in self._region_scan_failures[:8]
+                    )
+                    permission_tokens = (
+                        "403", "accessdenied", "forbidden", "unauthorized",
+                        "permission", "privilege", "未授权", "无权限", "未开通",
+                    )
+                    hint = (
+                        "；请管理员在云厂商控制台开通对应资源区/服务权限"
+                        if any(token in details.lower() for token in permission_tokens)
+                        else ""
+                    )
+                    result.errors[rtype.value] = f"部分地域同步失败: {details}{hint}"
                 logger.info(
                     "[%s] collected %d %s resources",
                     self.cloud_type.value,

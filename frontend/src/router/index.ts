@@ -8,6 +8,17 @@ import Dashboard from '@/views/Dashboard.vue'
 // Placeholder layout for now
 const DefaultLayout = () => import('@/layouts/DefaultLayout.vue')
 
+const cloudMenuGroups = {
+  compute: { key: 'compute', title: '计算', icon: 'Monitor', order: 2 },
+  data: { key: 'data', title: '数据服务', icon: 'Coin', order: 3 },
+  network: { key: 'network', title: '网络与安全', icon: 'Connection', order: 4 },
+  storage: { key: 'storage', title: '存储', icon: 'FolderOpened', order: 5 },
+  containers: { key: 'containers', title: '容器资产', icon: 'Platform', order: 6 },
+  governance: { key: 'governance', title: '资源治理', icon: 'PriceTag', order: 7 },
+  operations: { key: 'operations', title: '任务与变更', icon: 'Clock', order: 8 },
+  configuration: { key: 'configuration', title: '云适配配置', icon: 'Setting', order: 9 },
+}
+
 export interface RouteMeta extends Record<string, any> {
   title?: string
   icon?: string
@@ -15,6 +26,7 @@ export interface RouteMeta extends Record<string, any> {
   hidden?: boolean
   roles?: string[]
   permissions?: string[]
+  menuGroup?: { key: string; title: string; icon?: string; order?: number }
 }
 
 const routes: RouteRecordRaw[] = [
@@ -34,16 +46,17 @@ const routes: RouteRecordRaw[] = [
         name: 'Dashboard',
         component: Dashboard,
         meta: {
-          title: '资源总览',
+          title: '运维驾驶舱',
           icon: 'Monitor',
-          order: 1
+          order: 1,
+          permissions: ['dashboard:view']
         }
       },
       // CMDB routes
       {
         path: 'cmdb',
         meta: {
-          title: 'CMDB管理',
+          title: 'CMDB',
           icon: 'DataAnalysis',
           order: 2
         },
@@ -55,7 +68,8 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: '资产中心',
               icon: 'Briefcase',
-              order: 1
+              order: 1,
+              permissions: ['cloud_resource:view']
             }
           },
           {
@@ -65,7 +79,8 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: '云账号管理',
               icon: 'User',
-              order: 2
+              order: 2,
+              permissions: ['cloud_provider:manage']
             }
           },
           {
@@ -74,7 +89,8 @@ const routes: RouteRecordRaw[] = [
             component: () => import('@/views/cmdb/Resources.vue'),
             meta: {
               title: '资源列表',
-              hidden: true
+              hidden: true,
+              permissions: ['cloud_resource:view']
             }
           },
           {
@@ -84,7 +100,8 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: '同步日志',
               icon: 'DocumentCopy',
-              order: 3
+              order: 3,
+              permissions: ['cloud_resource:view']
             }
           }
         ]
@@ -94,43 +111,44 @@ const routes: RouteRecordRaw[] = [
         path: 'cloud-resource-center',
         redirect: '/cloud-resource-center/overview',
         meta: {
-          title: '云资源中心',
+          title: '云资源',
           icon: 'Cloudy',
           order: 3
         },
         children: [
           { path: 'overview', name: 'CloudResourceOverview', component: () => import('@/views/cloud-resource-center/Overview.vue'), meta: { title: '云资源概览', icon: 'DataAnalysis', order: 1, permissions: ['cloud_resource:view'] } },
-          { path: 'ecs', name: 'CloudEcs', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'ECS / CVM', icon: 'Monitor', order: 2, permissions: ['cloud_resource:view'], resourceType: 'ECS' } },
-          { path: 'rds', name: 'CloudRds', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'RDS', icon: 'Coin', order: 3, permissions: ['cloud_resource:view'], resourceType: 'RDS' } },
-          { path: 'redis', name: 'CloudRedis', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'Redis', icon: 'Connection', order: 4, permissions: ['cloud_resource:view'], resourceType: 'REDIS' } },
-          { path: 'oss', name: 'CloudOss', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'OSS / COS', icon: 'FolderOpened', order: 5, permissions: ['cloud_resource:view'], resourceType: 'OSS' } },
-          { path: 'lb', name: 'CloudLb', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'SLB / CLB', icon: 'Share', order: 6, permissions: ['cloud_resource:view'], resourceType: 'LB' } },
-          { path: 'vpc', name: 'CloudVpc', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'VPC', icon: 'Connection', order: 7, permissions: ['cloud_resource:view'], resourceType: 'VPC' } },
-          { path: 'eip', name: 'CloudEip', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'EIP', icon: 'Link', order: 8, permissions: ['cloud_resource:view'], resourceType: 'EIP' } },
-          { path: 'dns', name: 'CloudDns', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'DNS', icon: 'Guide', order: 9, permissions: ['cloud_resource:view'], resourceType: 'DNS' } },
-          { path: 'kubernetes', name: 'CloudKubernetes', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'Kubernetes', icon: 'Platform', order: 10, permissions: ['cloud_resource:view'], resourceType: 'K8S' } },
-          { path: 'security-groups', name: 'CloudSecurityGroups', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '安全组', icon: 'Lock', order: 11, permissions: ['cloud_resource:view'], resourceType: 'SECURITY_GROUP' } },
-          { path: 'disks', name: 'CloudDisks', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '云盘', icon: 'Coin', order: 12, permissions: ['cloud_resource:view'], resourceType: 'DISK' } },
-          { path: 'snapshots', name: 'CloudSnapshots', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '快照', icon: 'Camera', order: 13, permissions: ['cloud_resource:view'], resourceType: 'SNAPSHOT' } },
-          { path: 'images', name: 'CloudImages', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '镜像', icon: 'Picture', order: 14, permissions: ['cloud_resource:view'], resourceType: 'IMAGE' } },
-          { path: 'tags', name: 'CloudTags', component: () => import('@/views/cloud-resource-center/Tags.vue'), meta: { title: '标签管理', icon: 'PriceTag', order: 15, permissions: ['cloud_resource:tag'] } },
-          { path: 'monitoring', name: 'CloudMonitoring', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '云监控', icon: 'TrendCharts', order: 16, permissions: ['cloud_resource:view'] } },
-          { path: 'batch', name: 'CloudBatch', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '批量操作', icon: 'SetUp', order: 17, permissions: ['cloud_resource:batch'], resourceType: 'ECS' } },
-          { path: 'lifecycle', name: 'CloudLifecycle', component: () => import('@/views/cloud-resource-center/Tasks.vue'), meta: { title: '资源生命周期', icon: 'RefreshRight', order: 18, permissions: ['cloud_task:manage'] } },
-          { path: 'operations', name: 'CloudOperations', component: () => import('@/views/cloud-resource-center/Operations.vue'), meta: { title: '操作记录', icon: 'DocumentCopy', order: 19, permissions: ['cloud_resource:view'] } },
-          { path: 'tasks', name: 'CloudTasks', component: () => import('@/views/cloud-resource-center/Tasks.vue'), meta: { title: '异步任务中心', icon: 'Clock', order: 20, permissions: ['cloud_task:manage'] } },
-          { path: 'costs', name: 'CloudCosts', component: () => import('@/views/cloud-resource-center/Costs.vue'), meta: { title: '成本分析', icon: 'Money', order: 21, permissions: ['cloud_resource:cost'] } },
-          { path: 'providers', name: 'CloudProviders', component: () => import('@/views/cloud-resource-center/Providers.vue'), meta: { title: 'Provider管理', icon: 'Setting', order: 22, permissions: ['cloud_provider:manage'] } },
-          { path: 'topology', name: 'CloudTopology', component: () => import('@/views/cloud-resource-center/Topology.vue'), meta: { title: '资源关系拓扑', icon: 'Share', order: 23, permissions: ['cloud_resource:view'] } },
-          { path: 'history', name: 'CloudHistory', component: () => import('@/views/cloud-resource-center/History.vue'), meta: { title: '资源变更历史', icon: 'Clock', order: 24, permissions: ['cloud_resource:view'] } },
-          { path: 'events', name: 'CloudEvents', component: () => import('@/views/cloud-resource-center/Events.vue'), meta: { title: '运营事件流', icon: 'Bell', order: 25, permissions: ['cloud_resource:view'] } }
+          { path: 'resources', name: 'CloudResources', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '全部云资源', hidden: true, permissions: ['cloud_resource:view'] } },
+          { path: 'ecs', name: 'CloudEcs', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'ECS / CVM', icon: 'Monitor', order: 1, permissions: ['cloud_resource:view'], resourceType: 'ECS', menuGroup: cloudMenuGroups.compute } },
+          { path: 'rds', name: 'CloudRds', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'RDS', icon: 'Coin', order: 1, permissions: ['cloud_resource:view'], resourceType: 'RDS', menuGroup: cloudMenuGroups.data } },
+          { path: 'redis', name: 'CloudRedis', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'Redis', icon: 'Connection', order: 2, permissions: ['cloud_resource:view'], resourceType: 'REDIS', menuGroup: cloudMenuGroups.data } },
+          { path: 'oss', name: 'CloudOss', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'OSS / COS', icon: 'FolderOpened', order: 1, permissions: ['cloud_resource:view'], resourceType: 'OSS', menuGroup: cloudMenuGroups.storage } },
+          { path: 'lb', name: 'CloudLb', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'SLB / CLB', icon: 'Share', order: 1, permissions: ['cloud_resource:view'], resourceType: 'LB', menuGroup: cloudMenuGroups.network } },
+          { path: 'vpc', name: 'CloudVpc', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'VPC', icon: 'Connection', order: 2, permissions: ['cloud_resource:view'], resourceType: 'VPC', menuGroup: cloudMenuGroups.network } },
+          { path: 'eip', name: 'CloudEip', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'EIP', icon: 'Link', order: 3, permissions: ['cloud_resource:view'], resourceType: 'EIP', menuGroup: cloudMenuGroups.network } },
+          { path: 'dns', name: 'CloudDns', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'DNS', icon: 'Guide', order: 4, permissions: ['cloud_resource:view'], resourceType: 'DNS', menuGroup: cloudMenuGroups.network } },
+          { path: 'kubernetes', name: 'CloudKubernetes', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: 'K8s 集群资产', icon: 'Platform', order: 1, permissions: ['cloud_resource:view'], resourceType: 'K8S', menuGroup: cloudMenuGroups.containers } },
+          { path: 'security-groups', name: 'CloudSecurityGroups', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '安全组', icon: 'Lock', order: 5, permissions: ['cloud_resource:view'], resourceType: 'SECURITY_GROUP', menuGroup: cloudMenuGroups.network } },
+          { path: 'disks', name: 'CloudDisks', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '云盘', icon: 'Coin', order: 2, permissions: ['cloud_resource:view'], resourceType: 'DISK', menuGroup: cloudMenuGroups.storage } },
+          { path: 'snapshots', name: 'CloudSnapshots', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '快照', icon: 'Camera', order: 3, permissions: ['cloud_resource:view'], resourceType: 'SNAPSHOT', menuGroup: cloudMenuGroups.storage } },
+          { path: 'images', name: 'CloudImages', component: () => import('@/views/cloud-resource-center/Resources.vue'), meta: { title: '镜像', icon: 'Picture', order: 4, permissions: ['cloud_resource:view'], resourceType: 'IMAGE', menuGroup: cloudMenuGroups.storage } },
+          { path: 'tags', name: 'CloudTags', component: () => import('@/views/cloud-resource-center/Tags.vue'), meta: { title: '标签管理', icon: 'PriceTag', order: 1, permissions: ['cloud_resource:tag'], menuGroup: cloudMenuGroups.governance } },
+          { path: 'monitoring', name: 'CloudMonitoring', redirect: '/monitoring/overview', meta: { title: '云监控', hidden: true, permissions: ['monitor:view'] } },
+          { path: 'batch', name: 'CloudBatch', redirect: (to) => ({ name: 'CloudEcs', query: { ...to.query, mode: 'batch' } }), meta: { title: '批量操作', hidden: true, permissions: ['cloud_resource:batch'] } },
+          { path: 'lifecycle', name: 'CloudLifecycle', redirect: (to) => ({ name: 'CloudTasks', query: { ...to.query, view: 'lifecycle' } }), meta: { title: '资源生命周期', hidden: true, permissions: ['cloud_task:manage'] } },
+          { path: 'operations', name: 'CloudOperations', component: () => import('@/views/cloud-resource-center/Operations.vue'), meta: { title: '操作记录', icon: 'DocumentCopy', order: 1, permissions: ['cloud_resource:view'], menuGroup: cloudMenuGroups.operations } },
+          { path: 'tasks', name: 'CloudTasks', component: () => import('@/views/cloud-resource-center/Tasks.vue'), meta: { title: '异步任务', icon: 'Clock', order: 2, permissions: ['cloud_task:manage'], menuGroup: cloudMenuGroups.operations } },
+          { path: 'costs', name: 'CloudCosts', redirect: (to) => ({ name: 'FinOpsCostAnalysis', query: to.query }), meta: { title: '成本分析', hidden: true, permissions: ['finops:cost_read'] } },
+          { path: 'providers', name: 'CloudProviders', component: () => import('@/views/cloud-resource-center/Providers.vue'), meta: { title: '云适配器', icon: 'Setting', order: 1, permissions: ['cloud_provider:manage'], menuGroup: cloudMenuGroups.configuration } },
+          { path: 'topology', name: 'CloudTopology', component: () => import('@/views/cloud-resource-center/Topology.vue'), meta: { title: '资源关系拓扑', icon: 'Share', order: 2, permissions: ['cloud_resource:view'], menuGroup: cloudMenuGroups.governance } },
+          { path: 'history', name: 'CloudHistory', component: () => import('@/views/cloud-resource-center/History.vue'), meta: { title: '资源变更历史', icon: 'Clock', order: 3, permissions: ['cloud_resource:view'], menuGroup: cloudMenuGroups.operations } },
+          { path: 'events', name: 'CloudEvents', component: () => import('@/views/cloud-resource-center/Events.vue'), meta: { title: '运营事件流', icon: 'Bell', order: 4, permissions: ['cloud_resource:view'], menuGroup: cloudMenuGroups.operations } }
         ]
       },
       // Application routes
       {
         path: 'applications',
         meta: {
-          title: '应用中心',
+          title: '应用与业务',
           icon: 'Box',
           order: 4
         },
@@ -164,14 +182,44 @@ const routes: RouteRecordRaw[] = [
               icon: 'Share',
               order: 3
             }
+          },
+          {
+            path: 'architecture',
+            name: 'ApplicationArchitecture',
+            component: () => import('@/views/applications/Architecture.vue'),
+            meta: {
+              title: '资源架构与归属',
+              icon: 'Connection',
+              order: 4,
+              permissions: ['app:read']
+            }
           }
+        ]
+      },
+      // Cloud Cost Governance routes
+      {
+        path: 'finops',
+        redirect: '/finops/overview',
+        meta: {
+          title: 'FinOps 云成本',
+          icon: 'Money',
+          order: 4.5
+        },
+        children: [
+          { path: 'overview', name: 'FinOpsOverview', component: () => import('@/views/finops/Overview.vue'), meta: { title: '成本总览', icon: 'DataAnalysis', order: 1, permissions: ['finops:overview'] } },
+          { path: 'cost-analysis', name: 'FinOpsCostAnalysis', component: () => import('@/views/finops/CostAnalysis.vue'), meta: { title: '费用分析', icon: 'TrendCharts', order: 2, permissions: ['finops:cost_read'] } },
+          { path: 'business-costs', name: 'FinOpsBusinessCosts', component: () => import('@/views/finops/BusinessCosts.vue'), meta: { title: '业务系统成本', icon: 'PieChart', order: 3, permissions: ['finops:cost_read'] } },
+          { path: 'billing', name: 'FinOpsBilling', component: () => import('@/views/finops/Billing.vue'), meta: { title: '账单与分摊', icon: 'Tickets', order: 4, permissions: ['finops:cost_read'] } },
+          { path: 'efficiency', name: 'FinOpsEfficiency', component: () => import('@/views/finops/Efficiency.vue'), meta: { title: '资源效率', icon: 'TrendCharts', order: 5, permissions: ['finops:recommendation_read'] } },
+          { path: 'optimization', name: 'FinOpsOptimization', component: () => import('@/views/finops/Optimization.vue'), meta: { title: '优化执行', icon: 'CircleCheck', order: 6, permissions: ['finops:recommendation_read'] } },
+          { path: 'governance', name: 'FinOpsGovernance', component: () => import('@/views/finops/Governance.vue'), meta: { title: '预算与治理配置', icon: 'SetUp', order: 7, permissions: ['finops:governance_manage'] } },
         ]
       },
       // CI/CD routes
       {
         path: 'cicd',
         meta: {
-          title: 'CI/CD中心',
+          title: '交付中心',
           icon: 'DocumentCopy',
           order: 5
         },
@@ -252,88 +300,115 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'kubernetes',
         meta: {
-          title: 'Kubernetes中心',
+          title: '容器平台',
           icon: 'Platform',
           order: 6
         },
         children: [
           {
+            path: 'overview',
+            name: 'K8sOverview',
+            component: () => import('@/views/kubernetes/KubernetesOverview.vue'),
+            meta: { title: 'Kubernetes概览', icon: 'DataAnalysis', order: 1, permissions: ['k8s:read'] }
+          },
+          {
             path: 'clusters',
             name: 'Clusters',
             component: () => import('@/views/kubernetes/Clusters.vue'),
-            meta: {
-              title: '集群管理',
-              icon: 'Monitor',
-              order: 1
-            }
+            meta: { title: '集群管理', icon: 'Monitor', order: 2, permissions: ['k8s:read'] }
+          },
+          {
+            path: 'nodes',
+            name: 'K8sNodes',
+            component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'),
+            meta: { title: '节点管理', icon: 'Cpu', order: 3, permissions: ['k8s:read'], k8sResource: 'nodes' }
           },
           {
             path: 'namespaces',
             name: 'Namespaces',
-            component: () => import('@/views/kubernetes/Namespaces.vue'),
-            meta: {
-              title: 'Namespace管理',
-              icon: 'FolderOpened',
-              order: 2
-            }
+            component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'),
+            meta: { title: 'Namespace管理', icon: 'FolderOpened', order: 4, permissions: ['k8s:read'], k8sResource: 'namespaces' }
           },
           {
             path: 'workloads',
-            name: 'Workloads',
-            component: () => import('@/views/kubernetes/Workloads.vue'),
-            meta: {
-              title: 'Workload管理',
-              icon: 'Operation',
-              order: 3
-            }
+            meta: { title: '工作负载', icon: 'Operation', order: 5, permissions: ['k8s:read'] },
+            children: [
+              { path: '', redirect: { name: 'K8sPods' }, meta: { hidden: true } },
+              { path: 'pods', name: 'K8sPods', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Pod', icon: 'Box', order: 1, permissions: ['k8s:read'], k8sResource: 'pods' } },
+              { path: 'deployments', name: 'K8sDeployments', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Deployment', icon: 'Operation', order: 2, permissions: ['k8s:read'], k8sResource: 'deployments' } },
+              { path: 'statefulsets', name: 'K8sStatefulSets', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'StatefulSet', icon: 'Operation', order: 3, permissions: ['k8s:read'], k8sResource: 'statefulsets' } },
+              { path: 'daemonsets', name: 'K8sDaemonSets', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'DaemonSet', icon: 'Operation', order: 4, permissions: ['k8s:read'], k8sResource: 'daemonsets' } },
+              { path: 'replicasets', name: 'K8sReplicaSets', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'ReplicaSet', icon: 'CopyDocument', order: 5, permissions: ['k8s:read'], k8sResource: 'replicasets' } },
+              { path: 'jobs', name: 'K8sJobs', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Job', icon: 'Tickets', order: 6, permissions: ['k8s:read'], k8sResource: 'jobs' } },
+              { path: 'cronjobs', name: 'K8sCronJobs', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'CronJob', icon: 'Clock', order: 7, permissions: ['k8s:read'], k8sResource: 'cronjobs' } }
+            ]
           },
           {
-            path: 'services',
-            name: 'Services',
-            component: () => import('@/views/kubernetes/Services.vue'),
-            meta: {
-              title: 'Service管理',
-              icon: 'Link',
-              order: 4
-            }
+            path: 'network',
+            meta: { title: '网络', icon: 'Share', order: 6, permissions: ['k8s:read'] },
+            children: [
+              { path: 'services', name: 'K8sServices', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Service', icon: 'Connection', order: 1, permissions: ['k8s:read'], k8sResource: 'services' } },
+              { path: 'endpoints', name: 'K8sEndpoints', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Endpoints', icon: 'Link', order: 2, permissions: ['k8s:read'], k8sResource: 'endpoints' } },
+              { path: 'endpointslices', name: 'K8sEndpointSlices', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'EndpointSlice', icon: 'Link', order: 3, permissions: ['k8s:read'], k8sResource: 'endpointslices' } },
+              { path: 'ingresses', name: 'K8sIngresses', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Ingress', icon: 'Share', order: 4, permissions: ['k8s:read'], k8sResource: 'ingresses' } },
+              { path: 'networkpolicies', name: 'K8sNetworkPolicies', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'NetworkPolicy', icon: 'Lock', order: 5, permissions: ['k8s:read'], k8sResource: 'networkpolicies' } }
+            ]
           },
           {
-            path: 'ingress',
-            name: 'Ingress',
-            component: () => import('@/views/kubernetes/Ingress.vue'),
-            meta: {
-              title: 'Ingress管理',
-              icon: 'Share',
-              order: 5
-            }
+            path: 'storage',
+            meta: { title: '存储', icon: 'Coin', order: 7, permissions: ['k8s:read'] },
+            children: [
+              { path: 'persistentvolumes', name: 'K8sPVs', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'PV', icon: 'Coin', order: 1, permissions: ['k8s:read'], k8sResource: 'persistentvolumes' } },
+              { path: 'persistentvolumeclaims', name: 'K8sPVCs', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'PVC', icon: 'Tickets', order: 2, permissions: ['k8s:read'], k8sResource: 'persistentvolumeclaims' } },
+              { path: 'storageclasses', name: 'K8sStorageClasses', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'StorageClass', icon: 'SetUp', order: 3, permissions: ['k8s:read'], k8sResource: 'storageclasses' } }
+            ]
+          },
+          {
+            path: 'configuration',
+            meta: { title: '配置中心', icon: 'SetUp', order: 8, permissions: ['k8s:read'] },
+            children: [
+              { path: 'configmaps', name: 'K8sConfigMaps', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'ConfigMap', icon: 'Document', order: 1, permissions: ['k8s:read'], k8sResource: 'configmaps' } },
+              { path: 'secrets', name: 'K8sSecrets', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'), meta: { title: 'Secret', icon: 'Key', order: 2, permissions: ['k8s:read'], k8sResource: 'secrets' } }
+            ]
           },
           {
             path: 'helm',
             name: 'Helm',
-            component: () => import('@/views/kubernetes/Helm.vue'),
-            meta: {
-              title: 'Helm管理',
-              icon: 'Coin',
-              order: 6
-            }
+            component: () => import('@/views/kubernetes/KubernetesHelm.vue'),
+            meta: { title: 'Helm Releases', icon: 'Coin', order: 9, permissions: ['k8s:read'] }
           },
           {
             path: 'argocd',
             name: 'ArgoCD',
-            component: () => import('@/views/kubernetes/ArgoCD.vue'),
-            meta: {
-              title: 'ArgoCD管理',
-              icon: 'Compass',
-              order: 7
-            }
-          }
+            component: () => import('@/views/kubernetes/KubernetesArgoCD.vue'),
+            meta: { title: 'ArgoCD', icon: 'Compass', order: 10, permissions: ['k8s:read'] }
+          },
+          {
+            path: 'events', name: 'K8sEvents', component: () => import('@/views/kubernetes/KubernetesResourceExplorer.vue'),
+            meta: { title: 'Events', icon: 'Bell', order: 11, permissions: ['k8s:read'], k8sResource: 'events' }
+          },
+          {
+            path: 'discovery', name: 'K8sDiscovery', component: () => import('@/views/kubernetes/KubernetesDiscovery.vue'),
+            meta: { title: '资源发现与同步', icon: 'RefreshRight', order: 12, permissions: ['k8s:read'] }
+          },
+          {
+            path: 'access-grants', name: 'K8sAccessGrants', component: () => import('@/views/kubernetes/KubernetesAccessGrants.vue'),
+            meta: { title: '访问授权', icon: 'Key', order: 13, permissions: ['k8s:scope_manage'] }
+          },
+          {
+            path: 'exec-audit', name: 'K8sExecAudit', component: () => import('@/views/kubernetes/KubernetesExecAudit.vue'),
+            meta: { title: '终端审计', icon: 'View', order: 14, permissions: ['k8s:exec_audit'] }
+          },
+          { path: 'services', redirect: { name: 'K8sServices' }, meta: { hidden: true } },
+          { path: 'ingress', redirect: { name: 'K8sIngresses' }, meta: { hidden: true } },
+          { path: 'workloads-legacy', redirect: { name: 'K8sDeployments' }, meta: { hidden: true } }
         ]
       },
       // Monitoring center routes
       {
         path: 'monitoring',
         meta: {
-          title: '监控中心',
+          title: '监控与告警',
           icon: 'TrendCharts',
           order: 7
         },
@@ -422,7 +497,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'log-center',
         meta: {
-          title: '日志中心',
+          title: '日志分析',
           icon: 'Document',
           order: 8
         },
@@ -434,7 +509,7 @@ const routes: RouteRecordRaw[] = [
           { path: 'kubernetes', name: 'KubernetesLogs', component: () => import('@/views/log-center/Sources.vue'), meta: { title: 'Kubernetes日志', icon: 'Platform', order: 5, permissions: ['log:view'], sourceType: 'kubernetes' } },
           { path: 'applications', name: 'ApplicationLogs', component: () => import('@/views/log-center/Sources.vue'), meta: { title: '应用日志', icon: 'Box', order: 6, permissions: ['log:view'], sourceType: 'application' } },
           { path: 'audit', name: 'UnifiedAuditLogs', component: () => import('@/views/log-center/Audit.vue'), meta: { title: '审计日志', icon: 'DocumentCopy', order: 7, permissions: ['log:view'] } },
-          { path: 'fulltext', name: 'LogFulltext', component: () => import('@/views/log-center/Search.vue'), meta: { title: '全文搜索', icon: 'Search', order: 8, permissions: ['log:view'] } },
+          { path: 'fulltext', name: 'LogFulltext', redirect: (to) => ({ name: 'LogSearch', query: to.query }), meta: { title: '全文搜索', hidden: true, permissions: ['log:view'] } },
           { path: 'analysis', name: 'LogAnalysis', component: () => import('@/views/log-center/Analysis.vue'), meta: { title: '日志分析', icon: 'TrendCharts', order: 9, permissions: ['log:view'] } },
           { path: 'archives', name: 'LogArchives', component: () => import('@/views/log-center/Archives.vue'), meta: { title: '日志归档', icon: 'FolderOpened', order: 10, permissions: ['log_archive:manage'] } },
           { path: 'settings', name: 'LogSettings', component: () => import('@/views/log-center/Settings.vue'), meta: { title: '日志配置', icon: 'Setting', order: 11, permissions: ['log_provider:manage'] } }
@@ -444,33 +519,37 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'automation',
         meta: {
-          title: '自动化中心',
+          title: '自动化',
           icon: 'Operation',
           order: 9
         },
         children: [
-          { path: 'playbooks', name: 'AutomationPlaybooks', component: () => import('@/views/automation/Scripts.vue'), meta: { title: 'Playbook', icon: 'Tickets', order: 1, permissions: ['automation_script:view'], scriptType: 'ansible' } },
-          { path: 'shell', name: 'AutomationShell', component: () => import('@/views/automation/Scripts.vue'), meta: { title: 'Shell脚本', icon: 'Cpu', order: 2, permissions: ['automation_script:view'], scriptType: 'shell' } },
-          { path: 'python', name: 'AutomationPython', component: () => import('@/views/automation/Scripts.vue'), meta: { title: 'Python脚本', icon: 'Document', order: 3, permissions: ['automation_script:view'], scriptType: 'python' } },
-          { path: 'powershell', name: 'AutomationPowerShell', component: () => import('@/views/automation/Scripts.vue'), meta: { title: 'PowerShell', icon: 'Platform', order: 4, permissions: ['automation_script:view'], scriptType: 'powershell' } },
-          { path: 'repository', name: 'AutomationRepository', component: () => import('@/views/automation/Scripts.vue'), meta: { title: 'Script仓库', icon: 'Folder', order: 5, permissions: ['automation_script:view'] } },
-          { path: 'schedules', name: 'AutomationSchedules', component: () => import('@/views/automation/Templates.vue'), meta: { title: '定时任务', icon: 'Clock', order: 6, permissions: ['automation_template:view'] } },
-          { path: 'jobs', name: 'AutomationJobs', component: () => import('@/views/automation/Jobs.vue'), meta: { title: '作业模板', icon: 'Grid', order: 7, permissions: ['automation_job:view'] } },
-          { path: 'batch', name: 'AutomationBatch', component: () => import('@/views/automation/Executions.vue'), meta: { title: '批量执行', icon: 'SetUp', order: 8, permissions: ['automation_execution:execute'] } },
-          { path: 'inspection', name: 'AutomationInspection', component: () => import('@/views/automation/Templates.vue'), meta: { title: '巡检模板', icon: 'View', order: 9, permissions: ['automation_template:view'], templateType: 'inspection' } },
-          { path: 'healing', name: 'AutomationHealing', component: () => import('@/views/automation/Templates.vue'), meta: { title: '自动修复', icon: 'MagicStick', order: 10, permissions: ['automation_template:view'], templateType: 'healing' } },
-          { path: 'deploy', name: 'AutomationDeploy', component: () => import('@/views/automation/Templates.vue'), meta: { title: '自动发布', icon: 'Upload', order: 11, permissions: ['automation_template:view'], templateType: 'deploy' } },
-          { path: 'history', name: 'AutomationHistory', component: () => import('@/views/automation/Executions.vue'), meta: { title: '执行历史', icon: 'Clock', order: 12, permissions: ['automation_execution:view'] } },
-          { path: 'logs', name: 'AutomationLogs', component: () => import('@/views/automation/Executions.vue'), meta: { title: '执行日志', icon: 'DocumentCopy', order: 13, permissions: ['automation_execution:view'] } },
-          { path: 'approvals', name: 'AutomationApprovals', component: () => import('@/views/automation/Approvals.vue'), meta: { title: '执行审批', icon: 'CircleCheckFilled', order: 14, permissions: ['automation_approval:manage'] } },
-          { path: 'statistics', name: 'AutomationStatistics', component: () => import('@/views/automation/Overview.vue'), meta: { title: '执行统计', icon: 'DataAnalysis', order: 15, permissions: ['automation:view'] } }
+          { path: 'overview', name: 'AutomationOverview', component: () => import('@/views/automation/Overview.vue'), meta: { title: '自动化概览', icon: 'DataAnalysis', order: 1, permissions: ['automation:view'] } },
+          { path: 'scripts', name: 'AutomationScripts', component: () => import('@/views/automation/Scripts.vue'), meta: { title: '脚本库', icon: 'Folder', order: 2, permissions: ['automation_script:view'] } },
+          { path: 'jobs', name: 'AutomationJobs', component: () => import('@/views/automation/Jobs.vue'), meta: { title: '作业模板', icon: 'Grid', order: 3, permissions: ['automation_job:view'] } },
+          { path: 'templates', name: 'AutomationTemplates', component: () => import('@/views/automation/Templates.vue'), meta: { title: '场景模板', icon: 'Tickets', order: 4, permissions: ['automation_template:view'] } },
+          { path: 'schedules', name: 'AutomationSchedules', component: () => import('@/views/automation/Schedules.vue'), meta: { title: '调度计划', icon: 'Clock', order: 5, permissions: ['automation_schedule:view'] } },
+          { path: 'executions', name: 'AutomationExecutions', component: () => import('@/views/automation/Executions.vue'), meta: { title: '执行中心', icon: 'SetUp', order: 6, permissions: ['automation_execution:view'] } },
+          { path: 'approvals', name: 'AutomationApprovals', component: () => import('@/views/automation/Approvals.vue'), meta: { title: '执行审批', icon: 'CircleCheckFilled', order: 7, permissions: ['automation_approval:manage'] } },
+          { path: 'playbooks', name: 'AutomationPlaybooks', redirect: { path: '/automation/scripts', query: { type: 'ansible' } }, meta: { hidden: true } },
+          { path: 'shell', name: 'AutomationShell', redirect: { path: '/automation/scripts', query: { type: 'shell' } }, meta: { hidden: true } },
+          { path: 'python', name: 'AutomationPython', redirect: { path: '/automation/scripts', query: { type: 'python' } }, meta: { hidden: true } },
+          { path: 'powershell', name: 'AutomationPowerShell', redirect: { path: '/automation/scripts', query: { type: 'powershell' } }, meta: { hidden: true } },
+          { path: 'repository', name: 'AutomationRepository', redirect: { name: 'AutomationScripts' }, meta: { hidden: true } },
+          { path: 'batch', name: 'AutomationBatch', redirect: { path: '/automation/executions', query: { view: 'execute' } }, meta: { hidden: true } },
+          { path: 'inspection', name: 'AutomationInspection', redirect: { path: '/automation/templates', query: { type: 'inspection' } }, meta: { hidden: true } },
+          { path: 'healing', name: 'AutomationHealing', redirect: { path: '/automation/templates', query: { type: 'healing' } }, meta: { hidden: true } },
+          { path: 'deploy', name: 'AutomationDeploy', redirect: { path: '/automation/templates', query: { type: 'deploy' } }, meta: { hidden: true } },
+          { path: 'history', name: 'AutomationHistory', redirect: { path: '/automation/executions', query: { view: 'history' } }, meta: { hidden: true } },
+          { path: 'logs', name: 'AutomationLogs', redirect: { path: '/automation/executions', query: { view: 'logs' } }, meta: { hidden: true } },
+          { path: 'statistics', name: 'AutomationStatistics', redirect: { name: 'AutomationOverview' }, meta: { hidden: true } }
         ]
       },
       // Operations center routes
       {
         path: 'operations',
         meta: {
-          title: '运维中心',
+          title: '主机运维',
           icon: 'Tools',
           order: 10
         },
@@ -615,7 +694,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'system',
         meta: {
-          title: '系统管理',
+          title: '平台管理',
           icon: 'Setting',
           order: 11
         },
@@ -700,7 +779,7 @@ router.beforeEach((to, from, next) => {
   const requiresAuth = to.meta.requiresAuth !== false
 
   if (requiresAuth && !token) {
-    next('/login')
+    next({ path: '/login', query: to.fullPath !== '/login' ? { redirect: to.fullPath } : undefined })
   } else if (to.path === '/login' && token) {
     next('/dashboard')
   } else {

@@ -64,8 +64,8 @@ defineProps({
 }
 
 .risk-item.clickable:hover {
-  background: rgba(79, 140, 255, 0.08);
-  border-color: rgba(138, 180, 255, 0.34);
+  background: rgba(77, 203, 255, 0.055);
+  border-color: rgba(77, 203, 255, 0.26);
   transform: translateX(2px);
 }
 
@@ -92,7 +92,7 @@ defineProps({
 
 .icon-danger  { background: rgba(255, 107, 107, 0.14); color: var(--color-danger); }
 .icon-warning { background: rgba(243, 182, 75, 0.14); color: var(--color-warning); }
-.icon-info    { background: rgba(79, 140, 255, 0.14); color: var(--color-primary-light); }
+.icon-info    { background: rgba(77, 203, 255, 0.11); color: var(--color-primary-light); }
 
 .risk-meta {
   min-width: 0;

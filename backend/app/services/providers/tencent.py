@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from typing import Any, List, Optional
 
 from app.models.enums import CloudType, ResourceStatus, ResourceType
@@ -17,14 +19,17 @@ from app.services.providers.base import (
     CloudProvider,
     ConnectionTestResult,
     CostItem,
+    CostLineItem,
+    CostLineItemsResult,
     CostResult,
     NormalizedResource,
     ProviderActionResult,
     ProductCatalogResult,
+    ResourceMetricSample,
+    ResourceMetricsResult,
 )
 from app.services.providers.status import normalize_status
 from app.utils.parsing import join_ips, parse_datetime, recent_months, to_tag_dict
-from app.utils.regions import TENCENT_DEFAULT_REGIONS
 
 logger = logging.getLogger("opspilot.providers.tencent")
 
@@ -43,6 +48,10 @@ try:
     from tencentcloud.billing.v20180709 import (
         billing_client,
         models as billing_models,
+    )
+    from tencentcloud.monitor.v20180724 import (
+        monitor_client,
+        models as monitor_models,
     )
 
     _SDK_OK = True
@@ -83,10 +92,6 @@ def _resp_dict(resp: Any) -> dict:
 class TencentProvider(CloudProvider):
     cloud_type = CloudType.TENCENT
 
-    @classmethod
-    def default_regions(cls) -> List[str]:
-        return list(TENCENT_DEFAULT_REGIONS)
-
     def _format_error(self, exc: Exception) -> str:
         return _err_text(exc)
 
@@ -113,13 +118,17 @@ class TencentProvider(CloudProvider):
         return data.get("RequestId") or (data.get("Response") or {}).get("RequestId")
 
     def discover_regions(self) -> List[str]:
-        """Enumerate every CVM-enabled region for this account."""
+        """Enumerate every China-site CVM region for this account."""
         client = self._client(cvm_client.CvmClient, "ap-guangzhou")
         data = _resp_dict(client.DescribeRegions(cvm_models.DescribeRegionsRequest()))
+        china_site_name = re.compile(
+            r"^(?:华北|华东|华南|华中|西南|西北|东北|港澳台)|中国"
+        )
         regions = [
             r.get("Region")
             for r in (data.get("RegionSet") or [])
             if r.get("Region")
+            and china_site_name.search(str(r.get("RegionName") or ""))
         ]
         return regions
 
@@ -203,6 +212,140 @@ class TencentProvider(CloudProvider):
             if "AuthFailure" in msg or "UnauthorizedOperation" in msg:
                 msg = f"无财务权限（需开通财务/账单读取权限）: {msg}"
             return CostResult(supported=False, message=msg)
+
+    @staticmethod
+    def _cost_amount(raw: object) -> float:
+        """Normalize vendor decimal strings without propagating SDK quirks."""
+        try:
+            return float(Decimal(str(raw or "0")))
+        except (InvalidOperation, TypeError, ValueError):
+            return 0.0
+
+    def get_cost_line_items(self, billing_cycle: str) -> CostLineItemsResult:
+        """Read documented bill details and retain the provider resource ID.
+
+        Tencent exposes payable/paid amounts on each component rather than the
+        parent bill record. Persisting a component as a line prevents silently
+        dropping CPU, disk, bandwidth or discount portions of the same resource.
+        """
+        if not _SDK_OK:
+            return CostLineItemsResult(supported=False, message=f"腾讯云 SDK 未安装: {_SDK_ERR}")
+        try:
+            client = self._client(billing_client.BillingClient, "ap-guangzhou")
+            items: list[CostLineItem] = []
+            for page in range(_MAX_PAGES):
+                request = billing_models.DescribeBillDetailRequest()
+                request.Month = billing_cycle
+                request.Offset = page * 300
+                request.Limit = 300
+                request.NeedRecordNum = 0
+                response = _resp_dict(client.DescribeBillDetail(request))
+                rows = response.get("DetailSet") or []
+                for row in rows:
+                    resource_id = row.get("ResourceId")
+                    base_id = row.get("Id") or row.get("BillId") or row.get("OrderId")
+                    for component_index, component in enumerate(row.get("ComponentSet") or []):
+                        real_amount = self._cost_amount(component.get("RealCost"))
+                        payable_amount = self._cost_amount(component.get("Cost"))
+                        paid_amount = sum(
+                            self._cost_amount(component.get(key))
+                            for key in ("CashPayAmount", "VoucherPayAmount", "IncentivePayAmount", "TransferPayAmount")
+                        )
+                        identifier = "-".join(
+                            str(part)
+                            for part in (
+                                base_id or resource_id or "bill",
+                                row.get("BillDay") or row.get("PayTime") or billing_cycle,
+                                component.get("ComponentCode") or component.get("ItemCode") or "component",
+                                component_index,
+                            )
+                        )
+                        product = component.get("ItemCodeName") or component.get("ComponentCodeName") or row.get("BusinessCodeName") or "未分类产品"
+                        items.append(
+                            CostLineItem(
+                                provider_bill_id=identifier,
+                                resource_identifier=resource_id,
+                                product_name=str(product),
+                                amount=real_amount,
+                                payable_amount=payable_amount,
+                                paid_amount=paid_amount or None,
+                                discount_amount=payable_amount - real_amount if payable_amount else None,
+                                billing_date=row.get("BillDay") or row.get("PayTime") or row.get("FeeBeginTime"),
+                                region=row.get("RegionId") or row.get("RegionName"),
+                                raw_data={"bill": row, "component": component},
+                            )
+                        )
+                if len(rows) < 300:
+                    break
+            return CostLineItemsResult(supported=True, items=items)
+        except Exception as exc:  # noqa: BLE001
+            message = _err_text(exc)
+            if "AuthFailure" in message or "UnauthorizedOperation" in message:
+                message = f"无财务权限（需开通财务/账单明细读取权限）: {message}"
+            return CostLineItemsResult(supported=False, message=message)
+
+    def get_resource_metrics(
+        self,
+        *,
+        resources: list[dict[str, Any]],
+        start_time: datetime,
+        end_time: datetime,
+    ) -> ResourceMetricsResult:
+        """Collect documented CVM CPU utilization points from Cloud Monitor."""
+        if not _SDK_OK:
+            return ResourceMetricsResult(supported=False, message=f"腾讯云 SDK 未安装: {_SDK_ERR}")
+        try:
+            samples: list[ResourceMetricSample] = []
+            by_region: dict[str, list[dict[str, Any]]] = {}
+            for resource in resources:
+                if resource.get("resource_type") != ResourceType.ECS.value or not resource.get("instance_id"):
+                    continue
+                by_region.setdefault(resource.get("region") or "ap-guangzhou", []).append(resource)
+            for region, region_resources in by_region.items():
+                client = self._client(monitor_client.MonitorClient, region)
+                for batch_start in range(0, len(region_resources), 20):
+                    batch = region_resources[batch_start:batch_start + 20]
+                    request = monitor_models.GetMonitorDataRequest()
+                    request.Namespace = "QCE/CVM"
+                    request.MetricName = "CPUUsage"
+                    request.Period = 300
+                    request.StartTime = start_time.strftime("%Y-%m-%d %H:%M:%S")
+                    request.EndTime = end_time.strftime("%Y-%m-%d %H:%M:%S")
+                    instances = []
+                    for resource in batch:
+                        instance = monitor_models.Instance()
+                        dimension = monitor_models.Dimension()
+                        dimension.Name = "InstanceId"
+                        dimension.Value = resource["instance_id"]
+                        instance.Dimensions = [dimension]
+                        instances.append(instance)
+                    request.Instances = instances
+                    data = _resp_dict(client.GetMonitorData(request))
+                    for point in data.get("DataPoints") or []:
+                        dimensions = {
+                            str(item.get("Name") or "").lower(): str(item.get("Value") or "")
+                            for item in (point.get("Dimensions") or [])
+                        }
+                        resource_identifier = dimensions.get("instanceid") or (batch[0]["instance_id"] if len(batch) == 1 else None)
+                        if not resource_identifier:
+                            continue
+                        timestamps = point.get("Timestamps") or []
+                        values = point.get("Values") or point.get("AvgValues") or []
+                        for timestamp, metric_value in zip(timestamps, values):
+                            samples.append(ResourceMetricSample(
+                                resource_identifier=resource_identifier,
+                                metric_name="cpu_utilization",
+                                value=self._cost_amount(metric_value),
+                                collected_at=datetime.fromtimestamp(float(timestamp), tz=timezone.utc),
+                                unit="percent",
+                                dimensions={"namespace": "QCE/CVM", "native_metric": "CPUUsage"},
+                            ))
+            return ResourceMetricsResult(supported=True, items=samples)
+        except Exception as exc:  # noqa: BLE001
+            message = _err_text(exc)
+            if "AuthFailure" in message or "UnauthorizedOperation" in message:
+                message = f"无腾讯云监控读取权限: {message}"
+            return ResourceMetricsResult(supported=False, message=message)
 
     def get_product_types(self, months: int = 6) -> ProductCatalogResult:
         if not _SDK_OK:

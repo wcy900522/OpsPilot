@@ -10,6 +10,7 @@ guarantees a runnable system out-of-the-box even before any migration is added.
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 
 from sqlalchemy import inspect, select, text
 
@@ -41,17 +42,25 @@ def ensure_columns() -> None:
     here. Safe to run repeatedly and on a fresh database (columns already exist).
     """
     inspector = inspect(engine)
-    if "users" not in inspector.get_table_names():
-        return
-    existing = {col["name"] for col in inspector.get_columns("users")}
     statements = []
-    if "full_name" not in existing:
-        statements.append("ALTER TABLE users ADD COLUMN full_name VARCHAR(128)")
-    if "email" not in existing:
-        statements.append("ALTER TABLE users ADD COLUMN email VARCHAR(255)")
-        statements.append(
-            "CREATE INDEX IF NOT EXISTS ix_users_email ON users (email)"
-        )
+    tables = set(inspector.get_table_names())
+    if "users" in tables:
+        existing = {col["name"] for col in inspector.get_columns("users")}
+        if "full_name" not in existing:
+            statements.append("ALTER TABLE users ADD COLUMN full_name VARCHAR(128)")
+        if "email" not in existing:
+            statements.append("ALTER TABLE users ADD COLUMN email VARCHAR(255)")
+            statements.append(
+                "CREATE INDEX IF NOT EXISTS ix_users_email ON users (email)"
+            )
+    if "cloud_accounts" in tables:
+        account_columns = {
+            col["name"] for col in inspector.get_columns("cloud_accounts")
+        }
+        if "provider_config" not in account_columns:
+            statements.append(
+                "ALTER TABLE cloud_accounts ADD COLUMN provider_config JSONB"
+            )
     if not statements:
         return
     with engine.begin() as conn:
@@ -91,11 +100,41 @@ def seed_default_rbac() -> None:
             logger.warning("Failed to initialize default roles and permissions: %s", e)
 
 
+def backfill_kubernetes_credential_metadata() -> None:
+    """Populate non-secret fingerprints/expiry for clusters created before 0038."""
+    with SessionLocal() as db:
+        try:
+            from app.core.crypto import decrypt
+            from app.models.k8s import K8sCluster
+            from app.services.k8s_service import K8sService
+
+            clusters = db.scalars(
+                select(K8sCluster).where(K8sCluster.credential_fingerprint.is_(None))
+            ).all()
+            for cluster in clusters:
+                auth_type = cluster.auth_type or "token"
+                fingerprint, expires_at = K8sService._credential_metadata(
+                    auth_type,
+                    token=decrypt(cluster.token) if auth_type == "token" else None,
+                    client_cert=decrypt(cluster.client_cert) if auth_type == "client_certificate" else None,
+                )
+                cluster.credential_fingerprint = fingerprint
+                cluster.credential_expires_at = expires_at
+                cluster.credential_last_rotated_at = cluster.updated_at or datetime.now(timezone.utc)
+            db.commit()
+            if clusters:
+                logger.info("Backfilled Kubernetes credential metadata for %d cluster(s).", len(clusters))
+        except Exception as exc:  # noqa: BLE001 - startup remains available for operator repair
+            db.rollback()
+            logger.warning("Failed to backfill Kubernetes credential metadata: %s", exc)
+
+
 def main() -> None:
     create_tables()
     ensure_columns()
     seed_admin()
     seed_default_rbac()
+    backfill_kubernetes_credential_metadata()
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ from app.models.sync_task import SyncTask
 from app.models.user import User
 from app.models.application import Application
 from app.models.environment import Environment
-from app.models.application_resource import ApplicationResource
+from app.models.application_resource import ApplicationResource, ApplicationRuntimeBinding
 from app.models.application_audit import ApplicationAuditLog
 from app.models.application_monitoring import ApplicationMonitoringIntegration
 from app.models.role import Role
@@ -27,7 +27,20 @@ from app.models.k8s import (
     K8sServiceResource,
     K8sIngressResource,
     ArgoCDApplication,
+    KubernetesCredentialAudit,
 )
+from app.models.kubernetes_discovery import (
+    KubernetesDiscoveryChange,
+    KubernetesDiscoveryResourceResult,
+    KubernetesDiscoveryRun,
+    KubernetesResourceInventoryState,
+)
+from app.models.kubernetes_exec import KubernetesExecSession, KubernetesExecCommand
+from app.models.kubernetes_event import KubernetesEventRecord
+from app.models.kubernetes_access import KubernetesAccessGrant
+from app.models.kubernetes_helm import KubernetesHelmOperation
+from app.models.kubernetes_argocd import KubernetesArgoCDOperation, KubernetesArgoCDServer
+from app.models.kubernetes_export import KubernetesExportTask
 from app.models.audit_and_change import ResourceChange, AuditLog
 from app.models.risk_center import RiskAsset, RiskAssessment, RiskHistory
 from app.models.app_topology import ApplicationTopology, ApplicationTopologyEdge
@@ -92,7 +105,26 @@ from app.models.cloud_resource_center import (
     CloudResourceCost,
     CloudRequestLog,
     CloudResourceHistory,
+    CloudResourceDriftFact,
+    CloudResourceDriftObservation,
 )
+from app.models.finops import (
+    ApplicationComponent,
+    ApplicationResourceBinding,
+    ApplicationResourceRequirement,
+    BusinessSystem,
+    CostAllocationRule,
+    CloudBillSnapshot,
+    CloudCostLineItem,
+    FinOpsAllocationRun,
+    FinOpsAllocationResult,
+    FinOpsTask,
+    FinOpsBudget,
+    FinOpsBusinessMetric,
+    FinOpsRecommendation,
+    FinOpsAuditLog,
+)
+from app.models.platform_health import PlatformHealthSnapshot
 
 __all__ = [
     # Existing models
@@ -106,6 +138,7 @@ __all__ = [
     "Application",
     "Environment",
     "ApplicationResource",
+    "ApplicationRuntimeBinding",
     "ApplicationAuditLog",
     "ApplicationMonitoringIntegration",
     "ApplicationTopology",
@@ -129,6 +162,17 @@ __all__ = [
     "K8sIngressResource",
     "HelmRelease",
     "ArgoCDApplication",
+    "KubernetesCredentialAudit",
+    "KubernetesEventRecord",
+    "KubernetesDiscoveryRun",
+    "KubernetesDiscoveryResourceResult",
+    "KubernetesResourceInventoryState",
+    "KubernetesDiscoveryChange",
+    "KubernetesAccessGrant",
+    "KubernetesHelmOperation",
+    "KubernetesArgoCDServer",
+    "KubernetesArgoCDOperation",
+    "KubernetesExportTask",
     # Audit and change tracking
     "ResourceChange",
     "AuditLog",
@@ -186,4 +230,22 @@ __all__ = [
     "CloudResourceCost",
     "CloudRequestLog",
     "CloudResourceHistory",
+    "CloudResourceDriftFact",
+    "CloudResourceDriftObservation",
+    # FinOps and business ownership
+    "BusinessSystem",
+    "ApplicationComponent",
+    "ApplicationResourceRequirement",
+    "ApplicationResourceBinding",
+    "CostAllocationRule",
+    "CloudBillSnapshot",
+    "CloudCostLineItem",
+    "FinOpsAllocationRun",
+    "FinOpsAllocationResult",
+    "FinOpsTask",
+    "FinOpsBudget",
+    "FinOpsBusinessMetric",
+    "FinOpsRecommendation",
+    "FinOpsAuditLog",
+    "PlatformHealthSnapshot",
 ]

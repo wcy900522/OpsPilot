@@ -36,6 +36,7 @@ def _apply_filters(
     status: Optional[str],
     account_id: Optional[int],
 ) -> Select:
+    stmt = stmt.where(CloudResource.inventory_state == "active")
     if keyword:
         like = f"%{keyword.strip()}%"
         stmt = stmt.where(

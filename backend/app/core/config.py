@@ -57,7 +57,21 @@ class Settings(BaseSettings):
 
     # ---- Scheduler ----
     sync_interval_hours: int = 6
+    kubernetes_api_timeout_seconds: int = Field(60, ge=5, le=300)
+    kubernetes_event_collection_minutes: int = 5
+    kubernetes_event_retention_days: int = 30
+    helm_binary_path: str = "bin/helm"
+    helm_operation_timeout_seconds: int = 600
+    kubernetes_export_dir: str = "data/kubernetes-exports"
+    kubernetes_export_retention_hours: int = Field(24, ge=1, le=720)
+    kubernetes_export_max_items: int = Field(200000, ge=1000, le=1000000)
+    kubernetes_export_max_bytes: int = Field(100 * 1024 * 1024, ge=1024 * 1024, le=1024 * 1024 * 1024)
+    kubernetes_export_max_active_per_user: int = Field(3, ge=1, le=100)
+    kubernetes_export_max_queued_global: int = Field(100, ge=1, le=10000)
+    kubernetes_export_worker_batch_size: int = Field(2, ge=1, le=20)
     scheduler_enabled: bool = True
+    platform_health_probe_interval_seconds: int = Field(60, ge=30, le=3600)
+    platform_health_snapshot_ttl_seconds: int = Field(150, ge=60, le=7200)
 
     # ---- Audit ----
     operation_audit_enabled: bool = True

@@ -182,7 +182,7 @@ const breadcrumbs = computed(() => {
 
 const currentTitle = computed(() => {
   const last = breadcrumbs.value[breadcrumbs.value.length - 1]
-  return last?.title || String(route.meta?.title || '资源总览')
+  return last?.title || String(route.meta?.title || '运维驾驶舱')
 })
 
 const roleLabel = computed(() => {
@@ -221,9 +221,9 @@ const handleLogout = async () => {
 <style scoped lang="less">
 .default-layout {
   display: flex;
-  height: 100vh;
-  gap: 16px;
-  padding: 16px;
+  height: 100dvh;
+  gap: 0;
+  padding: 0;
   background: var(--bg-page);
 
   /* ── 浮岛 Sidebar ───────────────────────────────────────────── */
@@ -231,12 +231,13 @@ const handleLogout = async () => {
     width: var(--sidebar-w);
     flex-shrink: 0;
     background: var(--menu-bg);
-    border: 1px solid var(--menu-border);
-    border-radius: var(--radius-lg);
+    border: 0;
+    border-right: 1px solid var(--menu-border);
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: var(--shadow-float);
+    box-shadow: none;
     transition: width var(--motion-slow) var(--ease-out);
 
     &.collapsed {
@@ -267,18 +268,19 @@ const handleLogout = async () => {
       }
 
       .logo-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: var(--radius);
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: var(--color-primary);
-        color: #ffffff;
+        background: var(--color-primary-soft);
+        border: 1px solid rgba(77, 203, 255, 0.32);
+        color: var(--color-primary-light);
         font-size: 14px;
         font-weight: 800;
         letter-spacing: 0.02em;
-        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.32);
+        box-shadow: 0 0 0 1px rgba(77, 203, 255, 0.05), 0 0 20px rgba(77, 203, 255, 0.14);
         flex-shrink: 0;
       }
 
@@ -344,11 +346,12 @@ const handleLogout = async () => {
         background: var(--menu-bg-active);
         color: var(--menu-text-active);
         font-weight: 600;
-        box-shadow: inset 3px 0 0 var(--color-primary);
+        box-shadow: inset 2px 0 0 var(--color-primary), inset 18px 0 28px -24px rgba(77, 203, 255, 0.62);
       }
 
       :deep(.el-menu-item.is-active .el-icon) {
         color: var(--color-primary-light);
+        filter: drop-shadow(0 0 6px rgba(77, 203, 255, 0.38));
       }
 
       :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
@@ -369,25 +372,39 @@ const handleLogout = async () => {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 0;
     overflow: hidden;
     min-width: 0;
 
-    /* Glass Header 独立浮岛 */
+    /* Integrated command header. */
     .topbar {
+      position: relative;
       height: var(--header-h);
       flex-shrink: 0;
-      background: var(--glass-bg);
+      background: rgba(11, 14, 20, 0.92);
       backdrop-filter: blur(var(--glass-blur));
       -webkit-backdrop-filter: blur(var(--glass-blur));
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-lg);
+      border: 0;
+      border-bottom: 1px solid var(--menu-border);
+      border-radius: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 0 24px;
       gap: 20px;
-      box-shadow: var(--shadow-md);
+      box-shadow: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 24px;
+        bottom: -1px;
+        width: 72px;
+        height: 1px;
+        background: var(--color-accent);
+        box-shadow: 0 0 10px rgba(77, 203, 255, 0.50);
+        pointer-events: none;
+      }
 
       .topbar-left {
         display: flex;
@@ -422,7 +439,7 @@ const handleLogout = async () => {
           color: var(--text-tertiary);
           font-size: 11px;
           font-weight: 700;
-          letter-spacing: 0.04em;
+          letter-spacing: 0;
           text-transform: uppercase;
           line-height: 1;
         }
@@ -526,7 +543,8 @@ const handleLogout = async () => {
     .content {
       flex: 1;
       overflow: auto;
-      border-radius: var(--radius-lg);
+      border-radius: 0;
+      background: var(--bg-page);
     }
   }
 }
@@ -539,12 +557,45 @@ const handleLogout = async () => {
 
 @media (max-width: 980px) {
   .default-layout {
-    padding: 12px;
-    gap: 12px;
+    padding: 0;
+    gap: 0;
 
-    .main-container .topbar .topbar-actions .quick-search {
-      display: none;
+    .sidebar {
+      width: var(--sidebar-w-collapsed);
+
+      .logo {
+        justify-content: center;
+        padding: 0 8px;
+      }
+
+      .logo-text,
+      :deep(.el-menu-item span),
+      :deep(.el-sub-menu__title span),
+      :deep(.el-sub-menu__icon-arrow) {
+        display: none;
+      }
+
+      .menu-container :deep(.el-menu) { padding: 10px 8px; }
+      .menu-container :deep(.el-menu-item),
+      .menu-container :deep(.el-sub-menu__title) { justify-content: center; padding: 0 !important; }
+      .menu-container :deep(.el-icon) { margin: 0; }
     }
+
+    .main-container .topbar {
+      padding: 0 16px;
+
+      .topbar-actions .quick-search { display: none; }
+      .breadcrumb { display: none; }
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .default-layout .main-container .topbar {
+    .workspace-copy { border-right: 0; padding-right: 0; }
+    .workspace-kicker { display: none; }
+    .topbar-actions .user-meta { display: none; }
+    .topbar-actions { gap: 6px; }
   }
 }
 </style>

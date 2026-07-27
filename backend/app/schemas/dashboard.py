@@ -1,6 +1,7 @@
 """Dashboard / statistics schemas (feed the ECharts widgets on the home page)."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel
@@ -32,9 +33,22 @@ class ResourceTypeStat(NameValue):
 
 class RegionStat(NameValue):
     region: str
-    # Raw provider region codes merged under this friendly label
-    # (e.g. 北京 <- [cn-beijing, ap-beijing]); used by the map to geo-resolve.
+    # One raw region code for map geo-resolution. Provider regions are never
+    # merged even when their display labels or codes happen to match.
     codes: List[str] = []
+
+
+class RegionOperationItem(BaseModel):
+    """Operationally useful inventory state for one provider region."""
+
+    region: str
+    name: str
+    resource_count: int
+    account_count: int
+    running_count: int
+    abnormal_count: int
+    stale_count: int
+    last_sync_time: Optional[datetime] = None
 
 
 class GovernanceMetric(BaseModel):

@@ -85,8 +85,21 @@ class CloudResource(Base):
         DateTime(timezone=True), nullable=True
     )
     # ``sync_time`` = when OpsPilot last refreshed this record.
+    # ``first_seen_at`` = when OpsPilot first discovered this resource. It is
+    # intentionally different from the provider-side ``created_time``.
+    first_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
     sync_time: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    # Retain missing inventory so related credentials, sessions and audit data
+    # are never destroyed by a transient provider failure.
+    inventory_state: Mapped[str] = mapped_column(
+        String(16), default="active", server_default="active", nullable=False, index=True
+    )
+    missing_since: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
 
     account: Mapped["CloudAccount"] = relationship(back_populates="resources")

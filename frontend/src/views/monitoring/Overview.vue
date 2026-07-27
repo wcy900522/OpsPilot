@@ -107,7 +107,7 @@ function drawChart() {
         overview.value.target_count || 0,
         overview.value.firing_alert_count || 0,
       ],
-      itemStyle: { color: '#38bdf8' },
+      itemStyle: { color: '#4dcbff' },
       barWidth: 32,
     }],
   })
@@ -146,16 +146,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.monitoring-page { color: #dbeafe; }
+.monitoring-page { color: var(--text-secondary); }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .page-head h2 { margin: 0; font-size: 22px; font-weight: 700; }
-.page-head p { margin: 6px 0 0; color: #94a3b8; }
+.page-head p { margin: 6px 0 0; color: var(--text-tertiary); }
 .metric-grid { margin-bottom: 16px; }
-.metric-tile { min-height: 92px; padding: 16px; border: 1px solid #1f3a5f; border-radius: 8px; background: #0f172a; display: flex; flex-direction: column; justify-content: space-between; }
-.metric-tile span { color: #94a3b8; font-size: 13px; }
-.metric-tile strong { color: #f8fafc; font-size: 28px; line-height: 1; }
-.panel { margin-bottom: 16px; padding: 16px; border: 1px solid #1f3a5f; border-radius: 8px; background: #0b1220; }
-.panel-title { margin-bottom: 12px; color: #f8fafc; font-weight: 700; }
+.metric-tile { min-height: 92px; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); display: flex; flex-direction: column; justify-content: space-between; }
+.metric-tile span { color: var(--text-tertiary); font-size: 13px; }
+.metric-tile strong { color: var(--text-primary); font-size: 28px; line-height: 1; }
+.panel { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
+.panel-title { margin-bottom: 12px; color: var(--text-primary); font-weight: 700; }
 .chart { height: 310px; }
-:deep(.el-table) { --el-table-bg-color: #0b1220; --el-table-tr-bg-color: #0b1220; --el-table-header-bg-color: #111c31; --el-table-border-color: #1f3a5f; color: #dbeafe; }
+:deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 </style>

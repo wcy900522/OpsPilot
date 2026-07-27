@@ -80,6 +80,7 @@ import { Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/automation'
 
 const route = useRoute()
+const currentView = computed(() => String(route.query.view || 'history'))
 const loading = ref(false)
 const rows = ref([])
 const logs = ref([])
@@ -89,7 +90,7 @@ const detailRow = ref(null)
 
 const pageTitle = computed(() => route.meta.title || '执行历史')
 const pageDescription = computed(() => (
-  route.name === 'AutomationLogs'
+  currentView.value === 'logs'
     ? '按执行记录查看 stdout、stderr 和 system 日志输出'
     : '查看每次自动化执行的状态、目标、耗时、审批和失败原因'
 ))
@@ -117,7 +118,7 @@ async function loadData() {
   try {
     const data = await api.listExecutions({ page_size: 100 })
     rows.value = data?.items || []
-    if (route.name === 'AutomationLogs' && rows.value.length && !selectedExecution.value) {
+    if (currentView.value === 'logs' && rows.value.length && !selectedExecution.value) {
       await loadLogs(rows.value[0])
     }
   } finally {
@@ -140,19 +141,19 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.page { color: #dbeafe; }
+.page { color: var(--text-secondary); }
 .head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 h2 { margin: 0; font-size: 22px; }
-p { margin: 6px 0 0; color: #94a3b8; }
-.panel { margin-bottom: 16px; padding: 16px; border: 1px solid #1f3a5f; border-radius: 8px; background: #0b1220; }
-.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #f8fafc; font-weight: 700; }
-.title small { color: #94a3b8; font-weight: 400; }
-.single-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cbd5e1; }
+p { margin: 6px 0 0; color: var(--text-tertiary); }
+.panel { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--text-primary); font-weight: 700; }
+.title small { color: var(--text-tertiary); font-weight: 400; }
+.single-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
 .log-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.log-cell pre { max-height: 72px; margin: 0; overflow: hidden; white-space: pre-wrap; word-break: break-word; color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.45; }
-.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; color: #94a3b8; }
-.detail-content { max-height: 58vh; margin: 0; padding: 14px; overflow: auto; border: 1px solid #1f3a5f; border-radius: 8px; background: #020617; color: #dbeafe; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.55; }
-:deep(.el-table) { --el-table-bg-color: #0b1220; --el-table-tr-bg-color: #0b1220; --el-table-header-bg-color: #111c31; --el-table-border-color: #1f3a5f; color: #dbeafe; }
+.log-cell pre { max-height: 72px; margin: 0; overflow: hidden; white-space: pre-wrap; word-break: break-word; color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.45; }
+.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--text-tertiary); }
+.detail-content { max-height: 58vh; margin: 0; padding: 14px; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-input); color: var(--text-secondary); white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.55; }
+:deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 :deep(.log-dialog .el-dialog) { max-width: calc(100vw - 32px); }
 @media (max-width: 760px) {
   .head { flex-direction: column; }

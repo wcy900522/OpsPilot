@@ -1,7 +1,7 @@
 """Shared CMDB filters for resources that are manageable servers."""
 from __future__ import annotations
 
-from sqlalchemy import func
+from sqlalchemy import and_, func
 
 from app.models.cloud_resource import CloudResource
 from app.models.enums import ResourceStatus, ResourceType
@@ -28,7 +28,10 @@ STOPPED_STATUSES = {
 
 def server_resource_condition():
     """Return SQLAlchemy condition for CMDB resources that are servers."""
-    return CloudResource.resource_type.in_(SERVER_RESOURCE_TYPES)
+    return and_(
+        CloudResource.resource_type.in_(SERVER_RESOURCE_TYPES),
+        CloudResource.inventory_state == "active",
+    )
 
 
 def normalize_server_status_filter(status: str | None) -> set[str] | None:

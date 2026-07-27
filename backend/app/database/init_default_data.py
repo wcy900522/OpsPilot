@@ -39,6 +39,13 @@ DEFAULT_PERMISSIONS = [
     # Resource permissions
     ("resource:read", "资源:读取", "resource", "read", "api"),
     ("resource:sync", "资源:同步", "resource", "sync", "api"),
+    # Kubernetes center permissions
+    ("k8s:read", "Kubernetes:读取实时资源", "k8s", "read", "api"),
+    ("k8s:manage", "Kubernetes:管理资源", "k8s", "manage", "api"),
+    ("k8s:logs", "Kubernetes:读取Pod日志", "k8s", "logs", "api"),
+    ("k8s:exec", "Kubernetes:Pod终端", "k8s", "exec", "api"),
+    ("k8s:secret_reveal", "Kubernetes:查看Secret内容", "k8s", "secret_reveal", "api"),
+    ("k8s:sync", "Kubernetes:资源发现同步", "k8s", "sync", "api"),
     # RBAC permissions
     ("rbac:manage", "权限管理", "rbac", "manage", "api"),
     # System management permissions
@@ -88,6 +95,9 @@ DEFAULT_PERMISSIONS = [
     ("automation_approval:manage", "自动化审批:管理", "automation_approval", "manage", "api"),
     ("automation_template:view", "自动化模板:查看", "automation_template", "view", "api"),
     ("automation_template:edit", "自动化模板:编辑", "automation_template", "edit", "api"),
+    ("automation_schedule:view", "自动化调度:查看", "automation_schedule", "view", "api"),
+    ("automation_schedule:edit", "自动化调度:编辑", "automation_schedule", "edit", "api"),
+    ("automation_schedule:delete", "自动化调度:删除", "automation_schedule", "delete", "api"),
     # Cloud Resource Center permissions
     ("cloud_resource:view", "云资源:查看", "cloud_resource", "view", "api"),
     ("cloud_resource:create", "云资源:创建", "cloud_resource", "create", "api"),
@@ -99,6 +109,20 @@ DEFAULT_PERMISSIONS = [
     ("cloud_resource:cost", "云资源:成本查看", "cloud_resource", "cost", "api"),
     ("cloud_provider:manage", "云Provider:管理", "cloud_provider", "manage", "api"),
     ("cloud_task:manage", "云资源任务:管理", "cloud_task", "manage", "api"),
+    # Cloud cost governance permissions
+    ("finops:overview", "云成本治理:经营驾驶舱", "finops", "overview", "api"),
+    ("finops:cost_read", "云成本治理:成本查看", "finops", "cost_read", "api"),
+    ("finops:cost_sync", "云成本治理:账单同步", "finops", "cost_sync", "api"),
+    ("finops:metrics_sync", "云成本治理:资源指标同步", "finops", "metrics_sync", "api"),
+    ("finops:allocation_manage", "云成本治理:分摊管理", "finops", "allocation_manage", "api"),
+    ("finops:recommendation_read", "云成本治理:优化建议查看", "finops", "recommendation_read", "api"),
+    ("finops:recommendation_manage", "云成本治理:优化建议生成与验证", "finops", "recommendation_manage", "api"),
+    ("finops:recommendation_approve", "云成本治理:优化建议审批", "finops", "recommendation_approve", "api"),
+    ("finops:recommendation_execute", "云成本治理:优化建议执行登记", "finops", "recommendation_execute", "api"),
+    ("finops:budget_manage", "云成本治理:预算管理", "finops", "budget_manage", "api"),
+    ("finops:governance_manage", "云成本治理:治理配置", "finops", "governance_manage", "api"),
+    ("k8s:scope_manage", "Kubernetes:访问范围管理", "k8s", "scope_manage", "api"),
+    ("k8s:exec_audit", "Kubernetes:终端审计", "k8s", "exec_audit", "api"),
 ]
 
 # Role → granted permission codes. ``admin`` implicitly gets everything.
@@ -108,6 +132,7 @@ ROLE_PERMISSIONS = {
         "pipeline:create", "pipeline:read", "pipeline:execute", "pipeline:delete",
         "release:create", "release:read", "release:execute", "release:approve", "release:reject",
         "resource:read", "resource:sync",
+        "k8s:read", "k8s:manage", "k8s:logs", "k8s:exec", "k8s:sync",
         "user:read", "role:read", "dict:read", "dict:manage", "audit:read",
         "ops:read", "ops:credential:manage", "ops:terminal:connect", "ops:file:manage",
         "ops:windows:manage", "ops:session:manage", "ops:audit:read",
@@ -123,20 +148,26 @@ ROLE_PERMISSIONS = {
         "automation_execution:view", "automation_execution:execute",
         "automation_approval:manage",
         "automation_template:view", "automation_template:edit",
+        "automation_schedule:view", "automation_schedule:edit", "automation_schedule:delete",
         "cloud_resource:view", "cloud_resource:create", "cloud_resource:update",
         "cloud_resource:delete", "cloud_resource:lifecycle", "cloud_resource:batch",
         "cloud_resource:tag", "cloud_resource:cost",
         "cloud_provider:manage", "cloud_task:manage",
+        "finops:overview", "finops:cost_read", "finops:cost_sync", "finops:metrics_sync", "finops:allocation_manage",
+        "finops:recommendation_read", "finops:recommendation_manage", "finops:recommendation_approve", "finops:recommendation_execute", "finops:budget_manage", "finops:governance_manage",
     ],
     "developer": [
         "app:read",
         "pipeline:read",
         "release:create", "release:read",
         "resource:read",
+        "k8s:read", "k8s:logs",
+        "finops:overview", "finops:cost_read", "finops:recommendation_read",
         "monitor:view", "alert:view", "dashboard:view", "sla:view",
         "log:view",
         "automation:view", "automation_script:view", "automation_job:view",
         "automation_execution:view", "automation_template:view",
+        "automation_schedule:view",
         "cloud_resource:view", "cloud_resource:tag",
     ],
     "viewer": [
@@ -144,10 +175,12 @@ ROLE_PERMISSIONS = {
         "pipeline:read",
         "release:read",
         "resource:read",
+        "k8s:read",
         "monitor:view", "alert:view", "dashboard:view", "sla:view",
         "log:view",
         "automation:view", "automation_script:view", "automation_job:view",
         "automation_execution:view", "automation_template:view",
+        "automation_schedule:view",
         "cloud_resource:view",
     ],
 }

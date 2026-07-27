@@ -8,6 +8,8 @@ from sqlalchemy.orm import sessionmaker
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
 from app.models.application_monitoring import ApplicationMonitoringIntegration
+from app.models.application_resource import ApplicationResource, ApplicationRuntimeBinding
+from app.models.finops import ApplicationResourceBinding
 from app.models.k8s import K8sCluster, K8sDeployment, K8sIngressResource, K8sServiceResource
 from app.models.user import User
 from app.services.application_service import ApplicationService
@@ -345,15 +347,30 @@ class TestApplicationService:
             operator_id=user.id,
         )
         assert binding.id is not None
+        assert isinstance(binding, ApplicationResourceBinding)
+        assert db.query(ApplicationResource).count() == 0
 
         resources = ApplicationService.list_resource_bindings(db, env_id=env.id)
         assert len(resources) == 1
         assert resources[0].name == "app-server-01"
+        assert resources[0].binding_source == "cloud"
 
         topology = ApplicationService.build_topology(db, app.id)
         assert topology.stats["environments"] == 1
         assert topology.stats["cloud_resources"] == 1
         assert any(node.node_type == "cloud_resource" for node in topology.nodes)
+
+        ApplicationService.unbind_resource(
+            db,
+            app_id=app.id,
+            env_id=env.id,
+            binding_id=binding.id,
+            binding_source="cloud",
+            operator_id=user.id,
+        )
+        db.refresh(binding)
+        assert binding.valid_to is not None
+        assert ApplicationService.list_resource_bindings(db, env_id=env.id) == []
 
     def test_bind_k8s_deployment(self, db, user, k8s_deployment):
         app = ApplicationService.create_application(
@@ -383,6 +400,8 @@ class TestApplicationService:
         )
         assert binding.k8s_cluster_id == k8s_deployment.cluster_id
         assert binding.namespace == "default"
+        assert isinstance(binding, ApplicationRuntimeBinding)
+        assert ApplicationService.list_resource_bindings(db, env_id=env.id)[0].binding_source == "runtime"
 
     def test_bind_k8s_service_and_ingress(self, db, user, k8s_service_and_ingress):
         service, ingress = k8s_service_and_ingress

@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, List, Any
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, String, Text, DateTime, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,12 +22,29 @@ class K8sCluster(Base, TimestampMixin):
     cluster_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
     cloud_account_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
     api_server: Mapped[str] = mapped_column(String(255), nullable=False)
-    token: Mapped[str] = mapped_column(Text, nullable=False)
+    auth_type: Mapped[str] = mapped_column(String(32), nullable=False, default="token", server_default="token")
+    token: Mapped[str | None] = mapped_column(Text, nullable=True)
+    client_cert: Mapped[str | None] = mapped_column(Text, nullable=True)
+    client_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    credential_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    credential_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    credential_last_rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     ca_cert: Mapped[str | None] = mapped_column(Text, nullable=True)
+    verify_tls: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        server_default="true",
+        nullable=False,
+    )
     namespace_filter: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     environment_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(32), default="unknown", nullable=False)
     last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    discovery_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
+    discovery_interval_minutes: Mapped[int] = mapped_column(Integer, default=360, server_default="360", nullable=False)
+    discovery_timeout_seconds: Mapped[int] = mapped_column(Integer, default=300, server_default="300", nullable=False)
+    discovery_maintenance_start: Mapped[str | None] = mapped_column(String(5), nullable=True)
+    discovery_maintenance_end: Mapped[str | None] = mapped_column(String(5), nullable=True)
 
     deployments: Mapped[List["K8sDeployment"]] = relationship(
         back_populates="cluster",
@@ -57,6 +74,24 @@ class K8sCluster(Base, TimestampMixin):
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<K8sCluster id={self.id} name={self.name!r} type={self.cluster_type}>"
+
+
+class KubernetesCredentialAudit(Base, TimestampMixin):
+    __tablename__ = "kubernetes_credential_audits"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    cluster_id: Mapped[int] = mapped_column(
+        ForeignKey("k8s_clusters.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    action: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    auth_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    credential_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    username: Mapped[str] = mapped_column(String(64), nullable=False)
+    client_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    success: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
 
 
 class K8sDeployment(Base, TimestampMixin):

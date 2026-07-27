@@ -13,10 +13,25 @@ from enum import Enum
 class CloudType(str, Enum):
     ALIYUN = "aliyun"
     TENCENT = "tencent"
+    VOLCENGINE = "volcengine"
+    HUAWEI = "huawei"
+    CTYUN = "ctyun"
+    BAIDU = "baidu"
+    JDCLOUD = "jdcloud"
+    UCLOUD = "ucloud"
 
     @property
     def label(self) -> str:
-        return {"aliyun": "阿里云", "tencent": "腾讯云"}[self.value]
+        return {
+            "aliyun": "阿里云",
+            "tencent": "腾讯云",
+            "volcengine": "火山引擎",
+            "huawei": "华为云",
+            "ctyun": "天翼云",
+            "baidu": "百度智能云",
+            "jdcloud": "京东云",
+            "ucloud": "UCloud",
+        }[self.value]
 
 
 class AccountStatus(str, Enum):
@@ -58,6 +73,7 @@ class ResourceType(str, Enum):
     SNAPSHOT = "SNAPSHOT"
     IMAGE = "IMAGE"
     DNS = "DNS"
+    SUBNET = "SUBNET"
 
     @property
     def label(self) -> str:
@@ -75,6 +91,7 @@ class ResourceType(str, Enum):
             "SNAPSHOT": "快照",
             "IMAGE": "镜像",
             "DNS": "DNS",
+            "SUBNET": "子网",
         }[self.value]
 
 
@@ -85,9 +102,11 @@ class ResourceStatus(str, Enum):
     STOPPED = "Stopped"
     AVAILABLE = "Available"
     UNKNOWN = "Unknown"
+    MISSING = "Missing"
 
 
 class SyncStatus(str, Enum):
+    QUEUED = "queued"
     RUNNING = "running"
     SUCCESS = "success"
     PARTIAL = "partial"

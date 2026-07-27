@@ -51,6 +51,7 @@
         <el-form-item label="配置JSON">
           <el-input v-model="configText" type="textarea" :rows="8" spellcheck="false" />
         </el-form-item>
+        <el-form-item label="FinOps预警"><el-switch v-model="finopsBudgetEnabled" active-text="接收预算预警" /></el-form-item>
         <el-form-item label="启用"><el-switch v-model="form.enabled" /></el-form-item>
       </el-form>
       <template #footer>
@@ -63,7 +64,7 @@
 
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { Plus, Edit, Delete, MagicStick } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
 import TableActions from '@/components/common/TableActions.vue'
@@ -73,6 +74,10 @@ const visible = ref(false)
 const rows = ref([])
 const configText = ref('{}')
 const form = reactive(defaultForm())
+const finopsBudgetEnabled = computed({
+  get: () => Boolean(form.policy?.finops_budget),
+  set: (value) => { form.policy = { ...(form.policy || {}), finops_budget: value } },
+})
 
 function defaultForm() {
   return { id: null, name: '', channel_type: 'webhook', enabled: true, policy: null }
@@ -127,11 +132,11 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.monitoring-page { color: #dbeafe; }
+.monitoring-page { color: var(--text-secondary); }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .page-head h2 { margin: 0; font-size: 22px; }
-.page-head p { margin: 6px 0 0; color: #94a3b8; }
-.panel { padding: 16px; border: 1px solid #1f3a5f; border-radius: 8px; background: #0b1220; }
-code { color: #bae6fd; white-space: nowrap; }
-:deep(.el-table) { --el-table-bg-color: #0b1220; --el-table-tr-bg-color: #0b1220; --el-table-header-bg-color: #111c31; --el-table-border-color: #1f3a5f; color: #dbeafe; }
+.page-head p { margin: 6px 0 0; color: var(--text-tertiary); }
+.panel { padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
+code { color: var(--color-primary-light); white-space: nowrap; }
+:deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 </style>

@@ -7,7 +7,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_permission
 from app.database.session import get_db
 from app.models.user import User
 from app.schemas.application import (
@@ -35,8 +35,14 @@ from app.schemas.application import (
 )
 from app.schemas.common import ApiResponse, Page, ok
 from app.services.application_service import ApplicationService
+from app.services.finops_service import FinOpsService
 
 router = APIRouter(prefix="/applications", tags=["应用中心 Application Center"])
+
+
+def _ensure_finops_application_scope(db: Session, user: User, app_id: int) -> None:
+    _, application_ids = FinOpsService.data_scope(db, user_id=user.id, role=user.role)
+    FinOpsService.ensure_application_scope(app_id, application_ids)
 
 
 @router.get(
@@ -723,6 +729,7 @@ def unbind_environment_resource(
     app_id: int,
     env_id: int,
     binding_id: int,
+    binding_source: Optional[str] = Query(None, pattern="^(cloud|runtime)$"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -731,6 +738,7 @@ def unbind_environment_resource(
         app_id=app_id,
         env_id=env_id,
         binding_id=binding_id,
+        binding_source=binding_source,
         operator_id=current_user.id,
     )
     return ok(None, message="解绑成功")
@@ -747,3 +755,44 @@ def get_application_topology(
     current_user: User = Depends(get_current_user),
 ):
     return ok(ApplicationService.build_topology(db, app_id))
+
+
+@router.get("/{app_id}/cost-overview", response_model=ApiResponse[dict], summary="应用成本分析")
+def get_application_cost_overview(
+    app_id: int,
+    billing_cycle: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("finops", "cost_read")),
+):
+    _ensure_finops_application_scope(db, current_user, app_id)
+    return ok(FinOpsService.application_cost_overview(db, application_id=app_id, billing_cycle=billing_cycle))
+
+
+@router.get("/{app_id}/resource-reconciliation", response_model=ApiResponse[dict], summary="应用资源对账")
+def get_application_resource_reconciliation(
+    app_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("app", "read")),
+):
+    _ensure_finops_application_scope(db, current_user, app_id)
+    return ok(FinOpsService.reconciliation(db, app_id))
+
+
+@router.get("/{app_id}/efficiency", response_model=ApiResponse[list[dict]], summary="应用资源效率")
+def get_application_efficiency(
+    app_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("finops", "recommendation_read")),
+):
+    _ensure_finops_application_scope(db, current_user, app_id)
+    return ok(FinOpsService.efficiency_findings(db, application_ids={app_id}))
+
+
+@router.get("/{app_id}/recommendations", response_model=ApiResponse[list[dict]], summary="应用优化建议")
+def get_application_recommendations(
+    app_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("finops", "recommendation_read")),
+):
+    _ensure_finops_application_scope(db, current_user, app_id)
+    return ok(FinOpsService.list_recommendations(db, application_ids={app_id}))

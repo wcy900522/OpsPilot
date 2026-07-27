@@ -39,10 +39,14 @@ export const listEnvironmentResources = (appId, envId) =>
   request.get(`/applications/${appId}/environments/${envId}/resources`)
 export const bindEnvironmentResource = (appId, envId, payload) =>
   request.post(`/applications/${appId}/environments/${envId}/resources`, payload)
-export const unbindEnvironmentResource = (appId, envId, bindingId) =>
-  request.delete(`/applications/${appId}/environments/${envId}/resources/${bindingId}`)
+export const unbindEnvironmentResource = (appId, envId, bindingId, bindingSource) =>
+  request.delete(`/applications/${appId}/environments/${envId}/resources/${bindingId}`, { params: { binding_source: bindingSource } })
 
 export const getApplicationTopology = (appId) => request.get(`/applications/${appId}/topology`)
+export const getApplicationCostOverview = (appId, params) => request.get(`/applications/${appId}/cost-overview`, { params })
+export const getApplicationResourceReconciliation = (appId) => request.get(`/applications/${appId}/resource-reconciliation`)
+export const getApplicationEfficiency = (appId) => request.get(`/applications/${appId}/efficiency`)
+export const getApplicationRecommendations = (appId) => request.get(`/applications/${appId}/recommendations`)
 export const listApplicationAuditLogs = (params) => request.get('/applications/audit-logs', { params })
 export const listApplicationPipelines = (appId, params) =>
   request.get(`/applications/${appId}/pipelines`, { params })

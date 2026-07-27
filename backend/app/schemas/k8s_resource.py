@@ -3,43 +3,102 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from pydantic import BaseModel, Field, HttpUrl, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 
 class K8sClusterCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=128)
     api_server: HttpUrl
-    token: str = Field(..., min_length=1, max_length=8192)
+    auth_type: str = Field("token", pattern=r"^(token|client_certificate)$")
+    token: str | None = Field(None, min_length=1, max_length=16384)
+    client_cert: str | None = Field(None, max_length=65536)
+    client_key: str | None = Field(None, max_length=65536)
     cluster_type: str | None = Field(None, max_length=32)
     ca_cert: str | None = None
+    verify_tls: bool = True
     namespace_filter: dict[str, Any] | None = None
     environment_id: int | None = Field(None, ge=1)
     cloud_account_id: int | None = Field(None, ge=1)
+    discovery_enabled: bool = True
+    discovery_interval_minutes: int = Field(360, ge=5, le=10080)
+    discovery_timeout_seconds: int = Field(300, ge=30, le=1800)
+    discovery_maintenance_start: str | None = Field(None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+    discovery_maintenance_end: str | None = Field(None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 
-    @field_validator("name", "token", "cluster_type", mode="before")
+    @field_validator("name", "token", "client_cert", "client_key", "cluster_type", mode="before")
     @classmethod
     def strip_text(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
+
+    @model_validator(mode="after")
+    def validate_credentials(self):
+        if self.auth_type == "token" and not self.token:
+            raise ValueError("Token认证必须提供token")
+        if self.auth_type == "client_certificate" and (not self.client_cert or not self.client_key):
+            raise ValueError("客户端证书认证必须同时提供证书和私钥")
+        if bool(self.discovery_maintenance_start) != bool(self.discovery_maintenance_end):
+            raise ValueError("自动发现维护暂停窗口必须同时设置开始和结束时间")
+        if self.discovery_maintenance_start and self.discovery_maintenance_start == self.discovery_maintenance_end:
+            raise ValueError("自动发现维护暂停窗口开始和结束时间不能相同")
+        return self
 
 
 class K8sClusterUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=128)
     api_server: HttpUrl | None = None
-    token: str | None = Field(None, min_length=1, max_length=8192)
+    token: str | None = Field(None, min_length=1, max_length=16384)
+    auth_type: str | None = Field(None, pattern=r"^(token|client_certificate)$")
+    client_cert: str | None = Field(None, max_length=65536)
+    client_key: str | None = Field(None, max_length=65536)
     cluster_type: str | None = Field(None, max_length=32)
     ca_cert: str | None = None
+    verify_tls: bool | None = None
     namespace_filter: dict[str, Any] | None = None
     environment_id: int | None = Field(None, ge=1)
     cloud_account_id: int | None = Field(None, ge=1)
     status: str | None = Field(None, max_length=32)
+    discovery_enabled: bool | None = None
+    discovery_interval_minutes: int | None = Field(None, ge=5, le=10080)
+    discovery_timeout_seconds: int | None = Field(None, ge=30, le=1800)
+    discovery_maintenance_start: str | None = Field(None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+    discovery_maintenance_end: str | None = Field(None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 
-    @field_validator("name", "token", "cluster_type", "status", mode="before")
+    @field_validator("name", "token", "client_cert", "client_key", "cluster_type", "status", mode="before")
     @classmethod
     def strip_text(cls, value: Any) -> Any:
         if isinstance(value, str):
             stripped = value.strip()
             return stripped or None
         return value
+
+    @model_validator(mode="after")
+    def validate_discovery_window(self):
+        provided = {
+            name for name in ("discovery_maintenance_start", "discovery_maintenance_end")
+            if name in self.model_fields_set
+        }
+        if provided and provided != {"discovery_maintenance_start", "discovery_maintenance_end"}:
+            raise ValueError("更新维护暂停窗口时必须同时提交开始和结束时间")
+        if bool(self.discovery_maintenance_start) != bool(self.discovery_maintenance_end):
+            raise ValueError("自动发现维护暂停窗口必须同时设置开始和结束时间")
+        if self.discovery_maintenance_start and self.discovery_maintenance_start == self.discovery_maintenance_end:
+            raise ValueError("自动发现维护暂停窗口开始和结束时间不能相同")
+        return self
+
+
+class K8sKubeconfigImport(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+    kubeconfig: str = Field(..., min_length=1, max_length=1_048_576)
+    context: str | None = Field(None, max_length=253)
+    cluster_type: str | None = Field(None, max_length=32)
+    verify_tls: bool = True
+    environment_id: int | None = Field(None, ge=1)
+    cloud_account_id: int | None = Field(None, ge=1)
+
+    @field_validator("name", "context", "cluster_type", mode="before")
+    @classmethod
+    def strip_import_text(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
 
 
 class K8sClusterSync(BaseModel):

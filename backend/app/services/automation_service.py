@@ -3,22 +3,28 @@ from __future__ import annotations
 
 import uuid
 import base64
+import logging
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
-from app.models.automation import AutomationExecution, AutomationJob, AutomationLog, AutomationScript, AutomationTemplate
+from app.models.automation import AutomationExecution, AutomationJob, AutomationLog, AutomationSchedule, AutomationScript, AutomationTemplate
 from app.models.cloud_resource import CloudResource
 from app.models.operations import OpsCommandLog, OpsHostCredential
+from app.models.user import User
 from app.schemas.common import Page
-from app.schemas.automation import ExecuteRequest, TargetScope
+from app.schemas.automation import ExecuteRequest, ScheduleCreate, ScheduleOut, ScheduleUpdate, TargetScope
 from app.services.credential_encryption import CredentialEncryptionService
 from app.services.server_resource_filter import server_resource_condition
 from app.services.ssh_connection import SSHConnectionManager
+
+logger = logging.getLogger("opspilot.automation")
 
 
 def utcnow() -> datetime:
@@ -66,6 +72,7 @@ class AutomationService:
         if data.get("tags"):
             for key, value in data["tags"].items():
                 conditions.append(CloudResource.tags[key].astext == str(value))
+        conditions.append(CloudResource.inventory_state == "active")
         rows = db.execute(select(CloudResource).where(*conditions).order_by(CloudResource.id.asc()).limit(10000)).scalars().all()
         if data.get("resource_ids"):
             found = {row.id for row in rows}
@@ -106,7 +113,180 @@ class AutomationService:
         return row
 
     @staticmethod
-    def execute(db: Session, request: ExecuteRequest, user_id: int) -> AutomationExecution:
+    def _active_job(db: Session, job_id: int) -> AutomationJob:
+        job = AutomationService.get_or_404(db, AutomationJob, job_id)
+        if job.status != "active":
+            raise AppException("调度计划只能关联状态为 active 的作业", status_code=400)
+        if not job.script_id:
+            raise AppException("关联作业尚未配置可执行脚本", status_code=400)
+        return job
+
+    @staticmethod
+    def next_cron_time(cron_expr: str, timezone_name: str, *, after: datetime | None = None) -> datetime:
+        try:
+            tz = ZoneInfo(timezone_name)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise AppException(f"无效时区: {timezone_name}", status_code=400) from exc
+        try:
+            trigger = CronTrigger.from_crontab(cron_expr.strip(), timezone=tz)
+        except ValueError as exc:
+            raise AppException(f"无效 Cron 表达式: {exc}", status_code=400) from exc
+        reference = after or utcnow()
+        if reference.tzinfo is None:
+            reference = reference.replace(tzinfo=timezone.utc)
+        next_time = trigger.get_next_fire_time(None, reference)
+        if next_time is None:
+            raise AppException("Cron 表达式没有可计算的下一次执行时间", status_code=400)
+        return next_time.astimezone(timezone.utc)
+
+    @staticmethod
+    def _schedule_dict(row: AutomationSchedule, job_name: str | None = None) -> dict[str, Any]:
+        data = ScheduleOut.model_validate(row).model_dump()
+        data["job_name"] = job_name
+        return data
+
+    @staticmethod
+    def list_schedules(
+        db: Session,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        keyword: str | None = None,
+        enabled: bool | None = None,
+    ) -> Page:
+        conditions = [AutomationSchedule.is_deleted.is_(False)]
+        if keyword:
+            conditions.append(AutomationSchedule.name.ilike(f"%{keyword}%"))
+        if enabled is not None:
+            conditions.append(AutomationSchedule.enabled.is_(enabled))
+        total = int(db.scalar(select(func.count(AutomationSchedule.id)).where(*conditions)) or 0)
+        rows = db.execute(
+            select(AutomationSchedule, AutomationJob.name)
+            .join(AutomationJob, AutomationJob.id == AutomationSchedule.job_id)
+            .where(*conditions)
+            .order_by(AutomationSchedule.next_run_at.asc().nullslast(), AutomationSchedule.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        ).all()
+        return Page.create(
+            items=[AutomationService._schedule_dict(schedule, job_name) for schedule, job_name in rows],
+            total=total,
+            page=page,
+            page_size=page_size,
+        )
+
+    @staticmethod
+    def create_schedule(db: Session, payload: ScheduleCreate, user_id: int) -> dict[str, Any]:
+        job = AutomationService._active_job(db, payload.job_id)
+        next_run_at = AutomationService.next_cron_time(payload.cron_expr, payload.timezone) if payload.enabled else None
+        row = AutomationSchedule(
+            **payload.model_dump(),
+            next_run_at=next_run_at,
+            created_by=user_id,
+            updated_by=user_id,
+        )
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        return AutomationService._schedule_dict(row, job.name)
+
+    @staticmethod
+    def update_schedule(db: Session, schedule_id: int, payload: ScheduleUpdate, user_id: int) -> dict[str, Any]:
+        row = AutomationService.get_or_404(db, AutomationSchedule, schedule_id)
+        data = payload.model_dump(exclude_unset=True)
+        job = AutomationService._active_job(db, data.get("job_id", row.job_id))
+        previous_timing = (row.cron_expr, row.timezone, row.enabled)
+        for key, value in data.items():
+            setattr(row, key, value)
+        row.updated_by = user_id
+        current_timing = (row.cron_expr, row.timezone, row.enabled)
+        if not row.enabled:
+            row.next_run_at = None
+        elif previous_timing != current_timing or row.next_run_at is None:
+            row.next_run_at = AutomationService.next_cron_time(row.cron_expr, row.timezone)
+        db.commit()
+        db.refresh(row)
+        return AutomationService._schedule_dict(row, job.name)
+
+    @staticmethod
+    def delete_schedule(db: Session, schedule_id: int, user_id: int) -> None:
+        row = AutomationService.get_or_404(db, AutomationSchedule, schedule_id)
+        row.enabled = False
+        row.next_run_at = None
+        row.is_deleted = True
+        row.updated_by = user_id
+        db.commit()
+
+    @staticmethod
+    def run_schedule_now(db: Session, schedule_id: int, user_id: int) -> AutomationExecution:
+        row = AutomationService.get_or_404(db, AutomationSchedule, schedule_id)
+        AutomationService._active_job(db, row.job_id)
+        execution = AutomationService.execute(
+            db,
+            ExecuteRequest(job_id=row.job_id),
+            user_id,
+            trigger_type="schedule_manual",
+        )
+        row = AutomationService.get_or_404(db, AutomationSchedule, schedule_id)
+        row.last_run_at = utcnow()
+        row.updated_by = user_id
+        db.commit()
+        return execution
+
+    @staticmethod
+    def process_due_schedules(db: Session, *, limit: int = 20) -> dict[str, int]:
+        now = utcnow()
+        schedules = db.scalars(
+            select(AutomationSchedule)
+            .where(
+                AutomationSchedule.is_deleted.is_(False),
+                AutomationSchedule.enabled.is_(True),
+                AutomationSchedule.next_run_at.isnot(None),
+                AutomationSchedule.next_run_at <= now,
+            )
+            .order_by(AutomationSchedule.next_run_at.asc(), AutomationSchedule.id.asc())
+            .with_for_update(skip_locked=True)
+            .limit(limit)
+        ).all()
+        summary = {"due": len(schedules), "executed": 0, "failed": 0}
+        for schedule in schedules:
+            scheduled_at = schedule.next_run_at
+            if scheduled_at is not None and scheduled_at.tzinfo is None:
+                scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
+            try:
+                schedule.next_run_at = AutomationService.next_cron_time(
+                    schedule.cron_expr,
+                    schedule.timezone,
+                    after=max(now, scheduled_at or now) + timedelta(microseconds=1),
+                )
+                schedule.last_run_at = now
+                db.commit()
+                user_id = schedule.created_by or db.scalar(
+                    select(User.id).where(User.role == "admin", User.is_active.is_(True)).order_by(User.id)
+                )
+                if user_id is None:
+                    raise AppException("没有可用于调度执行的有效用户", status_code=500)
+                AutomationService.execute(
+                    db,
+                    ExecuteRequest(job_id=schedule.job_id),
+                    user_id,
+                    trigger_type="schedule",
+                )
+                summary["executed"] += 1
+            except Exception:
+                db.rollback()
+                summary["failed"] += 1
+                logger.exception("automation schedule dispatch failed schedule_id=%s", schedule.id)
+        return summary
+
+    @staticmethod
+    def execute(
+        db: Session,
+        request: ExecuteRequest,
+        user_id: int,
+        *,
+        trigger_type: str = "manual",
+    ) -> AutomationExecution:
         job = None
         script_id = request.script_id
         target_scope = request.target_scope
@@ -139,7 +319,7 @@ class AutomationService:
             job_id=job.id if job else None,
             script_id=script.id,
             triggered_by=user_id,
-            trigger_type="manual",
+            trigger_type=trigger_type,
             target_scope=target_scope.model_dump(exclude_none=True) if hasattr(target_scope, "model_dump") else target_scope,
             resolved_targets=[{"id": row.id, "name": row.instance_name or row.instance_id, "private_ip": row.private_ip, "public_ip": row.public_ip} for row in targets],
             parameters=parameters,

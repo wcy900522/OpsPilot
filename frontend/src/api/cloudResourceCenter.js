@@ -16,6 +16,8 @@ export const listOperations = (query) => request.get('/cloud-resource-center/ope
 
 export const listProviders = () => request.get('/cloud-resource-center/providers')
 export const checkProviders = (data = {}) => request.post('/cloud-resource-center/providers/check', data)
+export const listRegions = (query = {}) => request.get('/cloud-resource-center/regions', params(query))
+export const refreshRegions = () => request.post('/cloud-resource-center/regions/refresh')
 
 export const listCosts = (query) => request.get('/cloud-resource-center/costs', params(query))
 export const syncCosts = () => request.post('/cloud-resource-center/costs/sync')

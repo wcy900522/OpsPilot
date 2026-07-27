@@ -130,6 +130,7 @@ docker-compose.override.yml
 .kube/
 
 kubeconfig
+backend/bin/helm
 
 # ============================================================
 # Terraform
@@ -325,3 +326,8 @@ tempo-data/
 # ============================================================
 
 *.pid.lock
+
+# Playwright local artifacts
+frontend/test-results/
+frontend/playwright-report/
+backend/data/kubernetes-exports/

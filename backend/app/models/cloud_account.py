@@ -4,12 +4,14 @@
 
 * Aliyun  -> access_key = AccessKey ID,  secret_key = AccessKey Secret
 * Tencent -> access_key = SecretId,      secret_key = SecretKey
+* Other providers use the same encrypted AK/SK pair and optional provider_config.
 """
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, List
 
 from sqlalchemy import String, Text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin
@@ -30,6 +32,9 @@ class CloudAccount(Base, TimestampMixin):
     # AES-encrypted at rest (see app.core.crypto)
     access_key: Mapped[str] = mapped_column(Text, nullable=False)
     secret_key: Mapped[str] = mapped_column(Text, nullable=False)
+    # Vendor-specific non-secret context (for example Huawei project ID).
+    # Aliyun and Tencent accounts leave this empty and retain their old path.
+    provider_config: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     status: Mapped[str] = mapped_column(
         String(32), default=AccountStatus.UNKNOWN.value, nullable=False

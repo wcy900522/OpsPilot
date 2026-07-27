@@ -775,7 +775,7 @@ const unbindResource = async (resource) => {
     confirmButtonText: '解绑',
     cancelButtonText: '取消',
   })
-  await appApi.unbindEnvironmentResource(selectedAppId.value, resource.environment_id, resource.id)
+  await appApi.unbindEnvironmentResource(selectedAppId.value, resource.environment_id, resource.id, resource.binding_source)
   ElMessage.success('资源解绑成功')
   await loadTopology()
 }

@@ -10,6 +10,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
+import { redirectExpiredSession } from '@/utils/authSession'
 
 const service = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || '/api',
@@ -47,13 +48,7 @@ service.interceptors.response.use(
       if (status === 401) {
         const auth = useAuthStore()
         auth.clear()
-        if (router.currentRoute.value.name !== 'login') {
-          ElMessage.error('登录已过期，请重新登录')
-          router.replace({
-            name: 'login',
-            query: { redirect: router.currentRoute.value.fullPath },
-          })
-        }
+        redirectExpiredSession(router)
       } else {
         ElMessage.error(message)
       }

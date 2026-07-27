@@ -7,17 +7,18 @@
 </template>
 <script setup>
 import { ElMessage } from 'element-plus'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Plus } from '@element-plus/icons-vue'
 import * as api from '@/api/automation'
 const route=useRoute(), loading=ref(false), visible=ref(false), rows=ref([]), configText=ref('{}')
+const selectedType=computed(()=>String(route.query.type||route.meta.templateType||''))
 const form=reactive({name:'',template_type:'inspection',description:'',enabled:true})
-function openDialog(){Object.assign(form,{name:'',template_type:route.meta.templateType||'inspection',description:'',enabled:true});configText.value='{}';visible.value=true}
-async function loadData(){loading.value=true;try{const data=await api.listTemplates({page_size:100});rows.value=(data?.items||[]).filter(i=>!route.meta.templateType||i.template_type===route.meta.templateType)}finally{loading.value=false}}
+function openDialog(){Object.assign(form,{name:'',template_type:selectedType.value||'inspection',description:'',enabled:true});configText.value='{}';visible.value=true}
+async function loadData(){loading.value=true;try{const data=await api.listTemplates({page_size:100});rows.value=(data?.items||[]).filter(i=>!selectedType.value||i.template_type===selectedType.value)}finally{loading.value=false}}
 async function save(){let config;try{config=JSON.parse(configText.value||'{}')}catch{ElMessage.error('配置JSON格式不正确');return}await api.createTemplate({...form,config});ElMessage.success('保存成功');visible.value=false;loadData()}
-onMounted(loadData)
+watch(()=>[route.meta.templateType,route.query.type],loadData);onMounted(loadData)
 </script>
 <style scoped>
-.page{color:#dbeafe}.head{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}h2{margin:0;font-size:22px}p{margin:6px 0 0;color:#94a3b8}.panel{padding:16px;border:1px solid #1f3a5f;border-radius:8px;background:#0b1220}:deep(.el-table){--el-table-bg-color:#0b1220;--el-table-tr-bg-color:#0b1220;--el-table-header-bg-color:#111c31;--el-table-border-color:#1f3a5f;color:#dbeafe}
+.page{color:var(--text-secondary)}.head{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}h2{margin:0;font-size:22px}p{margin:6px 0 0;color:var(--text-tertiary)}.panel{padding:16px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-container)}:deep(.el-table){--el-table-bg-color:var(--bg-container);--el-table-tr-bg-color:var(--bg-container);--el-table-header-bg-color:var(--bg-container-strong);--el-table-border-color:var(--border-color);color:var(--text-secondary)}
 </style>

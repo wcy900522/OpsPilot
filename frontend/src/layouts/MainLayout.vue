@@ -127,7 +127,7 @@ async function onCommand(command) {
       .then(async (action) => {
         if (action === 'cancel') return
         await auth.logout()
-        router.replace({ name: 'login' })
+        router.replace({ path: '/login' })
       })
   }
 }

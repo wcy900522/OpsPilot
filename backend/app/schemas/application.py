@@ -28,12 +28,16 @@ class ApplicationBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=128, description="应用名称")
     code: str = Field(..., min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.-]+$", description="应用编码")
     owner_id: Optional[int] = Field(None, ge=1, description="负责人用户ID；为空时使用当前用户")
+    business_system_id: Optional[int] = Field(None, ge=1, description="所属业务系统 ID")
     business_line: Optional[str] = Field(None, max_length=128, description="业务线")
     department: Optional[str] = Field(None, max_length=128, description="部门")
+    cost_center_code: Optional[str] = Field(None, max_length=128, description="成本中心")
     git_repo: Optional[str] = Field(None, max_length=255, description="Git 仓库")
     access_url: Optional[HttpUrl] = Field(None, description="应用访问地址")
     service_type: Optional[str] = Field(None, max_length=64, description="服务类型")
     level: Optional[str] = Field(None, max_length=32, description="应用等级")
+    criticality: Literal["low", "standard", "high", "critical"] = Field("standard", description="业务重要级别")
+    lifecycle_status: ApplicationStatus = Field("active", description="应用生命周期状态")
     tags: Optional[dict[str, Any]] = Field(None, description="应用标签")
     description: Optional[str] = Field(None, max_length=2000, description="描述")
     status: ApplicationStatus = Field("active", description="应用状态")
@@ -52,12 +56,16 @@ class ApplicationUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=128)
     code: Optional[str] = Field(None, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.-]+$")
     owner_id: Optional[int] = Field(None, ge=1)
+    business_system_id: Optional[int] = Field(None, ge=1)
     business_line: Optional[str] = Field(None, max_length=128)
     department: Optional[str] = Field(None, max_length=128)
+    cost_center_code: Optional[str] = Field(None, max_length=128)
     git_repo: Optional[str] = Field(None, max_length=255)
     access_url: Optional[HttpUrl] = None
     service_type: Optional[str] = Field(None, max_length=64)
     level: Optional[str] = Field(None, max_length=32)
+    criticality: Optional[Literal["low", "standard", "high", "critical"]] = None
+    lifecycle_status: Optional[ApplicationStatus] = None
     tags: Optional[dict[str, Any]] = None
     description: Optional[str] = Field(None, max_length=2000)
     status: Optional[ApplicationStatus] = None
@@ -76,12 +84,16 @@ class ApplicationItem(BaseModel):
     code: str
     owner_id: int
     owner_name: Optional[str] = None
+    business_system_id: Optional[int] = None
     business_line: Optional[str] = None
     department: Optional[str] = None
+    cost_center_code: Optional[str] = None
     git_repo: Optional[str] = None
     access_url: Optional[str] = None
     service_type: Optional[str] = None
     level: Optional[str] = None
+    criticality: str = "standard"
+    lifecycle_status: str = "active"
     tags: Optional[dict[str, Any]] = None
     description: Optional[str] = None
     status: str
@@ -155,7 +167,8 @@ class ResourceBindingCreate(BaseModel):
 
 class ResourceBindingItem(BaseModel):
     id: int
-    environment_id: int
+    binding_source: Literal["cloud", "runtime"] = "runtime"
+    environment_id: Optional[int] = None
     target_type: str
     relation_type: Optional[str] = None
     resource_id: Optional[int] = None

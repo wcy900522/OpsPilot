@@ -17,21 +17,24 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Set
 
 from fastapi import BackgroundTasks
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy import delete, select
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.session import SessionLocal
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
+from app.models.cloud_resource_center import CloudRegion, CloudResourceHistory
 from app.models.enums import AccountStatus, ResourceType, SyncStatus, SyncTrigger
 from app.models.sync_task import SyncTask
 from app.services.providers import provider_from_account
 from app.services.providers.base import NormalizedResource
+from app.services.region_directory_service import record_provider_regions
 
 logger = logging.getLogger("opspilot.sync")
 
@@ -61,7 +64,40 @@ def _resource_values(account: CloudAccount, nr: NormalizedResource) -> dict:
         raw_data=nr.raw_data,
         created_time=nr.created_time,
         sync_time=_now(),
+        inventory_state="active",
+        missing_since=None,
     )
+
+
+def _history_data(resource: CloudResource) -> dict:
+    return {
+        "instance_name": resource.instance_name,
+        "region": resource.region,
+        "zone": resource.zone,
+        "status": resource.status,
+        "public_ip": resource.public_ip,
+        "private_ip": resource.private_ip,
+        "tags": resource.tags,
+        "raw_data": resource.raw_data,
+        "created_time": resource.created_time.isoformat() if resource.created_time else None,
+        "inventory_state": resource.inventory_state,
+        "missing_since": resource.missing_since.isoformat() if resource.missing_since else None,
+    }
+
+
+def _add_history(
+    db: Session,
+    resource: CloudResource,
+    event_type: str,
+    before_data: dict | None,
+    after_data: dict | None,
+) -> None:
+    db.add(CloudResourceHistory(
+        resource_id=resource.id,
+        event_type=event_type,
+        before_data=before_data,
+        after_data=after_data,
+    ))
 
 
 def _upsert(db: Session, account: CloudAccount, nr: NormalizedResource) -> None:
@@ -75,10 +111,18 @@ def _upsert(db: Session, account: CloudAccount, nr: NormalizedResource) -> None:
     ).scalar_one_or_none()
 
     if existing is None:
-        db.add(CloudResource(**values))
+        existing = CloudResource(**values)
+        db.add(existing)
+        db.flush()
+        _add_history(db, existing, "sync.created", None, _history_data(existing))
     else:
+        before = _history_data(existing)
         for key, val in values.items():
             setattr(existing, key, val)
+        after = _history_data(existing)
+        if before != after:
+            event = "sync.reactivated" if before.get("inventory_state") == "missing" else "sync.updated"
+            _add_history(db, existing, event, before, after)
 
 
 def _bulk_upsert(
@@ -88,10 +132,11 @@ def _bulk_upsert(
     seen: Dict[str, Set[str]],
     *,
     chunk_size: int = 500,
-) -> tuple[int, int]:
+) -> tuple[int, int, Set[str]]:
     """Persist resources in PostgreSQL batches, falling back per-row on errors."""
     success = 0
     failed = 0
+    failed_types: Set[str] = set()
     valid: list[tuple[NormalizedResource, dict]] = []
 
     for nr in resources:
@@ -99,6 +144,7 @@ def _bulk_upsert(
             values = _resource_values(account, nr)
         except Exception as exc:  # noqa: BLE001
             failed += 1
+            failed_types.add(nr.resource_type.value)
             logger.warning("resource validation failed: %s", exc)
             continue
         valid.append((nr, values))
@@ -106,6 +152,19 @@ def _bulk_upsert(
     for start in range(0, len(valid), chunk_size):
         chunk = valid[start : start + chunk_size]
         values = [row[1] for row in chunk]
+        instance_ids = {nr.instance_id for nr, _ in chunk}
+        resource_types = {nr.resource_type.value for nr, _ in chunk}
+        existing_rows = db.execute(
+            select(CloudResource).where(
+                CloudResource.account_id == account.id,
+                CloudResource.instance_id.in_(instance_ids),
+                CloudResource.resource_type.in_(resource_types),
+            )
+        ).scalars().all()
+        before_by_key = {
+            (row.resource_type, row.instance_id): _history_data(row)
+            for row in existing_rows
+        }
         stmt = insert(CloudResource).values(values)
         update_columns = {
             column.name: getattr(stmt.excluded, column.name)
@@ -125,6 +184,22 @@ def _bulk_upsert(
         try:
             with db.begin_nested():
                 db.execute(stmt)
+            refreshed_rows = db.execute(
+                select(CloudResource).where(
+                    CloudResource.account_id == account.id,
+                    CloudResource.instance_id.in_(instance_ids),
+                    CloudResource.resource_type.in_(resource_types),
+                ).execution_options(populate_existing=True)
+            ).scalars().all()
+            for resource in refreshed_rows:
+                key = (resource.resource_type, resource.instance_id)
+                before = before_by_key.get(key)
+                after = _history_data(resource)
+                if before is None:
+                    _add_history(db, resource, "sync.created", None, after)
+                elif before != after:
+                    event = "sync.reactivated" if before.get("inventory_state") == "missing" else "sync.updated"
+                    _add_history(db, resource, event, before, after)
             for nr, _ in chunk:
                 seen[nr.resource_type.value].add(nr.instance_id)
             success += len(chunk)
@@ -138,9 +213,10 @@ def _bulk_upsert(
                     success += 1
                 except Exception as row_exc:  # noqa: BLE001
                     failed += 1
+                    failed_types.add(nr.resource_type.value)
                     logger.warning("upsert failed: %s", row_exc)
 
-    return success, failed
+    return success, failed, failed_types
 
 
 def _prune_stale(
@@ -149,7 +225,7 @@ def _prune_stale(
     seen: Dict[str, Set[str]],
     errored_types: Set[str],
 ) -> int:
-    """Delete resources no longer present upstream.
+    """Mark resources missing without deleting CMDB relationships.
 
     Only prunes resource types that synced without error this run, so a
     transient API failure never wipes good data.
@@ -159,33 +235,96 @@ def _prune_stale(
         if rtype.value in errored_types:
             continue
         seen_ids = seen.get(rtype.value, set())
-        stmt = select(CloudResource.id).where(
+        stmt = select(CloudResource).where(
             CloudResource.account_id == account.id,
             CloudResource.resource_type == rtype.value,
+            CloudResource.inventory_state == "active",
         )
         if seen_ids:
             stmt = stmt.where(CloudResource.instance_id.notin_(seen_ids))
-        stale_ids = [row[0] for row in db.execute(stmt).all()]
-        if stale_ids:
-            db.execute(delete(CloudResource).where(CloudResource.id.in_(stale_ids)))
-            removed += len(stale_ids)
+        stale_resources = db.execute(stmt).scalars().all()
+        for resource in stale_resources:
+            before = _history_data(resource)
+            resource.inventory_state = "missing"
+            resource.missing_since = _now()
+            resource.status = "Missing"
+            _add_history(db, resource, "sync.missing", before, _history_data(resource))
+        removed += len(stale_resources)
     return removed
+
+
+def _prune_disabled_regions(db: Session, account: CloudAccount) -> int:
+    """Mark inventory from regions removed from today's catalogue as missing.
+
+    This is independent of per-product partial failures: an outage in one
+    current region must preserve its inventory, but it must not keep assets
+    from an overseas or retired region active forever.
+    """
+    disabled_regions = set(db.execute(
+        select(CloudRegion.region_id).where(
+            CloudRegion.provider_type == account.cloud_type,
+            CloudRegion.enabled.is_(False),
+        )
+    ).scalars())
+    if not disabled_regions:
+        return 0
+    resources = db.execute(
+        select(CloudResource).where(
+            CloudResource.account_id == account.id,
+            CloudResource.inventory_state == "active",
+            CloudResource.region.in_(disabled_regions),
+        )
+    ).scalars().all()
+    for resource in resources:
+        before = _history_data(resource)
+        resource.inventory_state = "missing"
+        resource.missing_since = _now()
+        resource.status = "Missing"
+        _add_history(db, resource, "sync.missing", before, _history_data(resource))
+    return len(resources)
 
 
 # --------------------------------------------------------------------------- #
 # task lifecycle
 # --------------------------------------------------------------------------- #
-def _create_task(db: Session, account: CloudAccount, trigger: SyncTrigger) -> SyncTask:
+def _create_task(
+    db: Session,
+    account: CloudAccount,
+    trigger: SyncTrigger,
+    *,
+    status: SyncStatus,
+) -> tuple[SyncTask, bool]:
+    active_statuses = [SyncStatus.QUEUED.value, SyncStatus.RUNNING.value]
+    existing = db.scalar(
+        select(SyncTask).where(
+            SyncTask.account_id == account.id,
+            SyncTask.status.in_(active_statuses),
+        ).order_by(SyncTask.id.desc())
+    )
+    if existing is not None:
+        return existing, False
     task = SyncTask(
         account_id=account.id,
         trigger_type=trigger.value,
-        status=SyncStatus.RUNNING.value,
+        status=status.value,
         start_time=_now(),
     )
     db.add(task)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(
+            select(SyncTask).where(
+                SyncTask.account_id == account.id,
+                SyncTask.status.in_(active_statuses),
+            ).order_by(SyncTask.id.desc())
+        )
+        if existing is None:
+            raise
+        return existing, False
     db.refresh(task)
-    return task
+    return task, True
 
 
 def _execute(db: Session, account: CloudAccount, task: SyncTask) -> SyncTask:
@@ -196,13 +335,26 @@ def _execute(db: Session, account: CloudAccount, task: SyncTask) -> SyncTask:
 
     try:
         provider = provider_from_account(account)
+        # Resolve once before collectors run. A discovery failure aborts the
+        # task and preserves all prior inventory instead of scanning a stale
+        # hard-coded subset.
+        regions = provider.regions
+        record_provider_regions(
+            db, account.cloud_type, regions, disable_missing=True
+        )
+        db.commit()
         collected = provider.sync_resources()
 
-        success, failed = _bulk_upsert(db, account, collected.resources, seen)
+        success, failed, failed_types = _bulk_upsert(db, account, collected.resources, seen)
         db.commit()
 
-        errored_types = set(collected.errors.keys())
-        pruned = _prune_stale(db, account, seen, errored_types)
+        errored_types = (
+            set(collected.errors.keys())
+            | collected.incomplete_types
+            | failed_types
+        )
+        pruned = _prune_disabled_regions(db, account)
+        pruned += _prune_stale(db, account, seen, errored_types)
         db.commit()
 
         total = len(collected.resources)
@@ -254,13 +406,30 @@ def run_sync(
     db: Session, account: CloudAccount, trigger: SyncTrigger = SyncTrigger.MANUAL
 ) -> SyncTask:
     """Synchronous full sync (used by the scheduler)."""
-    task = _create_task(db, account, trigger)
+    task, created = _create_task(
+        db, account, trigger, status=SyncStatus.RUNNING
+    )
+    if not created:
+        logger.info("sync skipped account=%s: task %s already active", account.name, task.id)
+        return task
     return _execute(db, account, task)
 
 
 def _background_execute(account_id: int, task_id: int) -> None:
-    """Runs in a background task with its own DB session."""
+    """Claim and execute a durable queued task in its own DB session."""
     with SessionLocal() as db:
+        claimed = db.execute(
+            update(SyncTask)
+            .where(
+                SyncTask.id == task_id,
+                SyncTask.account_id == account_id,
+                SyncTask.status == SyncStatus.QUEUED.value,
+            )
+            .values(status=SyncStatus.RUNNING.value, start_time=_now())
+        )
+        db.commit()
+        if claimed.rowcount != 1:
+            return
         account = db.get(CloudAccount, account_id)
         task = db.get(SyncTask, task_id)
         if account is None or task is None:
@@ -275,13 +444,51 @@ def start_sync(
     background_tasks: Optional[BackgroundTasks] = None,
     trigger: SyncTrigger = SyncTrigger.MANUAL,
 ) -> SyncTask:
-    """Create the task row now, run the heavy collection in the background."""
-    task = _create_task(db, account, trigger)
-    if background_tasks is not None:
+    """Persist a queued task; an in-process worker may claim it immediately."""
+    task, created = _create_task(
+        db, account, trigger, status=SyncStatus.QUEUED
+    )
+    if created and background_tasks is not None:
         background_tasks.add_task(_background_execute, account.id, task.id)
-    else:  # no background runner available -> run inline
-        _execute(db, account, task)
+    elif created and background_tasks is None:
+        _background_execute(account.id, task.id)
+        db.expire_all()
+        task = db.get(SyncTask, task.id) or task
     return task
+
+
+def process_queued_tasks(limit: int = 10) -> int:
+    """Process persisted tasks left behind by API/process restarts."""
+    with SessionLocal() as db:
+        rows = db.execute(
+            select(SyncTask.id, SyncTask.account_id)
+            .where(SyncTask.status == SyncStatus.QUEUED.value)
+            .order_by(SyncTask.id.asc())
+            .limit(limit)
+        ).all()
+    for task_id, account_id in rows:
+        _background_execute(account_id, task_id)
+    return len(rows)
+
+
+def recover_interrupted_tasks(max_age_minutes: int = 60) -> int:
+    """Requeue tasks whose worker disappeared before recording completion."""
+    cutoff = _now() - timedelta(minutes=max_age_minutes)
+    with SessionLocal() as db:
+        result = db.execute(
+            update(SyncTask)
+            .where(
+                SyncTask.status == SyncStatus.RUNNING.value,
+                SyncTask.start_time < cutoff,
+            )
+            .values(
+                status=SyncStatus.QUEUED.value,
+                error_message="任务进程中断，已自动重新入队",
+                end_time=None,
+            )
+        )
+        db.commit()
+        return int(result.rowcount or 0)
 
 
 def sync_account_by_id(

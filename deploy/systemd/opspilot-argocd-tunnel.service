@@ -1,0 +1,21 @@
+[Unit]
+Description=OpsPilot managed ArgoCD Kubernetes port-forward
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/work/my_cmdb/cloudcmdb/backend
+Environment=PYTHONPATH=.
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/work/my_cmdb/cloudcmdb/backend/.venv/bin/python scripts/kubernetes_port_forward.py --cluster-id 4 --namespace argocd --resource service/opspilot-argocd-server --remote-port 443 --local-port 18080
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

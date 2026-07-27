@@ -25,7 +25,7 @@ const props = defineProps({
   value: { type: Number, default: 0 },
   label: { type: String, default: '' },
   icon: { type: String, default: 'Coin' },
-  color: { type: String, default: '#2f7df6' },
+  color: { type: String, default: '#4dcbff' },
   trend: { type: Number, default: 0 },
   badge: { type: [String, Number], default: '' },
   badgeType: { type: String, default: 'info' },
@@ -57,35 +57,43 @@ watch(() => props.value, (v) => animateTo(v))
 <style scoped>
 .stat-card {
   position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.038), transparent 120px),
-    var(--bg-container);
+  background: var(--bg-container);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 16px;
+  padding: 14px 16px;
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease, background 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 128px;
+  min-height: 108px;
   overflow: hidden;
+  box-shadow: var(--shadow-panel);
 }
 
 .stat-card::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-  width: 3px;
+  width: 2px;
   background: var(--stat-accent);
   opacity: 0.92;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--stat-accent) 32%, transparent);
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--surface-highlight);
+  pointer-events: none;
 }
 
 .stat-card:hover {
   border-color: color-mix(in srgb, var(--stat-accent) 52%, transparent);
   background-color: var(--bg-container-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+  box-shadow: var(--shadow-panel), 0 0 18px color-mix(in srgb, var(--stat-accent) 8%, transparent);
 }
 
 .stat-header {
@@ -95,14 +103,15 @@ watch(() => props.value, (v) => animateTo(v))
 }
 
 .stat-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   border: 1px solid color-mix(in srgb, var(--stat-accent) 26%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--stat-accent) 10%, transparent);
 }
 
 .stat-badge {
@@ -114,7 +123,7 @@ watch(() => props.value, (v) => animateTo(v))
 
 .badge-danger { background-color: rgba(240, 93, 94, 0.18); color: var(--color-danger); }
 .badge-warning { background-color: rgba(245, 176, 65, 0.18); color: var(--color-warning); }
-.badge-info { background-color: rgba(47, 125, 246, 0.18); color: var(--color-primary-light); }
+.badge-info { background-color: rgba(77, 203, 255, 0.14); color: var(--color-primary-light); }
 
 .stat-body {
   display: flex;
@@ -123,7 +132,7 @@ watch(() => props.value, (v) => animateTo(v))
 }
 
 .stat-value {
-  font-size: 30px;
+  font-size: 27px;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1;

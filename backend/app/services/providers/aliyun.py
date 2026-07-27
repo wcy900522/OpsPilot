@@ -12,19 +12,26 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from typing import Any, List, Optional
 
 from app.models.enums import CloudType, ResourceType
 from app.services.providers.base import (
     CloudProvider,
     ConnectionTestResult,
+    CostItem,
+    CostLineItem,
+    CostLineItemsResult,
+    CostResult,
     NormalizedResource,
     ProviderActionResult,
     ProductCatalogResult,
+    ResourceMetricSample,
+    ResourceMetricsResult,
 )
 from app.services.providers.status import normalize_status
 from app.utils.parsing import join_ips, parse_datetime, recent_months, to_tag_dict
-from app.utils.regions import ALIYUN_DEFAULT_REGIONS
 
 logger = logging.getLogger("opspilot.providers.aliyun")
 
@@ -43,6 +50,8 @@ try:
     from alibabacloud_vpc20160428 import models as vpc_models
     from alibabacloud_cs20151215.client import Client as CsClient
     from alibabacloud_cs20151215 import models as cs_models
+    from alibabacloud_cms20190101.client import Client as CmsClient
+    from alibabacloud_cms20190101 import models as cms_models
 
     _SDK_OK = True
     _SDK_ERR: Optional[str] = None
@@ -66,6 +75,7 @@ try:
     from aliyunsdkbssopenapi.request.v20171214.QueryBillOverviewRequest import (
         QueryBillOverviewRequest,
     )
+    from aliyunsdkbssopenapi.request.v20171214.QueryInstanceBillRequest import QueryInstanceBillRequest
 
     _BSS_OK = True
     _BSS_ERR: Optional[str] = None
@@ -88,24 +98,24 @@ def _err_text(exc: Exception) -> str:
 class AliyunProvider(CloudProvider):
     cloud_type = CloudType.ALIYUN
 
-    @classmethod
-    def default_regions(cls) -> List[str]:
-        return list(ALIYUN_DEFAULT_REGIONS)
-
     def _format_error(self, exc: Exception) -> str:
         return _err_text(exc)
 
     # ------------------------------------------------------------------ #
     # client builders
     # ------------------------------------------------------------------ #
-    def _config(self, endpoint: str):
+    def _config(
+        self, endpoint: Optional[str] = None, *, region_id: Optional[str] = None
+    ):
         if not _SDK_OK:
             raise RuntimeError(f"Aliyun SDK not available: {_SDK_ERR}")
         config = open_api_models.Config(
             access_key_id=self.access_key,
             access_key_secret=self.secret_key,
+            region_id=region_id,
         )
-        config.endpoint = endpoint
+        if endpoint:
+            config.endpoint = endpoint
         config.read_timeout = 20000
         config.connect_timeout = 10000
         return config
@@ -121,7 +131,10 @@ class AliyunProvider(CloudProvider):
         return RdsClient(self._config(f"rds.{region}.aliyuncs.com"))
 
     def _rkv(self, region: str):
-        return RKvClient(self._config(f"r-kvstore.{region}.aliyuncs.com"))
+        # Redis uses the SDK's regional endpoint map. For example, the
+        # official endpoint for cn-hangzhou is r-kvstore.aliyuncs.com; the
+        # mechanically constructed r-kvstore.cn-hangzhou... name has no DNS.
+        return RKvClient(self._config(region_id=region))
 
     def _slb(self, region: str):
         return SlbClient(self._config(f"slb.{region}.aliyuncs.com"))
@@ -131,6 +144,9 @@ class AliyunProvider(CloudProvider):
 
     def _cs(self, region: str):
         return CsClient(self._config(f"cs.{region}.aliyuncs.com"))
+
+    def _cms(self, region: str):
+        return CmsClient(self._config(f"metrics.{region}.aliyuncs.com"))
 
     # ------------------------------------------------------------------ #
     # connection test
@@ -150,11 +166,84 @@ class AliyunProvider(CloudProvider):
             return ConnectionTestResult(False, f"连接失败: {_err_text(exc)}")
 
     def discover_regions(self) -> List[str]:
-        """Enumerate every region available to this account."""
+        """Enumerate China-site regions available to this account."""
         client = self._ecs("cn-hangzhou")
         body = client.describe_regions(ecs_models.DescribeRegionsRequest()).body.to_map()
         rows = (body.get("Regions") or {}).get("Region") or []
-        return [r.get("RegionId") for r in rows if r.get("RegionId")]
+        # Alibaba assigns the cn-* namespace to its China-site catalogue,
+        # including China Hong Kong. The API also returns international-site
+        # regions for China accounts, so those must not enter inventory scans.
+        return [
+            r.get("RegionId")
+            for r in rows
+            if str(r.get("RegionId") or "").startswith("cn-")
+        ]
+
+    def _billing_client(self):
+        if not _BSS_OK:
+            raise RuntimeError(f"阿里云账单 SDK 未安装: {_BSS_ERR}")
+        return AcsClient(self.access_key, self.secret_key, "cn-hangzhou")
+
+    @staticmethod
+    def _cost_amount(value: object) -> float:
+        try:
+            return float(Decimal(str(value or "0")))
+        except (InvalidOperation, TypeError, ValueError):
+            return 0.0
+
+    def get_monthly_cost(self) -> CostResult:
+        """Return the current bill cycle's pre-tax payable cost by product."""
+        if not _BSS_OK:
+            return CostResult(
+                supported=False, message=f"阿里云账单 SDK 未安装: {_BSS_ERR}"
+            )
+        cycle = datetime.now(timezone.utc).strftime("%Y-%m")
+        try:
+            request = QueryBillOverviewRequest()
+            request.set_BillingCycle(cycle)
+            payload = json.loads(self._billing_client().do_action_with_exception(request))
+            rows = ((payload.get("Data") or {}).get("Items") or {}).get("Item") or []
+            items = [
+                CostItem(
+                    name=str(row.get("ProductName") or row.get("ProductCode") or "未分类产品"),
+                    # PretaxAmount is the BSS payable bill amount after
+                    # discounts and before tax; it is the standard BSS
+                    # product-level cost figure for the billing cycle.
+                    amount=self._cost_amount(row.get("PretaxAmount")),
+                )
+                for row in rows
+            ]
+            return CostResult(
+                supported=True,
+                currency="CNY",
+                total=sum(item.amount for item in items),
+                items=items,
+            )
+        except Exception as exc:  # noqa: BLE001
+            message = _err_text(exc)
+            if any(token in message.lower() for token in ("forbidden", "nopermission", "unauthorized")):
+                message = f"无阿里云费用中心读取权限: {message}"
+            return CostResult(supported=False, message=message)
+
+    def get_cost_line_items(self, billing_cycle: str) -> CostLineItemsResult:
+        if not _BSS_OK:
+            return CostLineItemsResult(supported=False, message=f"阿里云账单 SDK 未安装: {_BSS_ERR}")
+        try:
+            client, items = self._billing_client(), []
+            for page in range(1, 1001):
+                request = QueryInstanceBillRequest(); request.set_BillingCycle(billing_cycle); request.set_PageNum(page); request.set_PageSize(100)
+                data = json.loads(client.do_action_with_exception(request))
+                rows = (((data.get("Data") or {}).get("Items") or {}).get("Item")) or []
+                for row in rows:
+                    resource_id = row.get("InstanceID") or row.get("InstanceId")
+                    bill_id = "-".join(str(row.get(key) or "") for key in ("BillAccountName", "InstanceID", "BillingDate", "BillingItem"))
+                    if not bill_id.strip("-"): continue
+                    amount = self._cost_amount(row.get("PretaxAmount"))
+                    items.append(CostLineItem(provider_bill_id=bill_id, resource_identifier=resource_id, product_name=str(row.get("ProductName") or row.get("ProductCode") or "未分类产品"), amount=amount, payable_amount=amount, paid_amount=self._cost_amount(row.get("PaymentAmount")), discount_amount=self._cost_amount(row.get("InvoiceDiscount")), billing_date=row.get("BillingDate"), region=row.get("Region"), raw_data=row))
+                if len(rows) < 100: break
+            return CostLineItemsResult(supported=True, items=items)
+        except Exception as exc:  # noqa: BLE001
+            return CostLineItemsResult(supported=False, message=_err_text(exc))
 
     # ------------------------------------------------------------------ #
     # ECS lifecycle actions
@@ -183,13 +272,36 @@ class AliyunProvider(CloudProvider):
     # ------------------------------------------------------------------ #
     # billing — products billed over the trailing window
     # ------------------------------------------------------------------ #
+    def get_resource_metrics(self, *, resources: list[dict[str, Any]], start_time: datetime, end_time: datetime) -> ResourceMetricsResult:
+        try:
+            items: list[ResourceMetricSample] = []
+            for resource in resources:
+                if resource.get("resource_type") != ResourceType.ECS.value:
+                    continue
+                request = cms_models.DescribeMetricListRequest(
+                    namespace="acs_ecs_dashboard", metric_name="CPUUtilization",
+                    dimensions=json.dumps({"instanceId": resource["instance_id"]}, separators=(",", ":")),
+                    start_time=start_time.strftime("%Y-%m-%d %H:%M:%S"), end_time=end_time.strftime("%Y-%m-%d %H:%M:%S"),
+                    period="300", region_id=resource.get("region"),
+                )
+                body = self._cms(resource.get("region") or "cn-hangzhou").describe_metric_list(request).body.to_map()
+                points = json.loads(body.get("Datapoints") or "[]")
+                for point in points:
+                    timestamp = point.get("timestamp") or point.get("Timestamp")
+                    value = point.get("Average") or point.get("average")
+                    if timestamp is not None and value is not None:
+                        items.append(ResourceMetricSample(resource_identifier=resource["instance_id"], metric_name="cpu_utilization", value=self._cost_amount(value), collected_at=datetime.fromtimestamp(float(timestamp) / 1000, tz=timezone.utc), dimensions={"namespace":"acs_ecs_dashboard","native_metric":"CPUUtilization"}))
+            return ResourceMetricsResult(supported=True, items=items)
+        except Exception as exc:  # noqa: BLE001
+            return ResourceMetricsResult(supported=False, message=_err_text(exc))
+
     def get_product_types(self, months: int = 6) -> ProductCatalogResult:
         if not _BSS_OK:
             return ProductCatalogResult(
                 supported=False, message=f"阿里云账单 SDK 未安装: {_BSS_ERR}"
             )
         try:
-            client = AcsClient(self.access_key, self.secret_key, "cn-hangzhou")
+            client = self._billing_client()
             products: list[str] = []
             seen: set[str] = set()
             for month in recent_months(months):

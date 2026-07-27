@@ -5,13 +5,21 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from typing import List
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.models.application_resource import ApplicationResource
+from app.models.automation import AutomationExecution
+from app.models.ci_platform import CIPlatform
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
+from app.models.cloud_resource_center import CloudResourceOperation, CloudResourceTask
 from app.models.enums import CloudType, ResourceStatus, ResourceType
+from app.models.k8s import K8sCluster
+from app.models.monitoring import MonitorAlert, MonitorDatasource
+from app.models.platform_health import PlatformHealthSnapshot
+from app.models.finops import ApplicationResourceBinding
+from app.models.release_process import ReleaseProcess
+from app.models.sync_task import SyncTask
 from app.schemas.dashboard import (
     CloudDistributionItem,
     CostByCloud,
@@ -21,13 +29,249 @@ from app.schemas.dashboard import (
     GovernanceOut,
     ProductByCloud,
     ProductsOut,
+    RegionOperationItem,
     RegionStat,
     ResourceTypeStat,
     SummaryOut,
     TrendPoint,
 )
 from app.services.providers import provider_from_account
+from app.services.platform_health_service import SERVICE_CATALOG
 from app.utils.regions import region_label
+
+
+def _count(db: Session, model, *conditions) -> int:
+    return int(db.scalar(select(func.count(model.id)).where(*conditions)) or 0)
+
+
+def _as_iso(value: datetime | None) -> str | None:
+    return value.isoformat() if value else None
+
+
+def _service_state(*, configured: int, healthy: int, failed: int = 0) -> str:
+    if configured <= 0:
+        return "unconfigured"
+    if healthy <= 0:
+        return "unavailable"
+    if failed > 0 or healthy < configured:
+        return "degraded"
+    return "healthy"
+
+
+def get_operations_summary(db: Session) -> dict:
+    """Cross-domain operator summary used by the home cockpit.
+
+    This endpoint deliberately exposes operational signals only. Inventory
+    composition and financial amounts remain owned by Cloud Resources and
+    FinOps respectively.
+    """
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=24)
+    active_alerts = _count(
+        db,
+        MonitorAlert,
+        MonitorAlert.is_deleted.is_(False),
+        MonitorAlert.status.in_(["firing", "active"]),
+    )
+    critical_alerts = _count(
+        db,
+        MonitorAlert,
+        MonitorAlert.is_deleted.is_(False),
+        MonitorAlert.status.in_(["firing", "active"]),
+        MonitorAlert.severity.in_(["critical", "fatal"]),
+    )
+    sync_failures = _count(
+        db,
+        SyncTask,
+        SyncTask.status == "failed",
+        SyncTask.start_time >= cutoff,
+    )
+    cloud_task_backlog = _count(
+        db,
+        CloudResourceTask,
+        CloudResourceTask.status.in_(["queued", "running"]),
+    )
+    cloud_operation_failures = _count(
+        db,
+        CloudResourceOperation,
+        CloudResourceOperation.status == "failed",
+        CloudResourceOperation.created_at >= cutoff,
+    )
+    automation_failures = _count(
+        db,
+        AutomationExecution,
+        AutomationExecution.status == "failed",
+        AutomationExecution.created_at >= cutoff,
+    )
+    release_failures = _count(
+        db,
+        ReleaseProcess,
+        ReleaseProcess.status == "failed",
+        ReleaseProcess.created_at >= cutoff,
+    )
+    rollbacks = _count(
+        db,
+        ReleaseProcess,
+        ReleaseProcess.rollback_status.notin_(["none", "pending"]),
+        ReleaseProcess.created_at >= cutoff,
+    )
+    health_rows = {
+        row.service_key: row
+        for row in db.execute(select(PlatformHealthSnapshot).where(
+            PlatformHealthSnapshot.service_key.in_(["kubernetes", "monitoring"])
+        )).scalars().all()
+    }
+    k8s_health = health_rows.get("kubernetes")
+    monitoring_health = health_rows.get("monitoring")
+    k8s_payload = (k8s_health.payload or {}) if k8s_health else {}
+    monitoring_payload = (monitoring_health.payload or {}) if monitoring_health else {}
+    configured_clusters = int(k8s_payload.get("configured") or 0)
+    k8s_fresh = bool(k8s_health and _aware_health_time(k8s_health.expires_at) > now)
+    monitoring_fresh = bool(monitoring_health and _aware_health_time(monitoring_health.expires_at) > now)
+    healthy_clusters = int(k8s_payload.get("healthy") or 0) if k8s_fresh else 0
+    enabled_datasources = int(monitoring_payload.get("configured") or 0)
+    active_datasources = int(monitoring_payload.get("healthy") or 0) if monitoring_fresh else 0
+    return {
+        "observed_at": now.isoformat(),
+        "window_hours": 24,
+        "alerts": {"active": active_alerts, "critical": critical_alerts},
+        "cloud_sync": {"failed": sync_failures},
+        "cloud_operations": {
+            "backlog": cloud_task_backlog,
+            "failed": cloud_operation_failures,
+        },
+        "automation": {"failed": automation_failures},
+        "delivery": {"failed": release_failures, "rollback": rollbacks},
+        "kubernetes": {
+            "configured": configured_clusters,
+            "unhealthy": max(configured_clusters - healthy_clusters, 0),
+            "health_source": "active_ttl_snapshot",
+            "status": ("degraded" if not k8s_fresh and k8s_health and k8s_health.status != "unconfigured" else k8s_health.status) if k8s_health else "unknown",
+        },
+        "monitoring": {
+            "configured": enabled_datasources,
+            "healthy": active_datasources,
+            "health_source": "active_ttl_snapshot",
+            "status": ("degraded" if not monitoring_fresh and monitoring_health and monitoring_health.status != "unconfigured" else monitoring_health.status) if monitoring_health else "unknown",
+        },
+    }
+
+
+def get_activity_feed(db: Session, limit: int = 30) -> dict:
+    """Return a bounded, source-linked operational timeline."""
+    per_source = max(5, min(limit, 50))
+    items: list[dict] = []
+    for row in db.execute(
+        select(MonitorAlert)
+        .where(MonitorAlert.is_deleted.is_(False))
+        .order_by(MonitorAlert.starts_at.desc(), MonitorAlert.id.desc())
+        .limit(per_source)
+    ).scalars():
+        occurred_at = row.starts_at or row.created_at
+        items.append({
+            "source_type": "alert",
+            "source_id": row.id,
+            "title": row.name,
+            "summary": row.summary or row.description,
+            "status": row.status,
+            "severity": row.severity,
+            "occurred_at": _as_iso(occurred_at),
+            "route": "/monitoring/alerts",
+        })
+    for row in db.execute(
+        select(SyncTask).order_by(SyncTask.start_time.desc(), SyncTask.id.desc()).limit(per_source)
+    ).scalars():
+        items.append({
+            "source_type": "cloud_sync",
+            "source_id": row.id,
+            "title": f"云账号 #{row.account_id} 资源同步",
+            "summary": row.error_message or f"发现 {row.resource_count} 项，成功 {row.success_count} 项",
+            "status": row.status,
+            "severity": "danger" if row.status == "failed" else "info",
+            "occurred_at": _as_iso(row.start_time),
+            "route": "/cmdb/sync-tasks",
+        })
+    for row in db.execute(
+        select(CloudResourceOperation)
+        .order_by(CloudResourceOperation.created_at.desc(), CloudResourceOperation.id.desc())
+        .limit(per_source)
+    ).scalars():
+        items.append({
+            "source_type": "cloud_operation",
+            "source_id": row.id,
+            "title": f"云资源操作 · {row.operation}",
+            "summary": row.error_message or row.resource_type or row.cloud_type,
+            "status": row.status,
+            "severity": "danger" if row.status == "failed" else "info",
+            "occurred_at": _as_iso(row.created_at),
+            "route": "/cloud-resource-center/operations",
+        })
+    for row in db.execute(
+        select(AutomationExecution)
+        .order_by(AutomationExecution.created_at.desc(), AutomationExecution.id.desc())
+        .limit(per_source)
+    ).scalars():
+        items.append({
+            "source_type": "automation",
+            "source_id": row.id,
+            "title": f"自动化执行 · {row.execution_id}",
+            "summary": row.error_message or row.trigger_type,
+            "status": row.status,
+            "severity": "danger" if row.status == "failed" else "info",
+            "occurred_at": _as_iso(row.created_at),
+            "route": "/automation/history",
+        })
+    items.sort(key=lambda item: item.get("occurred_at") or "", reverse=True)
+    return {
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "items": items[:limit],
+    }
+
+
+def _aware_health_time(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def get_service_health(db: Session) -> dict:
+    """Read active health facts only; external probes never run in requests."""
+    now = datetime.now(timezone.utc)
+    rows = {
+        row.service_key: row
+        for row in db.execute(select(PlatformHealthSnapshot)).scalars().all()
+    }
+    services = []
+    for key, metadata in SERVICE_CATALOG.items():
+        row = rows.get(key)
+        if row is None:
+            services.append({
+                "key": key,
+                "name": metadata["name"],
+                "status": "unknown",
+                "detail": "等待后台主动健康探测",
+                "observed_at": None,
+                "expires_at": None,
+                "latency_ms": None,
+                "source": "active_ttl_snapshot",
+                "freshness": "missing",
+                "error": None,
+                "route": metadata["route"],
+            })
+            continue
+        stale = _aware_health_time(row.expires_at) <= now
+        services.append({
+            "key": key,
+            "name": row.service_name,
+            "status": "degraded" if stale and row.status != "unconfigured" else row.status,
+            "detail": f"健康快照已过期；{row.detail or '等待下一次探测'}" if stale else row.detail,
+            "observed_at": row.observed_at.isoformat(),
+            "expires_at": row.expires_at.isoformat(),
+            "latency_ms": row.latency_ms,
+            "source": row.source,
+            "freshness": "stale" if stale else "fresh",
+            "error": row.error,
+            "route": metadata["route"],
+        })
+    return {"observed_at": now.isoformat(), "source": "active_ttl_snapshot", "items": services}
 
 
 def _cloud_label(code: str) -> str:
@@ -45,25 +289,26 @@ def _type_label(code: str) -> str:
 
 
 def get_summary(db: Session) -> SummaryOut:
-    total = db.execute(select(func.count(CloudResource.id))).scalar_one()
+    active = CloudResource.inventory_state == "active"
+    total = db.execute(select(func.count(CloudResource.id)).where(active)).scalar_one()
     running = db.execute(
         select(func.count(CloudResource.id)).where(
-            CloudResource.status == ResourceStatus.RUNNING.value
+            active, CloudResource.status == ResourceStatus.RUNNING.value
         )
     ).scalar_one()
     stopped = db.execute(
         select(func.count(CloudResource.id)).where(
-            CloudResource.status == ResourceStatus.STOPPED.value
+            active, CloudResource.status == ResourceStatus.STOPPED.value
         )
     ).scalar_one()
     accounts = db.execute(select(func.count(CloudAccount.id))).scalar_one()
     regions = db.execute(
         select(func.count(func.distinct(CloudResource.region))).where(
-            CloudResource.region.isnot(None)
+            active, CloudResource.region.isnot(None)
         )
     ).scalar_one()
     types = db.execute(
-        select(func.count(func.distinct(CloudResource.resource_type)))
+        select(func.count(func.distinct(CloudResource.resource_type))).where(active)
     ).scalar_one()
 
     return SummaryOut(
@@ -78,7 +323,7 @@ def get_summary(db: Session) -> SummaryOut:
 
 def get_cloud_distribution(db: Session) -> List[CloudDistributionItem]:
     rows = db.execute(
-        select(CloudResource.cloud_type, func.count(CloudResource.id)).group_by(
+        select(CloudResource.cloud_type, func.count(CloudResource.id)).where(CloudResource.inventory_state == "active").group_by(
             CloudResource.cloud_type
         )
     ).all()
@@ -92,7 +337,7 @@ def get_cloud_distribution(db: Session) -> List[CloudDistributionItem]:
 
 def get_type_stats(db: Session) -> List[ResourceTypeStat]:
     rows = db.execute(
-        select(CloudResource.resource_type, func.count(CloudResource.id)).group_by(
+        select(CloudResource.resource_type, func.count(CloudResource.id)).where(CloudResource.inventory_state == "active").group_by(
             CloudResource.resource_type
         )
     ).all()
@@ -125,30 +370,107 @@ def get_type_stats(db: Session) -> List[ResourceTypeStat]:
 
 def get_region_stats(db: Session) -> List[RegionStat]:
     rows = db.execute(
-        select(CloudResource.region, func.count(CloudResource.id))
-        .where(CloudResource.region.isnot(None))
-        .group_by(CloudResource.region)
+        select(CloudResource.cloud_type, CloudResource.region, func.count(CloudResource.id))
+        .where(CloudResource.inventory_state == "active", CloudResource.region.isnot(None))
+        .group_by(CloudResource.cloud_type, CloudResource.region)
     ).all()
-    # Merge provider-specific region codes that share a friendly label
-    # (e.g. Aliyun cn-beijing + Tencent ap-beijing -> 北京). The raw codes are
-    # preserved so the frontend map can geo-resolve them reliably.
-    merged: dict[str, dict] = {}
-    for code, count in rows:
-        label = region_label(code)
-        bucket = merged.setdefault(label, {"value": 0, "codes": []})
-        bucket["value"] += count
-        if code:
-            bucket["codes"].append(code)
     items = [
-        RegionStat(region=label, name=label, value=b["value"], codes=b["codes"])
-        for label, b in merged.items()
+        RegionStat(
+            region=f"{cloud_type}:{code}",
+            name=f"{_cloud_label(cloud_type)} · {region_label(code)}",
+            value=int(count or 0),
+            codes=[code],
+        )
+        for cloud_type, code, count in rows
     ]
     items.sort(key=lambda x: x.value, reverse=True)
     return items
 
 
+def get_region_operations(
+    db: Session, stale_hours: int = 24
+) -> List[RegionOperationItem]:
+    """Return region-level health that can drive an operator decision.
+
+    Regions stay provider-specific here. Unlike a geographic chart, an
+    operator can filter directly by the exact region code from this output.
+    """
+    stale_before = datetime.now(timezone.utc) - timedelta(hours=stale_hours)
+    healthy_statuses = {
+        ResourceStatus.RUNNING.value,
+        ResourceStatus.AVAILABLE.value,
+        ResourceStatus.STOPPED.value,
+    }
+    active = CloudResource.inventory_state == "active"
+    rows = db.execute(
+        select(
+            CloudResource.cloud_type,
+            CloudResource.region,
+            func.count(CloudResource.id),
+            func.count(func.distinct(CloudResource.account_id)),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (CloudResource.status == ResourceStatus.RUNNING.value, 1),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            or_(
+                                CloudResource.status.is_(None),
+                                CloudResource.status.notin_(healthy_statuses),
+                            ),
+                            1,
+                        ),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+            func.coalesce(
+                func.sum(
+                    case((CloudResource.sync_time < stale_before, 1), else_=0)
+                ),
+                0,
+            ),
+            func.max(CloudResource.sync_time),
+        )
+        .where(active, CloudResource.region.isnot(None), CloudResource.region != "")
+        .group_by(CloudResource.cloud_type, CloudResource.region)
+        .order_by(func.count(CloudResource.id).desc(), CloudResource.region.asc())
+        .limit(50)
+    ).all()
+    return [
+        RegionOperationItem(
+            region=f"{cloud_type}:{region}",
+            name=f"{_cloud_label(cloud_type)} · {region_label(region)}",
+            resource_count=int(resource_count or 0),
+            account_count=int(account_count or 0),
+            running_count=int(running_count or 0),
+            abnormal_count=int(abnormal_count or 0),
+            stale_count=int(stale_count or 0),
+            last_sync_time=last_sync_time,
+        )
+        for (
+            cloud_type,
+            region,
+            resource_count,
+            account_count,
+            running_count,
+            abnormal_count,
+            stale_count,
+            last_sync_time,
+        ) in rows
+    ]
+
+
 def _count_resources(db: Session, *conditions) -> int:
-    stmt = select(func.count(CloudResource.id))
+    stmt = select(func.count(CloudResource.id)).where(CloudResource.inventory_state == "active")
     for condition in conditions:
         stmt = stmt.where(condition)
     return db.execute(stmt).scalar_one()
@@ -186,8 +508,12 @@ def get_governance(db: Session, stale_hours: int = 24) -> GovernanceOut:
     )
     unbound_application = _count_resources(
         db,
-        ~select(ApplicationResource.id)
-        .where(ApplicationResource.resource_id == CloudResource.id)
+        ~select(ApplicationResourceBinding.id)
+        .where(
+            ApplicationResourceBinding.cloud_resource_id == CloudResource.id,
+            ApplicationResourceBinding.valid_to.is_(None),
+            ApplicationResourceBinding.confidence == "confirmed",
+        )
         .exists(),
     )
 
@@ -248,7 +574,7 @@ def get_trends(db: Session, days: int = 30) -> List[TrendPoint]:
 
     rows = db.execute(
         select(func.date(CloudResource.created_time), func.count(CloudResource.id))
-        .where(CloudResource.created_time.isnot(None))
+        .where(CloudResource.inventory_state == "active", CloudResource.created_time.isnot(None))
         .group_by(func.date(CloudResource.created_time))
     ).all()
 

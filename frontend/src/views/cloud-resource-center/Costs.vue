@@ -156,14 +156,14 @@ onBeforeUnmount(() => {
 <style scoped>
 .cloud-page { display: flex; flex-direction: column; gap: 16px; }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.page-head h2 { margin: 0 0 6px; color: #f8fafc; font-size: 22px; }
-.page-head p { margin: 0; color: #8ea4bf; }
+.page-head h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 20px; }
+.page-head p { margin: 0; color: var(--text-tertiary); }
 .actions, .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
-.panel { border: 1px solid rgba(148, 163, 184, .18); border-radius: 8px; background: #101827; padding: 16px; }
-.metric-panel { min-height: 88px; border: 1px solid rgba(148, 163, 184, .18); border-radius: 8px; background: #101827; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 16px; }
-.metric-panel span { color: #91a4bd; font-size: 13px; }
-.metric-panel strong { color: #f8fafc; font-size: 28px; }
-.panel-title { color: #e2e8f0; font-weight: 600; margin-bottom: 12px; }
+.panel { border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 16px; }
+.metric-panel { min-height: 82px; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 16px; }
+.metric-panel span { color: var(--text-tertiary); font-size: 12px; }
+.metric-panel strong { color: var(--text-primary); font-size: 25px; }
+.panel-title { color: var(--text-primary); font-weight: 600; margin-bottom: 12px; }
 .chart { height: 300px; }
 .toolbar { margin-bottom: 14px; }
 .filter { width: 180px; }

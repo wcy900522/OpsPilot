@@ -23,6 +23,9 @@ from app.models.operation_log import OperationLog
 logger = logging.getLogger("opspilot.audit")
 
 _AUDITED_METHODS = {"POST", "PUT", "DELETE", "PATCH"}
+_SENSITIVE_READ_PATHS = (
+    re.compile(r"/api/kubernetes/clusters/\d+/pods/[^/]+/[^/]+/logs$"),
+)
 
 # (method, compiled path regex) -> friendly Chinese operation label
 _OPERATION_RULES: list[tuple[str, re.Pattern, str]] = [
@@ -33,6 +36,8 @@ _OPERATION_RULES: list[tuple[str, re.Pattern, str]] = [
     ("DELETE", re.compile(r"/accounts/\d+$"), "删除云账号"),
     ("POST", re.compile(r"/accounts/\d+/test$"), "测试连接"),
     ("POST", re.compile(r"/accounts/\d+/sync$"), "触发同步"),
+    ("POST", re.compile(r"/kubernetes/clusters/\d+/secrets/[^/]+/[^/]+/reveal$"), "查看Kubernetes Secret"),
+    ("POST", re.compile(r"/kubernetes/clusters/\d+/discovery$"), "执行Kubernetes资源发现"),
 ]
 
 
@@ -75,7 +80,8 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
         try:
             method = request.method.upper()
             path = request.url.path
-            if method in _AUDITED_METHODS and "/api/" in path:
+            sensitive_read = method == "GET" and any(pattern.search(path) for pattern in _SENSITIVE_READ_PATHS)
+            if (method in _AUDITED_METHODS or sensitive_read) and "/api/" in path:
                 # ``authorization`` header is present for the logged-in user; the
                 # login request carries the body, not a token, so it is recorded
                 # as an anonymous-but-named operation.

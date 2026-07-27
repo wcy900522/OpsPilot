@@ -28,33 +28,30 @@ defineProps({
 
 <style scoped>
 .dash-card {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.034), transparent 130px),
-    var(--bg-container);
+  background: var(--bg-container);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-shadow: var(--shadow-panel);
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .dash-card:hover {
-  border-color: rgba(138, 180, 255, 0.34);
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-light);
 }
 
 .dash-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 60px;
-  padding: 14px 16px;
+  min-height: 52px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--divider);
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.016);
+  background: var(--surface-muted);
 }
 
 .dash-card-title-group {
@@ -65,10 +62,10 @@ defineProps({
 }
 
 .dash-card-kicker {
-  width: 3px;
-  height: 28px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--color-primary-light), var(--color-accent));
+  width: 2px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--color-accent);
   flex-shrink: 0;
 }
 
@@ -100,7 +97,7 @@ defineProps({
 }
 
 .dash-card-body {
-  padding: 16px;
+  padding: 14px 16px 16px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

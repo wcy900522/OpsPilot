@@ -19,7 +19,7 @@ html, body {
 }
 
 .app-layout {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;

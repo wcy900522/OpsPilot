@@ -65,7 +65,7 @@ const kickerStyle = computed(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-panel);
   transition: border-color var(--motion) var(--ease-out),
               box-shadow var(--motion) var(--ease-out),
               transform var(--motion) var(--ease-out);
@@ -81,8 +81,7 @@ const kickerStyle = computed(() => {
 }
 
 .glass-card--hover:hover {
-  border-color: rgba(59, 130, 246, 0.34);
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-light);
 }
 
 .glass-card--clickable {
@@ -90,16 +89,17 @@ const kickerStyle = computed(() => {
 }
 
 .glass-card--clickable.glass-card--hover:hover {
-  transform: translateY(-3px);
+  transform: none;
 }
 
 .glass-card__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 56px;
-  padding: 16px 20px;
+  min-height: 52px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--divider);
+  background: var(--surface-muted);
   flex-shrink: 0;
 }
 
@@ -112,9 +112,9 @@ const kickerStyle = computed(() => {
 }
 
 .glass-card__kicker {
-  width: 3px;
-  height: 24px;
-  border-radius: var(--radius-pill);
+  width: 2px;
+  height: 22px;
+  border-radius: 2px;
   background: var(--color-primary);
   flex-shrink: 0;
 }
@@ -149,7 +149,7 @@ const kickerStyle = computed(() => {
 }
 
 .glass-card__body {
-  padding: 20px;
+  padding: 16px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

@@ -80,6 +80,8 @@ def join_ips(ips: Optional[Iterable[Any]]) -> Optional[str]:
     """Join an iterable of IP strings into a single comma-separated string."""
     if not ips:
         return None
+    if isinstance(ips, str):
+        return ips.strip() or None
     out: list[str] = []
     for ip in ips:
         if isinstance(ip, str) and ip.strip():

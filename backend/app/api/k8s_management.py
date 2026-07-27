@@ -1,5 +1,6 @@
 """Kubernetes cluster management API endpoints."""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user
@@ -9,6 +10,7 @@ from app.schemas.k8s_resource import (
     ClusterHelmInstall,
     HelmReleaseCreate,
     K8sClusterCreate,
+    K8sKubeconfigImport,
     K8sClusterSync,
     K8sClusterUpdate,
     K8sDeploymentCreate,
@@ -19,11 +21,79 @@ from app.schemas.k8s_resource import (
 )
 from app.services.k8s_service import K8sService
 from app.core.exceptions import AppException
+from app.core.exceptions import PermissionDeniedError
+from app.services.kubernetes_access_service import KubernetesAccessService
+from app.services.rbac_service import RBACService
+from app.models.k8s import KubernetesCredentialAudit
+from app.services.kubernetes_discovery_service import KubernetesDiscoveryService
 
-k8s_router = APIRouter(prefix="/k8s-clusters", tags=["K8s集群管理"])
-helm_router = APIRouter(prefix="/helm-releases", tags=["Helm发布管理"])
-argocd_router = APIRouter(prefix="/argocd-apps", tags=["ArgoCD管理"])
-argocd_compat_router = APIRouter(prefix="/argocd-applications", tags=["ArgoCD管理"])
+
+def _client_ip(request: Request) -> str | None:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",", 1)[0].strip()
+    real = request.headers.get("x-real-ip")
+    return real.strip() if real else (request.client.host if request.client else None)
+
+
+def _credential_audit(
+    db: Session,
+    cluster,
+    user: User,
+    request: Request,
+    *,
+    action: str,
+    success: bool = True,
+    details: dict | None = None,
+) -> None:
+    db.add(KubernetesCredentialAudit(
+        cluster_id=cluster.id,
+        action=action,
+        auth_type=cluster.auth_type or "token",
+        credential_fingerprint=cluster.credential_fingerprint,
+        expires_at=cluster.credential_expires_at,
+        user_id=user.id,
+        username=user.username,
+        client_ip=_client_ip(request),
+        success=success,
+        details=details or {},
+    ))
+    db.commit()
+
+
+def _legacy_k8s_guard(
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> None:
+    """Close action/scope bypasses in the pre-V3 Kubernetes compatibility APIs."""
+    action = "read" if request.method == "GET" else "manage"
+    if not RBACService.check_permission(db, user.id, "k8s", action):
+        raise PermissionDeniedError("权限不足")
+    raw_cluster_id = request.path_params.get("cluster_id") or request.query_params.get("cluster_id")
+    if raw_cluster_id is None:
+        # Cluster creation/listing has no existing cluster scope. Global legacy
+        # Helm/ArgoCD operations are denied to scoped non-admin users.
+        if not request.url.path.rstrip("/").endswith("/k8s-clusters") and user.role != "admin":
+            raise PermissionDeniedError("旧版全局Kubernetes接口仅允许管理员访问")
+        return
+    try:
+        cluster_id = int(raw_cluster_id)
+    except (TypeError, ValueError) as exc:
+        raise AppException("cluster_id不合法", status_code=422) from exc
+    namespace = request.path_params.get("namespace") or request.query_params.get("namespace")
+    KubernetesAccessService.require_cluster(
+        db,
+        user,
+        cluster_id,
+        namespace=namespace,
+        cluster_scoped=namespace is None,
+    )
+
+k8s_router = APIRouter(prefix="/k8s-clusters", tags=["K8s集群管理"], dependencies=[Depends(_legacy_k8s_guard)])
+helm_router = APIRouter(prefix="/helm-releases", tags=["Helm发布管理"], dependencies=[Depends(_legacy_k8s_guard)])
+argocd_router = APIRouter(prefix="/argocd-apps", tags=["ArgoCD管理"], dependencies=[Depends(_legacy_k8s_guard)])
+argocd_compat_router = APIRouter(prefix="/argocd-applications", tags=["ArgoCD管理"], dependencies=[Depends(_legacy_k8s_guard)])
 
 
 # Kubernetes Cluster Endpoints
@@ -37,7 +107,11 @@ async def list_clusters(
 ):
     """Get list of Kubernetes clusters."""
     clusters, total = K8sService.list_clusters(
-        db, skip=skip, limit=limit, environment_id=environment_id
+        db,
+        skip=skip,
+        limit=limit,
+        environment_id=environment_id,
+        cluster_ids=KubernetesAccessService.accessible_cluster_ids(db, current_user),
     )
     return {
         "code": 0,
@@ -50,12 +124,21 @@ async def list_clusters(
                     "name": c.name,
                     "cluster_type": c.cluster_type,
                     "api_server": c.api_server,
+                    "auth_type": c.auth_type or "token",
+                    "verify_tls": c.verify_tls,
+                    "credential_status": K8sService.credential_status(c),
                     "status": c.status,
                     "environment_id": c.environment_id,
                     "cloud_account_id": c.cloud_account_id,
                     "last_sync_at": c.last_sync_at.isoformat() if c.last_sync_at else None,
+                    "discovery_enabled": c.discovery_enabled,
+                    "discovery_interval_minutes": c.discovery_interval_minutes,
+                    "discovery_timeout_seconds": c.discovery_timeout_seconds,
+                    "discovery_maintenance_start": c.discovery_maintenance_start,
+                    "discovery_maintenance_end": c.discovery_maintenance_end,
                     "created_at": c.created_at.isoformat() if c.created_at else None,
                     "updated_at": c.updated_at.isoformat() if c.updated_at else None,
+                    "access_scope": KubernetesAccessService.scope_for_cluster(db, current_user, c.id),
                 }
                 for c in clusters
             ],
@@ -65,6 +148,7 @@ async def list_clusters(
 
 @k8s_router.post("/", summary="创建K8s集群")
 async def create_cluster(
+    request: Request,
     body: K8sClusterCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -76,12 +160,33 @@ async def create_cluster(
             name=body.name,
             api_server=str(body.api_server),
             token=body.token,
+            auth_type=body.auth_type,
+            client_cert=body.client_cert,
+            client_key=body.client_key,
             cluster_type=body.cluster_type,
             ca_cert=body.ca_cert,
+            verify_tls=body.verify_tls,
             namespace_filter=body.namespace_filter,
             environment_id=body.environment_id,
             cloud_account_id=body.cloud_account_id,
+            discovery_enabled=body.discovery_enabled,
+            discovery_interval_minutes=body.discovery_interval_minutes,
+            discovery_timeout_seconds=body.discovery_timeout_seconds,
+            discovery_maintenance_start=body.discovery_maintenance_start,
+            discovery_maintenance_end=body.discovery_maintenance_end,
         )
+        _credential_audit(db, cluster, current_user, request, action="created")
+        if current_user.role != "admin":
+            KubernetesAccessService.create_grant(
+                db,
+                cluster_id=cluster.id,
+                namespace="*",
+                user_id=current_user.id,
+                role_id=None,
+                expires_at=None,
+                note="集群创建者自动授权",
+                created_by=current_user.id,
+            )
         return {
             "code": 0,
             "message": "创建成功",
@@ -91,6 +196,46 @@ async def create_cluster(
         raise e
     except Exception as e:
         raise AppException(str(e), status_code=400)
+
+
+@k8s_router.post("/import-kubeconfig", summary="安全导入Kubeconfig创建集群")
+async def import_kubeconfig(
+    request: Request,
+    body: K8sKubeconfigImport,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    parsed = K8sService.parse_kubeconfig(body.kubeconfig, context_name=body.context)
+    cluster = K8sService.create_cluster(
+        db=db,
+        name=body.name,
+        api_server=parsed["api_server"],
+        token=parsed["token"],
+        auth_type=parsed["auth_type"],
+        client_cert=parsed["client_cert"],
+        client_key=parsed["client_key"],
+        cluster_type=body.cluster_type,
+        ca_cert=parsed["ca_cert"],
+        verify_tls=body.verify_tls and parsed["verify_tls"],
+        environment_id=body.environment_id,
+        cloud_account_id=body.cloud_account_id,
+    )
+    _credential_audit(
+        db, cluster, current_user, request,
+        action="kubeconfig_imported",
+        details={"context": parsed["context"], "default_namespace": parsed["default_namespace"]},
+    )
+    if current_user.role != "admin":
+        KubernetesAccessService.create_grant(
+            db, cluster_id=cluster.id, namespace="*", user_id=current_user.id,
+            role_id=None, expires_at=None, note="集群导入者自动授权", created_by=current_user.id,
+        )
+    return {"code": 0, "message": "Kubeconfig导入成功", "data": {
+        "id": cluster.id,
+        "name": cluster.name,
+        "auth_type": cluster.auth_type,
+        "credential_status": K8sService.credential_status(cluster),
+    }}
 
 
 @k8s_router.get("/{cluster_id}", summary="K8s集群详情")
@@ -112,11 +257,19 @@ async def get_cluster(
             "name": cluster.name,
             "cluster_type": cluster.cluster_type,
             "api_server": cluster.api_server,
+            "auth_type": cluster.auth_type or "token",
+            "verify_tls": cluster.verify_tls,
+            "credential_status": K8sService.credential_status(cluster),
             "status": cluster.status,
             "environment_id": cluster.environment_id,
             "cloud_account_id": cluster.cloud_account_id,
             "namespace_filter": cluster.namespace_filter,
             "last_sync_at": cluster.last_sync_at.isoformat() if cluster.last_sync_at else None,
+            "discovery_enabled": cluster.discovery_enabled,
+            "discovery_interval_minutes": cluster.discovery_interval_minutes,
+            "discovery_timeout_seconds": cluster.discovery_timeout_seconds,
+            "discovery_maintenance_start": cluster.discovery_maintenance_start,
+            "discovery_maintenance_end": cluster.discovery_maintenance_end,
             "created_at": cluster.created_at.isoformat() if cluster.created_at else None,
             "updated_at": cluster.updated_at.isoformat() if cluster.updated_at else None,
         },
@@ -126,6 +279,7 @@ async def get_cluster(
 @k8s_router.put("/{cluster_id}", summary="更新K8s集群")
 async def update_cluster(
     cluster_id: int,
+    request: Request,
     body: K8sClusterUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -135,7 +289,10 @@ async def update_cluster(
         data = body.model_dump(exclude_unset=True)
         if "api_server" in data and data["api_server"] is not None:
             data["api_server"] = str(data["api_server"])
+        credential_changed = any(data.get(key) for key in ("token", "client_cert", "client_key")) or "auth_type" in data
         cluster = K8sService.update_cluster(db, cluster_id, **data)
+        if credential_changed:
+            _credential_audit(db, cluster, current_user, request, action="rotated")
         return {
             "code": 0,
             "message": "更新成功",
@@ -179,12 +336,27 @@ async def sync_cluster(
                 "message": "同步成功",
                 "data": {"id": cluster.id, "status": cluster.status},
             }
-        result = await K8sService.sync_cluster_resources(db, cluster_id)
         cluster = K8sService.get_cluster(db, cluster_id)
+        if not cluster:
+            raise AppException("集群不存在", status_code=404)
+        run = await KubernetesDiscoveryService.run(
+            db,
+            cluster,
+            trigger="legacy_sync",
+            initiated_by=current_user.id,
+            timeout_seconds=cluster.discovery_timeout_seconds,
+        )
         return {
             "code": 0,
             "message": "同步成功",
-            "data": {"id": cluster.id, "status": cluster.status, **result},
+            "data": {
+                "id": cluster.id,
+                "status": cluster.status,
+                "run_id": run.id,
+                "discovery_status": run.status,
+                "resource_counts": run.resource_counts or {},
+                "errors": run.errors or {},
+            },
         }
     except AppException as e:
         raise e
@@ -195,6 +367,7 @@ async def sync_cluster(
 @k8s_router.post("/{cluster_id}/test-connection", summary="测试K8s集群连接")
 async def test_cluster_connection(
     cluster_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -202,13 +375,71 @@ async def test_cluster_connection(
     cluster = K8sService.get_cluster(db, cluster_id)
     if not cluster:
         raise AppException("集群不存在", status_code=404)
-    result = await K8sService.test_connection(cluster)
+    try:
+        result = await K8sService.test_connection(cluster)
+    except AppException as exc:
+        _credential_audit(
+            db, cluster, current_user, request,
+            action="connection_test", success=False,
+            details={"error_code": exc.code, "status_code": exc.status_code},
+        )
+        raise
     cluster = K8sService.sync_cluster_status(db, cluster_id, result["status"])
+    _credential_audit(
+        db, cluster, current_user, request,
+        action="connection_test", details={"version": result.get("version")},
+    )
     return {
         "code": 0,
         "message": "连接成功",
-        "data": {"id": cluster.id, "status": cluster.status, "version": result.get("version")},
+        "data": {
+            "id": cluster.id,
+            "status": cluster.status,
+            "version": result.get("version"),
+            "credential_status": K8sService.credential_status(cluster),
+        },
     }
+
+
+@k8s_router.get("/{cluster_id}/credential-status", summary="K8s集群凭据状态")
+async def get_cluster_credential_status(
+    cluster_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    cluster = K8sService.get_cluster(db, cluster_id)
+    if not cluster:
+        raise AppException("集群不存在", status_code=404)
+    return {"code": 0, "message": "ok", "data": K8sService.credential_status(cluster)}
+
+
+@k8s_router.get("/{cluster_id}/credential-audits", summary="K8s集群凭据轮换审计")
+async def list_cluster_credential_audits(
+    cluster_id: int,
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if not K8sService.get_cluster(db, cluster_id):
+        raise AppException("集群不存在", status_code=404)
+    rows = db.scalars(
+        select(KubernetesCredentialAudit)
+        .where(KubernetesCredentialAudit.cluster_id == cluster_id)
+        .order_by(KubernetesCredentialAudit.created_at.desc(), KubernetesCredentialAudit.id.desc())
+        .limit(limit)
+    ).all()
+    return {"code": 0, "message": "ok", "data": {"items": [{
+        "id": item.id,
+        "action": item.action,
+        "auth_type": item.auth_type,
+        "credential_fingerprint": item.credential_fingerprint,
+        "expires_at": item.expires_at.isoformat() if item.expires_at else None,
+        "username": item.username,
+        "client_ip": item.client_ip,
+        "success": item.success,
+        "details": item.details or {},
+        "created_at": item.created_at.isoformat(),
+    } for item in rows]}}
 
 
 @k8s_router.get("/{cluster_id}/workloads", summary="Workload列表")

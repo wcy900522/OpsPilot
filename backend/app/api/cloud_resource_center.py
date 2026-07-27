@@ -1,7 +1,7 @@
 """Cloud Resource Center API."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_permission
@@ -29,6 +29,7 @@ from app.schemas.cloud_resource_center import (
 )
 from app.schemas.common import ApiResponse, Page, ok
 from app.services.cloud_resource_center_service import CloudResourceCenterService
+from app.services.region_directory_service import refresh_all_regions
 
 
 router = APIRouter(prefix="/cloud-resource-center", tags=["云资源中心 Cloud Resource Center"])
@@ -48,7 +49,11 @@ def list_resources(
     resource_type: str | None = None,
     region: str | None = None,
     status: str | None = None,
+    inventory_state: str | None = Query("active", pattern="^(active|missing)$"),
     account_id: int | None = None,
+    drift_status: str | None = Query(None, pattern="^(matched|drifted|unavailable)$"),
+    sort_by: str = Query("sync_time"),
+    order: str = Query("desc", pattern="^(asc|desc)$"),
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("cloud_resource", "view")),
 ):
@@ -62,7 +67,11 @@ def list_resources(
             resource_type=resource_type,
             region=region,
             status=status,
+            inventory_state=inventory_state,
             account_id=account_id,
+            drift_status=drift_status,
+            sort_by=sort_by,
+            order=order,
         )
     )
 
@@ -158,8 +167,26 @@ def provider_check(payload: ProviderCheckRequest, db: Session = Depends(get_db),
     return ok(CloudResourceCenterService.provider_health_check(db, account_id=payload.account_id, provider_type=payload.provider_type, user_id=user.id))
 
 
+@router.get("/regions", response_model=ApiResponse[list[dict]], summary="云厂商资源区目录")
+def list_regions(
+    provider_type: str | None = None,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission("cloud_provider", "manage")),
+):
+    return ok(CloudResourceCenterService.list_regions(db, provider_type=provider_type))
+
+
+@router.post("/regions/refresh", response_model=ApiResponse[dict], summary="立即刷新全部云厂商资源区")
+def refresh_regions(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission("cloud_provider", "manage")),
+):
+    return ok(refresh_all_regions(db))
+
+
 @router.get("/costs", response_model=ApiResponse[Page[CloudCostOut]], summary="成本分析")
 def list_costs(
+    response: Response,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     billing_cycle: str | None = None,
@@ -167,11 +194,15 @@ def list_costs(
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("cloud_resource", "cost")),
 ):
+    response.headers["Deprecation"] = "true"
+    response.headers["Link"] = '</api/finops/cost-line-items>; rel="successor-version"'
     return ok(CloudResourceCenterService.list_costs(db, page=page, page_size=page_size, billing_cycle=billing_cycle, account_id=account_id))
 
 
 @router.post("/costs/sync", response_model=ApiResponse[dict], summary="同步云账单成本")
-def sync_costs(db: Session = Depends(get_db), user: User = Depends(require_permission("cloud_resource", "cost"))):
+def sync_costs(response: Response, db: Session = Depends(get_db), user: User = Depends(require_permission("cloud_resource", "cost"))):
+    response.headers["Deprecation"] = "true"
+    response.headers["Link"] = '</api/finops/costs/sync>; rel="successor-version"'
     return ok(CloudResourceCenterService.sync_costs(db, user_id=user.id))
 
 
@@ -209,7 +240,7 @@ def drift(
 def reconcile(
     resource_id: int,
     db: Session = Depends(get_db),
-    user: User = Depends(require_permission("cloud_resource", "view")),
+    user: User = Depends(require_permission("resource", "sync")),
 ):
     return ok(CloudResourceCenterService.reconcile_resource(db, resource_id, user.id))
 
@@ -221,10 +252,13 @@ def topology(db: Session = Depends(get_db), _: User = Depends(require_permission
 
 @router.get("/cost-summary", response_model=ApiResponse[CloudCostSummaryOut], summary="成本汇总")
 def cost_summary(
+    response: Response,
     billing_cycle: str | None = None,
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("cloud_resource", "cost")),
 ):
+    response.headers["Deprecation"] = "true"
+    response.headers["Link"] = '</api/finops/cost-analytics/summary>; rel="successor-version"'
     return ok(CloudResourceCenterService.cost_summary(db, billing_cycle=billing_cycle))
 
 

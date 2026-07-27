@@ -23,7 +23,10 @@ class CloudResourceBase(BaseModel):
     private_ip: Optional[str] = None
     tags: Optional[dict[str, Any]] = None
     created_time: Optional[datetime] = None
+    first_seen_at: datetime
     sync_time: datetime
+    inventory_state: str = "active"
+    missing_since: Optional[datetime] = None
 
     @field_validator("cloud_type", mode="before")
     @classmethod

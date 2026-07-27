@@ -1,38 +1,59 @@
 """Cloud Resource Center service layer."""
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 import uuid
-from datetime import datetime, timezone
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
+from app.database.session import SessionLocal
 from app.models.application import Application
-from app.models.application_resource import ApplicationResource
 from app.models.environment import Environment
+from app.models.finops import ApplicationResourceBinding
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
 from app.models.cloud_resource_center import (
     CloudProviderRegistry,
+    CloudRegion,
     CloudRequestLog,
     CloudResourceCost,
     CloudResourceHistory,
-    CloudResourceImage,
+    CloudResourceDriftFact,
+    CloudResourceDriftObservation,
     CloudResourceOperation,
-    CloudResourceSnapshot,
     CloudResourceTask,
 )
 from app.models.enums import ResourceStatus, ResourceType
 from app.schemas.common import Page
 from app.schemas.cloud_resource_center import CloudCenterResourceDetail, CloudCenterResourceItem, DriftCheckOut, ReconcileResultOut
 from app.services.providers import provider_from_account, supported_clouds
+from app.services.providers.base import NormalizedResource
+from app.services.region_directory_service import record_provider_regions
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _decimal_amount(value: Any) -> Decimal:
+    if isinstance(value, Decimal):
+        return value
+    try:
+        return Decimal(str(value or 0))
+    except (InvalidOperation, TypeError, ValueError):
+        return Decimal("0")
+
+
+def _money_value(value: Any) -> float:
+    return float(_decimal_amount(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 RESOURCE_TYPE_ALIASES = {
@@ -60,6 +81,8 @@ RESOURCE_TYPE_ALIASES = {
     "image": ResourceType.IMAGE.value,
     "images": ResourceType.IMAGE.value,
     "dns": ResourceType.DNS.value,
+    "subnet": ResourceType.SUBNET.value,
+    "subnets": ResourceType.SUBNET.value,
 }
 
 
@@ -74,6 +97,19 @@ ACTION_LABELS = {
     "tag": "标签变更",
     "create_snapshot": "创建快照",
     "create_image": "创建镜像",
+}
+
+
+RESOURCE_SORT_COLUMNS = {
+    "id": CloudResource.id,
+    "instance_name": CloudResource.instance_name,
+    "instance_id": CloudResource.instance_id,
+    "resource_type": CloudResource.resource_type,
+    "cloud_type": CloudResource.cloud_type,
+    "region": CloudResource.region,
+    "status": CloudResource.status,
+    "created_time": CloudResource.created_time,
+    "sync_time": CloudResource.sync_time,
 }
 
 
@@ -142,23 +178,187 @@ def _raw_lookup(raw: dict[str, Any], *keys: str) -> Any:
     return None
 
 
+def _resource_state(resource: CloudResource) -> dict[str, Any]:
+    return {
+        "instance_name": resource.instance_name,
+        "region": resource.region,
+        "zone": resource.zone,
+        "status": resource.status,
+        "public_ip": resource.public_ip,
+        "private_ip": resource.private_ip,
+        "tags": resource.tags or {},
+        "inventory_state": resource.inventory_state,
+    }
+
+
+def _resource_history_state(resource: CloudResource) -> dict[str, Any]:
+    state = _resource_state(resource)
+    state.update({
+        "raw_data": resource.raw_data,
+        "created_time": resource.created_time.isoformat() if resource.created_time else None,
+        "sync_time": resource.sync_time.isoformat() if resource.sync_time else None,
+        "missing_since": resource.missing_since.isoformat() if resource.missing_since else None,
+    })
+    return state
+
+
+def _normalized_state(resource: NormalizedResource) -> dict[str, Any]:
+    return {
+        "instance_name": resource.instance_name,
+        "region": resource.region,
+        "zone": resource.zone,
+        "status": resource.status,
+        "public_ip": resource.public_ip,
+        "private_ip": resource.private_ip,
+        "tags": resource.tags or {},
+        "inventory_state": "active",
+    }
+
+
+def _drift_item(
+    resource: CloudResource,
+    live: NormalizedResource | None,
+    error: str | None = None,
+) -> DriftCheckOut:
+    if error:
+        return DriftCheckOut(
+            resource_id=resource.id,
+            instance_id=resource.instance_id,
+            resource_type=resource.resource_type,
+            cloud_type=resource.cloud_type,
+            status="unavailable",
+            drift_count=0,
+            details={"provider": {"error": error}},
+            error=error,
+        )
+    if live is None:
+        missing_is_expected = resource.inventory_state == "missing"
+        return DriftCheckOut(
+            resource_id=resource.id,
+            instance_id=resource.instance_id,
+            resource_type=resource.resource_type,
+            cloud_type=resource.cloud_type,
+            status="matched" if missing_is_expected else "drifted",
+            drift_count=0 if missing_is_expected else 1,
+            details=None if missing_is_expected else {
+                "existence": {"expected": "present", "actual": "missing upstream"}
+            },
+        )
+    current = _resource_state(resource)
+    upstream = _normalized_state(live)
+    details = {
+        field: {"expected": upstream[field], "actual": current[field]}
+        for field in upstream
+        if upstream[field] != current[field]
+    }
+    return DriftCheckOut(
+        resource_id=resource.id,
+        instance_id=resource.instance_id,
+        resource_type=resource.resource_type,
+        cloud_type=resource.cloud_type,
+        status="drifted" if details else "matched",
+        drift_count=len(details),
+        details=details or None,
+    )
+
+
+def _state_hash(value: Any) -> str:
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _persist_drift_fact(
+    db: Session,
+    *,
+    resource: CloudResource,
+    live: NormalizedResource | None,
+    item: DriftCheckOut,
+    source: str,
+    scan_id: str,
+    observed_at: datetime,
+) -> CloudResourceDriftFact:
+    """Upsert the current fact and retain append-only observation evidence."""
+    expected_state = _normalized_state(live) if live is not None else None
+    actual_state = _resource_state(resource)
+    expected_hash = _state_hash(expected_state)
+    actual_hash = _state_hash(actual_state)
+    fact = db.scalar(select(CloudResourceDriftFact).where(
+        CloudResourceDriftFact.resource_id == resource.id
+    ))
+    if fact is None:
+        fact = CloudResourceDriftFact(resource_id=resource.id)
+        db.add(fact)
+    fact.account_id = resource.account_id
+    fact.cloud_type = resource.cloud_type
+    fact.resource_type = resource.resource_type
+    fact.status = item.status
+    fact.drift_count = item.drift_count
+    fact.expected_hash = expected_hash
+    fact.actual_hash = actual_hash
+    fact.difference = item.details
+    fact.observed_at = observed_at
+    fact.source = source
+    fact.scan_id = scan_id
+    fact.error = item.error
+    db.add(CloudResourceDriftObservation(
+        resource_id=resource.id,
+        account_id=resource.account_id,
+        cloud_type=resource.cloud_type,
+        resource_type=resource.resource_type,
+        instance_id=resource.instance_id,
+        status=item.status,
+        drift_count=item.drift_count,
+        expected_hash=expected_hash,
+        actual_hash=actual_hash,
+        difference=item.details,
+        observed_at=observed_at,
+        source=source,
+        scan_id=scan_id,
+        error=item.error,
+    ))
+    item.observed_at = observed_at
+    item.source = source
+    return fact
+
+
 class CloudResourceCenterService:
     @staticmethod
     def overview(db: Session) -> dict[str, Any]:
-        total = int(db.scalar(select(func.count(CloudResource.id))) or 0)
+        active = CloudResource.inventory_state == "active"
+        discovered_since = utcnow() - timedelta(hours=24)
+        total = int(db.scalar(select(func.count(CloudResource.id)).where(active)) or 0)
+        new_resources_24h = int(db.scalar(select(func.count(CloudResource.id)).where(active, CloudResource.first_seen_at >= discovered_since)) or 0)
+        missing_resources = int(db.scalar(select(func.count(CloudResource.id)).where(CloudResource.inventory_state == "missing")) or 0)
         active_accounts = int(db.scalar(select(func.count(CloudAccount.id)).where(CloudAccount.status == "active")) or 0)
-        running = int(db.scalar(select(func.count(CloudResource.id)).where(func.lower(CloudResource.status) == ResourceStatus.RUNNING.value.lower())) or 0)
-        stopped = int(db.scalar(select(func.count(CloudResource.id)).where(func.lower(CloudResource.status) == ResourceStatus.STOPPED.value.lower())) or 0)
+        running = int(db.scalar(select(func.count(CloudResource.id)).where(active, func.lower(CloudResource.status) == ResourceStatus.RUNNING.value.lower())) or 0)
+        stopped = int(db.scalar(select(func.count(CloudResource.id)).where(active, func.lower(CloudResource.status) == ResourceStatus.STOPPED.value.lower())) or 0)
         healthy = {ResourceStatus.RUNNING.value.lower(), ResourceStatus.AVAILABLE.value.lower(), ResourceStatus.STOPPED.value.lower()}
-        abnormal = int(db.scalar(select(func.count(CloudResource.id)).where(or_(CloudResource.status.is_(None), ~func.lower(CloudResource.status).in_(healthy)))) or 0)
-        untagged = int(db.scalar(select(func.count(CloudResource.id)).where(or_(CloudResource.tags.is_(None), CloudResource.tags == {}))) or 0)
-        snapshots = int(db.scalar(select(func.count(CloudResource.id)).where(CloudResource.resource_type == ResourceType.SNAPSHOT.value)) or 0)
-        snapshots += int(db.scalar(select(func.count(CloudResourceSnapshot.id)).where(CloudResourceSnapshot.is_deleted.is_(False))) or 0)
-        images = int(db.scalar(select(func.count(CloudResource.id)).where(CloudResource.resource_type == ResourceType.IMAGE.value)) or 0)
-        images += int(db.scalar(select(func.count(CloudResourceImage.id)).where(CloudResourceImage.is_deleted.is_(False))) or 0)
-        monthly_cost = float(db.scalar(select(func.coalesce(func.sum(CloudResourceCost.amount), 0)).where(CloudResourceCost.is_deleted.is_(False))) or 0)
+        abnormal = int(db.scalar(select(func.count(CloudResource.id)).where(active, or_(CloudResource.status.is_(None), ~func.lower(CloudResource.status).in_(healthy)))) or 0)
+        untagged = int(db.scalar(select(func.count(CloudResource.id)).where(active, or_(CloudResource.tags.is_(None), CloudResource.tags == {}))) or 0)
+        # The overview deliberately reads only the unified inventory table.
+        # CloudResourceSnapshot/Image are management-side metadata tables and
+        # must never be added here, otherwise one cloud asset is double counted.
+        snapshots = int(db.scalar(select(func.count(CloudResource.id)).where(active, CloudResource.resource_type == ResourceType.SNAPSHOT.value)) or 0)
+        images = int(db.scalar(select(func.count(CloudResource.id)).where(active, CloudResource.resource_type == ResourceType.IMAGE.value)) or 0)
+        drift_scope = CloudResourceDriftFact.resource_id.in_(
+            select(CloudResource.id).where(CloudResource.inventory_state == "active")
+        )
+        drifted_resources = int(db.scalar(select(func.count(CloudResourceDriftFact.id)).where(
+            drift_scope, CloudResourceDriftFact.status == "drifted"
+        )) or 0)
+        drift_unavailable_resources = int(db.scalar(select(func.count(CloudResourceDriftFact.id)).where(
+            drift_scope, CloudResourceDriftFact.status == "unavailable"
+        )) or 0)
+        drift_fact_count = int(db.scalar(select(func.count(CloudResourceDriftFact.id)).where(drift_scope)) or 0)
+        drift_stale_resources = int(db.scalar(select(func.count(CloudResourceDriftFact.id)).where(
+            drift_scope,
+            CloudResourceDriftFact.observed_at < utcnow() - timedelta(hours=24),
+        )) or 0)
+        drift_observed_at = db.scalar(select(func.max(CloudResourceDriftFact.observed_at)).where(drift_scope))
         return {
             "total_resources": total,
+            "new_resources_24h": new_resources_24h,
+            "missing_resources": missing_resources,
             "active_accounts": active_accounts,
             "running_resources": running,
             "stopped_resources": stopped,
@@ -167,7 +367,11 @@ class CloudResourceCenterService:
             "expired_soon_resources": 0,
             "snapshots": snapshots,
             "images": images,
-            "monthly_cost": monthly_cost,
+            "drifted_resources": drifted_resources,
+            "drift_unavailable_resources": drift_unavailable_resources,
+            "drift_fact_count": drift_fact_count,
+            "drift_stale_resources": drift_stale_resources,
+            "drift_observed_at": drift_observed_at,
             "by_cloud": CloudResourceCenterService._group(db, CloudResource.cloud_type),
             "by_type": CloudResourceCenterService._group(db, CloudResource.resource_type),
             "by_region": CloudResourceCenterService._group(db, CloudResource.region),
@@ -176,7 +380,7 @@ class CloudResourceCenterService:
 
     @staticmethod
     def _group(db: Session, column) -> list[dict[str, Any]]:
-        rows = db.execute(select(column, func.count(CloudResource.id)).group_by(column).order_by(func.count(CloudResource.id).desc()).limit(20)).all()
+        rows = db.execute(select(column, func.count(CloudResource.id)).where(CloudResource.inventory_state == "active").group_by(column).order_by(func.count(CloudResource.id).desc()).limit(20)).all()
         return [{"name": key or "Unknown", "value": int(value)} for key, value in rows]
 
     @staticmethod
@@ -190,9 +394,15 @@ class CloudResourceCenterService:
         resource_type: str | None = None,
         region: str | None = None,
         status: str | None = None,
+        inventory_state: str | None = "active",
         account_id: int | None = None,
+        drift_status: str | None = None,
+        sort_by: str = "sync_time",
+        order: str = "desc",
     ) -> Page[CloudCenterResourceItem]:
         conditions = []
+        if inventory_state:
+            conditions.append(CloudResource.inventory_state == inventory_state)
         if keyword:
             like = f"%{keyword.strip()}%"
             conditions.append(or_(CloudResource.instance_name.ilike(like), CloudResource.instance_id.ilike(like), CloudResource.public_ip.ilike(like), CloudResource.private_ip.ilike(like)))
@@ -209,37 +419,61 @@ class CloudResourceCenterService:
             conditions.append(CloudResource.status == status)
         if account_id:
             conditions.append(CloudResource.account_id == account_id)
+        if drift_status:
+            conditions.append(CloudResource.id.in_(
+                select(CloudResourceDriftFact.resource_id).where(
+                    CloudResourceDriftFact.status == drift_status
+                )
+            ))
 
         base = select(CloudResource).where(*conditions)
         count_stmt = select(func.count()).select_from(base.subquery())
+        sort_column = RESOURCE_SORT_COLUMNS.get(sort_by, CloudResource.sync_time)
+        sort_column = sort_column.asc() if order.lower() == "asc" else sort_column.desc()
         stmt = (
-            select(CloudResource, CloudAccount.name)
+            select(
+                CloudResource,
+                CloudAccount.name,
+                CloudResourceDriftFact.status,
+                CloudResourceDriftFact.observed_at,
+            )
             .join(CloudAccount, CloudAccount.id == CloudResource.account_id)
+            .outerjoin(CloudResourceDriftFact, CloudResourceDriftFact.resource_id == CloudResource.id)
             .where(*conditions)
-            .order_by(CloudResource.sync_time.desc(), CloudResource.id.desc())
+            .order_by(sort_column, CloudResource.id.desc())
         )
         rows, total = _page(db, stmt, count_stmt, page, page_size)
         items: list[CloudCenterResourceItem] = []
-        for resource, account_name in rows:
+        for resource, account_name, resource_drift_status, drift_observed_at in rows:
             item = CloudCenterResourceItem.model_validate(resource)
             item.account_name = account_name
             item.resource_summary = _resource_summary(resource)
+            item.drift_status = resource_drift_status
+            item.drift_observed_at = drift_observed_at
             items.append(item)
         return Page.create(items, total=total, page=page, page_size=page_size)
 
     @staticmethod
     def get_resource(db: Session, resource_id: int) -> CloudCenterResourceDetail:
         row = db.execute(
-            select(CloudResource, CloudAccount.name)
+            select(
+                CloudResource,
+                CloudAccount.name,
+                CloudResourceDriftFact.status,
+                CloudResourceDriftFact.observed_at,
+            )
             .join(CloudAccount, CloudAccount.id == CloudResource.account_id)
+            .outerjoin(CloudResourceDriftFact, CloudResourceDriftFact.resource_id == CloudResource.id)
             .where(CloudResource.id == resource_id)
         ).first()
         if not row:
             raise AppException("资源不存在", status_code=404)
-        resource, account_name = row
+        resource, account_name, resource_drift_status, drift_observed_at = row
         detail = CloudCenterResourceDetail.model_validate(resource)
         detail.account_name = account_name
         detail.resource_summary = _resource_summary(resource)
+        detail.drift_status = resource_drift_status
+        detail.drift_observed_at = drift_observed_at
         return detail
 
     @staticmethod
@@ -264,14 +498,17 @@ class CloudResourceCenterService:
             cloud_type=resource.cloud_type,
             resource_type=resource.resource_type,
             region=resource.region,
-            payload={"force": force, "parameters": parameters or {}, "instance_id": resource.instance_id},
+            payload={
+                "force": force,
+                "parameters": parameters or {},
+                "instance_id": resource.instance_id,
+                "source_ip": source_ip,
+            },
             status="queued",
             created_by=user_id,
             updated_by=user_id,
         )
         db.add(task)
-        db.flush()
-        CloudResourceCenterService._run_task(db, task, resource, user_id=user_id, source_ip=source_ip)
         db.commit()
         db.refresh(task)
         return task
@@ -315,14 +552,88 @@ class CloudResourceCenterService:
         task.retry_count += 1
         task.status = "queued"
         task.error_message = None
+        task.started_at = None
+        task.ended_at = None
         task.updated_by = user_id
-        CloudResourceCenterService._run_task(db, task, resource, user_id=user_id, source_ip=source_ip)
+        task.payload = {**(task.payload or {}), "source_ip": source_ip}
         db.commit()
         db.refresh(task)
         return task
 
     @staticmethod
-    def _run_task(db: Session, task: CloudResourceTask, resource: CloudResource, *, user_id: int, source_ip: str | None = None) -> None:
+    def process_queued_tasks(limit: int = 20) -> int:
+        """Atomically claim and execute persisted lifecycle tasks."""
+        with SessionLocal() as db:
+            task_ids = db.execute(
+                select(CloudResourceTask.id)
+                .where(
+                    CloudResourceTask.status == "queued",
+                    CloudResourceTask.is_deleted.is_(False),
+                )
+                .order_by(CloudResourceTask.id.asc())
+                .limit(limit)
+            ).scalars().all()
+
+        processed = 0
+        for task_id in task_ids:
+            with SessionLocal() as db:
+                claimed = db.execute(
+                    update(CloudResourceTask)
+                    .where(
+                        CloudResourceTask.id == task_id,
+                        CloudResourceTask.status == "queued",
+                        CloudResourceTask.is_deleted.is_(False),
+                    )
+                    .values(status="running", started_at=utcnow())
+                )
+                db.commit()
+                if claimed.rowcount != 1:
+                    continue
+                task = db.get(CloudResourceTask, task_id)
+                resource = db.get(CloudResource, task.resource_id) if task and task.resource_id else None
+                if task is None:
+                    continue
+                if resource is None:
+                    task.status = "failed"
+                    task.error_message = "任务关联资源不存在"
+                    task.ended_at = utcnow()
+                    db.commit()
+                    processed += 1
+                    continue
+                payload = task.payload or {}
+                CloudResourceCenterService._run_task(
+                    db,
+                    task,
+                    resource,
+                    user_id=task.created_by or task.updated_by,
+                    source_ip=payload.get("source_ip"),
+                )
+                db.commit()
+                processed += 1
+        return processed
+
+    @staticmethod
+    def recover_interrupted_tasks(max_age_minutes: int = 60) -> int:
+        cutoff = utcnow() - timedelta(minutes=max_age_minutes)
+        with SessionLocal() as db:
+            result = db.execute(
+                update(CloudResourceTask)
+                .where(
+                    CloudResourceTask.status == "running",
+                    CloudResourceTask.started_at < cutoff,
+                    CloudResourceTask.is_deleted.is_(False),
+                )
+                .values(
+                    status="queued",
+                    error_message="任务进程中断，已自动重新入队",
+                    ended_at=None,
+                )
+            )
+            db.commit()
+            return int(result.rowcount or 0)
+
+    @staticmethod
+    def _run_task(db: Session, task: CloudResourceTask, resource: CloudResource, *, user_id: int | None, source_ip: str | None = None) -> None:
         start = time.monotonic()
         task.status = "running"
         task.started_at = utcnow()
@@ -440,7 +751,8 @@ class CloudResourceCenterService:
         for cloud_type in supported_clouds():
             registry = configured.get(cloud_type)
             account_count = int(db.scalar(select(func.count(CloudAccount.id)).where(CloudAccount.cloud_type == cloud_type)) or 0)
-            resource_count = int(db.scalar(select(func.count(CloudResource.id)).where(CloudResource.cloud_type == cloud_type)) or 0)
+            resource_count = int(db.scalar(select(func.count(CloudResource.id)).where(CloudResource.cloud_type == cloud_type, CloudResource.inventory_state == "active")) or 0)
+            region_count = int(db.scalar(select(func.count(CloudRegion.id)).where(CloudRegion.provider_type == cloud_type, CloudRegion.enabled.is_(True), CloudRegion.is_deleted.is_(False))) or 0)
             rows.append({
                 "id": registry.id if registry else None,
                 "name": registry.name if registry else cloud_type,
@@ -450,10 +762,25 @@ class CloudResourceCenterService:
                 "health_message": registry.health_message if registry else None,
                 "account_count": account_count,
                 "resource_count": resource_count,
+                "region_count": region_count,
                 "last_checked_at": registry.last_checked_at if registry else None,
                 "supported": True,
             })
         return rows
+
+    @staticmethod
+    def list_regions(db: Session, *, provider_type: str | None = None) -> list[dict[str, Any]]:
+        stmt = select(CloudRegion).where(CloudRegion.is_deleted.is_(False))
+        if provider_type:
+            stmt = stmt.where(CloudRegion.provider_type == provider_type)
+        rows = db.execute(stmt.order_by(CloudRegion.provider_type, CloudRegion.region_id)).scalars().all()
+        return [{
+            "provider_type": row.provider_type,
+            "region_id": row.region_id,
+            "region_name": row.region_name,
+            "enabled": row.enabled,
+            "updated_at": row.updated_at,
+        } for row in rows]
 
     @staticmethod
     def provider_health_check(db: Session, *, account_id: int | None = None, provider_type: str | None = None, user_id: int | None = None) -> dict[str, Any]:
@@ -471,9 +798,12 @@ class CloudResourceCenterService:
         for account in accounts:
             started = time.monotonic()
             try:
-                result = provider_from_account(account).test_connection()
+                provider = provider_from_account(account)
+                regions = provider.regions
+                record_provider_regions(db, account.cloud_type, regions)
+                result = provider.test_connection()
                 status = "active" if result.success else "invalid"
-                message = result.message
+                message = f"{result.message}，已发现 {len(regions)} 个资源区"
                 latency_ms = result.latency_ms
             except Exception as exc:  # noqa: BLE001
                 status = "invalid"
@@ -507,7 +837,7 @@ class CloudResourceCenterService:
                 results.append({"account_id": account.id, "supported": False, "message": cost.message})
                 continue
             product_items = cost.items or []
-            if not product_items and cost.total:
+            if not product_items:
                 from app.services.providers.base import CostItem
 
                 product_items = [CostItem(name="Total", amount=cost.total)]
@@ -516,7 +846,7 @@ class CloudResourceCenterService:
                 if not row:
                     row = CloudResourceCost(account_id=account.id, cloud_type=account.cloud_type, billing_cycle=cycle, product_name=item.name, created_by=user_id, updated_by=user_id)
                     db.add(row)
-                row.amount = float(item.amount)
+                row.amount = _decimal_amount(item.amount)
                 row.currency = cost.currency
                 row.updated_by = user_id
                 row.raw_data = {"source": "provider_billing"}
@@ -538,7 +868,7 @@ class CloudResourceCenterService:
     @staticmethod
     def tags(db: Session) -> list[dict[str, Any]]:
         counts: dict[str, int] = {}
-        rows = db.execute(select(CloudResource.tags).where(CloudResource.tags.isnot(None)).limit(100000)).scalars().all()
+        rows = db.execute(select(CloudResource.tags).where(CloudResource.inventory_state == "active", CloudResource.tags.isnot(None)).limit(100000)).scalars().all()
         for tags in rows:
             if not isinstance(tags, dict):
                 continue
@@ -575,118 +905,160 @@ class CloudResourceCenterService:
         normalized_type = normalize_resource_type(resource_type)
         if normalized_type:
             conditions.append(CloudResource.resource_type == normalized_type)
-        rows = db.execute(select(CloudResource).where(*conditions).order_by(CloudResource.sync_time.desc(), CloudResource.id.desc()).limit(5000)).scalars().all()
+        rows = db.execute(
+            select(CloudResource)
+            .where(*conditions)
+            .order_by(CloudResource.sync_time.desc(), CloudResource.id.desc())
+            .limit(5000)
+        ).scalars().all()
         items: list[DriftCheckOut] = []
-        drifted = 0
-        matched = 0
-        for resource in rows:
-            raw = resource.raw_data or {}
-            details: dict[str, Any] = {}
-            drift_count = 0
+        scan_id = f"drift-{uuid.uuid4().hex[:20]}"
+        observed_at = utcnow()
 
-            expected_name = _raw_lookup(raw, "InstanceName", "Name", "instance_name", "name")
-            if expected_name and resource.instance_name and str(expected_name) != str(resource.instance_name):
-                details["instance_name"] = {"expected": expected_name, "actual": resource.instance_name}
-                drift_count += 1
-
-            expected_status = _raw_lookup(raw, "Status", "status")
-            if expected_status and resource.status and str(expected_status).lower() != str(resource.status).lower():
-                details["status"] = {"expected": expected_status, "actual": resource.status}
-                drift_count += 1
-
-            expected_region = _raw_lookup(raw, "RegionId", "region")
-            if expected_region and resource.region and str(expected_region) != str(resource.region):
-                details["region"] = {"expected": expected_region, "actual": resource.region}
-                drift_count += 1
-
-            expected_zone = _raw_lookup(raw, "ZoneId", "zone")
-            if expected_zone and resource.zone and str(expected_zone) != str(resource.zone):
-                details["zone"] = {"expected": expected_zone, "actual": resource.zone}
-                drift_count += 1
-
-            expected_private_ip = _raw_lookup(raw, "PrivateIpAddress", "private_ip", "private_ips")
-            if expected_private_ip:
-                expected_private = expected_private_ip if isinstance(expected_private_ip, str) else ",".join(expected_private_ip if isinstance(expected_private_ip, list) else [str(expected_private_ip)])
-                if resource.private_ip and expected_private and expected_private not in str(resource.private_ip):
-                    details["private_ip"] = {"expected": expected_private, "actual": resource.private_ip}
-                    drift_count += 1
-
-            expected_public_ip = _raw_lookup(raw, "PublicIpAddress", "public_ip", "public_ips")
-            if expected_public_ip:
-                expected_public = expected_public_ip if isinstance(expected_public_ip, str) else ",".join(expected_public_ip if isinstance(expected_public_ip, list) else [str(expected_public_ip)])
-                if resource.public_ip and expected_public and expected_public not in str(resource.public_ip):
-                    details["public_ip"] = {"expected": expected_public, "actual": resource.public_ip}
-                    drift_count += 1
-
-            raw_tags = raw.get("Tags") or raw.get("tags") or {}
-            normalized_tags = resource.tags or {}
-            tag_diffs: dict[str, Any] = {}
-            if isinstance(raw_tags, dict):
-                for key, value in raw_tags.items():
-                    current = normalized_tags.get(key)
-                    if str(current) != str(value):
-                        tag_diffs[str(key)] = {"expected": value, "actual": current}
-            elif isinstance(raw_tags, list):
-                for entry in raw_tags:
-                    if not isinstance(entry, dict):
-                        continue
-                    key = entry.get("Key")
-                    value = entry.get("Value")
-                    if key is not None and str(normalized_tags.get(key)) != str(value):
-                        tag_diffs[str(key)] = {"expected": value, "actual": normalized_tags.get(key)}
-            if tag_diffs:
-                details["tags"] = tag_diffs
-                drift_count += len(tag_diffs)
-
-            items.append(
-                DriftCheckOut(
-                    resource_id=resource.id,
-                    instance_id=resource.instance_id,
-                    resource_type=resource.resource_type,
-                    cloud_type=resource.cloud_type,
-                    status="drifted" if drift_count else "matched",
-                    drift_count=drift_count,
-                    details=details or None,
-                )
+        def record(
+            resource: CloudResource,
+            live: NormalizedResource | None,
+            error: str | None = None,
+        ) -> None:
+            item = _drift_item(resource, live, error)
+            _persist_drift_fact(
+                db,
+                resource=resource,
+                live=live,
+                item=item,
+                source="provider_live_scan",
+                scan_id=scan_id,
+                observed_at=observed_at,
             )
-            if drift_count:
-                drifted += 1
-            else:
-                matched += 1
+            items.append(item)
+
+        grouped: dict[tuple[int, str, str | None], list[CloudResource]] = defaultdict(list)
+        for resource in rows:
+            grouped[(resource.account_id, resource.resource_type, resource.region)].append(resource)
+
+        for (account_id, type_value, region), resources in grouped.items():
+            account = db.get(CloudAccount, account_id)
+            if account is None:
+                for resource in resources:
+                    record(resource, None, "关联云账号不存在")
+                continue
+            try:
+                rtype = ResourceType(type_value)
+                provider = provider_from_account(account, regions=[region] if region else None)
+                collector = provider.collectors().get(rtype)
+                if collector is None:
+                    raise RuntimeError(f"云厂商未提供 {type_value} 采集器")
+                provider._region_scan_failures = []
+                live_rows = collector() or []
+                if provider._region_scan_failures:
+                    failures = "; ".join(
+                        f"{failed_region}: {message}"
+                        for failed_region, message in provider._region_scan_failures[:8]
+                    )
+                    raise RuntimeError(f"地域采集失败: {failures}")
+                live_by_id = {item.instance_id: item for item in live_rows}
+            except Exception as exc:  # noqa: BLE001 - surface provider errors per item
+                message = f"{type(exc).__name__}: {exc}"
+                for resource in resources:
+                    record(resource, None, message)
+                continue
+            for resource in resources:
+                record(resource, live_by_id.get(resource.instance_id))
+
+        drifted = sum(item.status == "drifted" for item in items)
+        matched = sum(item.status == "matched" for item in items)
+        unavailable = sum(item.status == "unavailable" for item in items)
+        db.commit()
 
         page_items = items[(page - 1) * page_size : (page - 1) * page_size + page_size]
-        return ReconcileResultOut(scanned=len(rows), drifted=drifted, matched=matched, items=page_items)
+        return ReconcileResultOut(
+            scanned=len(rows),
+            drifted=drifted,
+            matched=matched,
+            unavailable=unavailable,
+            observed_at=observed_at,
+            scan_id=scan_id,
+            items=page_items,
+        )
 
     @staticmethod
     def reconcile_resource(db: Session, resource_id: int, user_id: int) -> DriftCheckOut:
         resource = db.get(CloudResource, resource_id)
         if not resource:
             raise AppException("资源不存在", status_code=404)
-        result = CloudResourceCenterService.drift_check(db, page=1, page_size=1, resource_id=resource_id)
-        item = result.items[0] if result.items else DriftCheckOut(
-            resource_id=resource.id,
-            instance_id=resource.instance_id,
-            resource_type=resource.resource_type,
-            cloud_type=resource.cloud_type,
-            status="matched",
-            drift_count=0,
-            details=None,
+        account = db.get(CloudAccount, resource.account_id)
+        if account is None:
+            raise AppException("资源关联云账号不存在", status_code=404)
+        try:
+            rtype = ResourceType(resource.resource_type)
+            provider = provider_from_account(
+                account, regions=[resource.region] if resource.region else None
+            )
+            collector = provider.collectors().get(rtype)
+            if collector is None:
+                raise RuntimeError(f"云厂商未提供 {resource.resource_type} 采集器")
+            provider._region_scan_failures = []
+            live_rows = collector() or []
+            if provider._region_scan_failures:
+                failures = "; ".join(
+                    f"{region}: {message}"
+                    for region, message in provider._region_scan_failures[:8]
+                )
+                raise RuntimeError(f"地域采集失败: {failures}")
+        except Exception as exc:  # noqa: BLE001 - convert SDK errors to API error
+            raise AppException(
+                f"云资源实时对账失败: {type(exc).__name__}: {exc}",
+                status_code=502,
+                code="cloud_provider_error",
+            ) from exc
+
+        live = next((item for item in live_rows if item.instance_id == resource.instance_id), None)
+        item = _drift_item(resource, live)
+        before = _resource_history_state(resource)
+        now = utcnow()
+        scan_id = f"reconcile-{uuid.uuid4().hex[:20]}"
+        _persist_drift_fact(
+            db,
+            resource=resource,
+            live=live,
+            item=item,
+            source="manual_reconcile_pre_apply",
+            scan_id=scan_id,
+            observed_at=now,
+        )
+        if live is None:
+            resource.inventory_state = "missing"
+            resource.missing_since = resource.missing_since or now
+            resource.status = ResourceStatus.MISSING.value
+        else:
+            resource.instance_name = live.instance_name
+            resource.region = live.region
+            resource.zone = live.zone
+            resource.status = live.status
+            resource.public_ip = live.public_ip
+            resource.private_ip = live.private_ip
+            resource.tags = live.tags
+            resource.raw_data = live.raw_data
+            resource.created_time = live.created_time
+            resource.inventory_state = "active"
+            resource.missing_since = None
+        resource.sync_time = now
+        post_item = _drift_item(resource, live)
+        _persist_drift_fact(
+            db,
+            resource=resource,
+            live=live,
+            item=post_item,
+            source="manual_reconcile_post_apply",
+            scan_id=scan_id,
+            observed_at=now,
         )
         db.add(
             CloudResourceHistory(
                 resource_id=resource.id,
                 event_type="reconcile",
-                before_data=resource.raw_data,
-                after_data={
-                    "instance_name": resource.instance_name,
-                    "resource_type": resource.resource_type,
-                    "status": resource.status,
-                    "region": resource.region,
-                    "zone": resource.zone,
-                    "public_ip": resource.public_ip,
-                    "private_ip": resource.private_ip,
-                    "tags": resource.tags,
-                },
+                before_data=before,
+                after_data=_resource_history_state(resource),
                 operator_id=user_id,
                 created_by=user_id,
                 updated_by=user_id,
@@ -699,7 +1071,14 @@ class CloudResourceCenterService:
     def topology(db: Session) -> dict[str, Any]:
         apps = db.execute(select(Application.id, Application.name).order_by(Application.id.asc()).limit(1000)).all()
         environments = db.execute(select(Environment.id, Environment.name, Environment.application_id, Environment.env_type).order_by(Environment.id.asc()).limit(5000)).all()
-        bindings = db.execute(select(ApplicationResource.environment_id, ApplicationResource.resource_id, ApplicationResource.target_type, ApplicationResource.relation_type).limit(5000)).all()
+        bindings = db.execute(select(
+            ApplicationResourceBinding.environment_id,
+            ApplicationResourceBinding.cloud_resource_id,
+            ApplicationResourceBinding.relation_role,
+        ).where(
+            ApplicationResourceBinding.environment_id.is_not(None),
+            ApplicationResourceBinding.valid_to.is_(None),
+        ).limit(5000)).all()
         resources = db.execute(
             select(
                 CloudResource.id,
@@ -709,7 +1088,7 @@ class CloudResourceCenterService:
                 CloudResource.cloud_type,
                 CloudResource.region,
                 CloudResource.status,
-            ).order_by(CloudResource.id.asc()).limit(5000)
+            ).where(CloudResource.inventory_state == "active").order_by(CloudResource.id.asc()).limit(5000)
         ).all()
 
         nodes: list[dict[str, Any]] = []
@@ -720,14 +1099,14 @@ class CloudResourceCenterService:
             nodes.append({"id": f"env:{env_id}", "type": "environment", "label": name, "group": "environment", "env_type": env_type})
             if app_id:
                 edges.append({"id": f"edge:app:{app_id}:env:{env_id}", "source": f"app:{app_id}", "target": f"env:{env_id}", "type": "contains"})
-        for env_id, resource_id, target_type, relation_type in bindings:
+        for env_id, resource_id, relation_type in bindings:
             if env_id and resource_id:
                 edges.append(
                     {
                         "id": f"edge:env:{env_id}:res:{resource_id}",
                         "source": f"env:{env_id}",
                         "target": f"res:{resource_id}",
-                        "type": relation_type or target_type or "binds",
+                        "type": relation_type or "cloud_resource",
                     }
                 )
         for resource_id, instance_name, instance_id, resource_type, cloud_type, region, status in resources:
@@ -769,25 +1148,26 @@ class CloudResourceCenterService:
         if not rows:
             return {"billing_cycle": billing_cycle, "total_amount": 0.0, "currency": "CNY", "by_cloud": [], "by_product": [], "by_account": []}
         currency = rows[0][4] or "CNY"
-        total_amount = float(sum(float(row[3] or 0) for row in rows))
-        by_cloud: dict[str, float] = {}
-        by_product: dict[str, float] = {}
-        by_account: dict[str, float] = {}
+        total_amount = sum((_decimal_amount(row[3]) for row in rows), Decimal("0"))
+        by_cloud: dict[str, Decimal] = {}
+        by_product: dict[str, Decimal] = {}
+        by_account: dict[str, Decimal] = {}
         for account_id, cloud_type, product_name, amount, row_currency, cycle in rows:
-            by_cloud[cloud_type or "unknown"] = by_cloud.get(cloud_type or "unknown", 0.0) + float(amount or 0)
-            by_product[product_name or "unknown"] = by_product.get(product_name or "unknown", 0.0) + float(amount or 0)
-            by_account[str(account_id)] = by_account.get(str(account_id), 0.0) + float(amount or 0)
+            exact_amount = _decimal_amount(amount)
+            by_cloud[cloud_type or "unknown"] = by_cloud.get(cloud_type or "unknown", Decimal("0")) + exact_amount
+            by_product[product_name or "unknown"] = by_product.get(product_name or "unknown", Decimal("0")) + exact_amount
+            by_account[str(account_id)] = by_account.get(str(account_id), Decimal("0")) + exact_amount
             if not billing_cycle:
                 billing_cycle = cycle
             if row_currency:
                 currency = row_currency
         return {
             "billing_cycle": billing_cycle,
-            "total_amount": round(total_amount, 2),
+            "total_amount": _money_value(total_amount),
             "currency": currency,
-            "by_cloud": [{"name": key, "value": round(value, 2)} for key, value in sorted(by_cloud.items(), key=lambda item: item[1], reverse=True)],
-            "by_product": [{"name": key, "value": round(value, 2)} for key, value in sorted(by_product.items(), key=lambda item: item[1], reverse=True)[:20]],
-            "by_account": [{"name": key, "value": round(value, 2)} for key, value in sorted(by_account.items(), key=lambda item: item[1], reverse=True)[:20]],
+            "by_cloud": [{"name": key, "value": _money_value(value)} for key, value in sorted(by_cloud.items(), key=lambda item: item[1], reverse=True)],
+            "by_product": [{"name": key, "value": _money_value(value)} for key, value in sorted(by_product.items(), key=lambda item: item[1], reverse=True)[:20]],
+            "by_account": [{"name": key, "value": _money_value(value)} for key, value in sorted(by_account.items(), key=lambda item: item[1], reverse=True)[:20]],
         }
 
     @staticmethod

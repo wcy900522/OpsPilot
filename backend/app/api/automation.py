@@ -17,6 +17,9 @@ from app.schemas.automation import (
     JobCreate,
     JobOut,
     JobUpdate,
+    ScheduleCreate,
+    ScheduleOut,
+    ScheduleUpdate,
     ScriptCreate,
     ScriptOut,
     ScriptUpdate,
@@ -81,6 +84,62 @@ def update_job(job_id: int, payload: JobUpdate, db: Session = Depends(get_db), u
 def delete_job(job_id: int, db: Session = Depends(get_db), user: User = Depends(require_permission("automation_job", "delete"))):
     AutomationService.soft_delete(db, AutomationJob, job_id, user.id)
     return ok({"deleted": True})
+
+
+@router.get("/schedules", response_model=ApiResponse[Page[ScheduleOut]], summary="调度计划列表")
+def list_schedules(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=200),
+    keyword: str | None = None,
+    enabled: bool | None = None,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission("automation_schedule", "view")),
+):
+    return ok(AutomationService.list_schedules(
+        db,
+        page=page,
+        page_size=page_size,
+        keyword=keyword,
+        enabled=enabled,
+    ))
+
+
+@router.post("/schedules", response_model=ApiResponse[ScheduleOut], summary="创建调度计划")
+def create_schedule(
+    payload: ScheduleCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission("automation_schedule", "edit")),
+):
+    return ok(AutomationService.create_schedule(db, payload, user.id))
+
+
+@router.put("/schedules/{schedule_id}", response_model=ApiResponse[ScheduleOut], summary="更新调度计划")
+def update_schedule(
+    schedule_id: int,
+    payload: ScheduleUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission("automation_schedule", "edit")),
+):
+    return ok(AutomationService.update_schedule(db, schedule_id, payload, user.id))
+
+
+@router.delete("/schedules/{schedule_id}", response_model=ApiResponse[dict], summary="删除调度计划")
+def delete_schedule(
+    schedule_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission("automation_schedule", "delete")),
+):
+    AutomationService.delete_schedule(db, schedule_id, user.id)
+    return ok({"deleted": True})
+
+
+@router.post("/schedules/{schedule_id}/run", response_model=ApiResponse[ExecutionOut], summary="立即执行调度计划")
+def run_schedule_now(
+    schedule_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission("automation_execution", "execute")),
+):
+    return ok(AutomationService.run_schedule_now(db, schedule_id, user.id))
 
 
 @router.post("/execute", response_model=ApiResponse[ExecutionOut], summary="执行脚本或作业")

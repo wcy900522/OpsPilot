@@ -8,13 +8,14 @@ state.
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database.base import Base
+from app.database.base import Base, TimestampMixin
 
 
 class CloudCenterAuditMixin:
@@ -191,9 +192,65 @@ class CloudResourceCost(Base, CloudCenterAuditMixin):
     cloud_type: Mapped[str] = mapped_column(String(32), nullable=False)
     billing_cycle: Mapped[str] = mapped_column(String(16), nullable=False)
     product_name: Mapped[str] = mapped_column(String(128), nullable=False)
-    amount: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(30, 12), default=Decimal("0"), nullable=False)
     currency: Mapped[str] = mapped_column(String(16), default="CNY", nullable=False)
     raw_data: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+
+
+class CloudResourceDriftFact(Base, TimestampMixin):
+    """One current, queryable drift fact for every observed cloud resource."""
+
+    __tablename__ = "cloud_resource_drift_fact"
+    __table_args__ = (
+        Index("ix_cloud_drift_fact_status_observed", "status", "observed_at"),
+        Index("ix_cloud_drift_fact_scope_status", "cloud_type", "resource_type", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    resource_id: Mapped[int] = mapped_column(
+        ForeignKey("cloud_resources.id", ondelete="CASCADE"), nullable=False, unique=True, index=True
+    )
+    account_id: Mapped[int] = mapped_column(ForeignKey("cloud_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    cloud_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    resource_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    drift_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    expected_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    actual_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    difference: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False)
+    scan_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class CloudResourceDriftObservation(Base):
+    """Append-only evidence behind the current drift fact."""
+
+    __tablename__ = "cloud_resource_drift_observation"
+    __table_args__ = (
+        Index("ix_cloud_drift_observation_resource_time", "resource_id", "observed_at"),
+        Index("ix_cloud_drift_observation_scan", "scan_id", "observed_at"),
+        Index("ix_cloud_drift_observation_status_time", "status", "observed_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    resource_id: Mapped[int | None] = mapped_column(
+        ForeignKey("cloud_resources.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    account_id: Mapped[int | None] = mapped_column(ForeignKey("cloud_accounts.id", ondelete="SET NULL"), nullable=True, index=True)
+    cloud_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    resource_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    instance_id: Mapped[str] = mapped_column(String(256), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    drift_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    expected_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    actual_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    difference: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False)
+    scan_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class CloudRequestLog(Base):

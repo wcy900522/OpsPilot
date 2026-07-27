@@ -26,26 +26,24 @@ defineProps({
 .page-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-  padding: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.034), transparent 120px),
-    var(--bg-container);
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--divider);
+  flex-wrap: wrap;
 }
 .ph-icon-wrap {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ph-accent, #59a4ff);
   background: color-mix(in srgb, var(--ph-accent, #59a4ff) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ph-accent, #59a4ff) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ph-accent, #59a4ff) 24%, transparent);
   flex-shrink: 0;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ph-accent, #59a4ff) 11%, transparent);
 }
 .ph-text {
   flex: 1;
@@ -53,19 +51,23 @@ defineProps({
 }
 .ph-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--txt-strong);
   letter-spacing: 0;
 }
 .ph-desc {
-  margin: 3px 0 0;
-  font-size: 13px;
+  margin: 2px 0 0;
+  font-size: 12px;
 }
 .ph-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .ph-actions { width: 100%; justify-content: flex-end; }
 }
 </style>

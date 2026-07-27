@@ -6,30 +6,7 @@ raw code so nothing is hidden.
 """
 from __future__ import annotations
 
-from typing import Dict, List
-
-# Curated set of regions scanned by default during sync. Kept small so syncs are
-# fast; extend per-provider as needed.
-ALIYUN_DEFAULT_REGIONS: List[str] = [
-    "cn-hangzhou",
-    "cn-beijing",
-    "cn-shanghai",
-    "cn-shenzhen",
-    "cn-guangzhou",
-    "cn-hongkong",
-    "ap-southeast-1",  # Singapore
-    "ap-northeast-1",  # Tokyo
-]
-
-TENCENT_DEFAULT_REGIONS: List[str] = [
-    "ap-guangzhou",
-    "ap-shanghai",
-    "ap-beijing",
-    "ap-shenzhen-fsi",
-    "ap-hongkong",
-    "ap-singapore",
-    "ap-tokyo",
-]
+from typing import Dict
 
 # Region code -> friendly label.
 REGION_LABELS: Dict[str, str] = {
@@ -50,6 +27,19 @@ REGION_LABELS: Dict[str, str] = {
     "ap-hongkong": "香港",
     "ap-singapore": "新加坡",
     "ap-tokyo": "东京",
+    # Baidu AI Cloud
+    "bj": "北京",
+    "bd": "保定",
+    "gz": "广州",
+    "su": "苏州",
+    "fsh": "上海金融",
+    "fwh": "武汉",
+    "hkg": "香港",
+    "sin": "新加坡",
+    # Volcengine / Huawei Cloud
+    "cn-north-4": "华北-北京四",
+    "cn-east-3": "华东-上海一",
+    "cn-south-1": "华南-广州",
 }
 
 
