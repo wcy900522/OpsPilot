@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 
 from app.core.crypto import decrypt, encrypt
@@ -15,10 +15,24 @@ from app.models.log_center import LogArchive, LogHistory, LogProviderConfig, Log
 from app.models.operations import OpsCommandLog, OpsLoginLog
 from app.schemas.common import Page
 from app.schemas.log_center import LogSearchRequest
+from app.services.notification_sender import guard_external_url
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Treat naive datetimes as UTC so epoch/ISO conversions ignore server TZ."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def _like_term(value: str) -> str:
+    """Escape LIKE metacharacters so user keywords match literally."""
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
 
 
 def _page(db: Session, stmt: Select, count_stmt: Select, page: int, page_size: int):
@@ -35,13 +49,15 @@ class LogProviderClient:
         self.base_url = provider.base_url.rstrip("/")
 
     def _client(self) -> httpx.Client:
+        guard_external_url(self.base_url)
         headers = {}
         auth = None
         if self.provider.auth_type == "bearer" and self.provider.token_encrypted:
             headers["Authorization"] = f"Bearer {decrypt(self.provider.token_encrypted)}"
         elif self.provider.auth_type == "basic" and self.provider.username:
             auth = (self.provider.username, decrypt(self.provider.password_encrypted) or "")
-        return httpx.Client(base_url=self.base_url, headers=headers, auth=auth, verify=self.provider.verify_tls, timeout=15)
+        # External targets must not disable TLS verification (MITM guard).
+        return httpx.Client(base_url=self.base_url, headers=headers, auth=auth, verify=True, timeout=15)
 
     def test(self) -> dict[str, Any]:
         path = {
@@ -78,7 +94,15 @@ class LogProviderClient:
         index = self.provider.index_pattern or "*"
         must: list[dict[str, Any]] = []
         if query.query or query.keyword:
-            must.append({"query_string": {"query": query.query or query.keyword}})
+            # simple_query_string never throws on user input and, with a limited
+            # flag set, avoids Lucene query_string injection (field/regex/range).
+            must.append({
+                "simple_query_string": {
+                    "query": query.query or query.keyword,
+                    "flags": "AND|OR|NOT|PHRASE|PREFIX|WHITESPACE",
+                    "default_operator": "and",
+                }
+            })
         if query.level:
             must.append({"term": {"level.keyword": query.level}})
         filters: list[dict[str, Any]] = []
@@ -109,9 +133,9 @@ class LogProviderClient:
         loki_query = query.query or query.keyword or '{job=~".+"}'
         params: dict[str, Any] = {"query": loki_query, "limit": query.page_size}
         if query.start:
-            params["start"] = int(query.start.timestamp() * 1_000_000_000)
+            params["start"] = int(_as_utc(query.start).timestamp() * 1_000_000_000)
         if query.end:
-            params["end"] = int(query.end.timestamp() * 1_000_000_000)
+            params["end"] = int(_as_utc(query.end).timestamp() * 1_000_000_000)
         with self._client() as client:
             response = client.get("/loki/api/v1/query_range", params=params)
             response.raise_for_status()
@@ -124,9 +148,18 @@ class LogProviderClient:
         return {"total": len(items), "items": items, "provider": "loki", "took_ms": None}
 
     def _search_graylog(self, query: LogSearchRequest) -> dict[str, Any]:
-        params = {"query": query.query or query.keyword or "*", "limit": query.page_size, "offset": (query.page - 1) * query.page_size}
+        # Absolute from/to window instead of a hardcoded relative "last 1h".
+        to_time = _as_utc(query.end) if query.end else utcnow()
+        from_time = _as_utc(query.start) if query.start else (to_time - timedelta(hours=24))
+        params = {
+            "query": query.query or query.keyword or "*",
+            "limit": query.page_size,
+            "offset": (query.page - 1) * query.page_size,
+            "from": from_time.isoformat(),
+            "to": to_time.isoformat(),
+        }
         with self._client() as client:
-            response = client.get("/api/search/universal/relative", params=params | {"range": 3600})
+            response = client.get("/api/search/universal/absolute", params=params)
             response.raise_for_status()
             payload = response.json()
         messages = payload.get("messages", [])
@@ -143,7 +176,7 @@ class LogCenterService:
         if filters:
             conditions.extend(filters)
         if keyword and hasattr(model, "name"):
-            conditions.append(model.name.ilike(f"%{keyword}%"))
+            conditions.append(model.name.ilike(_like_term(keyword), escape="\\"))
         stmt = select(model).where(*conditions).order_by(model.created_at.desc())
         count_stmt = select(func.count(model.id)).where(*conditions)
         return _page(db, stmt, count_stmt, page, page_size)
@@ -236,19 +269,43 @@ class LogCenterService:
 
     @staticmethod
     def audit_logs(db: Session, page: int, page_size: int, keyword: str | None = None):
-        command_stmt = select(OpsCommandLog).order_by(OpsCommandLog.created_at.desc()).limit(page_size)
-        if keyword:
-            command_stmt = command_stmt.where(OpsCommandLog.command.ilike(f"%{keyword}%"))
-        commands = db.execute(command_stmt).scalars().all()
-        items = [
-            {"type": "ssh_command", "time": row.created_at.isoformat(), "user_id": row.user_id, "resource_id": row.resource_id, "message": row.command, "risk_level": row.risk_level}
-            for row in commands
-        ]
-        login_stmt = select(OpsLoginLog).order_by(OpsLoginLog.login_at.desc()).limit(page_size)
-        logins = db.execute(login_stmt).scalars().all()
-        items.extend(
-            {"type": "login", "time": row.login_at.isoformat() if row.login_at else None, "user_id": row.user_id, "resource_id": row.resource_id, "message": row.status, "risk_level": row.abnormal_type}
-            for row in logins
+        # Unify SSH commands and logins into one time-ordered stream so page and
+        # total reflect the real combined dataset instead of a truncated slice.
+        command_sel = select(
+            literal("ssh_command").label("type"),
+            OpsCommandLog.created_at.label("time"),
+            OpsCommandLog.user_id.label("user_id"),
+            OpsCommandLog.resource_id.label("resource_id"),
+            OpsCommandLog.command.label("message"),
+            OpsCommandLog.risk_level.label("risk_level"),
         )
-        items.sort(key=lambda item: item.get("time") or "", reverse=True)
-        return Page.create(items=items[:page_size], total=len(items), page=page, page_size=page_size)
+        if keyword:
+            command_sel = command_sel.where(OpsCommandLog.command.ilike(_like_term(keyword), escape="\\"))
+        login_sel = select(
+            literal("login").label("type"),
+            OpsLoginLog.login_at.label("time"),
+            OpsLoginLog.user_id.label("user_id"),
+            OpsLoginLog.resource_id.label("resource_id"),
+            OpsLoginLog.status.label("message"),
+            OpsLoginLog.abnormal_type.label("risk_level"),
+        )
+        combined = union_all(command_sel, login_sel).subquery()
+        total = int(db.scalar(select(func.count()).select_from(combined)) or 0)
+        rows = db.execute(
+            select(combined)
+            .order_by(combined.c.time.desc().nullslast())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        ).all()
+        items = [
+            {
+                "type": row.type,
+                "time": row.time.isoformat() if row.time else None,
+                "user_id": row.user_id,
+                "resource_id": row.resource_id,
+                "message": row.message,
+                "risk_level": row.risk_level,
+            }
+            for row in rows
+        ]
+        return Page.create(items=items, total=total, page=page, page_size=page_size)

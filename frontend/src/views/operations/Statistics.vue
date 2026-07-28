@@ -121,7 +121,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { DataAnalysis } from '@element-plus/icons-vue'
 import axios from 'axios'
@@ -140,6 +140,16 @@ const stats = ref({
 const topActiveUsers = ref([])
 const topAccessedResources = ref([])
 const topRiskyCommands = ref([])
+
+// echarts 实例与定时器句柄：统一在 onUnmounted 释放，避免内存泄漏。
+let loginChart = null
+let commandChart = null
+let refreshTimer = null
+
+const handleResize = () => {
+  loginChart?.resize()
+  commandChart?.resize()
+}
 
 const loadDashboard = async () => {
   try {
@@ -161,7 +171,10 @@ const loadLoginTrend = async () => {
     const dates = trendData.map(d => d.date || '')
     const counts = trendData.map(d => d.count || 0)
 
-    const chart = echarts.init(document.getElementById('login-trend-chart'))
+    const el = document.getElementById('login-trend-chart')
+    if (!el) return
+    loginChart?.dispose()
+    loginChart = echarts.init(el)
     const option = {
       tooltip: {
         trigger: 'axis'
@@ -188,10 +201,7 @@ const loadLoginTrend = async () => {
         areaStyle: { color: 'rgba(103, 194, 58, 0.2)' }
       }]
     }
-    chart.setOption(option)
-
-    // 响应式调整
-    window.addEventListener('resize', () => chart.resize())
+    loginChart.setOption(option)
   } catch (error) {
     console.error('加载登录趋势失败:', error)
   }
@@ -210,7 +220,10 @@ const loadCommandTrend = async () => {
     const riskyCounts = trendData.map(d => d.risky_count || 0)
     const dangerCounts = trendData.map(d => d.danger_count || 0)
 
-    const chart = echarts.init(document.getElementById('command-trend-chart'))
+    const el = document.getElementById('command-trend-chart')
+    if (!el) return
+    commandChart?.dispose()
+    commandChart = echarts.init(el)
     const option = {
       tooltip: {
         trigger: 'axis'
@@ -256,9 +269,7 @@ const loadCommandTrend = async () => {
         }
       ]
     }
-    chart.setOption(option)
-
-    window.addEventListener('resize', () => chart.resize())
+    commandChart.setOption(option)
   } catch (error) {
     console.error('加载命令趋势失败:', error)
   }
@@ -314,8 +325,22 @@ const loadStatistics = async () => {
 
 onMounted(() => {
   loadStatistics()
-  // 每30秒刷新一次数据
-  setInterval(loadStatistics, 30000)
+  // resize 监听只加一次（此前每次图表初始化都重复添加，造成泄漏）。
+  window.addEventListener('resize', handleResize)
+  // 每30秒刷新一次数据，保存句柄以便卸载时清理。
+  refreshTimer = setInterval(loadStatistics, 30000)
+})
+
+onUnmounted(() => {
+  if (refreshTimer) {
+    clearInterval(refreshTimer)
+    refreshTimer = null
+  }
+  window.removeEventListener('resize', handleResize)
+  loginChart?.dispose()
+  loginChart = null
+  commandChart?.dispose()
+  commandChart = null
 })
 </script>
 

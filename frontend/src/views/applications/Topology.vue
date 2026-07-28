@@ -41,19 +41,19 @@
       <div class="stats-grid">
         <div class="stat-card">
           <span class="stat-label">环境</span>
-          <span class="stat-value">{{ topology?.stats.environments || 0 }}</span>
+          <span class="stat-value">{{ topology?.stats?.environments || 0 }}</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">绑定资源</span>
-          <span class="stat-value">{{ topology?.stats.resources || 0 }}</span>
+          <span class="stat-value">{{ topology?.stats?.resources || 0 }}</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">云资源</span>
-          <span class="stat-value">{{ topology?.stats.cloud_resources || 0 }}</span>
+          <span class="stat-value">{{ topology?.stats?.cloud_resources || 0 }}</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">K8S资源</span>
-          <span class="stat-value">{{ topology?.stats.k8s_resources || 0 }}</span>
+          <span class="stat-value">{{ topology?.stats?.k8s_resources || 0 }}</span>
         </div>
       </div>
 
@@ -638,9 +638,17 @@ const loadTopology = async () => {
     return
   }
   loading.value = true
+  // 切换应用时先清空次级面板，避免加载期间残留上一应用的数据。
+  pipelines.value = []
+  releases.value = []
+  auditLogs.value = []
+  monitoring.value = null
+  monitoringMetrics.value = null
+  monitoringIntegrations.value = []
   try {
     topology.value = await appApi.getApplicationTopology(selectedAppId.value)
-    const [pipelinePage, releasePage, auditPage, monitoringData, metricsData] = await Promise.all([
+    // allSettled：单个面板接口失败只降级该面板为空态，不影响其它面板与拓扑图。
+    const [pipelinePage, releasePage, auditPage, monitoringData, metricsData] = await Promise.allSettled([
       appApi.listApplicationPipelines(selectedAppId.value, { page: 1, page_size: 100 }),
       appApi.listApplicationReleases(selectedAppId.value, { page: 1, page_size: 10 }),
       appApi.listApplicationAuditLogs({ application_id: selectedAppId.value, page: 1, page_size: 10 }),
@@ -651,12 +659,14 @@ const loadTopology = async () => {
         metrics: [],
       })),
     ])
-    pipelines.value = pipelinePage.items || []
-    releases.value = releasePage.items || []
-    auditLogs.value = auditPage.items || []
-    monitoring.value = monitoringData
-    monitoringMetrics.value = metricsData
-    monitoringIntegrations.value = monitoringData?.integrations || []
+    pipelines.value = pipelinePage.status === 'fulfilled' ? (pipelinePage.value?.items || []) : []
+    releases.value = releasePage.status === 'fulfilled' ? (releasePage.value?.items || []) : []
+    auditLogs.value = auditPage.status === 'fulfilled' ? (auditPage.value?.items || []) : []
+    monitoring.value = monitoringData.status === 'fulfilled' ? monitoringData.value : null
+    monitoringMetrics.value = metricsData.status === 'fulfilled'
+      ? metricsData.value
+      : { status: 'error', message: 'Prometheus 指标查询失败', metrics: [] }
+    monitoringIntegrations.value = monitoringData.status === 'fulfilled' ? (monitoringData.value?.integrations || []) : []
     const routeEnvId = Number(route.query.env_id)
     selectedEnvId.value = Number.isFinite(routeEnvId) && routeEnvId > 0 ? routeEnvId : selectedEnvId.value
   } finally {

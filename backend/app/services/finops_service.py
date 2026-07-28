@@ -181,7 +181,7 @@ class FinOpsService:
             target_type=target_type,
             target_id=str(target_id),
             summary=summary,
-            detail=detail,
+            detail=json_value(detail),
         ))
 
     @staticmethod
@@ -2451,6 +2451,7 @@ class FinOpsService:
                     account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle,
                     sync_batch_no=batch_no, status="failed", error_message=message,
                 ))
+                db.commit()
                 results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": False, "message": message})
                 continue
             if not result.supported:
@@ -2458,12 +2459,43 @@ class FinOpsService:
                     account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle,
                     sync_batch_no=batch_no, status="unsupported", error_message=result.message,
                 ))
+                db.commit()
                 results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": False, "message": result.message})
                 continue
-            written = matched = 0
+            # Collapse duplicate provider bills within one batch (last write wins)
+            # so ``written`` and the snapshot totals match the rows actually
+            # persisted instead of counting the same bill line twice.
+            deduped: dict[str, Any] = {}
             for item in result.items:
                 if not item.provider_bill_id:
                     continue
+                deduped[item.provider_bill_id] = item
+            # Prefetch the instance→resource map and existing bill rows for this
+            # account in one query each, replacing the previous per-line N+1
+            # SELECTs with in-memory lookups.
+            identifiers = {item.resource_identifier for item in deduped.values() if item.resource_identifier}
+            resource_ids = {
+                instance_id: resource_id
+                for instance_id, resource_id in db.execute(
+                    select(CloudResource.instance_id, CloudResource.id).where(
+                        CloudResource.account_id == account.id,
+                        CloudResource.instance_id.in_(list(identifiers)),
+                    )
+                ).all()
+            } if identifiers else {}
+            existing_rows = {
+                row.provider_bill_id: row
+                for row in db.execute(
+                    select(CloudCostLineItem).where(
+                        CloudCostLineItem.account_id == account.id,
+                        CloudCostLineItem.billing_cycle == billing_cycle,
+                        CloudCostLineItem.provider_bill_id.in_(list(deduped.keys())),
+                    )
+                ).scalars().all()
+            } if deduped else {}
+            written = matched = 0
+            total_amount = _ZERO
+            for provider_bill_id, item in deduped.items():
                 raw = json_value(item.raw_data) if item.raw_data is not None else {}
                 def raw_value(*keys: str):
                     return next((raw.get(key) for key in keys if isinstance(raw, dict) and raw.get(key) is not None), None)
@@ -2475,10 +2507,10 @@ class FinOpsService:
                         return Decimal(str(value)) if value is not None else None
                     except (InvalidOperation, TypeError, ValueError):
                         return None
-                resource_id = db.scalar(select(CloudResource.id).where(CloudResource.account_id == account.id, CloudResource.instance_id == item.resource_identifier)) if item.resource_identifier else None
-                row = db.scalar(select(CloudCostLineItem).where(CloudCostLineItem.account_id == account.id, CloudCostLineItem.billing_cycle == billing_cycle, CloudCostLineItem.provider_bill_id == item.provider_bill_id))
+                resource_id = resource_ids.get(item.resource_identifier) if item.resource_identifier else None
+                row = existing_rows.get(provider_bill_id)
                 if not row:
-                    row = CloudCostLineItem(account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle, provider_bill_id=item.provider_bill_id, product_name=item.product_name)
+                    row = CloudCostLineItem(account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle, provider_bill_id=provider_bill_id, product_name=item.product_name)
                     db.add(row)
                 row.cloud_resource_id = resource_id
                 row.resource_identifier = item.resource_identifier
@@ -2499,13 +2531,18 @@ class FinOpsService:
                 row.raw_data = raw
                 written += 1
                 matched += int(resource_id is not None)
+                total_amount += _decimal(item.amount)
             db.add(CloudBillSnapshot(
                 account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle,
                 sync_batch_no=batch_no, status="success", item_count=written,
-                total_amount=sum((_decimal(item.amount) for item in result.items), _ZERO),
+                total_amount=total_amount,
                 currency=(result.items[0].currency if result.items else "CNY"),
-                raw_payload={"items": [json_value(item.raw_data) for item in result.items]},
+                raw_payload={"items": [json_value(item.raw_data) for item in deduped.values()]},
             ))
+            # Commit each account independently so a single huge transaction
+            # cannot lock the bill tables for the whole fleet, and one account's
+            # failure never discards another account's persisted bills.
+            db.commit()
             results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": True, "written": written, "matched": matched, "sync_batch_no": batch_no})
         FinOpsService._audit_finops(
             db, operator_id=user_id, action="cost.sync", summary=f"同步 {billing_cycle} 资源级账单",
@@ -2513,6 +2550,41 @@ class FinOpsService:
         )
         db.commit()
         return {"billing_cycle": billing_cycle, "items": results}
+
+    @staticmethod
+    def _analytics_conditions(
+        *,
+        start_date: date,
+        end_date: date,
+        system_ids: set[int] | None = None,
+        cloud_types: set[str] | None = None,
+        account_id: int | None = None,
+        product_name: str | None = None,
+        currency: str = "CNY",
+    ) -> list[Any]:
+        """Shared WHERE filters for cost-analytics reads (row list and aggregates)."""
+        conditions: list[Any] = [
+            CloudCostLineItem.billing_cycle >= start_date.strftime("%Y-%m"),
+            CloudCostLineItem.billing_cycle <= end_date.strftime("%Y-%m"),
+            func.upper(CloudCostLineItem.currency) == currency.upper(),
+        ]
+        if system_ids is not None:
+            conditions.append(CloudCostLineItem.cloud_resource_id.in_(
+                select(ApplicationResourceBinding.cloud_resource_id).join(
+                    Application, Application.id == ApplicationResourceBinding.application_id
+                ).where(
+                    Application.business_system_id.in_(system_ids),
+                    ApplicationResourceBinding.valid_to.is_(None),
+                    ApplicationResourceBinding.confidence == "confirmed",
+                )
+            ))
+        if cloud_types:
+            conditions.append(CloudCostLineItem.cloud_type.in_(cloud_types))
+        if account_id is not None:
+            conditions.append(CloudCostLineItem.account_id == account_id)
+        if product_name:
+            conditions.append(CloudCostLineItem.product_name.ilike(f"%{product_name.strip()}%"))
+        return conditions
 
     @staticmethod
     def _analytics_lines(
@@ -2526,28 +2598,13 @@ class FinOpsService:
         product_name: str | None = None,
         currency: str = "CNY",
     ) -> list[CloudCostLineItem]:
-        stmt = select(CloudCostLineItem).where(
-            CloudCostLineItem.billing_cycle >= start_date.strftime("%Y-%m"),
-            CloudCostLineItem.billing_cycle <= end_date.strftime("%Y-%m"),
-            func.upper(CloudCostLineItem.currency) == currency.upper(),
+        conditions = FinOpsService._analytics_conditions(
+            start_date=start_date, end_date=end_date, system_ids=system_ids,
+            cloud_types=cloud_types, account_id=account_id, product_name=product_name, currency=currency,
         )
-        if system_ids is not None:
-            stmt = stmt.where(CloudCostLineItem.cloud_resource_id.in_(
-                select(ApplicationResourceBinding.cloud_resource_id).join(
-                    Application, Application.id == ApplicationResourceBinding.application_id
-                ).where(
-                    Application.business_system_id.in_(system_ids),
-                    ApplicationResourceBinding.valid_to.is_(None),
-                    ApplicationResourceBinding.confidence == "confirmed",
-                )
-            ))
-        if cloud_types:
-            stmt = stmt.where(CloudCostLineItem.cloud_type.in_(cloud_types))
-        if account_id is not None:
-            stmt = stmt.where(CloudCostLineItem.account_id == account_id)
-        if product_name:
-            stmt = stmt.where(CloudCostLineItem.product_name.ilike(f"%{product_name.strip()}%"))
-        return list(db.execute(stmt.order_by(CloudCostLineItem.id)).scalars().all())
+        return list(db.execute(
+            select(CloudCostLineItem).where(*conditions).order_by(CloudCostLineItem.id)
+        ).scalars().all())
 
     @staticmethod
     def cost_analytics_summary(
@@ -2571,60 +2628,78 @@ class FinOpsService:
             raise ValidationError("granularity仅支持day、month或year")
         if amount_basis not in {"amount", "payable", "paid", "original"}:
             raise ValidationError("amount_basis不受支持")
-        lines = FinOpsService._analytics_lines(
-            db,
-            start_date=start_date,
-            end_date=end_date,
-            system_ids=system_ids,
-            cloud_types=cloud_types,
-            account_id=account_id,
-            product_name=product_name,
-            currency=currency,
+        conditions = FinOpsService._analytics_conditions(
+            start_date=start_date, end_date=end_date, system_ids=system_ids,
+            cloud_types=cloud_types, account_id=account_id, product_name=product_name, currency=currency,
         )
-        trend: dict[str, Decimal] = defaultdict(Decimal)
-        by_cloud: dict[str, Decimal] = defaultdict(Decimal)
-        by_product: dict[str, Decimal] = defaultdict(Decimal)
-        included = missing_basis = fallback_basis = undated = 0
-        latest_date: date | None = None
-        for line in lines:
-            line_date = _billing_date(line.billing_date)
-            if line_date:
-                latest_date = max(latest_date, line_date) if latest_date else line_date
+        # Aggregate in the database (GROUP BY bucket/cloud/product) rather than
+        # streaming up to five years of every account's line items into memory.
+        basis_column = {
+            "amount": CloudCostLineItem.amount,
+            "payable": func.coalesce(CloudCostLineItem.payable_amount, CloudCostLineItem.amount),
+            "paid": CloudCostLineItem.paid_amount,
+            "original": CloudCostLineItem.original_amount,
+        }[amount_basis]
+        # ``paid``/``original`` rows with no value are excluded (missing basis);
+        # ``payable`` falls back to ``amount`` and is flagged instead.
+        missing_field = {
+            "paid": CloudCostLineItem.paid_amount,
+            "original": CloudCostLineItem.original_amount,
+        }.get(amount_basis)
+        if granularity == "day":
+            bucket_column = CloudCostLineItem.billing_date
+            in_bucket = [
+                *conditions,
+                CloudCostLineItem.billing_date >= start_date,
+                CloudCostLineItem.billing_date <= end_date,
+            ]
+        elif granularity == "month":
+            bucket_column = func.substr(CloudCostLineItem.billing_cycle, 1, 7)
+            in_bucket = list(conditions)
+        else:
+            bucket_column = func.substr(CloudCostLineItem.billing_cycle, 1, 4)
+            in_bucket = list(conditions)
+        included_conditions = [*in_bucket, missing_field.is_not(None)] if missing_field is not None else list(in_bucket)
+
+        trend: dict[str, Decimal] = {}
+        for bucket_value, amount in db.execute(
+            select(bucket_column, func.sum(basis_column)).where(*included_conditions).group_by(bucket_column)
+        ).all():
             if granularity == "day":
-                if line_date is None:
-                    undated += 1
-                    continue
-                if not start_date <= line_date <= end_date:
-                    continue
-                bucket = line_date.isoformat()
-            elif granularity == "month":
-                try:
-                    cycle_date = date.fromisoformat(f"{line.billing_cycle[:7]}-01")
-                except (TypeError, ValueError):
-                    continue
-                first_month = date(start_date.year, start_date.month, 1)
-                last_month = date(end_date.year, end_date.month, 1)
-                if not first_month <= cycle_date <= last_month:
-                    continue
-                bucket = line.billing_cycle[:7]
+                bucket_date = _billing_date(bucket_value)
+                key = bucket_date.isoformat() if bucket_date else None
             else:
-                try:
-                    year = int(line.billing_cycle[:4])
-                except (TypeError, ValueError):
-                    continue
-                if not start_date.year <= year <= end_date.year:
-                    continue
-                bucket = str(year)
-            amount, fallback = _cost_amount(line, amount_basis)
-            if amount is None:
-                missing_basis += 1
+                key = str(bucket_value) if bucket_value is not None else None
+            if key is None:
                 continue
-            included += 1
-            fallback_basis += int(fallback)
-            trend[bucket] += amount
-            by_cloud[line.cloud_type] += amount
-            by_product[line.product_name or "未分类产品"] += amount
-        total = sum(trend.values(), _ZERO)
+            trend[key] = trend.get(key, _ZERO) + _decimal(amount)
+        by_cloud: dict[str, Decimal] = {}
+        for cloud_type, amount in db.execute(
+            select(CloudCostLineItem.cloud_type, func.sum(basis_column)).where(*included_conditions).group_by(CloudCostLineItem.cloud_type)
+        ).all():
+            by_cloud[cloud_type] = by_cloud.get(cloud_type, _ZERO) + _decimal(amount)
+        by_product: dict[str, Decimal] = {}
+        for product, amount in db.execute(
+            select(CloudCostLineItem.product_name, func.sum(basis_column)).where(*included_conditions).group_by(CloudCostLineItem.product_name)
+        ).all():
+            name = product or "未分类产品"
+            by_product[name] = by_product.get(name, _ZERO) + _decimal(amount)
+        total = _decimal(db.scalar(select(func.sum(basis_column)).where(*included_conditions)))
+
+        source_line_count, latest_raw = db.execute(
+            select(func.count(CloudCostLineItem.id), func.max(CloudCostLineItem.billing_date)).where(*conditions)
+        ).one()
+        latest_date = _billing_date(latest_raw)
+        included = int(db.scalar(select(func.count(CloudCostLineItem.id)).where(*included_conditions)) or 0)
+        undated = int(db.scalar(
+            select(func.count(CloudCostLineItem.id)).where(*conditions, CloudCostLineItem.billing_date.is_(None))
+        ) or 0) if granularity == "day" else 0
+        missing_basis = int(db.scalar(
+            select(func.count(CloudCostLineItem.id)).where(*in_bucket, missing_field.is_(None))
+        ) or 0) if missing_field is not None else 0
+        fallback_basis = int(db.scalar(
+            select(func.count(CloudCostLineItem.id)).where(*in_bucket, CloudCostLineItem.payable_amount.is_(None))
+        ) or 0) if amount_basis == "payable" else 0
         return {
             "period": {
                 "granularity": granularity,
@@ -2645,13 +2720,13 @@ class FinOpsService:
                 for key, value in sorted(by_product.items(), key=lambda item: item[1], reverse=True)[:20]
             ],
             "data_quality": {
-                "source_line_count": len(lines),
+                "source_line_count": int(source_line_count or 0),
                 "included_line_count": included,
                 "undated_line_count": undated,
                 "missing_basis_line_count": missing_basis,
                 "fallback_basis_line_count": fallback_basis,
                 "latest_billing_date": latest_date.isoformat() if latest_date else None,
-                "daily_available": any(_billing_date(line.billing_date) is not None for line in lines),
+                "daily_available": latest_date is not None,
             },
             "observed_at": datetime.now(timezone.utc).isoformat(),
         }

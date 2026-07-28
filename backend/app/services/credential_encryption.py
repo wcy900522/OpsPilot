@@ -20,8 +20,12 @@ class CredentialEncryptionService:
 
         Args:
             master_key: Master encryption key (from env or config).
-                       If None, uses CREDENTIAL_MASTER_KEY environment variable.
-                       If that's also not set, uses a development default.
+                       If None, falls back to CREDENTIAL_MASTER_KEY, then
+                       AES_SECRET_KEY (env or settings). If none of these
+                       resolve to a non-empty value a ``RuntimeError`` is
+                       raised — there is deliberately no insecure built-in
+                       default, since that would let real credentials be
+                       encrypted under a publicly known key.
         """
         self.master_key = (
             master_key
@@ -29,8 +33,13 @@ class CredentialEncryptionService:
             or os.getenv("CREDENTIAL_MASTER_KEY")
             or os.getenv("AES_SECRET_KEY")
             or settings.aes_secret_key
-            or "local_dev_32byte_credential_key"
         )
+        if not self.master_key:
+            raise RuntimeError(
+                "Credential encryption key is not configured. Set "
+                "CREDENTIAL_MASTER_KEY (preferred) or AES_SECRET_KEY in the "
+                "environment before using credential encryption."
+            )
         self._cipher = self._initialize_cipher()
 
     def _initialize_cipher(self) -> Fernet:

@@ -81,9 +81,9 @@
       </header>
       <el-table :data="providerMatrix?.items || []" stripe>
         <el-table-column label="云厂商" min-width="150"><template #default="{ row }"><strong>{{ cloudLabel(row.cloud_type) }}</strong><small class="provider-code">{{ row.cloud_type }}</small></template></el-table-column>
-        <el-table-column label="所选日" width="160" align="right"><template #default="{ row }"><span :class="{ unavailable: !row.day.available }">{{ row.day.available ? money(row.day.amount) : '—' }}</span></template></el-table-column>
-        <el-table-column label="本月" width="170" align="right"><template #default="{ row }"><span :class="{ unavailable: !row.month.available }">{{ row.month.available ? money(row.month.amount) : '—' }}</span></template></el-table-column>
-        <el-table-column label="本年" width="180" align="right"><template #default="{ row }"><span :class="{ unavailable: !row.year.available }">{{ row.year.available ? money(row.year.amount) : '—' }}</span></template></el-table-column>
+        <el-table-column label="所选日" width="160" align="right"><template #default="{ row }"><span :class="{ unavailable: !row.day?.available }">{{ row.day?.available ? money(row.day?.amount) : '—' }}</span></template></el-table-column>
+        <el-table-column label="本月" width="170" align="right"><template #default="{ row }"><span :class="{ unavailable: !row.month?.available }">{{ row.month?.available ? money(row.month?.amount) : '—' }}</span></template></el-table-column>
+        <el-table-column label="本年" width="180" align="right"><template #default="{ row }"><span :class="{ unavailable: !row.year?.available }">{{ row.year?.available ? money(row.year?.amount) : '—' }}</span></template></el-table-column>
         <el-table-column label="数据状态" width="125"><template #default="{ row }"><el-tag :type="providerStatusType(row.status)" effect="plain">{{ providerStatusLabel(row.status) }}</el-tag></template></el-table-column>
         <el-table-column label="日期完整度" width="130"><template #default="{ row }">{{ row.completeness == null ? '不可计算' : `${Number(row.completeness).toFixed(1)}%` }}</template></el-table-column>
         <el-table-column prop="latest_billing_date" label="最新账单日" width="135"><template #default="{ row }">{{ row.latest_billing_date || '仅月账单/未同步' }}</template></el-table-column>
@@ -155,12 +155,12 @@ async function load() {
     const range = period()
     const filters = { ...range, granularity: granularity.value, amount_basis: amountBasis.value, currency: currency.value }
     if (cloudTypes.value.length) filters.cloud_type = cloudTypes.value
-    const [summary, matrix] = await Promise.all([
+    const [summary, matrix] = await Promise.allSettled([
       getCostAnalytics(filters),
       getProviderCostMatrix({ anchor_date: anchorDate.value, amount_basis: amountBasis.value, currency: currency.value }),
     ])
-    analytics.value = summary
-    providerMatrix.value = matrix
+    analytics.value = summary.status === 'fulfilled' ? summary.value : null
+    providerMatrix.value = matrix.status === 'fulfilled' ? matrix.value : null
   } finally { loading.value = false }
 }
 

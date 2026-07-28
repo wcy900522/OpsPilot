@@ -311,9 +311,16 @@ class SFTPService:
             raise
 
     def _normalize_path(self, path: str) -> str:
-        """Normalize path to absolute path."""
+        """Normalize path to an absolute path and reject directory traversal."""
+        path = (path or "").strip()
+        if not path:
+            path = "/"
         if not path.startswith("/"):
             path = "/" + path
+        # Reject traversal segments so a caller cannot escape the intended
+        # directory via ``..`` regardless of the (absolute) prefix supplied.
+        if any(segment == ".." for segment in path.split("/")):
+            raise ValueError(f"Illegal path traversal: {path}")
         return path
 
     def _rmtree(self, path: str) -> None:
@@ -350,6 +357,21 @@ class SFTPService:
             raise
 
     def close(self) -> None:
-        """Close SFTP connection."""
+        """Close the SFTP channel and the underlying SSH transport.
+
+        The service owns a dedicated ``SSHClient`` (see ``get_sftp_service``);
+        closing only the SFTP channel would leak the SSH connection, so the
+        underlying client is closed here as well.
+        """
         if self.sftp:
-            self.sftp.close()
+            try:
+                self.sftp.close()
+            except Exception as e:  # noqa: BLE001 - best-effort cleanup
+                logger.debug(f"Error closing SFTP channel: {e}")
+            finally:
+                self.sftp = None
+        if self.ssh_client:
+            try:
+                self.ssh_client.close()
+            except Exception as e:  # noqa: BLE001 - best-effort cleanup
+                logger.debug(f"Error closing SSH client: {e}")

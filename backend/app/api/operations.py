@@ -22,6 +22,7 @@ from app.schemas.operations import (
 )
 from app.services.credential_encryption import CredentialEncryptionService
 from app.services.operations_service import OperationsService
+from app.services.rbac_service import RBACService
 
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
 
@@ -30,6 +31,25 @@ def get_operations_service(db: Session = Depends(get_db)) -> OperationsService:
     """Dependency to get operations service with encryption."""
     encryption_service = CredentialEncryptionService()
     return OperationsService(db, encryption_service)
+
+
+def _require_credential_access(
+    db: Session, user: User, credential_id: int, permission: str
+) -> None:
+    """Resolve a credential's owning resource and enforce a per-resource grant.
+
+    Credential endpoints are keyed by ``credential_id``; object-level
+    authorization is expressed against the resource the credential belongs to,
+    so a coarse ops:credential_manage permission cannot be abused to manage
+    credentials of arbitrary hosts.
+    """
+    from app.models.operations import OpsHostCredential
+    from app.core.exceptions import AppException
+
+    credential = db.query(OpsHostCredential).filter_by(id=credential_id).first()
+    if not credential:
+        raise AppException("凭据不存在", status_code=404)
+    RBACService.require_resource_access(db, user, credential.resource_id, permission)
 
 
 # ============================================================================
@@ -46,13 +66,15 @@ def create_credential(
     request: HostCredentialCreate,
     resource_id: Optional[int] = Query(None),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
     target_resource_id = resource_id or request.resource_id
     if not target_resource_id:
         from app.core.exceptions import AppException
         raise AppException("resource_id is required", status_code=422)
+    # Managing a host's credentials is an admin-level action on that resource.
+    RBACService.require_resource_access(db, user, target_resource_id, "admin")
 
     credential = service.create_credential(
         resource_id=target_resource_id,
@@ -101,9 +123,10 @@ def list_credentials(
 def get_credential(
     credential_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    _require_credential_access(db, user, credential_id, "view")
     credential = service.get_credential(credential_id)
     return ok(credential)
 
@@ -117,9 +140,10 @@ def update_credential(
     credential_id: int,
     request: HostCredentialUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    _require_credential_access(db, user, credential_id, "admin")
     credential = service.update_credential(
         credential_id=credential_id,
         username=request.username,
@@ -144,9 +168,10 @@ def update_credential(
 def delete_credential(
     credential_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    _require_credential_access(db, user, credential_id, "admin")
     service.delete_credential(credential_id)
     return ok({})
 
@@ -159,9 +184,10 @@ def delete_credential(
 def test_connection(
     credential_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    _require_credential_access(db, user, credential_id, "admin")
     result = service.test_connection(credential_id)
     return ok(HostCredentialTestResult(**result))
 
@@ -268,9 +294,10 @@ def get_server_statistics_compat(
 def get_resource(
     resource_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "read")),
+    user: User = Depends(require_permission("ops", "read")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "view")
     resource = service.get_resource_detail(resource_id)
     return ok(resource)
 
@@ -283,9 +310,10 @@ def get_resource(
 def get_resource_credentials(
     resource_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "view")
     credentials = service.get_resource_credentials(resource_id)
     return ok(credentials)
 
@@ -299,8 +327,9 @@ def get_resource_sessions(
     resource_id: int,
     status: str = Query("online", description="会话状态"),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "session_manage")),
+    user: User = Depends(require_permission("ops", "session_manage")),
     service: OperationsService = Depends(get_operations_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "view")
     sessions = service.get_resource_sessions(resource_id, status=status)
     return ok(sessions)

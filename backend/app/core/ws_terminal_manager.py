@@ -11,6 +11,7 @@ from typing import Callable, Dict, Optional
 from fastapi import WebSocket
 from sqlalchemy.orm import Session
 
+from app.database.session import SessionLocal
 from app.models.operations import OpsLoginLog, OpsSession, OpsSessionRecord
 from app.services.ssh_connection import SSHConnectionManager
 
@@ -38,7 +39,6 @@ class TerminalSession:
         resource_id: int,
         credential_id: int,
         ssh_manager: SSHConnectionManager,
-        db: Session,
     ):
         """Initialize terminal session.
 
@@ -48,14 +48,17 @@ class TerminalSession:
             resource_id: Cloud resource ID
             credential_id: SSH credential ID
             ssh_manager: SSH connection manager
-            db: Database session
         """
         self.session_id = session_id
         self.user_id = user_id
         self.resource_id = resource_id
         self.credential_id = credential_id
         self.ssh_manager = ssh_manager
-        self.db = db
+        # A terminal outlives the HTTP request that created it, so it must NOT
+        # borrow the request-scoped session (which get_db closes on return).
+        # Own a dedicated session for the whole WebSocket lifetime; connections
+        # are returned to the pool after each commit, so this is not held idle.
+        self.db: Session = SessionLocal()
 
         self.ws: Optional[WebSocket] = None
         self.channel = None
@@ -141,6 +144,13 @@ class TerminalSession:
             )
             self._close_login_log(session_record)
             self.db.commit()
+
+        # Release the dedicated session (and its pooled connection) now that the
+        # terminal is gone; nothing else references it after disconnect.
+        try:
+            self.db.close()
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"Error closing session DB for {self.session_id}: {e}")
 
         logger.info(f"Terminal session {self.session_id} disconnected")
 
@@ -363,7 +373,6 @@ class WebSocketManager:
         resource_id: int,
         credential_id: int,
         ssh_manager: SSHConnectionManager,
-        db: Session,
     ) -> str:
         """Create new terminal session.
 
@@ -372,7 +381,6 @@ class WebSocketManager:
             resource_id: Cloud resource ID
             credential_id: SSH credential ID
             ssh_manager: SSH connection manager
-            db: Database session
 
         Returns:
             Session ID
@@ -384,7 +392,6 @@ class WebSocketManager:
             resource_id=resource_id,
             credential_id=credential_id,
             ssh_manager=ssh_manager,
-            db=db,
         )
         self.sessions[session_id] = session
         logger.info(f"Created session {session_id}")

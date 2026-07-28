@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { useAuthStore } from '@/stores/auth'
+import { usePermission } from '@/composables/usePermission'
 
 // Views
 import Login from '@/views/Login.vue'
@@ -778,13 +781,44 @@ router.beforeEach((to, from, next) => {
   }
   const requiresAuth = to.meta.requiresAuth !== false
 
+  // 未登录：保留原有跳 login 逻辑。
   if (requiresAuth && !token) {
     next({ path: '/login', query: to.fullPath !== '/login' ? { redirect: to.fullPath } : undefined })
-  } else if (to.path === '/login' && token) {
-    next('/dashboard')
-  } else {
-    next()
+    return
   }
+  if (to.path === '/login' && token) {
+    next('/dashboard')
+    return
+  }
+
+  // 已登录：按路由 meta 累积权限/角色要求并校验（与侧边栏菜单过滤同一套规则）。
+  if (requiresAuth && token) {
+    const { canAny, isAdmin } = usePermission()
+    const requiredPermissions: string[] = []
+    const requiredRoles: string[] = []
+    for (const record of to.matched) {
+      const meta = (record.meta || {}) as RouteMeta
+      if (Array.isArray(meta.permissions)) requiredPermissions.push(...meta.permissions)
+      if (Array.isArray(meta.roles)) requiredRoles.push(...meta.roles)
+    }
+
+    const auth = useAuthStore()
+    const roleOk = isAdmin.value || requiredRoles.length === 0 || requiredRoles.includes(auth.user?.role)
+    const permissionOk = requiredPermissions.length === 0 || canAny(requiredPermissions)
+
+    if (!roleOk || !permissionOk) {
+      // dashboard 作为安全落地页始终放行，避免无权限用户陷入重定向死循环。
+      if (to.path !== '/dashboard') {
+        ElMessage.warning('无权限访问该页面')
+        next({ path: '/dashboard' })
+      } else {
+        next()
+      }
+      return
+    }
+  }
+
+  next()
 })
 
 export default router

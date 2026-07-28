@@ -1,6 +1,8 @@
 """Windows system management service."""
 from __future__ import annotations
 
+import os
+import re
 import socket
 import time
 from datetime import datetime
@@ -79,7 +81,16 @@ class WindowsManagementService:
         scheme = "https" if management.enable_encryption or port == 5986 else "http"
         endpoint = f"{scheme}://{host}:{port}/wsman"
         transport = "ntlm" if management.auth_method in {"ntlm", "basic"} else management.auth_method
-        server_cert_validation = "validate" if scheme == "https" and management.certificate_thumbprint else "ignore"
+        # Secure default: validate the server certificate on HTTPS. Relax only
+        # when an operator explicitly opts out (WINRM_ALLOW_INSECURE) and no
+        # certificate thumbprint is pinned. A pinned thumbprint always validates.
+        server_cert_validation = "validate"
+        if scheme == "https" and not management.certificate_thumbprint:
+            allow_insecure = os.environ.get("WINRM_ALLOW_INSECURE", "").strip().lower() in {
+                "1", "true", "yes", "on",
+            }
+            if allow_insecure:
+                server_cert_validation = "ignore"
         return winrm.Session(
             endpoint,
             auth=(username, password),

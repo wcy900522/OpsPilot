@@ -20,8 +20,24 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const token = ref(sessionStorage.getItem(TOKEN_KEY) || '')
-  const user = ref(JSON.parse(sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || 'null'))
+  const user = ref(readStoredUser())
   localStorage.removeItem(USER_KEY)
+
+  /**
+   * 读取并解析持久化的用户信息。storage 内容损坏时按未登录处理，
+   * 避免裸 JSON.parse 抛错导致整站白屏。
+   */
+  function readStoredUser() {
+    const raw = sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY)
+    if (!raw) return null
+    try {
+      return JSON.parse(raw)
+    } catch {
+      sessionStorage.removeItem(USER_KEY)
+      localStorage.removeItem(USER_KEY)
+      return null
+    }
+  }
 
   function setToken(value) {
     token.value = value || ''

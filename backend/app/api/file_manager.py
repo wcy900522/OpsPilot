@@ -21,11 +21,17 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
 
 
-def get_sftp_service(resource_id: int, credential_id: int, db: Session) -> SFTPService:
+def get_sftp_service(resource_id: int, credential_id: int, db: Session, user: User) -> SFTPService:
     """Get SFTP service for a resource."""
     from app.models.cloud_resource import CloudResource
     from app.models.operations import OpsHostCredential
     from app.services.credential_encryption import CredentialEncryptionService
+    from app.services.rbac_service import RBACService
+
+    # Object-level authorization: coarse ops:file_manage is not enough — the
+    # user must hold a per-resource "file" grant (or be admin) for THIS server,
+    # otherwise any operator could read/write files on any host.
+    RBACService.require_resource_access(db, user, resource_id, "file")
 
     # Get resource and credential
     resource = db.query(CloudResource).filter_by(id=resource_id).first()
@@ -106,8 +112,9 @@ def list_files(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """List files in directory."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         current_path, files = sftp_service.list_files(path)
 
         log_file_operation(
@@ -123,6 +130,9 @@ def list_files(
     except Exception as e:
         logger.error(f"Error listing files: {e}")
         raise AppException(f"Failed to list files: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -139,8 +149,9 @@ async def upload_file(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Upload file."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         file_content = await file.read()
         remote_path = f"{path.rstrip('/')}/{file.filename}"
 
@@ -160,6 +171,9 @@ async def upload_file(
     except Exception as e:
         logger.error(f"Upload failed: {e}")
         raise AppException(f"Upload failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.get(
@@ -174,8 +188,9 @@ def download_file(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Download file."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         content = sftp_service.download_file(path)
 
         log_file_operation(
@@ -191,6 +206,9 @@ def download_file(
     except Exception as e:
         logger.error(f"Download failed: {e}")
         raise AppException(f"Download failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -207,8 +225,9 @@ def delete_file(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Delete file or directory."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         sftp_service.delete(path, recursive=recursive)
 
         log_file_operation(
@@ -221,6 +240,9 @@ def delete_file(
     except Exception as e:
         logger.error(f"Delete failed: {e}")
         raise AppException(f"Delete failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -237,8 +259,9 @@ def move_file(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Move or rename file."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         sftp_service.rename(source, target)
 
         log_file_operation(
@@ -251,6 +274,9 @@ def move_file(
     except Exception as e:
         logger.error(f"Move failed: {e}")
         raise AppException(f"Move failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -267,8 +293,9 @@ def mkdir(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Create directory."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         sftp_service.mkdir(path, mode)
 
         log_file_operation(
@@ -281,6 +308,9 @@ def mkdir(
     except Exception as e:
         logger.error(f"mkdir failed: {e}")
         raise AppException(f"mkdir failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -297,8 +327,9 @@ def compress_files(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Compress file or directory."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         archive_path = sftp_service.compress(path, fmt)
 
         log_file_operation(
@@ -311,6 +342,9 @@ def compress_files(
     except Exception as e:
         logger.error(f"Compress failed: {e}")
         raise AppException(f"Compress failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -327,8 +361,9 @@ def extract_files(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Extract archive."""
+    sftp_service = None
     try:
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         count = sftp_service.extract(path, output)
 
         log_file_operation(
@@ -341,6 +376,9 @@ def extract_files(
     except Exception as e:
         logger.error(f"Extract failed: {e}")
         raise AppException(f"Extract failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()
 
 
 @router.post(
@@ -358,9 +396,10 @@ def chmod_file(
     user: User = Depends(require_permission("ops", "file_manage")),
 ):
     """Change remote file or directory permissions."""
+    sftp_service = None
     try:
         normalized_mode = mode[-3:]
-        sftp_service = get_sftp_service(resource_id, credential_id, db)
+        sftp_service = get_sftp_service(resource_id, credential_id, db, user)
         sftp_service.chmod(path, int(normalized_mode, 8), recursive=recursive)
 
         log_file_operation(
@@ -373,3 +412,6 @@ def chmod_file(
     except Exception as e:
         logger.error(f"chmod failed: {e}")
         raise AppException(f"chmod failed: {str(e)}", status_code=500)
+    finally:
+        if sftp_service is not None:
+            sftp_service.close()

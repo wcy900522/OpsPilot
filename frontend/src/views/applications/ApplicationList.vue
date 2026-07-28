@@ -314,14 +314,15 @@ const rules = {
 
 const summaryCards = computed(() => {
   const totalCount = total.value
+  // 注意：状态明细只能统计当前页数据（后端未提供聚合），故标注「当前页」避免误导。
   const active = applications.value.filter((item) => item.status === 'active').length
   const inactive = applications.value.filter((item) => item.status === 'inactive').length
   const archived = applications.value.filter((item) => item.status === 'archived').length
   return [
-    { key: 'all', label: '当前结果', value: totalCount, status: '' },
-    { key: 'active', label: '启用应用', value: active, status: 'active' },
-    { key: 'inactive', label: '停用应用', value: inactive, status: 'inactive' },
-    { key: 'archived', label: '归档应用', value: archived, status: 'archived' },
+    { key: 'all', label: '结果总数', value: totalCount, status: '' },
+    { key: 'active', label: '启用 (当前页)', value: active, status: 'active' },
+    { key: 'inactive', label: '停用 (当前页)', value: inactive, status: 'inactive' },
+    { key: 'archived', label: '归档 (当前页)', value: archived, status: 'archived' },
   ]
 })
 
@@ -480,16 +481,24 @@ const openDetail = async (row) => {
   selectedApp.value = row
   detailTab.value = 'overview'
   detailVisible.value = true
-  const [cost, reconciliation, efficiency, recommendations] = await Promise.all([
+  // 切换详情前先清空目标 ref，避免面板残留上一条应用的数据。
+  for (const key of Object.keys(appCost)) delete appCost[key]
+  appCost.items = []
+  for (const key of Object.keys(appReconciliation)) delete appReconciliation[key]
+  appReconciliation.items = []
+  appEfficiency.value = []
+  appRecommendations.value = []
+  // allSettled：单个面板接口失败只降级该面板为空态，不拖垮整个抽屉。
+  const [cost, reconciliation, efficiency, recommendations] = await Promise.allSettled([
     appApi.getApplicationCostOverview(row.id),
     appApi.getApplicationResourceReconciliation(row.id),
     appApi.getApplicationEfficiency(row.id),
     appApi.getApplicationRecommendations(row.id),
   ])
-  Object.assign(appCost, cost)
-  Object.assign(appReconciliation, reconciliation)
-  appEfficiency.value = efficiency
-  appRecommendations.value = recommendations
+  if (cost.status === 'fulfilled') Object.assign(appCost, cost.value)
+  if (reconciliation.status === 'fulfilled') Object.assign(appReconciliation, reconciliation.value)
+  if (efficiency.status === 'fulfilled') appEfficiency.value = efficiency.value || []
+  if (recommendations.status === 'fulfilled') appRecommendations.value = recommendations.value || []
 }
 
 const goEnvironments = (row) => {

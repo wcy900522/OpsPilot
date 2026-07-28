@@ -82,15 +82,15 @@ async function loadData() {
   if (!applicationId.value) return
   loading.value = true
   try {
-    const [envData, componentData, requirementData, bindingData, reconciliationData, costData] = await Promise.all([
+    const [envData, componentData, requirementData, bindingData, reconciliationData, costData] = await Promise.allSettled([
       appApi.listApplicationEnvironments(applicationId.value, { page: 1, page_size: 200 }), listComponents(applicationId.value), listRequirements(applicationId.value), listBindings(applicationId.value), getReconciliation(applicationId.value), getApplicationCostOverview(applicationId.value),
     ])
-    environments.value = envData.items || []
-    components.value = componentData || []
-    requirements.value = requirementData || []
-    bindings.value = bindingData || []
-    Object.assign(reconciliation, reconciliationData || { items: [], unexpected_resources: [] })
-    Object.assign(appCost, costData || { total: 0, items: [] })
+    environments.value = envData.status === 'fulfilled' ? (envData.value?.items || []) : []
+    components.value = componentData.status === 'fulfilled' ? (componentData.value || []) : []
+    requirements.value = requirementData.status === 'fulfilled' ? (requirementData.value || []) : []
+    bindings.value = bindingData.status === 'fulfilled' ? (bindingData.value || []) : []
+    Object.assign(reconciliation, reconciliationData.status === 'fulfilled' ? (reconciliationData.value || { items: [], unexpected_resources: [] }) : { items: [], unexpected_resources: [] })
+    Object.assign(appCost, costData.status === 'fulfilled' ? (costData.value || { total: 0, items: [] }) : { total: 0, items: [] })
   } finally { loading.value = false }
 }
 async function loadInitial() {

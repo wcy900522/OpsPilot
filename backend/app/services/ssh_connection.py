@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import io
 import logging
+import os
+import threading
 import time
 from typing import Optional
 
 import paramiko
-from paramiko import SSHClient, AutoAddPolicy, RSAKey, ECDSAKey, Ed25519Key
+from paramiko import SSHClient, AutoAddPolicy, RejectPolicy, RSAKey, ECDSAKey, Ed25519Key
 from paramiko.ssh_exception import (
     AuthenticationException,
     SSHException,
@@ -15,6 +17,47 @@ from paramiko.ssh_exception import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Serialize known_hosts bookkeeping so concurrent first-time connections do not
+# corrupt the shared file while paramiko rewrites it.
+_KNOWN_HOSTS_LOCK = threading.Lock()
+
+
+def get_known_hosts_path() -> str:
+    """Return the project-level known_hosts file, creating it if necessary.
+
+    Overridable via ``SSH_KNOWN_HOSTS_FILE``; defaults to ``<backend>/data/known_hosts``.
+    The file must exist before ``SSHClient.load_host_keys`` is called, otherwise
+    paramiko raises ``FileNotFoundError``.
+    """
+    path = os.environ.get("SSH_KNOWN_HOSTS_FILE", "").strip()
+    if not path:
+        backend_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        path = os.path.join(backend_root, "data", "known_hosts")
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    if not os.path.exists(path):
+        # Create an empty store so the first connection can be trusted-on-first-use.
+        open(path, "a").close()
+    return path
+
+
+def apply_tofu_host_key_policy(client: SSHClient, *, auto_add: bool = True) -> None:
+    """Apply a trust-on-first-use (TOFU) host key policy to ``client``.
+
+    Loads the project known_hosts file so paramiko can (a) accept and persist a
+    host's key the first time it is seen and (b) raise ``BadHostKeyException`` if
+    a previously trusted host presents a different key (MITM / key change). This
+    replaces the previous blanket ``AutoAddPolicy`` that trusted every key
+    silently. ``auto_add=False`` falls back to ``RejectPolicy`` for unknown hosts.
+    """
+    try:
+        with _KNOWN_HOSTS_LOCK:
+            client.load_host_keys(get_known_hosts_path())
+    except Exception as e:  # noqa: BLE001 - never let host-key bookkeeping break connectivity
+        logger.warning(f"Could not load known_hosts for host-key verification: {e}")
+    client.set_missing_host_key_policy(AutoAddPolicy() if auto_add else RejectPolicy())
 
 
 def load_private_key(private_key: str):
@@ -103,8 +146,9 @@ class SSHConnectionManager:
             client: SSHClient | None = None
             try:
                 client = SSHClient()
-                if self.auto_add_policy:
-                    client.set_missing_host_key_policy(AutoAddPolicy())
+                # Trust-on-first-use: accept a new host key once and persist it;
+                # a changed key for a known host raises BadHostKeyException.
+                apply_tofu_host_key_policy(client, auto_add=self.auto_add_policy)
 
                 client.connect(
                     candidate,

@@ -1,15 +1,78 @@
 """Shared delivery backend for monitoring and FinOps notifications."""
 from __future__ import annotations
 
+import ipaddress
 import smtplib
+import socket
 from email.message import EmailMessage
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
 from app.core.crypto import decrypt
 from app.core.exceptions import AppException
 from app.models.monitoring import MonitorNotification
+
+
+# Hostnames that must never be reachable from a server-initiated request even
+# though they may not resolve to an obviously private address in every network.
+_BLOCKED_HOSTNAMES = {
+    "metadata",
+    "metadata.google.internal",
+    "metadata.goog",
+}
+
+
+def _ip_is_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    # IPv4-mapped IPv6 (e.g. ::ffff:169.254.169.254) must be judged on the
+    # embedded IPv4 address, otherwise metadata endpoints slip through.
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        ip = mapped
+    return (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+    )
+
+
+def guard_external_url(url: str) -> None:
+    """Reject SSRF-prone targets before a server-initiated request is made.
+
+    Resolves the host and refuses private/loopback/link-local/metadata
+    addresses so datasource ``base_url`` and webhook targets cannot be pointed
+    at ``169.254.169.254`` or internal services.
+    """
+    parsed = urlparse((url or "").strip())
+    if parsed.scheme not in {"http", "https"}:
+        raise AppException("目标地址必须是 http/https URL", status_code=400)
+    host = parsed.hostname
+    if not host:
+        raise AppException("目标地址缺少合法主机名", status_code=400)
+    if host.lower() in _BLOCKED_HOSTNAMES:
+        raise AppException("禁止访问元数据服务地址", status_code=400)
+    try:
+        candidates: list[ipaddress.IPv4Address | ipaddress.IPv6Address] = [ipaddress.ip_address(host)]
+    except ValueError:
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        try:
+            infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+        except OSError as exc:
+            raise AppException(f"目标主机无法解析: {host}", status_code=400) from exc
+        candidates = []
+        for info in infos:
+            try:
+                candidates.append(ipaddress.ip_address(info[4][0]))
+            except ValueError:
+                continue
+    if not candidates:
+        raise AppException(f"目标主机无法解析: {host}", status_code=400)
+    if any(_ip_is_blocked(ip) for ip in candidates):
+        raise AppException("禁止访问内网/回环/链路本地/元数据地址", status_code=400)
 
 
 def _decrypt_config(value: Any) -> Any:
@@ -71,6 +134,7 @@ def send_notification(
     if channel_type in {"webhook", "wechat_work", "dingtalk", "feishu", "slack", "telegram"}:
         if not webhook:
             raise AppException("Webhook 通知必须配置 webhook/url", status_code=400)
+        guard_external_url(webhook)
         body = {"msgtype": "text", "text": {"content": body_text}, "subject": subject}
         with httpx.Client(timeout=10) as client:
             response = client.post(webhook, json=body)

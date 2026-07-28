@@ -175,6 +175,14 @@ def _bulk_upsert(
                 "account_id",
                 "resource_type",
                 "instance_id",
+                # ``first_seen_at`` records first discovery and ``os_type`` its
+                # (default) classification; neither is part of the collected
+                # payload. Excluding them keeps the bulk path identical to the
+                # single-row ``_upsert`` (which never touches these two) — the
+                # excluded values default to now()/"linux", so leaving them in
+                # would reset both on every sync.
+                "first_seen_at",
+                "os_type",
             }
         }
         stmt = stmt.on_conflict_do_update(
@@ -340,7 +348,11 @@ def _execute(db: Session, account: CloudAccount, task: SyncTask) -> SyncTask:
         # hard-coded subset.
         regions = provider.regions
         record_provider_regions(
-            db, account.cloud_type, regions, disable_missing=True
+            db,
+            account.cloud_type,
+            regions,
+            disable_missing=True,
+            authoritative=provider.region_discovery_is_authoritative,
         )
         db.commit()
         collected = provider.sync_resources()

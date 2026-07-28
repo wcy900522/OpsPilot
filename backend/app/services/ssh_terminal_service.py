@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import AppException
 from app.models.operations import OpsCommandAuditUnified, OpsSessionUnified
 from app.services.credential_encryption import CredentialEncryptionService
-from app.services.ssh_connection import load_private_key
+from app.services.ssh_connection import apply_tofu_host_key_policy, load_private_key
 
 
 class SSHConnectionPool:
@@ -38,7 +38,7 @@ class SSHConnectionPool:
 
         # Create new connection
         client = paramiko.SSHClient()
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        apply_tofu_host_key_policy(client)
 
         try:
             if key:
@@ -232,7 +232,7 @@ class SSHTerminalService:
 
         try:
             client = paramiko.SSHClient()
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            apply_tofu_host_key_policy(client)
 
             if private_key:
                 pkey = load_private_key(private_key)
@@ -295,7 +295,7 @@ class SSHTerminalService:
 
         try:
             client = paramiko.SSHClient()
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            apply_tofu_host_key_policy(client)
 
             if private_key:
                 pkey = load_private_key(private_key)
@@ -345,7 +345,7 @@ class SSHTerminalService:
 
         try:
             client = paramiko.SSHClient()
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            apply_tofu_host_key_policy(client)
 
             if private_key:
                 pkey = load_private_key(private_key)
@@ -398,7 +398,7 @@ class SSHTerminalService:
 
         try:
             client = paramiko.SSHClient()
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            apply_tofu_host_key_policy(client)
 
             if private_key:
                 pkey = load_private_key(private_key)

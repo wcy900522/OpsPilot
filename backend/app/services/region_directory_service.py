@@ -9,8 +9,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.cloud_account import CloudAccount
+from app.models.cloud_resource import CloudResource
 from app.models.cloud_resource_center import CloudRegion
-from app.services.providers import provider_from_account
+from app.services.providers import get_provider_class, provider_from_account
 
 logger = logging.getLogger("opspilot.regions")
 
@@ -21,8 +22,18 @@ def record_provider_regions(
     regions: Iterable[str],
     *,
     disable_missing: bool = False,
+    authoritative: bool = True,
 ) -> list[str]:
-    """Upsert one provider's catalogue without sharing it with other clouds."""
+    """Upsert one provider's catalogue without sharing it with other clouds.
+
+    ``authoritative`` reflects whether ``regions`` is the vendor's full,
+    account-independent catalogue. When it is not (account-scoped discovery
+    such as Tencent/Huawei/UCloud), a single account's view must never disable
+    a shared-catalogue region that still holds active inventory from another
+    account — otherwise a transient/partial discovery flip-flops those regions'
+    assets into ``missing``. Authoritative catalogues (e.g. Aliyun) keep the
+    original behaviour so genuinely retired regions are still disabled.
+    """
     codes = list(dict.fromkeys(
         str(region).strip() for region in regions if str(region).strip()
     ))
@@ -51,8 +62,21 @@ def record_provider_regions(
         row.region_name = code
 
     if disable_missing:
+        protected: set[str] = set()
+        if not authoritative:
+            # A non-authoritative discovery must not disable regions that still
+            # carry active inventory for this provider (from any account).
+            protected = set(db.execute(
+                select(CloudResource.region)
+                .where(
+                    CloudResource.cloud_type == provider_type,
+                    CloudResource.inventory_state == "active",
+                    CloudResource.region.isnot(None),
+                )
+                .distinct()
+            ).scalars())
         for code, row in existing.items():
-            if code not in active:
+            if code not in active and code not in protected:
                 row.enabled = False
 
     db.flush()
@@ -64,7 +88,11 @@ def refresh_account_regions(db: Session, account: CloudAccount) -> list[str]:
     provider = provider_from_account(account)
     regions = provider.regions
     record_provider_regions(
-        db, account.cloud_type, regions, disable_missing=True
+        db,
+        account.cloud_type,
+        regions,
+        disable_missing=True,
+        authoritative=provider.region_discovery_is_authoritative,
     )
     db.commit()
     logger.info(
@@ -99,8 +127,18 @@ def refresh_all_regions(db: Session) -> dict[str, dict]:
                     exc,
                 )
         if discovered:
+            try:
+                authoritative = get_provider_class(
+                    provider_type
+                ).region_discovery_is_authoritative
+            except ValueError:
+                authoritative = True
             codes = record_provider_regions(
-                db, provider_type, discovered, disable_missing=True
+                db,
+                provider_type,
+                discovered,
+                disable_missing=True,
+                authoritative=authoritative,
             )
             db.commit()
             result[provider_type] = {"regions": codes, "errors": errors}

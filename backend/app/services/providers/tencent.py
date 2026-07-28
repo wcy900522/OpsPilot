@@ -91,6 +91,10 @@ def _resp_dict(resp: Any) -> dict:
 
 class TencentProvider(CloudProvider):
     cloud_type = CloudType.TENCENT
+    # DescribeRegions is filtered to this account's China-site regions, so it is
+    # not an authoritative provider-wide catalogue: one account's view must not
+    # disable a shared region that still holds another account's active assets.
+    region_discovery_is_authoritative = False
 
     def _format_error(self, exc: Exception) -> str:
         return _err_text(exc)

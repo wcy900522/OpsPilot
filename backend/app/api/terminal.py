@@ -145,6 +145,12 @@ def create_terminal_connection(
     if not resource:
         raise AppException("Resource not found", status_code=404)
 
+    # Object-level authorization: a coarse ops:terminal_connect permission is
+    # not enough — the user must hold a per-resource "terminal" grant (or be an
+    # admin) for THIS server, otherwise any operator could SSH anywhere.
+    from app.services.rbac_service import RBACService
+    RBACService.require_resource_access(db, user, resource_id, "terminal")
+
     # Determine connection hosts: private IPs first, public IPs as fallback.
     host_candidates = get_ssh_host_candidates(resource)
     if not host_candidates:
@@ -181,7 +187,6 @@ def create_terminal_connection(
             resource_id=resource_id,
             credential_id=credential_id,
             ssh_manager=ssh_manager,
-            db=db,
         )
 
         return ok({
@@ -218,6 +223,7 @@ async def websocket_terminal(
 
     # Connect WebSocket and SSH
     if not await session.connect(websocket, accepted=True):
+        await session.disconnect()
         ws_manager.remove_session(session_id)
         return
 
@@ -388,9 +394,10 @@ async def close_terminal_session(
             "already_closed": True,
         })
 
-    # Close WebSocket session if active
+    # Close WebSocket session if it is still tracked (disconnect also releases
+    # the session's dedicated DB session, so run it even when not active).
     ws_session = ws_manager.get_session(session.session_id)
-    if ws_session and ws_session.is_active:
+    if ws_session:
         await ws_session.disconnect()
         ws_manager.remove_session(session.session_id)
 

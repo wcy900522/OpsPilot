@@ -123,6 +123,8 @@ const availableCredentials = ref([])
 // WebSocket和xterm连接管理
 const wsConnections = new Map()
 const terminals = new Map()
+const heartbeats = new Map()
+const resizeObservers = new Map()
 const userClosedSessions = new Set()
 let refreshTimer = null
 
@@ -311,6 +313,10 @@ const connectWebSocket = (sessionId, cols, rows) => {
             clearInterval(heartbeat)
           }
         }, 30000)
+        // 保存心跳句柄；重连时先清理上一轮心跳，避免叠加。
+        const prevHeartbeat = heartbeats.get(sessionId)
+        if (prevHeartbeat) clearInterval(prevHeartbeat)
+        heartbeats.set(sessionId, heartbeat)
 
         const resizeObserver = new ResizeObserver(() => {
           try {
@@ -327,6 +333,10 @@ const connectWebSocket = (sessionId, cols, rows) => {
           }
         })
         resizeObserver.observe(terminalElement)
+        // 保存 Observer；重连时先断开上一轮，避免重复观察。
+        const prevObserver = resizeObservers.get(sessionId)
+        if (prevObserver) prevObserver.disconnect()
+        resizeObservers.set(sessionId, resizeObserver)
       }
 
       ws.onmessage = (event) => {
@@ -362,6 +372,11 @@ const connectWebSocket = (sessionId, cols, rows) => {
           const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 10000)
           terminal.writeln(`\x1b[33m将在 ${(delay / 1000).toFixed(1)} 秒后尝试重新连接...\x1b[0m`)
           setTimeout(() => {
+            // 组件卸载或用户主动关闭后不再重连。
+            if (userClosedSessions.has(sessionId)) {
+              wsConnections.delete(sessionId)
+              return
+            }
             reconnectAttempts++
             setupWebSocket()
           }, delay)
@@ -398,6 +413,18 @@ const removeTab = async (targetId) => {
         ws.close(1000, 'user closed')
       }
       wsConnections.delete(targetId)
+
+      // 清理心跳与 ResizeObserver
+      const heartbeat = heartbeats.get(targetId)
+      if (heartbeat) {
+        clearInterval(heartbeat)
+        heartbeats.delete(targetId)
+      }
+      const observer = resizeObservers.get(targetId)
+      if (observer) {
+        observer.disconnect()
+        resizeObservers.delete(targetId)
+      }
 
       // 销毁terminal
       const termInfo = terminals.get(targetId)
@@ -440,9 +467,34 @@ onBeforeUnmount(() => {
     clearInterval(refreshTimer)
     refreshTimer = null
   }
+  // 先标记所有会话为主动关闭，阻止 onclose 触发重连与错误提示。
   for (const sessionId of wsConnections.keys()) {
     userClosedSessions.add(sessionId)
   }
+  // 关闭所有 WebSocket 连接。
+  for (const ws of wsConnections.values()) {
+    try {
+      if (ws && ws.readyState < WebSocket.CLOSING) ws.close(1000, 'component unmounted')
+    } catch (e) {
+      console.warn('WebSocket close error:', e)
+    }
+  }
+  wsConnections.clear()
+  // 清理所有心跳定时器。
+  for (const heartbeat of heartbeats.values()) clearInterval(heartbeat)
+  heartbeats.clear()
+  // 断开所有 ResizeObserver。
+  for (const observer of resizeObservers.values()) observer.disconnect()
+  resizeObservers.clear()
+  // 销毁所有终端实例。
+  for (const termInfo of terminals.values()) {
+    try {
+      termInfo.terminal.dispose()
+    } catch (e) {
+      console.warn('Terminal dispose error:', e)
+    }
+  }
+  terminals.clear()
 })
 </script>
 

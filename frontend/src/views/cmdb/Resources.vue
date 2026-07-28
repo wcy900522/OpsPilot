@@ -376,12 +376,12 @@ async function openDetail(row) {
 
 // ── Init ──────────────────────────────────────────────────────────────────
 async function init() {
-  const [f, accs] = await Promise.all([
+  const [f, accs] = await Promise.allSettled([
     resourcesApi.fetchFilters(),
     accountsApi.listAccounts(),
   ])
-  Object.assign(filters, f)
-  accounts.value = accs || []
+  if (f.status === 'fulfilled') Object.assign(filters, f.value || {})
+  accounts.value = accs.status === 'fulfilled' ? (accs.value || []) : []
   await load()
 }
 

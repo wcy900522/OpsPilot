@@ -1,0 +1,37 @@
+# Build context = ./backend . Keep secrets and multi-hundred-MB local
+# artefacts out of the image layers produced by `COPY . .`.
+
+# ---- VCS / tooling ----
+.git/
+.gitignore
+.dockerignore
+
+# ---- Python virtualenv, caches, bytecode ----
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Node (defensive; not expected in this context) ----
+node_modules/
+dist/
+
+# ---- Logs ----
+*.log
+uvicorn.log
+
+# ---- Large / runtime artefacts (mounted or provisioned separately) ----
+bin/
+data/
+backups/
+
+# ---- Secrets: never bake real env files; keep the checked-in examples ----
+.env
+*.env
+!.env.example
+!*.env.example

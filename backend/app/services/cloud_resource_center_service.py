@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import time
 import uuid
 from collections import defaultdict
@@ -11,6 +12,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 
 from sqlalchemy import Select, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
@@ -39,8 +41,22 @@ from app.services.providers.base import NormalizedResource
 from app.services.region_directory_service import record_provider_regions
 
 
+logger = logging.getLogger("opspilot.cloud_center")
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _escape_like(value: str) -> str:
+    r"""Escape LIKE/ILIKE wildcards so user input matches literally.
+
+    Without this a keyword such as ``100%`` or ``a_b`` is treated as a pattern
+    (``%`` = any run, ``_`` = any char). Callers must pass ``escape="\\"``.
+    """
+    return (
+        value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    )
 
 
 def _decimal_amount(value: Any) -> Decimal:
@@ -282,24 +298,54 @@ def _persist_drift_fact(
     actual_state = _resource_state(resource)
     expected_hash = _state_hash(expected_state)
     actual_hash = _state_hash(actual_state)
-    fact = db.scalar(select(CloudResourceDriftFact).where(
-        CloudResourceDriftFact.resource_id == resource.id
-    ))
+    # ``cloud_resource_drift_fact`` is unique on ``resource_id`` (one current
+    # fact per resource). Pick the newest row defensively in case a deployment
+    # predates that constraint and left duplicates behind.
+    def _apply_current_state(target: CloudResourceDriftFact) -> None:
+        target.account_id = resource.account_id
+        target.cloud_type = resource.cloud_type
+        target.resource_type = resource.resource_type
+        target.status = item.status
+        target.drift_count = item.drift_count
+        target.expected_hash = expected_hash
+        target.actual_hash = actual_hash
+        target.difference = item.details
+        target.observed_at = observed_at
+        target.source = source
+        target.scan_id = scan_id
+        target.error = item.error
+
+    fact = db.scalar(
+        select(CloudResourceDriftFact)
+        .where(CloudResourceDriftFact.resource_id == resource.id)
+        .order_by(CloudResourceDriftFact.id.desc())
+    )
     if fact is None:
         fact = CloudResourceDriftFact(resource_id=resource.id)
-        db.add(fact)
-    fact.account_id = resource.account_id
-    fact.cloud_type = resource.cloud_type
-    fact.resource_type = resource.resource_type
-    fact.status = item.status
-    fact.drift_count = item.drift_count
-    fact.expected_hash = expected_hash
-    fact.actual_hash = actual_hash
-    fact.difference = item.details
-    fact.observed_at = observed_at
-    fact.source = source
-    fact.scan_id = scan_id
-    fact.error = item.error
+        # Populate every NOT NULL column *before* flushing: the SAVEPOINT insert
+        # below writes the row immediately, so leaving account_id/cloud_type/...
+        # unset until after the flush would trip their NOT NULL constraints.
+        _apply_current_state(fact)
+        try:
+            # Isolate the insert in a SAVEPOINT so a concurrent scan that wins
+            # the unique(resource_id) race raises here instead of aborting the
+            # caller's whole transaction; then reuse the row it committed.
+            with db.begin_nested():
+                db.add(fact)
+                db.flush()
+        except IntegrityError:
+            if fact in db.new:
+                db.expunge(fact)
+            fact = db.scalar(
+                select(CloudResourceDriftFact)
+                .where(CloudResourceDriftFact.resource_id == resource.id)
+                .order_by(CloudResourceDriftFact.id.desc())
+            )
+            if fact is None:
+                raise
+            _apply_current_state(fact)
+    else:
+        _apply_current_state(fact)
     db.add(CloudResourceDriftObservation(
         resource_id=resource.id,
         account_id=resource.account_id,
@@ -404,8 +450,8 @@ class CloudResourceCenterService:
         if inventory_state:
             conditions.append(CloudResource.inventory_state == inventory_state)
         if keyword:
-            like = f"%{keyword.strip()}%"
-            conditions.append(or_(CloudResource.instance_name.ilike(like), CloudResource.instance_id.ilike(like), CloudResource.public_ip.ilike(like), CloudResource.private_ip.ilike(like)))
+            like = f"%{_escape_like(keyword.strip())}%"
+            conditions.append(or_(CloudResource.instance_name.ilike(like, escape="\\"), CloudResource.instance_id.ilike(like, escape="\\"), CloudResource.public_ip.ilike(like, escape="\\"), CloudResource.private_ip.ilike(like, escape="\\")))
         if cloud_type:
             conditions.append(func.lower(CloudResource.cloud_type) == cloud_type.lower())
         normalized_type = normalize_resource_type(resource_type)
@@ -430,6 +476,19 @@ class CloudResourceCenterService:
         count_stmt = select(func.count()).select_from(base.subquery())
         sort_column = RESOURCE_SORT_COLUMNS.get(sort_by, CloudResource.sync_time)
         sort_column = sort_column.asc() if order.lower() == "asc" else sort_column.desc()
+        # Join only the newest drift fact per resource. The fact table is unique
+        # on resource_id, but selecting max(id) keeps the join single-valued even
+        # if a legacy deployment left duplicates behind — otherwise the outerjoin
+        # fans out and a resource appears multiple times on a page while ``total``
+        # (which counts resources) disagrees with the rows returned.
+        latest_fact = (
+            select(
+                CloudResourceDriftFact.resource_id.label("resource_id"),
+                func.max(CloudResourceDriftFact.id).label("fact_id"),
+            )
+            .group_by(CloudResourceDriftFact.resource_id)
+            .subquery()
+        )
         stmt = (
             select(
                 CloudResource,
@@ -438,7 +497,8 @@ class CloudResourceCenterService:
                 CloudResourceDriftFact.observed_at,
             )
             .join(CloudAccount, CloudAccount.id == CloudResource.account_id)
-            .outerjoin(CloudResourceDriftFact, CloudResourceDriftFact.resource_id == CloudResource.id)
+            .outerjoin(latest_fact, latest_fact.c.resource_id == CloudResource.id)
+            .outerjoin(CloudResourceDriftFact, CloudResourceDriftFact.id == latest_fact.c.fact_id)
             .where(*conditions)
             .order_by(sort_column, CloudResource.id.desc())
         )
@@ -738,8 +798,8 @@ class CloudResourceCenterService:
         if operation:
             conditions.append(CloudResourceOperation.operation == operation)
         if keyword:
-            like = f"%{keyword}%"
-            conditions.append(or_(CloudResourceOperation.operation.ilike(like), CloudResourceOperation.error_message.ilike(like), CloudResourceOperation.request_id.ilike(like)))
+            like = f"%{_escape_like(keyword)}%"
+            conditions.append(or_(CloudResourceOperation.operation.ilike(like, escape="\\"), CloudResourceOperation.error_message.ilike(like, escape="\\"), CloudResourceOperation.request_id.ilike(like, escape="\\")))
         stmt = select(CloudResourceOperation).where(*conditions).order_by(CloudResourceOperation.created_at.desc())
         count_stmt = select(func.count(CloudResourceOperation.id)).where(*conditions)
         return _scalar_page(db, stmt, count_stmt, page, page_size)

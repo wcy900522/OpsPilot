@@ -1,13 +1,13 @@
 """RBAC (Role-Based Access Control) service."""
 from typing import Optional, List
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.enums import UserRole
 from app.models.role import Role
 from app.models.permission import Permission
 from app.models.user import User
-from app.core.exceptions import AppException
+from app.core.exceptions import AppException, PermissionDeniedError
 
 
 class RBACService:
@@ -267,6 +267,73 @@ class RBACService:
             permission.resource == resource and permission.action == action
             for permission in role.permissions
         )
+
+    @staticmethod
+    def check_resource_access(
+        db: Session,
+        user: User,
+        resource_id: int,
+        permission: str,
+    ) -> bool:
+        """Object-level authorization for a single ops resource.
+
+        Complements the coarse ``check_permission`` (resource+action) with a
+        per-object grant check backed by :class:`OpsResourceGrant`. Admins
+        always pass; other users must hold an active grant for this specific
+        resource, either directly (subject_type=user) or via their role
+        (subject_type=role). An ``admin`` grant implies every finer permission,
+        and any active grant implies ``view``.
+        """
+        from app.models.operations import OpsResourceGrant
+
+        if not user or not user.is_active:
+            return False
+        if user.role == UserRole.ADMIN.value:
+            return True
+        if resource_id is None:
+            return False
+
+        subject_filters = [
+            and_(
+                OpsResourceGrant.subject_type == "user",
+                OpsResourceGrant.subject_id == user.id,
+            )
+        ]
+        role = db.scalar(select(Role).where(Role.code == user.role))
+        if role is not None:
+            subject_filters.append(
+                and_(
+                    OpsResourceGrant.subject_type == "role",
+                    OpsResourceGrant.subject_id == role.id,
+                )
+            )
+
+        conditions = [
+            OpsResourceGrant.resource_id == resource_id,
+            OpsResourceGrant.status == "active",
+            or_(*subject_filters),
+        ]
+        # Any active grant on the resource implies visibility ("view"); finer
+        # actions require that exact permission or an "admin" grant. This lets a
+        # terminal-only grantee still list a resource's credentials to connect.
+        if permission != "view":
+            conditions.append(
+                OpsResourceGrant.permission.in_([permission, "admin"])
+            )
+
+        stmt = select(OpsResourceGrant.id).where(*conditions).limit(1)
+        return db.scalar(stmt) is not None
+
+    @staticmethod
+    def require_resource_access(
+        db: Session,
+        user: User,
+        resource_id: int,
+        permission: str,
+    ) -> None:
+        """Raise :class:`PermissionDeniedError` unless the user may access the resource."""
+        if not RBACService.check_resource_access(db, user, resource_id, permission):
+            raise PermissionDeniedError("无该资源的访问授权")
 
     @staticmethod
     def get_user_permission_codes(db: Session, user: User) -> list[str]:

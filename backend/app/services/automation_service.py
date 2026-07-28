@@ -4,7 +4,6 @@ from __future__ import annotations
 import uuid
 import base64
 import logging
-import subprocess
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -13,7 +12,7 @@ from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import AppException
+from app.core.exceptions import AppException, ValidationError
 from app.models.automation import AutomationExecution, AutomationJob, AutomationLog, AutomationSchedule, AutomationScript, AutomationTemplate
 from app.models.cloud_resource import CloudResource
 from app.models.operations import OpsCommandLog, OpsHostCredential
@@ -31,6 +30,11 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _escape_like(value: str) -> str:
+    """Escape LIKE/ILIKE wildcards so a keyword matches its literal characters."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _page(db: Session, stmt: Select, count_stmt: Select, page: int, page_size: int):
     total = int(db.scalar(count_stmt) or 0)
     items = db.execute(stmt.offset((page - 1) * page_size).limit(page_size)).scalars().all()
@@ -44,7 +48,7 @@ class AutomationService:
         if filters:
             conditions.extend(filters)
         if keyword and hasattr(model, "name"):
-            conditions.append(model.name.ilike(f"%{keyword}%"))
+            conditions.append(model.name.ilike(f"%{_escape_like(keyword)}%", escape="\\"))
         stmt = select(model).where(*conditions).order_by(model.created_at.desc())
         count_stmt = select(func.count(model.id)).where(*conditions)
         return _page(db, stmt, count_stmt, page, page_size)
@@ -156,7 +160,7 @@ class AutomationService:
     ) -> Page:
         conditions = [AutomationSchedule.is_deleted.is_(False)]
         if keyword:
-            conditions.append(AutomationSchedule.name.ilike(f"%{keyword}%"))
+            conditions.append(AutomationSchedule.name.ilike(f"%{_escape_like(keyword)}%", escape="\\"))
         if enabled is not None:
             conditions.append(AutomationSchedule.enabled.is_(enabled))
         total = int(db.scalar(select(func.count(AutomationSchedule.id)).where(*conditions)) or 0)
@@ -414,24 +418,14 @@ class AutomationService:
         for target in targets:
             hosts = AutomationService._host_candidates(target)
             if AutomationService._is_local_target(hosts):
-                stdout, stderr, exit_code = AutomationService._execute_local_shell(script.content, timeout_seconds)
-                if stdout:
-                    db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="stdout", content=stdout, exit_code=exit_code, status="success" if exit_code == 0 else "error", created_by=user_id, updated_by=user_id))
-                if stderr:
-                    db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="stderr", content=stderr, exit_code=exit_code, status="error" if exit_code else "warning", created_by=user_id, updated_by=user_id))
-                db.add(
-                    OpsCommandLog(
-                        user_id=user_id,
-                        resource_id=target.id,
-                        command=f"automation:{script.name}",
-                        result=stdout[-8000:] if stdout else stderr[-8000:] if stderr else "",
-                        exit_code=exit_code,
-                        risk_level=script.risk_level if script.risk_level in {"normal", "warning", "danger"} else "normal",
-                    )
-                )
-                if exit_code:
-                    failed_messages.append(f"资源 {target.id} 本地执行失败 exit_code={exit_code}")
-                    worst_exit_code = max(worst_exit_code, int(exit_code))
+                # Refuse to run automation on the control node itself. A target
+                # resolving to loopback/localhost would execute the script with
+                # the orchestrator's (elevated) privileges instead of on a
+                # managed host — a sandbox-escape / privilege-escalation vector.
+                msg = f"资源 {target.id} 指向本机回环地址，已拒绝在控制节点执行"
+                failed_messages.append(msg)
+                worst_exit_code = max(worst_exit_code, 126)
+                db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="system", content=msg, exit_code=126, status="error", created_by=user_id, updated_by=user_id))
                 continue
 
             credential = AutomationService._credential_for_target(db, target.id)
@@ -504,21 +498,6 @@ class AutomationService:
     @staticmethod
     def _is_local_target(hosts: list[str]) -> bool:
         return any(host in {"127.0.0.1", "localhost", "::1"} for host in hosts)
-
-    @staticmethod
-    def _execute_local_shell(content: str, timeout_seconds: int) -> tuple[str, str, int]:
-        try:
-            completed = subprocess.run(
-                ["bash"],
-                input=content,
-                text=True,
-                capture_output=True,
-                timeout=min(max(timeout_seconds, 5), 300),
-                check=False,
-            )
-            return completed.stdout, completed.stderr, int(completed.returncode)
-        except subprocess.TimeoutExpired as exc:
-            return exc.stdout or "", f"执行超时: {exc}", 124
 
     @staticmethod
     def approve(db: Session, execution_id: int, approved: bool, user_id: int, comment: str | None = None) -> AutomationExecution:

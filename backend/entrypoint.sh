@@ -16,11 +16,15 @@ while time.time() < deadline:
             sys.exit(0)
     except OSError:
         time.sleep(2)
-print("[entrypoint] WARNING: PostgreSQL not reachable after 60s, continuing anyway.")
+print("[entrypoint] FATAL: PostgreSQL not reachable after 60s.", file=sys.stderr)
+sys.exit(1)
 PY
 
 echo "[entrypoint] Running database migrations / bootstrap ..."
-python -m app.database.init_db || echo "[entrypoint] init_db reported an issue (continuing)."
+if ! python -m app.database.init_db; then
+    echo "[entrypoint] FATAL: database bootstrap failed; refusing to start." >&2
+    exit 1
+fi
 
 echo "[entrypoint] Starting application: $*"
 exec "$@"

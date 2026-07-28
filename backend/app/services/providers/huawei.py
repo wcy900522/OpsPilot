@@ -100,6 +100,11 @@ _PAGE_SIZE = 100
 
 class HuaweiProvider(PartialCloudProvider, CloudProvider):
     cloud_type = CloudType.HUAWEI
+    # Region discovery is bounded by this account's IAM projects/permissions, so
+    # it is account-scoped rather than an authoritative provider-wide catalogue:
+    # one account's view must not disable a shared region that still holds
+    # another account's active assets.
+    region_discovery_is_authoritative = False
 
     def _iam(self):
         endpoint = str(

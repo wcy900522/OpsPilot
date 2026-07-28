@@ -36,20 +36,44 @@
         <el-pagination v-model:current-page="query.page" v-model:page-size="query.page_size" background layout="total, sizes, prev, pager, next" :total="total" @current-change="loadData" @size-change="loadData" />
       </div>
     </section>
+    <el-dialog v-model="visible" title="任务详情" width="760px">
+      <pre class="json-view">{{ JSON.stringify(current, null, 2) }}</pre>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh, Search, RefreshRight } from '@element-plus/icons-vue'
+import { Refresh, Search, RefreshRight, View } from '@element-plus/icons-vue'
 import TableActions from '@/components/common/TableActions.vue'
 import * as api from '@/api/cloudResourceCenter'
 
 const loading = ref(false)
 const rows = ref([])
 const total = ref(0)
+const visible = ref(false)
+const current = ref(null)
 const query = reactive({ page: 1, page_size: 20, status: '', action: '' })
+
+const rowActions = (row) => [
+  {
+    label: '重试',
+    icon: RefreshRight,
+    type: 'primary',
+    pinned: true,
+    show: row.status === 'failed',
+    confirm: `确认重试任务 ${row.task_no || row.id}？`,
+    onClick: () => retry(row),
+  },
+  {
+    label: '查看',
+    icon: View,
+    type: 'primary',
+    pinned: true,
+    onClick: () => { current.value = row; visible.value = true },
+  },
+]
 
 async function loadData() {
   loading.value = true
@@ -80,4 +104,5 @@ onMounted(loadData)
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .filter { width: 180px; }
 .footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+.json-view { max-height: 520px; overflow: auto; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-input); color: var(--text-secondary); font: 12px/1.55 var(--font-mono); }
 </style>

@@ -30,6 +30,9 @@ apscheduler==3.11.0
 httpx==0.28.1
 pywinrm==0.5.0
 
+# ===== SSH / remote management =====
+paramiko==5.0.0
+
 # ===== Aliyun official SDK (Darabonba / OpenAPI V2) =====
 alibabacloud_tea_openapi==0.3.12
 alibabacloud_tea_util==0.3.13

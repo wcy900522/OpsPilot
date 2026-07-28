@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from typing import Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import desc, func, select, and_
@@ -32,22 +32,25 @@ router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
     summary="仪表盘统计",
 )
 def get_dashboard_statistics(
-    days: int = Query(1, description="统计天数"),
+    days: int = Query(1, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
     """Get dashboard statistics."""
-    cutoff_time = datetime.utcnow() - timedelta(days=days)
+    cutoff_time = datetime.now(timezone.utc) - timedelta(days=days)
 
-    # 总资源数
+    # 总资源数（与 dashboard_service.get_summary 口径一致：仅统计在册资源）
     total_resources = db.execute(
-        select(func.count()).select_from(CloudResource)
+        select(func.count()).select_from(CloudResource).where(
+            CloudResource.inventory_state == "active"
+        )
     ).scalar()
 
     # 在线资源
     online_resources = db.execute(
         select(func.count()).select_from(CloudResource).where(
-            running_status_condition()
+            CloudResource.inventory_state == "active",
+            running_status_condition(),
         )
     ).scalar()
 
@@ -109,27 +112,31 @@ def get_dashboard_statistics(
     summary="登录趋势",
 )
 def get_login_trend(
-    days: int = Query(30, description="统计天数"),
+    days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
     """Get login trend data."""
-    cutoff_time = datetime.utcnow() - timedelta(days=days)
+    today = datetime.now(timezone.utc).date()
+    start_date = today - timedelta(days=days - 1)
+    start_dt = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+
+    # Bucket by UTC calendar day in a single query so the response never mixes
+    # PostgreSQL's session-timezone date() with Python's UTC date series.
+    day_expr = func.date(func.timezone("UTC", OpsLoginLog.login_at))
+    rows = db.execute(
+        select(day_expr.label("day"), func.count().label("count"))
+        .where(OpsLoginLog.login_at >= start_dt)
+        .group_by(day_expr)
+    ).all()
+    counts = {str(row.day): int(row.count or 0) for row in rows}
 
     trend_data = []
     for i in range(days):
-        date = (datetime.utcnow() - timedelta(days=days - i - 1)).date()
-        count = db.execute(
-            select(func.count()).select_from(OpsLoginLog).where(
-                and_(
-                    func.date(OpsLoginLog.login_at) == date,
-                    OpsLoginLog.login_at >= cutoff_time,
-                )
-            )
-        ).scalar()
+        date = start_date + timedelta(days=i)
         trend_data.append({
             "date": str(date),
-            "count": count or 0,
+            "count": counts.get(str(date), 0),
         })
 
     return ok(trend_data)
@@ -141,52 +148,37 @@ def get_login_trend(
     summary="命令趋势",
 )
 def get_command_trend(
-    days: int = Query(30, description="统计天数"),
+    days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
     """Get command trend data."""
-    cutoff_time = datetime.utcnow() - timedelta(days=days)
+    today = datetime.now(timezone.utc).date()
+    start_date = today - timedelta(days=days - 1)
+    start_dt = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+
+    # One grouped query over UTC day + risk level instead of 3 counts per day.
+    day_expr = func.date(func.timezone("UTC", OpsCommandLog.created_at))
+    rows = db.execute(
+        select(day_expr.label("day"), OpsCommandLog.risk_level, func.count().label("count"))
+        .where(OpsCommandLog.created_at >= start_dt)
+        .group_by(day_expr, OpsCommandLog.risk_level)
+    ).all()
+    buckets: dict[str, dict[str, int]] = {}
+    for day, risk_level, count in rows:
+        bucket = buckets.setdefault(str(day), {"normal": 0, "warning": 0, "danger": 0})
+        if risk_level in bucket:
+            bucket[risk_level] = int(count or 0)
 
     trend_data = []
     for i in range(days):
-        date = (datetime.utcnow() - timedelta(days=days - i - 1)).date()
-
-        normal_count = db.execute(
-            select(func.count()).select_from(OpsCommandLog).where(
-                and_(
-                    func.date(OpsCommandLog.created_at) == date,
-                    OpsCommandLog.risk_level == "normal",
-                    OpsCommandLog.created_at >= cutoff_time,
-                )
-            )
-        ).scalar()
-
-        risky_count = db.execute(
-            select(func.count()).select_from(OpsCommandLog).where(
-                and_(
-                    func.date(OpsCommandLog.created_at) == date,
-                    OpsCommandLog.risk_level == "warning",
-                    OpsCommandLog.created_at >= cutoff_time,
-                )
-            )
-        ).scalar()
-
-        danger_count = db.execute(
-            select(func.count()).select_from(OpsCommandLog).where(
-                and_(
-                    func.date(OpsCommandLog.created_at) == date,
-                    OpsCommandLog.risk_level == "danger",
-                    OpsCommandLog.created_at >= cutoff_time,
-                )
-            )
-        ).scalar()
-
+        date = start_date + timedelta(days=i)
+        bucket = buckets.get(str(date), {"normal": 0, "warning": 0, "danger": 0})
         trend_data.append({
             "date": str(date),
-            "normal_count": normal_count or 0,
-            "risky_count": risky_count or 0,
-            "danger_count": danger_count or 0,
+            "normal_count": bucket["normal"],
+            "risky_count": bucket["warning"],
+            "danger_count": bucket["danger"],
         })
 
     return ok(trend_data)
@@ -199,12 +191,12 @@ def get_command_trend(
 )
 def get_top_active_users(
     limit: int = Query(10, ge=1, le=100),
-    days: int = Query(30, description="统计天数"),
+    days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
     """Get top active users."""
-    cutoff_time = datetime.utcnow() - timedelta(days=days)
+    cutoff_time = datetime.now(timezone.utc) - timedelta(days=days)
 
     from sqlalchemy import func as sqla_func
 
@@ -221,24 +213,32 @@ def get_top_active_users(
         ).limit(limit)
     ).all()
 
-    result = []
-    for user_id, login_count in top_users:
-        user = db.query(User).filter_by(id=user_id).first()
-        command_count = db.execute(
-            select(func.count()).select_from(OpsCommandLog).where(
-                and_(
-                    OpsCommandLog.user_id == user_id,
-                    OpsCommandLog.created_at >= cutoff_time,
-                )
-            )
-        ).scalar()
+    user_ids = [user_id for user_id, _ in top_users if user_id is not None]
 
-        result.append({
+    # Batch the name and command-count lookups to avoid a query-per-row N+1.
+    usernames = dict(
+        db.execute(select(User.id, User.username).where(User.id.in_(user_ids))).all()
+    ) if user_ids else {}
+    command_counts = dict(
+        db.execute(
+            select(OpsCommandLog.user_id, func.count())
+            .where(
+                OpsCommandLog.user_id.in_(user_ids),
+                OpsCommandLog.created_at >= cutoff_time,
+            )
+            .group_by(OpsCommandLog.user_id)
+        ).all()
+    ) if user_ids else {}
+
+    result = [
+        {
             "user_id": user_id,
-            "username": user.username if user else f"User {user_id}",
+            "username": usernames.get(user_id) or f"User {user_id}",
             "login_count": login_count or 0,
-            "command_count": command_count or 0,
-        })
+            "command_count": int(command_counts.get(user_id, 0) or 0),
+        }
+        for user_id, login_count in top_users
+    ]
 
     return ok(result)
 
@@ -250,12 +250,12 @@ def get_top_active_users(
 )
 def get_top_accessed_resources(
     limit: int = Query(10, ge=1, le=100),
-    days: int = Query(30, description="统计天数"),
+    days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
     """Get top accessed resources."""
-    cutoff_time = datetime.utcnow() - timedelta(days=days)
+    cutoff_time = datetime.now(timezone.utc) - timedelta(days=days)
 
     from sqlalchemy import func as sqla_func
 
@@ -272,24 +272,34 @@ def get_top_accessed_resources(
         ).limit(limit)
     ).all()
 
-    result = []
-    for resource_id, login_count in top_resources:
-        resource = db.query(CloudResource).filter_by(id=resource_id).first()
-        command_count = db.execute(
-            select(func.count()).select_from(OpsCommandLog).where(
-                and_(
-                    OpsCommandLog.resource_id == resource_id,
-                    OpsCommandLog.created_at >= cutoff_time,
-                )
-            )
-        ).scalar()
+    resource_ids = [resource_id for resource_id, _ in top_resources if resource_id is not None]
 
-        result.append({
+    # Batch the name and command-count lookups to avoid a query-per-row N+1.
+    names = dict(
+        db.execute(
+            select(CloudResource.id, CloudResource.instance_name).where(CloudResource.id.in_(resource_ids))
+        ).all()
+    ) if resource_ids else {}
+    command_counts = dict(
+        db.execute(
+            select(OpsCommandLog.resource_id, func.count())
+            .where(
+                OpsCommandLog.resource_id.in_(resource_ids),
+                OpsCommandLog.created_at >= cutoff_time,
+            )
+            .group_by(OpsCommandLog.resource_id)
+        ).all()
+    ) if resource_ids else {}
+
+    result = [
+        {
             "resource_id": resource_id,
-            "instance_name": resource.instance_name if resource else f"Resource {resource_id}",
+            "instance_name": names.get(resource_id) or f"Resource {resource_id}",
             "login_count": login_count or 0,
-            "command_count": command_count or 0,
-        })
+            "command_count": int(command_counts.get(resource_id, 0) or 0),
+        }
+        for resource_id, login_count in top_resources
+    ]
 
     return ok(result)
 
@@ -301,7 +311,7 @@ def get_top_accessed_resources(
 )
 def get_top_risky_commands(
     limit: int = Query(10, ge=1, le=100),
-    days: int = Query(30, description="统计天数"),
+    days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):

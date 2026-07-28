@@ -88,13 +88,23 @@ async def handle_app_exception(_: Request, exc: AppException):
 
 @app.exception_handler(RequestValidationError)
 async def handle_validation_error(_: Request, exc: RequestValidationError):
-    errors = exc.errors()
-    first = errors[0] if errors else {}
-    loc = ".".join(str(p) for p in first.get("loc", []) if p != "body")
+    # Only expose *where* and *why* validation failed. The raw ``exc.errors()``
+    # also carries an ``input`` field (and sometimes ``ctx``) echoing the
+    # client-submitted value, which we must not reflect back.
+    safe_errors = [
+        {
+            "loc": [str(p) for p in err.get("loc", [])],
+            "msg": err.get("msg", ""),
+            "type": err.get("type", ""),
+        }
+        for err in exc.errors()
+    ]
+    first = safe_errors[0] if safe_errors else {}
+    loc = ".".join(p for p in first.get("loc", []) if p != "body")
     message = f"参数校验失败: {loc} {first.get('msg', '')}".strip()
     return JSONResponse(
         status_code=422,
-        content={"code": 422, "message": message, "data": errors},
+        content={"code": 422, "message": message, "data": safe_errors},
     )
 
 

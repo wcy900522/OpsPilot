@@ -20,7 +20,7 @@ from app.schemas.operations import (
     ServerResourceListItem,
 )
 from app.services.credential_encryption import CredentialEncryptionService
-from app.services.ssh_connection import load_private_key
+from app.services.ssh_connection import apply_tofu_host_key_policy, load_private_key
 from app.services.server_resource_filter import (
     normalize_server_status_filter,
     running_status_condition,
@@ -272,7 +272,7 @@ class OperationsService:
 
             # Test connection
             client = paramiko.SSHClient()
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            apply_tofu_host_key_policy(client)
             port = credential.port or credential.ssh_port or 22
             client.connect(
                 host,

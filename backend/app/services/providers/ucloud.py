@@ -46,6 +46,11 @@ _SILENT_SDK_LOGGER.propagate = False
 
 class UCloudProvider(CatalogProvider, CloudProvider):
     cloud_type = CloudType.UCLOUD
+    # UAccount GetRegion returns the data centres visible to this AK/SK, so it is
+    # account-scoped rather than an authoritative provider-wide catalogue: one
+    # account's view must not disable a shared region that still holds another
+    # account's active assets.
+    region_discovery_is_authoritative = False
 
     def _account_config(self) -> dict:
         return {

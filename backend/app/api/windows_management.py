@@ -22,6 +22,7 @@ from app.schemas.operations import (
     WindowsFileOperationResult,
 )
 from app.services.windows_management_service import WindowsManagementService
+from app.services.rbac_service import RBACService
 
 router = APIRouter(prefix="/windows", tags=["Windows系统管理"])
 
@@ -44,9 +45,10 @@ def get_windows_service(db: Session = Depends(get_db)) -> WindowsManagementServi
 def create_windows_management(
     request: WindowsManagementCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "windows_manage")),
+    user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, request.resource_id, "terminal")
     management = service.create_windows_management(
         resource_id=request.resource_id,
         credential_id=request.credential_id,
@@ -69,9 +71,10 @@ def create_windows_management(
 def get_windows_management(
     resource_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "windows_manage")),
+    user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "view")
     management = service.get_windows_management(resource_id)
     return ok(management)
 
@@ -84,9 +87,10 @@ def get_windows_management(
 def test_windows_connection(
     resource_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "windows_manage")),
+    user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "terminal")
     result = service.test_connection(resource_id)
     return ok(result)
 
@@ -107,6 +111,7 @@ def execute_windows_command(
     user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, request.resource_id, "terminal")
     result = service.execute_command(
         resource_id=request.resource_id,
         command=request.command,
@@ -126,9 +131,10 @@ def get_command_audit_logs(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "audit")
     logs = service.get_command_audit_logs(resource_id, limit=limit, offset=offset)
     return ok(logs)
 
@@ -150,6 +156,7 @@ def execute_service_action(
     user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "terminal")
     result = service.execute_service_action(
         resource_id=resource_id,
         service_name=request.service_name,
@@ -168,9 +175,10 @@ def get_services(
     resource_id: int = Query(...),
     filter_name: Optional[str] = Query(None, description="服务名称过滤"),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "windows_manage")),
+    user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "terminal")
     services = service.get_services(resource_id, filter_name=filter_name)
     return ok(services)
 
@@ -185,9 +193,10 @@ def get_service_audit_logs(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "audit")
     logs = service.get_service_audit_logs(resource_id, limit=limit, offset=offset)
     return ok(logs)
 
@@ -209,6 +218,7 @@ def execute_file_operation(
     user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "file")
     result = service.execute_file_operation(
         resource_id=resource_id,
         operation=request.operation,
@@ -229,9 +239,10 @@ def get_file_audit_logs(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "audit")
     logs = service.get_file_audit_logs(resource_id, limit=limit, offset=offset)
     return ok(logs)
 
@@ -244,9 +255,10 @@ def get_file_audit_logs(
 def get_rdp_connection(
     resource_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "windows_manage")),
+    user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "terminal")
     data = service.get_rdp_connection(resource_id)
     return ok({k: v for k, v in data.items() if k != "rdp"})
 
@@ -258,9 +270,10 @@ def get_rdp_connection(
 def download_rdp_file(
     resource_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "windows_manage")),
+    user: User = Depends(require_permission("ops", "windows_manage")),
     service: WindowsManagementService = Depends(get_windows_service),
 ):
+    RBACService.require_resource_access(db, user, resource_id, "terminal")
     data = service.get_rdp_connection(resource_id)
     filename = data["filename"].replace('"', "")
     return Response(

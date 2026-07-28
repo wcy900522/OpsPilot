@@ -161,6 +161,17 @@ class CloudProvider(ABC):
 
     cloud_type: ClassVar[CloudType]
 
+    # Whether ``discover_regions`` returns the vendor's full, account-independent
+    # region catalogue (True, e.g. Aliyun / the official-catalogue providers) or
+    # only the regions a single account/credential can currently see (False,
+    # e.g. account-scoped discovery like Tencent / Huawei / UCloud).
+    #
+    # ``CloudRegion`` is keyed by ``provider_type`` and shared across every
+    # account of that cloud, so a non-authoritative account's one-off discovery
+    # must not disable a shared region that still holds active inventory from
+    # another account (see ``region_directory_service.record_provider_regions``).
+    region_discovery_is_authoritative: ClassVar[bool] = True
+
     def __init__(
         self,
         access_key: str,

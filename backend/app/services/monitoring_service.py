@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 from typing import Any, Iterable
 
 import httpx
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, case, func, or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.crypto import decrypt, encrypt
@@ -28,11 +29,21 @@ from app.models.monitoring import (
     MonitorTarget,
 )
 from app.schemas.common import Page
+from app.services.notification_sender import guard_external_url
 from app.services.server_resource_filter import server_resource_condition
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _as_aware(value: datetime | None) -> datetime | None:
+    """Normalise a datetime to UTC-aware so arithmetic never mixes naive/aware."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 def _page(db: Session, stmt: Select, count_stmt: Select, page: int, page_size: int):
@@ -137,6 +148,7 @@ class MonitoringService:
 
     @staticmethod
     def _http_client(ds: MonitorDatasource, *, timeout: float = 10) -> httpx.Client:
+        guard_external_url(ds.base_url)
         headers = {}
         auth = None
         if ds.auth_type == "bearer" and ds.token_encrypted:
@@ -147,7 +159,8 @@ class MonitoringService:
             base_url=ds.base_url.rstrip("/"),
             headers=headers,
             auth=auth,
-            verify=ds.verify_tls,
+            # External targets must not disable TLS verification (MITM guard).
+            verify=True,
             timeout=timeout,
         )
 
@@ -213,65 +226,95 @@ class MonitoringService:
         ds = MonitoringService.get_or_404(db, MonitorDatasource, ds_id)
         if ds.datasource_type != "prometheus":
             raise AppException("数据源不是 Prometheus", status_code=400)
-        with MonitoringService._http_client(ds) as client:
-            response = client.get("/api/v1/targets", params={"state": "any"})
-            response.raise_for_status()
-            payload = response.json()
+        try:
+            with MonitoringService._http_client(ds) as client:
+                response = client.get("/api/v1/targets", params={"state": "any"})
+                response.raise_for_status()
+                payload = response.json()
+        except Exception as exc:  # noqa: BLE001
+            ds.status = "error"
+            ds.last_error = str(exc)
+            db.commit()
+            raise AppException(f"同步 Targets 失败: {exc}", status_code=502) from exc
         active = payload.get("data", {}).get("activeTargets", []) or []
         dropped = payload.get("data", {}).get("droppedTargets", []) or []
-        count = 0
-        for item in active + dropped:
+        # Dedupe on the unique key so a single ON CONFLICT statement cannot hit
+        # the same row twice within one batch.
+        by_key: dict[str, dict[str, Any]] = {}
+        for item, is_dropped in [(i, False) for i in active] + [(i, True) for i in dropped]:
             labels = item.get("labels") or item.get("discoveredLabels") or {}
             scrape_url = item.get("scrapeUrl") or labels.get("__address__") or ""
             external_id = f"{ds.id}:{scrape_url}:{labels.get('job', '')}:{labels.get('instance', '')}"
-            row = db.scalar(select(MonitorTarget).where(MonitorTarget.datasource_id == ds.id, MonitorTarget.external_id == external_id))
-            if row is None:
-                row = MonitorTarget(datasource_id=ds.id, external_id=external_id, created_by=user_id)
-                db.add(row)
-            row.target_type = MonitoringService._target_type_from_labels(labels)
-            row.name = labels.get("instance") or labels.get("pod") or labels.get("job") or scrape_url or external_id
-            row.address = scrape_url or labels.get("__address__")
-            row.status = item.get("health") or ("dropped" if item in dropped else "unknown")
-            row.health = item.get("health")
-            row.labels = labels
-            row.last_error = item.get("lastError") or None
-            row.last_scrape_at = MonitoringService._parse_dt(item.get("lastScrape"))
-            row.resource_id = MonitoringService._match_resource_id(db, labels)
-            row.cluster_id = MonitoringService._match_cluster_id(db, labels)
-            row.updated_by = user_id
-            row.is_deleted = False
-            count += 1
+            by_key[external_id] = {
+                "datasource_id": ds.id,
+                "external_id": external_id,
+                "target_type": MonitoringService._target_type_from_labels(labels),
+                "name": labels.get("instance") or labels.get("pod") or labels.get("job") or scrape_url or external_id,
+                "address": scrape_url or labels.get("__address__"),
+                "status": item.get("health") or ("dropped" if is_dropped else "unknown"),
+                "health": item.get("health"),
+                "labels": labels,
+                "last_error": item.get("lastError") or None,
+                "last_scrape_at": MonitoringService._parse_dt(item.get("lastScrape")),
+                "resource_id": MonitoringService._match_resource_id(db, labels),
+                "cluster_id": MonitoringService._match_cluster_id(db, labels),
+                "created_by": user_id,
+                "updated_by": user_id,
+                "is_deleted": False,
+            }
+        values = list(by_key.values())
+        if values:
+            stmt = insert(MonitorTarget).values(values)
+            update_cols = (
+                "target_type", "name", "address", "status", "health", "labels",
+                "last_error", "last_scrape_at", "resource_id", "cluster_id", "updated_by", "is_deleted",
+            )
+            set_ = {col: getattr(stmt.excluded, col) for col in update_cols}
+            set_["updated_at"] = func.now()
+            db.execute(stmt.on_conflict_do_update(constraint="uq_monitor_target_external", set_=set_))
         ds.last_sync_at = utcnow()
         ds.status = "active"
         ds.last_error = None
         db.commit()
-        return {"synced": count}
+        return {"synced": len(values)}
 
     @staticmethod
     def sync_metrics(db: Session, ds_id: int, user_id: int) -> dict[str, int]:
         ds = MonitoringService.get_or_404(db, MonitorDatasource, ds_id)
         if ds.datasource_type != "prometheus":
             raise AppException("数据源不是 Prometheus", status_code=400)
-        with MonitoringService._http_client(ds) as client:
-            response = client.get("/api/v1/metadata")
-            response.raise_for_status()
-            payload = response.json()
-        count = 0
+        try:
+            with MonitoringService._http_client(ds) as client:
+                response = client.get("/api/v1/metadata")
+                response.raise_for_status()
+                payload = response.json()
+        except Exception as exc:  # noqa: BLE001
+            ds.status = "error"
+            ds.last_error = str(exc)
+            db.commit()
+            raise AppException(f"同步指标元数据失败: {exc}", status_code=502) from exc
+        by_name: dict[str, dict[str, Any]] = {}
         for metric_name, entries in (payload.get("data") or {}).items():
             entry = entries[0] if entries else {}
-            row = db.scalar(select(MonitorMetric).where(MonitorMetric.datasource_id == ds.id, MonitorMetric.metric_name == metric_name))
-            if row is None:
-                row = MonitorMetric(datasource_id=ds.id, metric_name=metric_name, created_by=user_id)
-                db.add(row)
-            row.metric_type = entry.get("type")
-            row.help_text = entry.get("help")
-            row.unit = entry.get("unit")
-            row.updated_by = user_id
-            row.is_deleted = False
-            count += 1
+            by_name[metric_name] = {
+                "datasource_id": ds.id,
+                "metric_name": metric_name,
+                "metric_type": entry.get("type"),
+                "help_text": entry.get("help"),
+                "unit": entry.get("unit"),
+                "created_by": user_id,
+                "updated_by": user_id,
+                "is_deleted": False,
+            }
+        values = list(by_name.values())
+        if values:
+            stmt = insert(MonitorMetric).values(values)
+            set_ = {col: getattr(stmt.excluded, col) for col in ("metric_type", "help_text", "unit", "updated_by", "is_deleted")}
+            set_["updated_at"] = func.now()
+            db.execute(stmt.on_conflict_do_update(constraint="uq_monitor_metric_datasource_name", set_=set_))
         ds.last_sync_at = utcnow()
         db.commit()
-        return {"synced": count}
+        return {"synced": len(values)}
 
     @staticmethod
     def sync_alerts(db: Session, ds_id: int, user_id: int) -> dict[str, int]:
@@ -284,41 +327,70 @@ class MonitoringService:
             data_key = "alerts"
         else:
             raise AppException("不支持的数据源类型", status_code=400)
-        with MonitoringService._http_client(ds) as client:
-            response = client.get(path)
-            response.raise_for_status()
-            payload = response.json()
+        try:
+            with MonitoringService._http_client(ds) as client:
+                response = client.get(path)
+                response.raise_for_status()
+                payload = response.json()
+        except Exception as exc:  # noqa: BLE001
+            ds.status = "error"
+            ds.last_error = str(exc)
+            db.commit()
+            raise AppException(f"同步告警失败: {exc}", status_code=502) from exc
         alerts = payload if data_key is None and isinstance(payload, list) else payload.get("data", {}).get(data_key, [])
-        count = 0
+        is_prometheus = ds.datasource_type == "prometheus"
+        by_fp: dict[str, dict[str, Any]] = {}
         for item in alerts or []:
             labels = item.get("labels") or {}
             annotations = item.get("annotations") or {}
-            fingerprint = item.get("fingerprint") or MonitoringService._fingerprint(labels, item.get("startsAt") or item.get("activeAt"))
-            row = db.scalar(select(MonitorAlert).where(MonitorAlert.fingerprint == fingerprint))
-            if row is None:
-                row = MonitorAlert(fingerprint=fingerprint, created_by=user_id)
-                db.add(row)
-            row.datasource_id = ds.id if ds.datasource_type == "prometheus" else row.datasource_id
-            row.alertmanager_id = ds.id if ds.datasource_type == "alertmanager" else row.alertmanager_id
-            row.name = labels.get("alertname") or item.get("name") or "unknown"
-            row.severity = labels.get("severity") or "warning"
-            row.status = item.get("status", {}).get("state") if isinstance(item.get("status"), dict) else item.get("state", "firing")
-            row.source = ds.name
-            row.summary = annotations.get("summary")
-            row.description = annotations.get("description")
-            row.labels = labels
-            row.annotations = annotations
-            row.starts_at = MonitoringService._parse_dt(item.get("startsAt") or item.get("activeAt"))
-            row.ends_at = MonitoringService._parse_dt(item.get("endsAt"))
-            row.resource_id = MonitoringService._match_resource_id(db, labels)
-            row.application_id = MonitoringService._match_application_id(db, labels)
-            row.cluster_id = MonitoringService._match_cluster_id(db, labels)
-            row.updated_by = user_id
-            row.is_deleted = False
-            count += 1
+            fingerprint = MonitoringService._fingerprint(
+                labels, item.get("startsAt") or item.get("activeAt"), ds.id, item.get("fingerprint")
+            )
+            incoming_status = item.get("status", {}).get("state") if isinstance(item.get("status"), dict) else item.get("state", "firing")
+            by_fp[fingerprint] = {
+                "fingerprint": fingerprint,
+                "datasource_id": ds.id if is_prometheus else None,
+                "alertmanager_id": ds.id if not is_prometheus else None,
+                "name": labels.get("alertname") or item.get("name") or "unknown",
+                "severity": labels.get("severity") or "warning",
+                "status": incoming_status,
+                "source": ds.name,
+                "summary": annotations.get("summary"),
+                "description": annotations.get("description"),
+                "labels": labels,
+                "annotations": annotations,
+                "starts_at": MonitoringService._parse_dt(item.get("startsAt") or item.get("activeAt")),
+                "ends_at": MonitoringService._parse_dt(item.get("endsAt")),
+                "resource_id": MonitoringService._match_resource_id(db, labels),
+                "application_id": MonitoringService._match_application_id(db, labels),
+                "cluster_id": MonitoringService._match_cluster_id(db, labels),
+                "created_by": user_id,
+                "updated_by": user_id,
+                "is_deleted": False,
+            }
+        values = list(by_fp.values())
+        if values:
+            stmt = insert(MonitorAlert).values(values)
+            update_cols = (
+                "name", "severity", "source", "summary", "description", "labels", "annotations",
+                "starts_at", "ends_at", "resource_id", "application_id", "cluster_id", "updated_by", "is_deleted",
+            )
+            set_ = {col: getattr(stmt.excluded, col) for col in update_cols}
+            # Preserve operator-owned terminal states (ack/close) against source sync.
+            set_["status"] = case(
+                (MonitorAlert.status.in_(["acknowledged", "closed"]), MonitorAlert.status),
+                else_=stmt.excluded.status,
+            )
+            # Only touch the id column that this datasource type owns.
+            if is_prometheus:
+                set_["datasource_id"] = stmt.excluded.datasource_id
+            else:
+                set_["alertmanager_id"] = stmt.excluded.alertmanager_id
+            set_["updated_at"] = func.now()
+            db.execute(stmt.on_conflict_do_update(constraint="uq_monitor_alert_fingerprint", set_=set_))
         ds.last_sync_at = utcnow()
         db.commit()
-        return {"synced": count}
+        return {"synced": len(values)}
 
     @staticmethod
     def alert_action(db: Session, alert_ids: list[int], action: str, user_id: int) -> dict[str, int]:
@@ -603,6 +675,8 @@ class MonitoringService:
 
     @staticmethod
     def compute_sla(db: Session, scope_type: str, scope_id: int | None, start: datetime, end: datetime) -> MonitorSla:
+        start = _as_aware(start)
+        end = _as_aware(end)
         filters = [MonitorAlert.is_deleted.is_(False), MonitorAlert.starts_at >= start, MonitorAlert.starts_at <= end]
         if scope_type == "resource" and scope_id:
             filters.append(MonitorAlert.resource_id == scope_id)
@@ -613,7 +687,7 @@ class MonitoringService:
         alerts = db.execute(select(MonitorAlert).where(*filters)).scalars().all()
         incident_count = len([a for a in alerts if a.severity in {"critical", "fatal"}])
         durations = [
-            int(((a.ends_at or end) - a.starts_at).total_seconds())
+            int(((_as_aware(a.ends_at) or end) - _as_aware(a.starts_at)).total_seconds())
             for a in alerts
             if a.starts_at
         ]
@@ -651,8 +725,22 @@ class MonitoringService:
     def _match_resource_id(db: Session, labels: dict[str, Any]) -> int | None:
         candidates = [labels.get("instance"), labels.get("ip"), labels.get("private_ip"), labels.get("node")]
         for value in [c for c in candidates if c]:
-            host = str(value).split(":")[0]
-            row = db.scalar(select(CloudResource).where(or_(CloudResource.private_ip.ilike(f"%{host}%"), CloudResource.public_ip.ilike(f"%{host}%"), CloudResource.instance_name == host)).limit(1))
+            host = str(value).split(":")[0].strip()
+            if not host:
+                continue
+            # Exact IP match: wrap the (possibly comma-joined) column so the host
+            # only matches a whole address, i.e. 10.0.0.1 never matches 10.0.0.10.
+            safe = host.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            token = f"%,{safe},%"
+            row = db.scalar(
+                select(CloudResource).where(
+                    or_(
+                        func.concat(",", CloudResource.private_ip, ",").like(token, escape="\\"),
+                        func.concat(",", CloudResource.public_ip, ",").like(token, escape="\\"),
+                        CloudResource.instance_name == host,
+                    )
+                ).limit(1)
+            )
             if row:
                 return row.id
         return None
@@ -683,8 +771,11 @@ class MonitoringService:
             return None
 
     @staticmethod
-    def _fingerprint(labels: dict[str, Any], starts_at: Any) -> str:
-        raw = repr(sorted(labels.items())) + str(starts_at)
+    def _fingerprint(labels: dict[str, Any], starts_at: Any, datasource_id: Any = None, external: str | None = None) -> str:
+        # Namespace every fingerprint by datasource so identical labels+startsAt
+        # from different sources never collide under the global unique index.
+        base = external if external else repr(sorted(labels.items())) + str(starts_at)
+        raw = f"{datasource_id}|{base}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     @staticmethod

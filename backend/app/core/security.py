@@ -18,9 +18,23 @@ from app.core.config import settings
 # Password hashing (bcrypt)
 # --------------------------------------------------------------------------- #
 def hash_password(password: str) -> str:
-    """Return a bcrypt hash for ``password`` (utf-8, salted)."""
+    """Return a bcrypt hash for ``password`` (utf-8, salted).
+
+    bcrypt silently truncates input to 72 bytes, so a password longer than that
+    would have its tail ignored. We reject such input at the *set-password*
+    boundary (this function is only used when creating/changing a password, not
+    when verifying), turning a silent security foot-gun into a clear error.
+    ``verify_password`` is deliberately left untouched so existing hashes keep
+    validating.
+    """
+    encoded = password.encode("utf-8")
+    if len(encoded) > 72:
+        raise ValueError(
+            "密码过长：bcrypt 最多支持 72 字节（当前 "
+            f"{len(encoded)} 字节），请使用更短的密码。"
+        )
     salt = bcrypt.gensalt(rounds=12)
-    digest = bcrypt.hashpw(password.encode("utf-8"), salt)
+    digest = bcrypt.hashpw(encoded, salt)
     return digest.decode("utf-8")
 
 
@@ -68,9 +82,18 @@ def create_access_token(
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
-    """Decode/verify a JWT. Raises ``jwt.PyJWTError`` subclasses on failure."""
-    return jwt.decode(
+    """Decode/verify a JWT. Raises ``jwt.PyJWTError`` subclasses on failure.
+
+    Also enforces that the token was minted as an access token (defence in
+    depth). ``create_access_token`` has always embedded ``type: "access"``, and
+    it is the only token issuer in the codebase, so this check does not
+    invalidate any currently valid session.
+    """
+    payload = jwt.decode(
         token,
         settings.jwt_secret_key,
         algorithms=[settings.jwt_algorithm],
     )
+    if payload.get("type") != "access":
+        raise jwt.InvalidTokenError("token is not an access token")
+    return payload

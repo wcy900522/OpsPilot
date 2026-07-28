@@ -1,0 +1,42 @@
+# Repo-root build context. Uses **/ patterns so nested heavy/secret paths
+# (backend/.venv, frontend/node_modules, backend/.env, ...) are matched.
+
+# ---- VCS / tooling ----
+.git/
+.gitignore
+.dockerignore
+
+# ---- Python virtualenv, caches, bytecode ----
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+.pytest_cache/
+
+# ---- Node ----
+**/node_modules/
+**/dist/
+
+# ---- Logs ----
+**/*.log
+**/uvicorn.log
+
+# ---- Large / runtime artefacts (mounted or provisioned separately) ----
+**/bin/
+**/data/
+backups/
+**/backups/
+
+# ---- Secrets: never bake real env files; keep the checked-in examples ----
+**/.env
+**/*.env
+.env
+*.env
+!**/.env.example
+!**/*.env.example
+!.env.example
+!*.env.example

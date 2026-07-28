@@ -9,16 +9,29 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import desc, func, select, and_
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_roles
 from app.database.session import get_db
 from app.models.user import User
 from app.models.operations import OpsResourceGrant
 from app.models.cloud_resource import CloudResource
 from app.schemas.common import ApiResponse, Page, ok
-from app.core.exceptions import AppException
+from app.core.exceptions import AppException, PermissionDeniedError
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+# Grants are the access-control data plane itself; only administrators may read
+# or mutate them, and only this vocabulary of permissions is accepted.
+ALLOWED_SUBJECT_TYPES = {"user", "role"}
+ALLOWED_PERMISSIONS = {"view", "terminal", "file", "audit", "admin"}
+
+
+def _validate_grant_input(subject_type: str, permissions: List[str]) -> None:
+    if subject_type not in ALLOWED_SUBJECT_TYPES:
+        raise AppException("subject_type 非法（仅 user/role）", status_code=400)
+    invalid = [p for p in permissions if p not in ALLOWED_PERMISSIONS]
+    if invalid:
+        raise AppException(f"权限取值非法: {', '.join(invalid)}", status_code=400)
 
 
 @router.get(
@@ -28,7 +41,7 @@ router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
 )
 def list_permissions(
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     keyword: Optional[str] = Query(None, description="搜索主体"),
@@ -90,9 +103,10 @@ def grant_permission(
     resource_id: int = Query(...),
     permissions: List[str] = Query(...),  # view, terminal, file, audit, admin
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles("admin")),
 ):
     """Grant permissions to a user or role for a resource."""
+    _validate_grant_input(subject_type, permissions)
     # 验证资源存在
     resource = db.query(CloudResource).filter_by(id=resource_id).first()
     if not resource:
@@ -137,7 +151,7 @@ def grant_permission(
 def revoke_permission(
     grant_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin")),
 ):
     """Revoke a permission grant."""
     grant = db.query(OpsResourceGrant).filter_by(id=grant_id).first()
@@ -158,9 +172,12 @@ def revoke_permission(
 def get_user_resource_permissions(
     user_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    current: User = Depends(get_current_user),
 ):
     """Get all resources a user has access to."""
+    # A user may inspect only their own grants; admins may inspect anyone.
+    if current.role != "admin" and current.id != user_id:
+        raise PermissionDeniedError("只能查看本人的资源授权")
     grants = db.query(OpsResourceGrant).filter_by(
         subject_type="user",
         subject_id=user_id,
@@ -192,9 +209,10 @@ def batch_grant_permissions(
     resource_ids: List[int] = Query(...),
     permissions: List[str] = Query(...),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles("admin")),
 ):
     """Batch grant permissions to multiple subjects for multiple resources."""
+    _validate_grant_input(subject_type, permissions)
     created_count = 0
 
     for subject_id in subject_ids:

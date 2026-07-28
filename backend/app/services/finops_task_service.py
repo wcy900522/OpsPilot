@@ -19,6 +19,9 @@ logger = logging.getLogger("opspilot.finops_tasks")
 
 ACTIVE_STATUSES = ("queued", "running")
 
+# Lease window for a claimed task before recovery treats it as a crashed worker.
+RUNNING_LEASE_MINUTES = 180
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -166,20 +169,28 @@ def process_queued_tasks(limit: int = 10) -> int:
     return len(ids)
 
 
-def recover_interrupted_tasks(max_age_minutes: int = 60) -> int:
+def recover_interrupted_tasks(max_age_minutes: int = RUNNING_LEASE_MINUTES) -> int:
+    # FinOps bill/allocation jobs can legitimately run far longer than a normal
+    # request, so a short threshold would reset a task that is still making
+    # progress and let a second worker run it again. ``started_at`` acts as a
+    # lease: only a run whose lease has clearly lapsed is treated as crashed.
+    # The requeue is one atomic UPDATE (idempotent across concurrent recovery
+    # passes) and ``_run`` only finalizes a task it still owns (status ==
+    # "running"), so a late-returning worker never overwrites the requeued row.
     cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age_minutes)
     with SessionLocal() as db:
-        rows = db.execute(select(FinOpsTask).where(FinOpsTask.status == "running")).scalars().all()
-        recovered = 0
-        for task in rows:
-            try:
-                started_at = datetime.fromisoformat(task.started_at or "")
-            except ValueError:
-                started_at = cutoff - timedelta(seconds=1)
-            if started_at < cutoff:
-                task.status = "queued"
-                task.error_message = "任务进程中断，已自动重新入队"
-                task.ended_at = None
-                recovered += 1
+        result = db.execute(
+            update(FinOpsTask)
+            .where(
+                FinOpsTask.status == "running",
+                FinOpsTask.started_at.is_not(None),
+                FinOpsTask.started_at < cutoff.isoformat(),
+            )
+            .values(
+                status="queued",
+                error_message="任务进程中断，已自动重新入队",
+                ended_at=None,
+            )
+        )
         db.commit()
-        return recovered
+        return int(result.rowcount or 0)

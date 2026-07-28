@@ -12,6 +12,13 @@ from typing import List
 from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Environments that are exempt from the runtime security gate. Everything NOT
+# listed here (prod/production/staging and any unrecognised value) is treated as
+# an externally served environment and must pass ``validate_runtime_security``.
+_SECURITY_EXEMPT_ENVS = frozenset(
+    {"dev", "development", "local", "test", "testing", "ci"}
+)
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -98,55 +105,58 @@ class Settings(BaseSettings):
         return [o.strip() for o in raw.split(",") if o.strip()]
 
     def validate_runtime_security(self) -> None:
-        """Reject unsafe production defaults before serving traffic."""
-        if self.app_env.lower() not in {"prod", "production"}:
+        """Reject unsafe configuration before serving traffic.
+
+        The gate applies to every externally served environment — i.e. anything
+        that is not an explicit dev/local/test environment (see
+        ``_SECURITY_EXEMPT_ENVS``). Rather than blacklisting known historical
+        defaults (which silently stops protecting after a rename), each secret
+        must positively satisfy all of:
+
+        * be non-empty,
+        * differ from its shipped default value (i.e. be explicitly set),
+        * not be a ``CHANGE_ME`` / ``CHANGEME`` placeholder, and
+        * be at least ``min_length`` characters long.
+
+        ``CORS_ORIGINS=*`` is additionally rejected in protected environments.
+        """
+        if self.app_env.lower() in _SECURITY_EXEMPT_ENVS:
             return
 
-        weak_values = {
-            "POSTGRES_PASSWORD": {
-                "opspilot_pg_pass",
-                "",
-            },
-            "JWT_SECRET_KEY": {
-                "CHANGE_ME_super_secret_jwt_key_please_rotate_me",
-                "CHANGE_ME_jwt_key",
-                "",
-            },
-            "AES_SECRET_KEY": {
-                "CHANGE_ME_32_bytes_aes_secret_key_0001",
-                "CHANGE_ME_aes_key",
-                "",
-            },
-            "CREDENTIAL_MASTER_KEY": {
-                "CHANGE_ME_32_bytes_credential_master_key_0001",
-                "",
-            },
-            "ADMIN_PASSWORD": {
-                "Admin@123456",
-                "",
-            },
-        }
-        current = {
-            "POSTGRES_PASSWORD": self.postgres_password,
-            "JWT_SECRET_KEY": self.jwt_secret_key,
-            "AES_SECRET_KEY": self.aes_secret_key,
-            "CREDENTIAL_MASTER_KEY": self.credential_master_key,
-            "ADMIN_PASSWORD": self.admin_password,
-        }
-        unsafe = [
-            name
-            for name, value in current.items()
+        # (field_name, env_var_name, current_value, min_length)
+        checks = (
+            ("postgres_password", "POSTGRES_PASSWORD", self.postgres_password, 12),
+            ("jwt_secret_key", "JWT_SECRET_KEY", self.jwt_secret_key, 24),
+            ("aes_secret_key", "AES_SECRET_KEY", self.aes_secret_key, 24),
+            ("credential_master_key", "CREDENTIAL_MASTER_KEY", self.credential_master_key, 24),
+            ("admin_password", "ADMIN_PASSWORD", self.admin_password, 10),
+        )
+
+        unsafe: list[str] = []
+        for field_name, env_name, value, min_length in checks:
+            shipped_default = type(self).model_fields[field_name].default
+            value = value or ""
+            upper = value.upper()
             if (
-                value in weak_values[name]
-                or value.upper().startswith("CHANGE_ME")
-                or value.upper().startswith("CHANGEME")
-            )
-        ]
+                not value                       # unset / empty
+                or value == shipped_default     # left at the shipped default
+                or upper.startswith("CHANGE_ME")
+                or upper.startswith("CHANGEME")
+                or len(value) < min_length      # trivially short secret
+            ):
+                unsafe.append(env_name)
+
         if self.cors_origin_list == ["*"]:
             unsafe.append("CORS_ORIGINS")
+
         if unsafe:
             names = ", ".join(sorted(set(unsafe)))
-            raise RuntimeError(f"Unsafe production configuration: {names}")
+            raise RuntimeError(
+                "Unsafe configuration for a non-development environment "
+                f"(APP_ENV={self.app_env}): {names}. Provide explicit, strong "
+                "values (secrets should be long random strings) and restrict "
+                "CORS_ORIGINS to specific origins instead of '*'."
+            )
 
 
 @lru_cache
