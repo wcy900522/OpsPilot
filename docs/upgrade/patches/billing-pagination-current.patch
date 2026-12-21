@@ -1,0 +1,113 @@
+diff --git a/frontend/src/views/finops/Billing.vue b/frontend/src/views/finops/Billing.vue
+index 880ff9e..5045ae3 100644
+--- a/frontend/src/views/finops/Billing.vue
++++ b/frontend/src/views/finops/Billing.vue
+@@ -3,14 +3,14 @@
+     <PageHeader title="账单与分摊" icon="Tickets" accent="var(--color-primary)">
+       <template #subtitle>核对云厂商汇总与资源级账单，查看完整财务口径和分摊历史</template>
+       <template #actions>
+-        <el-date-picker v-model="filters.billing_cycle" type="month" value-format="YYYY-MM" :clearable="false" @change="load" />
++        <el-date-picker v-model="filters.billing_cycle" type="month" value-format="YYYY-MM" aria-label="账期" :clearable="false" @change="changeCycle" />
+         <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
+         <el-button v-if="canExport" :icon="Download" @click="exportCsv">导出</el-button><el-button type="primary" :icon="Refresh" :loading="syncing" @click="sync">同步账单</el-button>
+       </template>
+     </PageHeader>
+     <QueryFeedback :state="pageQueryState" />
+ 
+-    <ListFilterBar label="账单筛选">
++    <ListFilterBar v-if="tab === 'lines'" label="账单筛选">
+       <el-select v-model="filters.cloud_type" clearable placeholder="云厂商" @change="loadLines">
+         <el-option v-for="item in clouds" :key="item.value" :label="item.label" :value="item.value" />
+       </el-select>
+@@ -44,6 +44,7 @@
+           <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="当前筛选条件下没有账单明细" /></template></template>
+         </el-table>
+         </DataTableCard>
++        <ListPagination show-total :page="page" :page-size="pageSize" :total="lines.total" :disabled="loading || !!pageQueryState.error" @page-change="changePage" @size-change="changeSize" />
+       </el-tab-pane>
+ 
+       <el-tab-pane label="账单对账" name="reconciliation">
+@@ -91,7 +92,8 @@
+ import DataTableCard from '@/components/common/DataTableCard.vue'
+ import { listColumns } from '@/components/common/listColumns'
+ import ListFilterBar from '@/components/common/ListFilterBar.vue'
+-import { computed, onMounted, reactive, ref } from 'vue'
++import { computed, onMounted, reactive, ref, watch } from 'vue'
++import ListPagination from '@/components/common/ListPagination.vue'
+ import { Download, Refresh, Search } from '@element-plus/icons-vue'
+ import { ElMessage } from 'element-plus'
+ import PageHeader from '@/components/common/PageHeader.vue'
+@@ -105,9 +107,10 @@ const { can } = usePermission()
+ const canExport = computed(() => can('finops:cost_read') && can('finops:cost_export'))
+ 
+ 
+-const tab = ref('lines'), loading = ref(false), syncing = ref(false), recalculating = ref(false)
++const tab = ref('lines'), loading = computed(() => pageQueryState.loading), syncing = ref(false), recalculating = ref(false)
++const page = ref(1), pageSize = ref(50)
+ const filters = reactive({ billing_cycle: new Date().toISOString().slice(0, 7), cloud_type: '', product_name: '', billing_status: '', unmatched_only: false })
+-const lines = reactive({ items: [] }), reconciliation = reactive({ items: [] }), runs = ref([])
++const lines = reactive({ items: [], total: null }), reconciliation = reactive({ items: [] }), runs = ref([])
+ const unitCosts=ref([]),cloudComparison=ref([])
+ const tasks=ref([])
+ const clouds = [['aliyun','阿里云'],['tencent','腾讯云'],['huawei','华为云'],['baidu','百度智能云'],['volcengine','火山引擎'],['jdcloud','京东云'],['ucloud','UCloud']].map(([value,label])=>({value,label}))
+@@ -115,27 +118,41 @@ const money = (value, currency = 'CNY') => value == null ? '—' : `${currency =
+ const reconcileType = (status) => ({matched:'success',mismatch:'danger',review:'warning',pending:'info'}[status] || 'info')
+ const reconcileLabel = (status) => ({matched:'已核对',mismatch:'有差异',review:'待复核',pending:'待同步'}[status] || status)
+ const lineParams = () => Object.fromEntries(Object.entries(filters).filter(([,value]) => value !== '' && value != null))
+-async function loadLines(){
+-  return pageQueryState.run("loadLines", async (_isCurrentQuery) => {
+- lines.items=[]
+-
+- Object.assign(lines, await listCostLineItems({...lineParams(),limit:1000}))
+- if (!_isCurrentQuery()) return;
+-
+-  })
+-}
+-async function load(){
+-  return pageQueryState.run("load", async (_isCurrentQuery) => {
+- lines.items=[];reconciliation.items=[]
+-
+-runs.value=[];unitCosts.value=[];cloudComparison.value=[];tasks.value=[]
+-
+- loading.value=true; try { const [lineData,reconcileData,runData,unitData,comparisonData,taskData] = await Promise.allSettled([listCostLineItems({...lineParams(),limit:1000}),getBillingReconciliation({billing_cycle:filters.billing_cycle}),listAllocationRuns({billing_cycle:filters.billing_cycle}),getUnitCosts({billing_cycle:filters.billing_cycle}),getCloudCostComparison({billing_cycle:filters.billing_cycle}),listFinOpsTasks()]);
+- if (!_isCurrentQuery()) return;
+- const failed=[lineData,reconcileData,runData,unitData,comparisonData,taskData].find(item=>item.status==='rejected');if(failed)pageQueryState.fail('load',failed.reason);
+- Object.assign(lines,lineData.status==='fulfilled'?(lineData.value||{items:[]}):{items:[]}); Object.assign(reconciliation,reconcileData.status==='fulfilled'?(reconcileData.value||{items:[]}):{items:[]}); runs.value=runData.status==='fulfilled'?(runData.value||[]):[];unitCosts.value=unitData.status==='fulfilled'?(unitData.value||[]):[];cloudComparison.value=comparisonData.status==='fulfilled'?(comparisonData.value||[]):[];tasks.value=taskData.status==='fulfilled'?(taskData.value||[]):[] } finally { loading.value=false }
++function changeCycle() { page.value = 1; return load() }
++function loadLines() { page.value = 1; return load() }
++function changePage(next) { if (!loading.value && next !== page.value) { page.value = next; return load() } }
++function changeSize(next) { pageSize.value = next; return loadLines() }
++function load() {
++  return pageQueryState.run('active', async current => {
++    const cycle = {billing_cycle: filters.billing_cycle}
++    if (tab.value === 'lines') {
++      lines.items = []; lines.total = null
++      const data = await listCostLineItems({...lineParams(), page:page.value, limit:pageSize.value})
++      if (current()) Object.assign(lines, {items:data.items, total:data.total})
++    } else if (tab.value === 'comparison') {
++      unitCosts.value = []; cloudComparison.value = []
++      const results = await Promise.allSettled([getUnitCosts(cycle), getCloudCostComparison(cycle)])
++      if (!current()) return
++      if (results[0].status === 'fulfilled') unitCosts.value = results[0].value
++      if (results[1].status === 'fulfilled') cloudComparison.value = results[1].value
++      const failure = results.find(r => r.status === 'rejected')
++      if (failure) throw failure.reason
++    } else if (tab.value === 'reconciliation') {
++      reconciliation.items = []
++      const data = await getBillingReconciliation(cycle)
++      if (current()) reconciliation.items = data.items
++    } else if (tab.value === 'runs') {
++      runs.value = []
++      const data = await listAllocationRuns(cycle)
++      if (current()) runs.value = data
++    } else if (tab.value === 'tasks') {
++      tasks.value = []
++      const data = await listFinOpsTasks()
++      if (current()) tasks.value = data
++    }
+   })
+ }
++watch(tab, load)
+ async function sync(){ syncing.value=true; try { const result=await syncCostLineItems({billing_cycle:filters.billing_cycle}); ElMessage.success(result.created?'账单同步任务已入队':'相同账期任务正在执行') } finally { syncing.value=false } }
+ async function recalculate(){ recalculating.value=true; try { const result=await recalculateAllocations({billing_cycle:filters.billing_cycle}); ElMessage.success(result.created?'分摊任务已入队':'相同账期任务正在执行') } finally { recalculating.value=false } }
+ async function exportCsv(){const blob=await exportCostLineItems(lineParams());const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`cloud-cost-${filters.billing_cycle}.csv`;link.click();URL.revokeObjectURL(url)}

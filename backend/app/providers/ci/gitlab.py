@@ -12,7 +12,7 @@ class GitLabProvider(PipelineProvider):
     async def test_connection(self) -> bool:
         """Test connection to GitLab."""
         try:
-            async with httpx.AsyncClient(timeout=10) as client:
+            async with self._client(timeout=10) as client:
                 response = await client.get(
                     f"{self.base_url}/api/v4/user",
                     headers={"PRIVATE-TOKEN": self.api_token},
@@ -24,7 +24,7 @@ class GitLabProvider(PipelineProvider):
     async def get_projects(self) -> List[Project]:
         """Get list of GitLab projects."""
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.get(
                     f"{self.base_url}/api/v4/projects?per_page=100",
                     headers={"PRIVATE-TOKEN": self.api_token},
@@ -49,7 +49,7 @@ class GitLabProvider(PipelineProvider):
     async def get_pipelines(self, project_key: str) -> List[Pipeline]:
         """Get CI/CD pipelines for a GitLab project."""
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 # Get project info
                 response = await client.get(
                     f"{self.base_url}/api/v4/projects/{project_key}",
@@ -90,7 +90,7 @@ class GitLabProvider(PipelineProvider):
                     for key, value in parameters.items()
                 ]
 
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.post(
                     f"{self.base_url}/api/v4/projects/{project_key}/pipeline",
                     headers={"PRIVATE-TOKEN": self.api_token},
@@ -110,7 +110,7 @@ class GitLabProvider(PipelineProvider):
     ) -> Build:
         """Get status of a GitLab pipeline."""
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.get(
                     f"{self.base_url}/api/v4/projects/{project_key}/pipelines/{build_number}",
                     headers={"PRIVATE-TOKEN": self.api_token},
@@ -151,7 +151,7 @@ class GitLabProvider(PipelineProvider):
     ) -> str:
         """Get pipeline logs from GitLab."""
         try:
-            async with httpx.AsyncClient(timeout=60) as client:
+            async with self._client(timeout=60) as client:
                 # Get jobs for the pipeline
                 response = await client.get(
                     f"{self.base_url}/api/v4/projects/{project_key}/pipelines/{build_number}/jobs",
@@ -182,7 +182,7 @@ class GitLabProvider(PipelineProvider):
     ) -> bool:
         """Cancel a GitLab pipeline."""
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.post(
                     f"{self.base_url}/api/v4/projects/{project_key}/pipelines/{build_number}/cancel",
                     headers={"PRIVATE-TOKEN": self.api_token},

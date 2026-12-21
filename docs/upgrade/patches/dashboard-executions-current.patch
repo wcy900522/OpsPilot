@@ -1,0 +1,133 @@
+diff --git a/frontend/src/components/dashboard/PriorityPanel.vue b/frontend/src/components/dashboard/PriorityPanel.vue
+index 224e0be..9bedac1 100644
+--- a/frontend/src/components/dashboard/PriorityPanel.vue
++++ b/frontend/src/components/dashboard/PriorityPanel.vue
+@@ -17,7 +17,7 @@ import { useUiPreferences } from '@/composables/useUiPreferences'
+ import { isDashboardFresh } from '@/utils/dashboard-state'
+ import DashboardPanel from './DashboardPanel.vue'
+ import type { DashboardOperationsSummary,DashboardGovernanceSummary } from '@/types/dashboard'
+-const props = defineProps<{summary:DashboardOperationsSummary|null;governance:DashboardGovernanceSummary|null;stale?:boolean;kubernetesValid?:boolean}>()
++const props = defineProps<{summary:DashboardOperationsSummary|null;governance:DashboardGovernanceSummary|null;executionFailures:number|null;stale?:boolean;kubernetesValid?:boolean}>()
+ const { now } = useUiPreferences()
+ defineEmits(['risk-click'])
+ const items = computed(() => {
+@@ -25,7 +25,7 @@ const items = computed(() => {
+   const g = props.governance?.available && isDashboardFresh(props.governance.observed_at, now.value) ? props.governance : null
+   return [
+     {key:'alerts',title:'严重活动告警',value:d?.alerts.critical ?? null,note:'核对业务影响并认领告警'},
+-    {key:'executions',title:'失败执行',value:d ? d.cloud_operations.failed+d.automation.failed+d.delivery.failed : null,note:'云操作、自动化与发布 · 近 24H'},
++    {key:'executions',title:'失败执行',value:props.executionFailures,note:'云操作、自动化与发布 · 近 24H'},
+     {key:'sync',title:'同步失败',value:d?.cloud_sync.failed ?? null,note:'检查账号凭据与同步任务日志'},
+     {key:'kubernetes',title:'异常集群',value:d && props.kubernetesValid ? d.kubernetes.unhealthy : null,note:'检查集群连接与有效探测快照'},
+     {key:'cost',title:'预算与费用异常',value:g?.available ? Number(g.budget_warning_count)+Number(g.cost_anomaly_count) : null,note:'查看预算预警与费用异常归因'},
+diff --git a/frontend/src/types/dashboard.ts b/frontend/src/types/dashboard.ts
+index b294b7a..6ce1e76 100644
+--- a/frontend/src/types/dashboard.ts
++++ b/frontend/src/types/dashboard.ts
+@@ -129,7 +129,7 @@ export interface DashboardMetricView {
+   context: string
+   tone: DashboardTone
+   icon: unknown
+-  target: DashboardRouteTarget
++  target?: DashboardRouteTarget
+ }
+ 
+ export interface DashboardTaskActivity {
+diff --git a/frontend/src/views/Dashboard.vue b/frontend/src/views/Dashboard.vue
+index 1390eda..b449f8f 100644
+--- a/frontend/src/views/Dashboard.vue
++++ b/frontend/src/views/Dashboard.vue
+@@ -29,14 +29,14 @@
+         :tone="metric.tone"
+         :icon="metric.icon"
+         :display="metric.display"
+-        @select="go(metric.target)"
++        @select="selectMetric(metric)"
+       />
+       </template>
+     </section>
+ 
+     <section class="cockpit-priority" aria-label="运行与处置">
+       <SignalTrend :series="trends" :activity="taskActivity" :activity-error="activityError" :signal-error="signalError" :signal-stale="signalStale" :signal-loading="pending.signals" :activity-loading="pending.tasks" />
+-      <PriorityPanel :summary="summary" :governance="governance" :stale="summaryFailed || summaryStale" :kubernetes-valid="kubernetesValid" @risk-click="goRisk" />
++      <PriorityPanel :summary="summary" :governance="governance" :execution-failures="executionFailures" :stale="summaryFailed || summaryStale" :kubernetes-valid="kubernetesValid" @risk-click="goRisk" />
+     </section>
+     <section class="cockpit-relations" aria-label="跨域关联与接入">
+       <ResourceTopology :nodes="topologyNodes" :edges="topologyEdges" :loading="pending.summary && !summary" @node-click="goNode" />
+@@ -47,13 +47,21 @@
+       <EventSources :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="pending.events" />
+       <RealtimeStream :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="pending.events" @event-click="goEvent" />
+     </section>
++    <el-drawer v-model="showExecutionSources" title="失败执行来源" size="min(420px, 100%)">
++      <p class="scope-note">首页统计近 24 小时创建的失败记录。各列表按失败状态筛选，包含当前权限可见的全部时间记录。</p>
++      <p v-if="observedAt" class="scope-note">摘要时间：{{ formatTime(observedAt) }}</p>
++      <router-link v-for="item in executionSources" :key="item.path" class="execution-source" :to="{path:item.path, query:{status:'failed'}}">
++        <span>{{ item.label }}</span><strong>{{ item.count == null ? '未知' : item.count }}</strong><el-icon aria-hidden="true"><ArrowRight /></el-icon>
++      </router-link>
++    </el-drawer>
+   </section>
+ </template>
+ 
+ <script setup lang="ts">
+ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+ import { useRouter } from 'vue-router'
+-import { Bell, Connection, Operation, Platform, SetUp, WarningFilled } from '@element-plus/icons-vue'
++import { ArrowRight, Bell, Connection, Operation, Platform, SetUp, WarningFilled } from '@element-plus/icons-vue'
++import { formatTime } from '@/utils/format'
+ import DigitalHeader from '@/components/dashboard/DigitalHeader.vue'
+ import DigitalMetricCard from '@/components/dashboard/DigitalMetricCard.vue'
+ import RealtimeStream from '@/components/dashboard/RealtimeStream.vue'
+@@ -116,9 +124,17 @@ const signalStale = computed(() => !!signalsObservedAt.value && !isDashboardFres
+ const kubernetesValid = computed(() => summaryValid.value && ['healthy', 'degraded', 'unavailable'].includes(serviceStatus('kubernetes')))
+ const observedAt = computed(() => summary.value?.observed_at || null)
+ const syncFailureTarget = computed(() => ({ path: '/cmdb/sync-tasks', query: { status: 'failed', observed_at: observedAt.value || undefined } }))
+-const executionFailures = computed(() => Number(summary.value?.cloud_operations.failed || 0)
+-  + Number(summary.value?.automation.failed || 0)
+-  + Number(summary.value?.delivery.failed || 0))
++const showExecutionSources = ref(false)
++const executionSources = computed(() => {
++  const s = summaryValid.value ? summary.value : null
++  return [
++    {label:'云操作', path:'/cloud-resource-center/operations', count:s?.cloud_operations?.failed},
++    {label:'自动化执行', path:'/automation/executions', count:s?.automation?.failed},
++    {label:'发布', path:'/cicd/releases', count:s?.delivery?.failed},
++  ].map(item => ({...item, count:typeof item.count === 'number' && Number.isSafeInteger(item.count) && item.count >= 0 ? item.count : null}))
++})
++const executionFailures = computed(() => executionSources.value.reduce<number|null>((sum, item) =>
++  sum == null || item.count == null ? null : sum + item.count, 0))
+ const costRiskCount = computed(() => governanceValid.value
+   ? Number(governance.value.budget_warning_count || 0) + Number(governance.value.cost_anomaly_count || 0)
+   : null)
+@@ -132,7 +148,7 @@ const coreMetrics = computed<DashboardMetricView[]>(() => {
+   const totalGovernance = governanceValid.value ? Number(g.budget_warning_count ?? 0) + Number(g.cost_anomaly_count ?? 0) + Number(g.optimization_count ?? 0) : null
+   return [
+     {key:'alerts',label:'活动告警',value:valid ? d.alerts.active : null,context:valid ? `严重 ${d.alerts.critical} · 当前活动` : '摘要不可用',tone:valid ? d.alerts.critical ? 'danger' : d.alerts.active ? 'warning' : 'success' : 'neutral',icon:Bell,target:{path:'/monitoring/alerts',query:{status:'firing,active'}}},
+-    {key:'execution',label:'失败执行',value:valid ? executionFailures.value : null,context:'云操作 / 自动化 / 发布 · 24H',tone:valid ? executionFailures.value ? 'danger' : 'success' : 'neutral',icon:Operation,target:{path:'/cloud-resource-center/operations',query:{status:'failed'}}},
++    {key:'execution',label:'失败执行',value:executionFailures.value,context:'云操作 / 自动化 / 发布 · 24H',tone:executionFailures.value == null ? 'neutral' : executionFailures.value ? 'danger' : 'success',icon:Operation},
+     {key:'sync',label:'同步失败',value:valid ? d.cloud_sync.failed : null,context:'按同步开始时间 · 24H',tone:valid ? d.cloud_sync.failed ? 'danger' : 'success' : 'neutral',icon:Connection,target:syncFailureTarget.value},
+     {key:'kubernetes',label:'异常集群',value:k8sValid ? d.kubernetes.unhealthy : null,context:k8sValid ? `共 ${d.kubernetes.configured} 个已配置集群` : d?.kubernetes.status === 'unconfigured' ? '尚未配置集群' : '快照未知或过期',tone:k8sValid ? d.kubernetes.unhealthy ? 'danger' : 'success' : 'neutral',icon:Platform,target:{path:'/kubernetes/overview'}},
+     {key:'backlog',label:'云任务积压',value:valid ? d.cloud_operations.backlog : null,context:'排队与执行中 · 不等于故障',tone:valid ? 'info' : 'neutral',icon:Operation,target:{path:'/cloud-resource-center/tasks'}},
+@@ -221,10 +237,14 @@ function go(target?: DashboardRouteTarget | string | null) {
+ function goEvent(event: DashboardEvent) { go(event.target || event.route) }
+ function goService(service: DashboardService) { go(service.route) }
+ function goNode(node: DashboardTopologyNode) { go(node.route) }
++function selectMetric(metric: DashboardMetricView) {
++  if (metric.key === 'execution') showExecutionSources.value = true
++  else go(metric.target)
++}
+ function goRisk(key: string) {
++  if (key === 'executions') { showExecutionSources.value = true; return }
+   const targets: Record<string, DashboardRouteTarget> = {
+     alerts: { path: '/monitoring/alerts', query: { status: 'firing,active' } },
+-    executions: { path: '/cloud-resource-center/operations', query: { status: 'failed' } },
+     sync: syncFailureTarget.value,
+     kubernetes: { path: '/kubernetes/overview', query: { health: 'unhealthy' } },
+     cost: { path: '/finops/governance' },
+@@ -249,6 +269,7 @@ onBeforeUnmount(() => {
+ </script>
+ 
+ <style scoped>
++.scope-note{color:var(--text-secondary);line-height:1.6;margin:0 0 12px}.execution-source{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 4px;border-bottom:1px solid var(--divider);color:var(--text-primary);text-decoration:none}.execution-source strong{margin-inline-start:auto;font-variant-numeric:tabular-nums}.execution-source:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+ .ops-cockpit{position:relative;isolation:isolate;gap:16px;min-width:0;color:var(--text-secondary);background:radial-gradient(circle at 50% 0,rgba(54,183,232,.045),transparent 40%),var(--bg-page)}
+ .ops-cockpit:fullscreen{width:100%;max-width:none;height:100dvh;padding:20px;overflow:auto}
+ .degraded-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--color-warning);background:var(--bg-container);color:var(--color-warning)}.degraded-banner>div{display:grid;flex:1;gap:4px}.degraded-banner span{font-size:13px;color:var(--text-secondary)}

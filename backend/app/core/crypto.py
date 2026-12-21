@@ -62,6 +62,10 @@ def mask_secret(value: str | None, visible: int = 4) -> str:
     if not value:
         return ""
     plain = decrypt(value) if value.startswith(_PREFIX) else value
+    return mask_plaintext(plain, visible)
+
+
+def mask_plaintext(plain: str | None, visible: int = 4) -> str:
     if not plain:
         return ""
     if len(plain) <= visible * 2:

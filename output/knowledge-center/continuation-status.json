@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-12-09T10:02:40.675336+00:00",
+  "status": "completed_and_deployed",
+  "last_executed_knowledge_suite": {
+    "passed": 14,
+    "failed": 2,
+    "note": "Both failures subsequently changed; latest source not rerun."
+  },
+  "latest_validation_blocker": null,
+  "syntax_checks": [
+    "Python py_compile",
+    "shell bash -n",
+    "Node --check for state test"
+  ],
+  "production_deployed": true,
+  "files": {
+    "backend/app/services/knowledge/service.py": "22331a1eec3de30219f07dfd031c7a029109aa2090d48c0a3192fe7d09c7e392",
+    "backend/app/schemas/knowledge.py": "4a50e33f6a806d44b84fe5e026dc26a3c4c0afd01117f99bc9594ecce8ce22ca",
+    "backend/tests/test_knowledge_center.py": "7c976f1ec8be0cda16fb988c3aafd58ed3dcb0c4447f67cbe726fedc0c40912b",
+    "frontend/src/views/knowledge/KnowledgeDocument.vue": "eef8c9b7b40e2d9c1383b0cc7a474b296e2fb96fb7dbe3f17494677ded11a925",
+    "frontend/src/views/knowledge/KnowledgeDocuments.vue": "643fef2f86f2681cef92d9517baf0785709823f03037fe48303170a647044e71",
+    "frontend/src/views/knowledge/KnowledgeSpaces.vue": "febf0b11090f8f94c2fe720c3342302ef6f3638dd66d2c6835af8b33280de026",
+    "frontend/tests/components/knowledge-document-state.cjs": "e3e65fdcbb679a52746e357a78a80a68044e4e1b8cb7af9066de7590844c9b19",
+    "backend/scripts/knowledge_verify.sh": "69bf4476610c281602c13989a24d6ff07c7c7a762c9917e916a64b83de2a8ef7",
+    "backend/scripts/knowledge_browser_acceptance.sh": "db7671295ed123c0e3eb9c92507ed1b480fa3b8735336e0f515b8f541f409e65",
+    "docs/product/knowledge-center/Knowledge-Center-Phase1-Implementation-Plan.md": "6485e4baa4cc5f033d6f0c9de61c27e0d9687a3aee3ddd783ae683912a8fa72a",
+    "docs/product/knowledge-center/Knowledge-Center-Phase1-Architecture.md": "26b3811c2cfdc73bd48074898e4d99ff00f27e6c507e798f5ad40a01fe032243",
+    "docs/product/knowledge-center/Knowledge-Center-Phase1-Database-Design.md": "dedc8212f2d886ace61c039cbbddcad3256e4ec9f3bcc29979e5da5921ebb55b",
+    "docs/product/knowledge-center/Knowledge-Center-Phase1-Deployment-Rollback.md": "35a2914d75460f85c965d17b383b18ff15eff4ecc62f50d026a388fae78f1305"
+  },
+  "final_release": "/work/my_cmdb/cloudcmdb/output/releases/knowledge-center-phase1-20261209/release.json",
+  "acceptance_report": "docs/product/knowledge-center/Knowledge-Center-Phase1-Acceptance-Report.md"
+}

@@ -6,6 +6,14 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from app.core.secret_redaction import redact_secret_fields
+
+
+class ResourceApplicationReference(BaseModel):
+    id: int
+    name: str
+    code: str
+
 
 class CloudResourceBase(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -38,6 +46,8 @@ class CloudResourceBase(BaseModel):
     def normalize_resource_type(cls, value: Any) -> Any:
         return value.upper() if isinstance(value, str) else value
 
+    _redact_tags = field_validator("tags", mode="before")(redact_secret_fields)
+
 
 class CloudResourceListItem(CloudResourceBase):
     """List view: enriched with the owning account name (no raw payload)."""
@@ -46,7 +56,9 @@ class CloudResourceListItem(CloudResourceBase):
 
 
 class CloudResourceDetail(CloudResourceBase):
-    """Detail view: includes the verbatim provider payload."""
+    """Detail view: includes provider metadata with credential fields removed."""
 
     account_name: Optional[str] = None
     raw_data: Optional[dict[str, Any]] = None
+
+    _redact_raw_data = field_validator("raw_data", mode="before")(redact_secret_fields)

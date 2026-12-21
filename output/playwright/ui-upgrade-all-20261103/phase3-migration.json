@@ -1,0 +1,278 @@
+[
+  {
+    "name": "automation/Approvals.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "automation/Executions.vue",
+    "readers": [
+      "loadData",
+      "loadLogs"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 2,
+    "header": "div"
+  },
+  {
+    "name": "automation/Jobs.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "automation/Overview.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 0,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "automation/Schedules.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "automation/Scripts.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "automation/Templates.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "cicd/Approvals.vue",
+    "readers": [
+      "loadApprovals"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cicd/History.vue",
+    "readers": [
+      "loadApplications",
+      "loadRecords"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cicd/Pipelines.vue",
+    "readers": [
+      "loadPlatforms",
+      "loadApplications",
+      "loadFormEnvironments",
+      "loadPipelines",
+      "loadBuilds"
+    ],
+    "tables": 2,
+    "pagination": 2,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cicd/Platforms.vue",
+    "readers": [
+      "loadPlatforms",
+      "loadRemoteProjects",
+      "loadRemotePipelines"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cicd/Releases.vue",
+    "readers": [
+      "loadApplications",
+      "loadReleases"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cicd/Rollback.vue",
+    "readers": [
+      "loadApplications",
+      "loadEnvironments",
+      "loadCandidates",
+      "loadRollbacks",
+      "loadAll"
+    ],
+    "tables": 2,
+    "pagination": 2,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cicd/Statistics.vue",
+    "readers": [
+      "loadStatistics"
+    ],
+    "tables": 3,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "log-center/Analysis.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "log-center/Archives.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "log-center/Audit.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "log-center/Overview.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "log-center/Search.vue",
+    "readers": [
+      "loadProviders",
+      "runSearch"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "log-center/Settings.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "log-center/Sources.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "system/AuditLogs.vue",
+    "readers": [
+      "loadLogs"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "template"
+  },
+  {
+    "name": "system/Dictionaries.vue",
+    "readers": [
+      "loadDictionaries"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "template"
+  },
+  {
+    "name": "system/Permissions.vue",
+    "readers": [
+      "loadPermissions"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "template"
+  },
+  {
+    "name": "system/Roles.vue",
+    "readers": [
+      "loadRoles",
+      "loadPermissions"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "template"
+  },
+  {
+    "name": "system/Users.vue",
+    "readers": [
+      "loadUsers",
+      "loadRoles"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "template"
+  }
+]

@@ -2,23 +2,11 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import select
 
-import app.models  # noqa: F401 - register all mapped relationships
-from app.database.base import Base
 from app.models.k8s import K8sCluster
 from app.models.kubernetes_event import KubernetesEventRecord
 from app.services.kubernetes_event_service import KubernetesEventService
-
-
-@pytest.fixture
-def db():
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    yield session
-    session.close()
 
 
 @pytest.fixture

@@ -1,0 +1,41 @@
+--- a/frontend/src/views/monitoring/Alerts.vue
++++ b/frontend/src/views/monitoring/Alerts.vue
+@@ -4,6 +4,7 @@
+     <ListFilterBar>
+         <el-input class="list-filter-search" v-model="keyword" clearable placeholder="搜索告警名称或摘要" :prefix-icon="Search" @keyup.enter="loadData" />
+         <el-select v-model="status" clearable placeholder="状态">
++          <el-option label="全部活动告警" value="firing,active" />
+           <el-option label="firing" value="firing" />
+           <el-option label="active" value="active" />
+           <el-option label="acknowledged" value="acknowledged" />
+@@ -55,7 +56,8 @@
+ import ListFilterBar from '@/components/common/ListFilterBar.vue'
+ import { ElMessage } from 'element-plus'
+ import { useBusyAction } from '@/composables/useBusyAction'
+-import { onMounted, ref, watch } from 'vue'
++import { ref, watch } from 'vue'
++import { useRoute } from 'vue-router'
+ import { Refresh, Search } from '@element-plus/icons-vue'
+ import * as api from '@/api/monitoring'
+ import { usePageQuery } from '@/composables/usePageQuery'
+@@ -76,6 +78,7 @@
+ const pageSize = ref(20)
+ const keyword = ref('')
+ const status = ref('')
++const route = useRoute()
+ const severity = ref('')
+ 
+ function severityType(value) {
+@@ -122,7 +125,11 @@
+ }
+ 
+ watch([keyword,status,severity],()=>{page.value=1})
+-onMounted(loadData)
++watch(() => route.query.status, value => {
++  status.value = typeof value === 'string' ? value : ''
++  page.value = 1
++  loadData()
++}, { immediate: true })
+ </script>
+ 
+ <style scoped>

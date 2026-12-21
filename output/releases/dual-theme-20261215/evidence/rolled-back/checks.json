@@ -1,0 +1,777 @@
+{
+  "mode": "live",
+  "errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-W+34wX/WWZ4VpzrrxZned0FnJlV2wbNvb8fDxzS/kJI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+  ],
+  "api": [],
+  "screens": [
+    {
+      "name": "dark-1440",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          260,
+          170,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          778.3125,
+          171,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          261,
+          171,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859,
+        ".brand-lockup p": 11.948333368856327,
+        ".signal-item strong": 16.699219314957546
+      }
+    },
+    {
+      "name": "dark-1280",
+      "theme": "dark",
+      "width": 1280,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          180,
+          120,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          698.3125,
+          121,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          181,
+          121,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859,
+        ".brand-lockup p": 11.948333368856327,
+        ".signal-item strong": 16.699219314957546
+      }
+    },
+    {
+      "name": "dark-1366",
+      "theme": "dark",
+      "width": 1366,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          223,
+          104,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          741.3125,
+          105,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          224,
+          105,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859,
+        ".brand-lockup p": 11.948333368856327,
+        ".signal-item strong": 16.699219314957546
+      }
+    },
+    {
+      "name": "dark-1920",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          500,
+          260,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          1018.3125,
+          261,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          501,
+          261,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859,
+        ".brand-lockup p": 11.948333368856327,
+        ".signal-item strong": 16.699219314957546
+      }
+    },
+    {
+      "name": "dark-1024",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          52,
+          104,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          570.3125,
+          105,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          53,
+          105,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859,
+        ".brand-lockup p": 11.948333368856327,
+        ".signal-item strong": 16.699219314957546
+      }
+    },
+    {
+      "name": "dark-390",
+      "theme": "dark",
+      "width": 390,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          40,
+          192.90625,
+          350,
+          458.1875,
+          0
+        ],
+        [
+          ".login-card",
+          41,
+          193.90625,
+          348,
+          456.1875,
+          0
+        ],
+        [
+          ".login-insight",
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859
+      }
+    },
+    {
+      "name": "dark-320",
+      "theme": "dark",
+      "width": 320,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          40,
+          90.90625,
+          280,
+          458.1875,
+          0
+        ],
+        [
+          ".login-card",
+          41,
+          91.90625,
+          278,
+          456.1875,
+          0
+        ],
+        [
+          ".login-insight",
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.249258860624506,
+        ".form-kicker": 8.97443988999735,
+        ".subtitle": 6.515427310748771,
+        ".hint": 6.515427310748771,
+        ".el-form-item__label": 6.515427310748771,
+        ".el-input__inner": 17.187854619473203,
+        ".submit": 6.312504476050859
+      }
+    },
+    {
+      "name": "light-1440",
+      "theme": "light",
+      "width": 1440,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          260,
+          170,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          778.3125,
+          171,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          261,
+          171,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562,
+        ".brand-lockup p": 10.478155024232606,
+        ".signal-item strong": 15.261007978752632
+      }
+    },
+    {
+      "name": "light-1280",
+      "theme": "light",
+      "width": 1280,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          180,
+          120,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          698.3125,
+          121,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          181,
+          121,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562,
+        ".brand-lockup p": 10.478155024232606,
+        ".signal-item strong": 15.261007978752632
+      }
+    },
+    {
+      "name": "light-1366",
+      "theme": "light",
+      "width": 1366,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          223,
+          104,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          741.3125,
+          105,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          224,
+          105,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562,
+        ".brand-lockup p": 10.478155024232606,
+        ".signal-item strong": 15.261007978752632
+      }
+    },
+    {
+      "name": "light-1920",
+      "theme": "light",
+      "width": 1920,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          500,
+          260,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          1018.3125,
+          261,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          501,
+          261,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562,
+        ".brand-lockup p": 10.478155024232606,
+        ".signal-item strong": 15.261007978752632
+      }
+    },
+    {
+      "name": "light-1024",
+      "theme": "light",
+      "width": 1024,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          52,
+          104,
+          960,
+          560,
+          0
+        ],
+        [
+          ".login-card",
+          570.3125,
+          105,
+          440.6875,
+          558,
+          0
+        ],
+        [
+          ".login-insight",
+          53,
+          105,
+          517.3125,
+          558,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562,
+        ".brand-lockup p": 10.478155024232606,
+        ".signal-item strong": 15.261007978752632
+      }
+    },
+    {
+      "name": "light-390",
+      "theme": "light",
+      "width": 390,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          40,
+          192.90625,
+          350,
+          458.1875,
+          0
+        ],
+        [
+          ".login-card",
+          41,
+          193.90625,
+          348,
+          456.1875,
+          0
+        ],
+        [
+          ".login-insight",
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562
+      }
+    },
+    {
+      "name": "light-320",
+      "theme": "light",
+      "width": 320,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".login-shell",
+          40,
+          90.90625,
+          280,
+          458.1875,
+          0
+        ],
+        [
+          ".login-card",
+          41,
+          91.90625,
+          278,
+          456.1875,
+          0
+        ],
+        [
+          ".login-insight",
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "ratios": {
+        ".login-brand h2": 15.556939961116552,
+        ".form-kicker": 5.483924052498799,
+        ".subtitle": 7.577663953533317,
+        ".hint": 7.577663953533317,
+        ".el-form-item__label": 4.758842787868666,
+        ".el-input__inner": 15.556939961116552,
+        ".submit": 5.168555560022562
+      }
+    }
+  ],
+  "checks": [
+    "reload",
+    "keyboard + tab sync",
+    "invalid fallback",
+    "theme preference read/write fallback",
+    "/dashboard redirected",
+    "/cmdb/assets redirected",
+    "/knowledge/documents/2 redirected",
+    "/finops/overview redirected",
+    "/kubernetes/clusters redirected"
+  ]
+}

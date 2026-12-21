@@ -18,8 +18,13 @@ const service = axios.create({
 })
 
 // --- request: inject bearer token ------------------------------------------ #
-service.interceptors.request.use((config) => {
+service.interceptors.request.use(async (config) => {
   const auth = useAuthStore()
+  // Access tokens are short-lived; renew one that is about to expire before
+  // spending it. `skipAuthRefresh` breaks the recursion on the refresh call.
+  if (!config.skipAuthRefresh) {
+    await auth.ensureFreshToken()
+  }
   if (auth.token) {
     config.headers.Authorization = `Bearer ${auth.token}`
   }
@@ -41,11 +46,16 @@ service.interceptors.response.use(
     return Promise.reject(new Error(body.message || '请求失败'))
   },
   (error) => {
+    if (error.config?.url === '/auth/login') return Promise.reject(error)
     const { response } = error
     if (response) {
       const { status, data } = response
       const message = data?.message || error.message || '网络错误'
-      if (status === 401) {
+      if (status === 403 && data?.data?.reason === 'password_change_required') {
+        const auth = useAuthStore()
+        auth.setUser({ ...auth.user, must_change_password: true, permissions: [] })
+        router.replace('/change-password')
+      } else if (status === 401) {
         const auth = useAuthStore()
         auth.clear()
         redirectExpiredSession(router)

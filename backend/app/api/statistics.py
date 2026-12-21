@@ -18,12 +18,19 @@ from app.models.operations import (
     OpsLoginLog,
 )
 from app.models.cloud_resource import CloudResource
+from app.services.resource_visibility import resource_display_condition
 from app.services.server_resource_filter import running_status_condition
 from app.schemas.common import ApiResponse, ok
 from app.core.exceptions import AppException
+from app.services.rbac_service import RBACService
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+
+def _resource_scope_filters(column, resource_ids: set[int] | None) -> list:
+    """Return a SQL scope predicate; ``None`` represents the admin global scope."""
+    return [] if resource_ids is None else [column.in_(resource_ids)]
 
 
 @router.get(
@@ -34,15 +41,20 @@ router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
 def get_dashboard_statistics(
     days: int = Query(1, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     """Get dashboard statistics."""
     cutoff_time = datetime.now(timezone.utc) - timedelta(days=days)
+    view_scope = RBACService.accessible_resource_ids(db, user, "view")
+    terminal_scope = RBACService.accessible_resource_ids(db, user, "terminal")
+    audit_scope = RBACService.accessible_resource_ids(db, user, "audit")
 
     # 总资源数（与 dashboard_service.get_summary 口径一致：仅统计在册资源）
     total_resources = db.execute(
         select(func.count()).select_from(CloudResource).where(
-            CloudResource.inventory_state == "active"
+            CloudResource.inventory_state == "active",
+            resource_display_condition(),
+            *_resource_scope_filters(CloudResource.id, view_scope),
         )
     ).scalar()
 
@@ -50,28 +62,33 @@ def get_dashboard_statistics(
     online_resources = db.execute(
         select(func.count()).select_from(CloudResource).where(
             CloudResource.inventory_state == "active",
+            resource_display_condition(),
             running_status_condition(),
+            *_resource_scope_filters(CloudResource.id, view_scope),
         )
     ).scalar()
 
     # 活跃会话
     active_sessions = db.execute(
         select(func.count()).select_from(OpsSession).where(
-            OpsSession.status == "online"
+            OpsSession.status == "online",
+            *_resource_scope_filters(OpsSession.resource_id, terminal_scope),
         )
     ).scalar()
 
     # 今日登录数
     today_logins = db.execute(
         select(func.count()).select_from(OpsLoginLog).where(
-            OpsLoginLog.login_at >= cutoff_time
+            OpsLoginLog.login_at >= cutoff_time,
+            *_resource_scope_filters(OpsLoginLog.resource_id, audit_scope),
         )
     ).scalar()
 
     # 今日命令数
     today_commands = db.execute(
         select(func.count()).select_from(OpsCommandLog).where(
-            OpsCommandLog.created_at >= cutoff_time
+            OpsCommandLog.created_at >= cutoff_time,
+            *_resource_scope_filters(OpsCommandLog.resource_id, audit_scope),
         )
     ).scalar()
 
@@ -81,6 +98,7 @@ def get_dashboard_statistics(
             and_(
                 OpsCommandLog.created_at >= cutoff_time,
                 OpsCommandLog.risk_level == "danger",
+                *_resource_scope_filters(OpsCommandLog.resource_id, audit_scope),
             )
         )
     ).scalar()
@@ -91,6 +109,7 @@ def get_dashboard_statistics(
             and_(
                 OpsLoginLog.login_at >= cutoff_time,
                 OpsLoginLog.abnormal_type != None,
+                *_resource_scope_filters(OpsLoginLog.resource_id, audit_scope),
             )
         )
     ).scalar()
@@ -114,19 +133,20 @@ def get_dashboard_statistics(
 def get_login_trend(
     days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     """Get login trend data."""
     today = datetime.now(timezone.utc).date()
     start_date = today - timedelta(days=days - 1)
     start_dt = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+    audit_scope = RBACService.accessible_resource_ids(db, user, "audit")
 
     # Bucket by UTC calendar day in a single query so the response never mixes
     # PostgreSQL's session-timezone date() with Python's UTC date series.
     day_expr = func.date(func.timezone("UTC", OpsLoginLog.login_at))
     rows = db.execute(
         select(day_expr.label("day"), func.count().label("count"))
-        .where(OpsLoginLog.login_at >= start_dt)
+        .where(OpsLoginLog.login_at >= start_dt, *_resource_scope_filters(OpsLoginLog.resource_id, audit_scope))
         .group_by(day_expr)
     ).all()
     counts = {str(row.day): int(row.count or 0) for row in rows}
@@ -150,18 +170,19 @@ def get_login_trend(
 def get_command_trend(
     days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     """Get command trend data."""
     today = datetime.now(timezone.utc).date()
     start_date = today - timedelta(days=days - 1)
     start_dt = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+    audit_scope = RBACService.accessible_resource_ids(db, user, "audit")
 
     # One grouped query over UTC day + risk level instead of 3 counts per day.
     day_expr = func.date(func.timezone("UTC", OpsCommandLog.created_at))
     rows = db.execute(
         select(day_expr.label("day"), OpsCommandLog.risk_level, func.count().label("count"))
-        .where(OpsCommandLog.created_at >= start_dt)
+        .where(OpsCommandLog.created_at >= start_dt, *_resource_scope_filters(OpsCommandLog.resource_id, audit_scope))
         .group_by(day_expr, OpsCommandLog.risk_level)
     ).all()
     buckets: dict[str, dict[str, int]] = {}
@@ -193,10 +214,11 @@ def get_top_active_users(
     limit: int = Query(10, ge=1, le=100),
     days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     """Get top active users."""
     cutoff_time = datetime.now(timezone.utc) - timedelta(days=days)
+    audit_scope = RBACService.accessible_resource_ids(db, user, "audit")
 
     from sqlalchemy import func as sqla_func
 
@@ -205,7 +227,8 @@ def get_top_active_users(
             OpsLoginLog.user_id,
             sqla_func.count().label("login_count"),
         ).where(
-            OpsLoginLog.login_at >= cutoff_time
+            OpsLoginLog.login_at >= cutoff_time,
+            *_resource_scope_filters(OpsLoginLog.resource_id, audit_scope),
         ).group_by(
             OpsLoginLog.user_id
         ).order_by(
@@ -225,6 +248,7 @@ def get_top_active_users(
             .where(
                 OpsCommandLog.user_id.in_(user_ids),
                 OpsCommandLog.created_at >= cutoff_time,
+                *_resource_scope_filters(OpsCommandLog.resource_id, audit_scope),
             )
             .group_by(OpsCommandLog.user_id)
         ).all()
@@ -252,10 +276,11 @@ def get_top_accessed_resources(
     limit: int = Query(10, ge=1, le=100),
     days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     """Get top accessed resources."""
     cutoff_time = datetime.now(timezone.utc) - timedelta(days=days)
+    audit_scope = RBACService.accessible_resource_ids(db, user, "audit")
 
     from sqlalchemy import func as sqla_func
 
@@ -264,7 +289,8 @@ def get_top_accessed_resources(
             OpsLoginLog.resource_id,
             sqla_func.count().label("login_count"),
         ).where(
-            OpsLoginLog.login_at >= cutoff_time
+            OpsLoginLog.login_at >= cutoff_time,
+            *_resource_scope_filters(OpsLoginLog.resource_id, audit_scope),
         ).group_by(
             OpsLoginLog.resource_id
         ).order_by(
@@ -286,6 +312,7 @@ def get_top_accessed_resources(
             .where(
                 OpsCommandLog.resource_id.in_(resource_ids),
                 OpsCommandLog.created_at >= cutoff_time,
+                *_resource_scope_filters(OpsCommandLog.resource_id, audit_scope),
             )
             .group_by(OpsCommandLog.resource_id)
         ).all()
@@ -313,10 +340,11 @@ def get_top_risky_commands(
     limit: int = Query(10, ge=1, le=100),
     days: int = Query(30, ge=1, le=365, description="统计天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     """Get top risky commands."""
     cutoff_time = datetime.utcnow() - timedelta(days=days)
+    audit_scope = RBACService.accessible_resource_ids(db, user, "audit")
 
     from sqlalchemy import func as sqla_func
 
@@ -329,6 +357,7 @@ def get_top_risky_commands(
             and_(
                 OpsCommandLog.created_at >= cutoff_time,
                 OpsCommandLog.risk_level != "normal",
+                *_resource_scope_filters(OpsCommandLog.resource_id, audit_scope),
             )
         ).group_by(
             OpsCommandLog.command,

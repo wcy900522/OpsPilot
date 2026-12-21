@@ -1,0 +1,11 @@
+[
+  "backend/app/models/enums.py",
+  "backend/app/models/__init__.py",
+  "backend/app/services/providers/base.py",
+  "backend/app/services/providers/catalog.py",
+  "backend/app/services/sync_service.py",
+  "backend/app/api/resources.py",
+  "frontend/src/views/cloud-resource-center/Resources.vue",
+  "frontend/src/views/cmdb/Resources.vue",
+  "frontend/src/router/index.ts"
+]

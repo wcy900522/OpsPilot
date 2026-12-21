@@ -1,0 +1,67 @@
+{
+  "release_id": "cloud-credential-encryption-20261123",
+  "started_at": "2026-11-23T07:27:53.381495+00:00",
+  "deployment_complete": true,
+  "services": {
+    "api_ready": true,
+    "anonymous_accounts": 401,
+    "scheduler_heartbeat": true,
+    "pids": {
+      "infracontrolhub-api": 2977106,
+      "infracontrolhub-scheduler": 2977107
+    }
+  },
+  "credentials": {
+    "accounts": 6,
+    "bound": 12,
+    "legacy_encrypted": 0,
+    "legacy_plaintext": 0,
+    "converted": 0
+  },
+  "active": {
+    "sync_tasks": 0,
+    "cloud_resource_task": 0,
+    "finops_tasks": 0,
+    "automation_execution": 0,
+    "ops_sessions": 0,
+    "ops_sessions_unified": 0,
+    "kubernetes_exec_sessions": 0
+  },
+  "cloud_before": {
+    "aliyun": true,
+    "baidu": true,
+    "huawei": true,
+    "jdcloud": true,
+    "tencent": true,
+    "volcengine": true,
+    "aliyun_billing": true
+  },
+  "backup_sha256": "00b64dab58fed981b42c4f542175fada9e49fde6f672e5d31485ac28f14e19ac",
+  "backup_directory": "/work/my_cmdb/backups/cloud-credential-encryption-20261123",
+  "compatibility": {
+    "api_ready": true,
+    "anonymous_accounts": 401,
+    "scheduler_heartbeat": true,
+    "pids": {
+      "infracontrolhub-api": 2976908,
+      "infracontrolhub-scheduler": 2976909
+    }
+  },
+  "migration": {
+    "accounts": 6,
+    "bound": 12,
+    "legacy_encrypted": 0,
+    "legacy_plaintext": 0,
+    "converted": 12
+  },
+  "cloud_after": {
+    "aliyun": true,
+    "baidu": true,
+    "huawei": true,
+    "jdcloud": true,
+    "tencent": true,
+    "volcengine": true,
+    "aliyun_billing": true
+  },
+  "published_at": "2026-11-23T07:29:22.213824+00:00"
+}

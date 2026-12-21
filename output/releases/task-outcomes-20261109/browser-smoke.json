@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "name": "正式环境加载指定版本",
+      "pass": true
+    },
+    {
+      "name": "登录表单可用",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /dashboard 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "正式页面无脚本异常",
+      "pass": true
+    },
+    {
+      "name": "正式页面无资源加载失败",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "mockedRequests": false,
+  "authenticatedBusinessFlowsTested": false
+}

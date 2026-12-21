@@ -7,13 +7,10 @@ from pathlib import Path
 
 import pytest
 import yaml
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import select
 
-import app.models  # noqa: F401
 from app.core.crypto import encrypt
 from app.core.exceptions import AppException
-from app.database.base import Base
 from app.models.k8s import K8sCluster
 from app.models.kubernetes_helm import KubernetesHelmOperation
 from app.models.user import User
@@ -25,15 +22,6 @@ from app.schemas.kubernetes_center import (
     HelmReleaseUninstallRequest,
     HelmReleaseUpgradeRequest,
 )
-
-
-@pytest.fixture
-def db():
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    yield session
-    session.close()
 
 
 @pytest.fixture
@@ -85,6 +73,35 @@ def test_chart_reference_rejects_flag_and_embedded_credentials():
     assert HelmRunner._validate_chart("argo/argo-cd") == "argo/argo-cd"
     assert HelmRunner._validate_chart("argo-cd") == "argo-cd"
     assert HelmRunner._validate_chart("oci://registry.example.test/platform/api") == "oci://registry.example.test/platform/api"
+
+
+def test_remote_helm_sources_are_denied_without_approved_origin(monkeypatch, seeded):
+    _, cluster = seeded
+    monkeypatch.setattr("app.services.helm_runner.settings.helm_allowed_repository_origins", "")
+    install = HelmReleaseInstallRequest(
+        release_name="api", namespace="default", chart="api",
+        repository_url="https://charts.example.test/stable",
+    )
+    with pytest.raises(AppException) as error:
+        asyncio.run(HelmRunner.install(cluster, install))
+    assert error.value.status_code == 403
+    with pytest.raises(AppException) as direct_error:
+        asyncio.run(HelmRunner.upgrade(
+            cluster, "default", "api", HelmReleaseUpgradeRequest(chart="oci://registry.example.test/api"),
+        ))
+    assert direct_error.value.status_code == 403
+
+    monkeypatch.setattr(
+        "app.services.helm_runner.settings.helm_allowed_repository_origins",
+        "https://charts.example.test,oci://registry.example.test",
+    )
+    assert HelmRunner._validate_repository(install.repository_url) == install.repository_url
+    with pytest.raises(AppException):
+        HelmRunner._authorize_remote_source("https://127.0.0.1/chart.tgz")
+    with pytest.raises(AppException):
+        HelmRunner._authorize_remote_source("https://charts.example.test/chart.tgz?next=internal")
+    with pytest.raises(AppException):
+        HelmRunner._validate_repository("http://charts.example.test/stable")
 
 
 def test_kubeconfig_insecure_mode_takes_precedence_over_stored_ca(monkeypatch):
@@ -196,6 +213,10 @@ def test_running_release_operation_blocks_concurrent_change(db, seeded):
 def test_runner_builds_argument_arrays_for_every_lifecycle_action(monkeypatch, seeded):
     _, cluster = seeded
     captured = []
+    monkeypatch.setattr(
+        "app.services.helm_runner.settings.helm_allowed_repository_origins",
+        "https://charts.example.test,oci://registry.example.test",
+    )
 
     async def fake_execute(cls, target, args, **kwargs):
         assert target is cluster
@@ -234,6 +255,7 @@ def test_runner_builds_argument_arrays_for_every_lifecycle_action(monkeypatch, s
 def test_runner_preserves_atomic_rollback_grace_before_killing_process(monkeypatch, seeded):
     _, cluster = seeded
     observed: dict = {}
+    monkeypatch.setenv("HTTPS_PROXY", "http://unexpected-proxy.test:8080")
 
     class FakeProcess:
         returncode = None
@@ -247,7 +269,8 @@ def test_runner_preserves_atomic_rollback_grace_before_killing_process(monkeypat
         async def wait(self):
             observed["waited"] = True
 
-    async def fake_subprocess(*_args, **_kwargs):
+    async def fake_subprocess(*_args, **kwargs):
+        observed["proxy_inherited"] = "HTTPS_PROXY" in kwargs["env"]
         return FakeProcess()
 
     async def fake_wait_for(awaitable, timeout):
@@ -262,4 +285,4 @@ def test_runner_preserves_atomic_rollback_grace_before_killing_process(monkeypat
     with pytest.raises(HelmCommandError, match="Helm操作超时"):
         asyncio.run(HelmRunner._execute(cluster, ["install", "api", "chart"], timeout_seconds=600))
 
-    assert observed == {"timeout": 720, "killed": True, "waited": True}
+    assert observed == {"timeout": 720, "killed": True, "waited": True, "proxy_inherited": False}

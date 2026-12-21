@@ -1,0 +1,226 @@
+name: CI
+
+# Audit finding P1-08: a platform that provides CI/CD to others had no pipeline
+# of its own. The regression suite built for the Phase 0 security work is only a
+# defence if it runs on every change rather than when someone remembers.
+#
+# Jobs run in parallel. `backend-postgres` is the authoritative one — it runs
+# against the same database engine as production (audit P1-07).
+
+on:
+  push:
+    branches: [main, "audit-fixes", "release/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Exempts the run from `Settings.validate_runtime_security()`, which would
+  # otherwise refuse to start without real production secrets.
+  APP_ENV: ci
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+
+jobs:
+  security-dependencies:
+    name: Dependency advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Python direct requirements (OSV)
+        run: python backend/scripts/check_dependency_advisories.py
+
+      - name: Frontend lockfile (npm advisories)
+        working-directory: frontend
+        run: npm audit --audit-level=low --package-lock-only --ignore-scripts
+
+  # ------------------------------------------------------------------------ #
+  lint:
+    name: Lint (backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Syntax check
+        run: python -m compileall -q backend/app
+
+      - name: Ruff
+        run: |
+          pip install ruff
+          # Deliberately narrow: real bugs (syntax errors, undefined names,
+          # broken f-strings), not style. Widening this on a 26k-line codebase
+          # would produce a wall of noise nobody reads, and a lint gate people
+          # routinely override is worse than none.
+          ruff check backend/app --select E9,F63,F7,F82 --output-format=github
+
+  # ------------------------------------------------------------------------ #
+  backend-postgres:
+    name: Tests (PostgreSQL — production-aligned)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cloudcmdb
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: cloudcmdb_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cloudcmdb"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: cloudcmdb
+      POSTGRES_PASSWORD: ci_test_password
+      POSTGRES_DB: cloudcmdb_test
+      REDIS_HOST: localhost
+      REDIS_DB: "15"
+      TEST_REDIS_URL: redis://localhost:6379/15
+      AUTH_SECURITY_FAIL_OPEN: "false"
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      TEST_DATABASE_URL: postgresql+psycopg2://cloudcmdb:ci_test_password@localhost:5432/cloudcmdb_test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Enable pg_trgm
+        run: |
+          PGPASSWORD=ci_test_password psql -h localhost -U cloudcmdb -d cloudcmdb_test \
+            -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+
+      - name: pytest
+        working-directory: backend
+        run: python -m pytest tests/ -q --junitxml=../pytest-postgres.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-postgres
+          path: pytest-postgres.xml
+
+  # ------------------------------------------------------------------------ #
+  backend-sqlite:
+    name: Tests (SQLite — fast path)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      # No TEST_DATABASE_URL: keeps the zero-dependency path working, so a
+      # developer without Docker can still run the suite locally.
+      - name: pytest
+        working-directory: backend
+        run: python -m pytest tests/ -q
+
+  # ------------------------------------------------------------------------ #
+  frontend:
+    name: Build (frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  # ------------------------------------------------------------------------ #
+  images:
+    name: Build images
+    runs-on: ubuntu-latest
+    needs: [backend-postgres, frontend, security-dependencies]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: false
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          tags: opspilot-backend:${{ github.sha }}
+
+      - name: Audit installed Python image packages
+        run: >-
+          docker run --rm --entrypoint python
+          opspilot-backend:${{ github.sha }}
+          scripts/check_dependency_advisories.py --installed
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: false
+          load: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          tags: opspilot-frontend:${{ github.sha }}
+
+      # Pushing is intentionally NOT wired up: it needs a registry and
+      # credentials that are a deployment decision, not a code one. To enable,
+      # add a docker/login-action step with repository secrets and flip
+      # `push: true`. See docs/testing/ci-pipeline.md.

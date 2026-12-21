@@ -1,10 +1,10 @@
 <template>
-  <section class="k8s-explorer">
+  <section class="page-container k8s-explorer ui-workbench">
     <PageHeader
       :title="config.title"
       :description="headerDescription"
       :icon="config.icon"
-      accent="#4dcbff"
+      accent="var(--color-primary)"
     >
       <template #actions>
         <span class="live-badge" :class="{ history: isEventHistory }"><i /> {{ isEventHistory ? 'HISTORY' : 'LIVE' }}</span>
@@ -19,12 +19,13 @@
         </el-button>
       </template>
     </PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <div class="context-strip">
-      <div class="context-main">
+      <ListFilterBar label="Kubernetes 资源筛选">
         <el-select
           v-model="clusterId"
-          class="cluster-select"
+         
           placeholder="选择集群"
           filterable
           @change="handleClusterChange"
@@ -45,7 +46,7 @@
         <el-select
           v-if="config.namespaced"
           v-model="namespace"
-          class="namespace-select"
+         
           placeholder="全部 Namespace"
           clearable
           filterable
@@ -56,7 +57,7 @@
 
         <el-input
           v-model="keyword"
-          class="keyword-input"
+          class="list-filter-search"
           clearable
           :prefix-icon="Search"
           placeholder="搜索名称或 Namespace"
@@ -64,7 +65,7 @@
           @clear="refresh(true)"
         />
 
-        <el-select v-model="statusFilter" class="status-select" placeholder="全部状态" clearable>
+        <el-select v-model="statusFilter" placeholder="全部状态" clearable>
           <el-option v-for="status in statusOptions" :key="status" :label="status" :value="status" />
         </el-select>
 
@@ -80,7 +81,7 @@
         <el-select
           v-if="config.key === 'events'"
           v-model="eventRange"
-          class="event-range-select"
+         
           @change="refresh(true)"
         >
           <el-option label="实时事件" :value="0" />
@@ -88,8 +89,10 @@
           <el-option label="最近 7 天" :value="168" />
         </el-select>
 
-        <el-button @click="refresh(true)">查询</el-button>
-      </div>
+        <template #actions>
+          <el-button type="primary" @click="refresh(true)">查询</el-button>
+        </template>
+      </ListFilterBar>
 
       <div class="context-tools">
         <span class="observed-at">{{ observedLabel }}</span>
@@ -123,11 +126,12 @@
       <code>{{ metricsStatus.reason }}</code>
     </div>
 
-    <div class="table-shell" v-loading="loading && !rows.length">
-      <el-table
+    <DataTableCard v-loading="loading && !rows.length">
+      <el-table class="list-data-table"
+        scrollbar-always-on
         :data="filteredRows"
         row-key="uid"
-        height="calc(100vh - 310px)"
+        max-height="max(240px, calc(100dvh - 410px))"
         stripe
         @sort-change="handleSortChange"
         @row-dblclick="openDetail"
@@ -137,7 +141,7 @@
           :key="column.key"
           :prop="column.key"
           :label="column.label"
-          :min-width="column.width || 120"
+          v-bind="resourceColumnLayout(column)"
           :fixed="column.fixed"
           :sortable="column.sortable !== false ? 'custom' : false"
           show-overflow-tooltip
@@ -158,25 +162,24 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="190" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
 
-        <template #empty>
+        <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
           <div class="empty-state">
             <el-icon><Box /></el-icon>
             <strong>当前范围内没有 {{ config.kind }}</strong>
             <span>{{ emptyHint }}</span>
           </div>
-        </template>
+        </template></template>
       </el-table>
-
-      <footer class="cursor-footer">
-        <span>本页 {{ filteredRows.length }} 项<span v-if="remainingItemCount != null">，其余 {{ remainingItemCount }} 项</span></span>
-        <div>
-          <el-select v-model="pageSize" class="page-size" @change="refresh(true)">
+      <template #footer>
+        <span class="list-cursor-count">本页 {{ filteredRows.length }} 项<span v-if="remainingItemCount != null">，其余 {{ remainingItemCount }} 项</span></span>
+        <nav class="list-cursor-actions" aria-label="资源分页">
+          <el-select v-model="pageSize" aria-label="每页条数" @change="refresh(true)">
             <el-option label="50 / 页" :value="50" />
             <el-option label="100 / 页" :value="100" />
             <el-option label="200 / 页" :value="200" />
@@ -184,11 +187,14 @@
           <el-button :disabled="!cursorHistory.length" @click="previousPage">上一页</el-button>
           <span class="page-number">第 {{ pageNumber }} 页</span>
           <el-button :disabled="!nextCursor" @click="nextPage">下一页</el-button>
-        </div>
-      </footer>
-    </div>
+        </nav>
+      </template>
+
+
+    </DataTableCard>
 
     <el-drawer v-model="detailVisible" size="min(920px, 92vw)" destroy-on-close class="k8s-detail-drawer" @closed="handleDrawerClosed">
+      <QueryFeedback :state="pageQueryState.panel('openDetail')" />
       <template #header>
         <div class="drawer-title">
           <span class="kind-mark">{{ config.kind }}</span>
@@ -202,6 +208,7 @@
       <el-skeleton v-if="detailLoading" :rows="10" animated />
       <el-tabs v-else v-model="detailTab" @tab-change="handleDetailTab">
         <el-tab-pane label="基本信息" name="basic">
+          <PodDiagnosis v-if="config.key === 'pods' && detail?.manifest" :manifest="detail.manifest" :can-logs="canLogs" @inspect="tab => detailTab = tab" />
           <el-descriptions :column="2" border>
             <el-descriptions-item v-for="column in detailColumns" :key="column.key" :label="column.label">
               {{ displayValue(selected || {}, column) }}
@@ -240,19 +247,14 @@
           </div>
           <el-table :data="detail?.manifest?.status?.conditions || []" max-height="430">
             <el-table-column prop="type" label="Condition" width="180" />
-            <el-table-column prop="status" label="状态" width="100" />
+            <el-table-column prop="status" label="状态" width="100"><template #default="{row}"><StatusTag :status="row.status" /></template></el-table-column>
             <el-table-column prop="reason" label="Reason" width="200" />
             <el-table-column prop="message" label="Message" min-width="280" show-overflow-tooltip />
             <el-table-column prop="lastTransitionTime" label="Last Transition" width="190" />
-          </el-table>
+          <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
         </el-tab-pane>
         <el-tab-pane v-if="!isEventHistory" label="Events" name="events">
-          <el-table :data="relatedEvents" v-loading="eventsLoading" max-height="520">
-            <el-table-column prop="type" label="类型" width="90" />
-            <el-table-column prop="reason" label="原因" width="160" />
-            <el-table-column prop="message" label="消息" min-width="300" show-overflow-tooltip />
-            <el-table-column prop="event_time" label="时间" width="190" />
-          </el-table>
+          <ResourceEvents v-if="detailVisible && detailTab === 'events' && detail?.summary" :cluster-id="clusterId" :kind="config.kind" :namespaced="config.namespaced" :resource="detail.summary" />
         </el-tab-pane>
         <el-tab-pane v-if="!isEventHistory" label="关联资源" name="related">
           <div v-loading="relatedLoading" class="related-groups">
@@ -269,20 +271,20 @@
                 >
                   <template #default="{ row }">{{ displayValue(row, column) }}</template>
                 </el-table-column>
-              </el-table>
+              <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
             </section>
             <div v-if="!relatedLoading && !Object.keys(relatedGroups).length" class="kv-empty">当前资源没有可解析的关联对象</div>
           </div>
         </el-tab-pane>
         <el-tab-pane v-if="config.key === 'deployments'" label="Revision History" name="revision-history">
-          <el-table :data="relatedHistory" v-loading="relatedLoading" max-height="520">
+          <el-table :data="relatedHistory" v-loading="(relatedLoading) || pageQueryState.loading" max-height="520">
             <el-table-column prop="revision" label="Revision" width="100" />
             <el-table-column prop="name" label="ReplicaSet" min-width="220" />
             <el-table-column prop="replicas" label="Replicas" width="100" />
             <el-table-column prop="ready_replicas" label="Ready" width="90" />
             <el-table-column prop="images" label="Images" min-width="260"><template #default="{ row }">{{ (row.images || []).join(', ') || '-' }}</template></el-table-column>
             <el-table-column prop="created_at" label="创建时间" width="190" />
-          </el-table>
+          <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
         </el-tab-pane>
         <el-tab-pane v-if="config.key === 'secrets' && canReveal" label="Secret 内容" name="secret-content">
           <el-alert type="warning" :closable="false" show-icon title="敏感内容仅向授权管理员展示；响应禁止缓存，关闭详情后立即从页面内存清除。" />
@@ -338,27 +340,32 @@
     </el-dialog>
 
     <el-dialog v-model="exportHistoryVisible" title="Kubernetes 全量导出记录" width="min(1120px, 96vw)">
-      <el-table :data="exportHistory" v-loading="exportHistoryLoading" max-height="520">
+      <DataTableCard>
+        <el-table class="list-data-table" :data="exportHistory" v-loading="(exportHistoryLoading) || pageQueryState.loading" max-height="520">
         <el-table-column prop="resource_key" label="资源" width="150" />
         <el-table-column prop="namespace" label="Namespace" width="160"><template #default="{ row }">{{ row.namespace || '全部' }}</template></el-table-column>
-        <el-table-column prop="status" label="状态" width="120"><template #default="{ row }"><el-tag :type="exportStatusType(row.status)">{{ exportStatusLabel(row.status) }}</el-tag></template></el-table-column>
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态"><template #default="{ row }"><el-tag :type="exportStatusType(row.status)">{{ exportStatusLabel(row.status) }}</el-tag></template></el-table-column>
         <el-table-column label="进度" width="130"><template #default="{ row }">{{ row.exported_items || 0 }} / {{ row.scanned_items || 0 }}</template></el-table-column>
         <el-table-column prop="file_size" label="文件大小" width="120"><template #default="{ row }">{{ formatBytes(row.file_size) }}</template></el-table-column>
-        <el-table-column prop="created_at" label="创建时间" min-width="180"><template #default="{ row }">{{ row.created_at ? new Date(row.created_at).toLocaleString() : '-' }}</template></el-table-column>
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="创建时间"><template #default="{ row }">{{ row.created_at ? new Date(row.created_at).toLocaleString() : '-' }}</template></el-table-column>
         <el-table-column prop="error_message" label="错误" min-width="220" show-overflow-tooltip />
-        <el-table-column label="操作" width="190" fixed="right"><template #default="{ row }">
-          <el-button v-if="row.download_available" text type="primary" :loading="exportActionTaskNo === row.task_no" @click="downloadCompletedExport(row)">下载</el-button>
-          <el-button v-if="['queued', 'running'].includes(row.status)" text type="danger" :loading="exportActionTaskNo === row.task_no" @click="cancelExport(row)">取消</el-button>
-          <el-button v-if="['failed', 'cancelled', 'expired'].includes(row.status)" text type="primary" :loading="exportActionTaskNo === row.task_no" @click="retryExport(row)">重试</el-button>
-          <span v-if="row.status === 'cancelling'" class="muted">正在安全中止</span>
-        </template></el-table-column>
-      </el-table>
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
+          <template #default="{ row }">
+            <TableActions :actions="exportActions(row)" />
+            <span v-if="row.status === 'cancelling'" class="muted">正在安全中止</span>
+          </template>
+        </el-table-column>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      </DataTableCard>
       <template #footer><el-button @click="loadExportHistory">刷新</el-button><el-button @click="exportHistoryVisible = false">关闭</el-button></template>
     </el-dialog>
   </section>
 </template>
 
 <script setup lang="ts">
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -370,6 +377,14 @@ import * as k8sApi from '@/api/kubernetes'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import StatusTag from '@/components/common/StatusTag.vue'
+import PodDiagnosis from '@/components/kubernetes/PodDiagnosis.vue'
+import ResourceEvents from '@/components/kubernetes/ResourceEvents.vue'
+const pageQueryState = usePageQuery()
+
 
 const KeyValueTable = defineComponent({
   props: { data: { type: Object, default: () => ({}) }, emptyText: { type: String, default: '暂无数据' } },
@@ -565,8 +580,6 @@ const detailLoading = ref(false)
 const selected = ref<any>(null)
 const detail = ref<any>(null)
 const detailTab = ref('basic')
-const relatedEvents = ref<any[]>([])
-const eventsLoading = ref(false)
 const relatedLoading = ref(false)
 const relatedGroups = ref<Record<string, any[]>>({})
 const relatedHistory = ref<any[]>([])
@@ -632,6 +645,25 @@ const emptyHint = computed(() => isEventHistory.value
   ? `最近 ${eventRange.value === 168 ? '7 天' : '24 小时'}没有已采集事件，可执行“采集 Events”后重试。`
   : '数据已从 Kubernetes API 实时读取，可调整筛选条件后重试。')
 const observedLabel = computed(() => observedAt.value ? `观测于 ${new Date(observedAt.value).toLocaleTimeString()}` : '等待实时数据')
+function resourceColumnLayout(column: Column) {
+  switch (column.key) {
+    case 'name': return listColumns.name
+    case 'namespace': return listColumns.key
+    case 'status': return listColumns.statusWide
+    case 'event_time':
+    case 'last_schedule_time': return listColumns.date
+    case 'pod_ip':
+    case 'cluster_ip':
+    case 'address': return listColumns.location
+    case 'age_seconds':
+    case 'restarts':
+    case 'ready_ratio':
+    case 'replicas':
+    case 'ready_replicas': return listColumns.quantity
+    default: return { minWidth: column.width || 120 }
+  }
+}
+
 const detailColumns = computed(() => config.value.columns.filter((column:Column) => !['labels'].includes(column.key)))
 const podContainers = computed(() => (detail.value?.manifest?.spec?.containers || []).map((item:any) => item.name))
 const execStatusLabel = computed(() => ({ idle: '未连接', connecting: '连接中', connected: '已连接', closed: '已断开', failed: '连接失败' }[execStatus.value] || execStatus.value))
@@ -639,17 +671,35 @@ const logStreamStatusLabel = computed(() => ({ idle: '未跟随', connecting: '�
 const watchStatusLabel = computed(() => ({ idle: 'WATCH', connecting: '连接中', connected: '实时', retrying: '重连中', failed: '已降级' }[watchStatus.value] || watchStatus.value))
 
 async function loadClusters() {
+  return pageQueryState.run("loadClusters", async (_isCurrentQuery) => {
+clusters.value=[]
+
+
   const data:any = await k8sApi.listClusters()
+ if (!_isCurrentQuery()) return;
+
   clusters.value = data?.items || []
-  const requested = Number(route.query.cluster_id || 0)
-  if (requested && clusters.value.some((item:any) => item.id === requested)) clusterId.value = requested
-  else if (!clusterId.value && clusters.value.length) clusterId.value = clusters.value[0].id
+  if (route.query.cluster_id != null) {
+    const requested = Number(route.query.cluster_id)
+    clusterId.value = clusters.value.some((item:any) => item.id === requested) ? requested : null
+    if (!clusterId.value) loadError.value = '指定集群不存在或当前账号无权访问。'
+  } else if (!clusters.value.some((item:any)=>item.id === clusterId.value)) {
+    clusterId.value = clusters.value[0]?.id ?? null
+  }
+
+  })
 }
 
 async function loadNamespaces() {
+  return pageQueryState.run("loadNamespaces", async (_isCurrentQuery) => {
+namespaces.value=[]
+
+
   if (!clusterId.value || !config.value.namespaced) return
   try {
     const data:any = await k8sApi.listResources(clusterId.value, 'namespaces', { limit: 500 })
+ if (!_isCurrentQuery()) return;
+
     namespaces.value = data.items || []
     const selectedCluster = clusters.value.find((item) => item.id === clusterId.value)
     const scope = selectedCluster?.access_scope
@@ -659,12 +709,19 @@ async function loadNamespaces() {
         namespace.value = namespaces.value[0]?.name || ''
       }
     }
-  } catch {
+  } catch (queryCause) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadNamespaces", queryCause);
+
     namespaces.value = []
   }
+
+  })
 }
 
 async function refresh(resetCursor = false) {
+ return pageQueryState.run('refresh',async _isCurrentQuery=>{
+rows.value=[];nextCursor.value="";remainingItemCount.value=null
+
   if (!clusterId.value) return
   if (keyword.value.trim()) stopWatch()
   if (resetCursor) {
@@ -696,6 +753,8 @@ async function refresh(resetCursor = false) {
           continue_token: currentCursor.value || undefined,
           include_metrics: ['nodes', 'pods'].includes(config.value.key),
         })
+if(!_isCurrentQuery())return;
+
     rows.value = data.items || []
     nextCursor.value = data.continue_token || ''
     remainingItemCount.value = data.remaining_item_count ?? null
@@ -703,11 +762,15 @@ async function refresh(resetCursor = false) {
     resourceVersion.value = data.resource_version || ''
     metricsStatus.value = data.metrics || null
   } catch (error:any) {
-    loadError.value = error.response?.data?.message || error.message || '读取 Kubernetes API 失败'
+if(!_isCurrentQuery())return;pageQueryState.fail('refresh',error);
+
+    rows.value=[];nextCursor.value='';loadError.value = error.response?.data?.message || error.message || '读取 Kubernetes API 失败'
   } finally {
-    loading.value = false
-    if (refreshSeconds.value === -1) startWatch()
+    if(_isCurrentQuery()){loading.value = false
+    if (refreshSeconds.value === -1 && !loadError.value) startWatch()}
   }
+
+ })
 }
 
 async function refreshMetrics() {
@@ -740,6 +803,7 @@ async function refreshMetrics() {
 }
 
 async function handleClusterChange() {
+  pageQueryState.clear('refresh');rows.value=[];stopWatch()
   namespace.value = ''
   await loadNamespaces()
   await refresh(true)
@@ -771,13 +835,17 @@ function clearAdvancedFilters() {
 }
 
 async function openDetail(row:any) {
+ return pageQueryState.run('openDetail',async _isCurrentQuery=>{
+relatedHistory.value=[]
+
+detail.value=null
+
   stopLogStream()
   selected.value = row
   detailVisible.value = true
   detailLoading.value = true
   detailTab.value = 'basic'
   yamlEditing.value = false
-  relatedEvents.value = []
   relatedGroups.value = {}
   relatedHistory.value = []
   secretYaml.value = ''
@@ -790,7 +858,11 @@ async function openDetail(row:any) {
       detail.value = { summary: row, source: 'event-history' }
       return
     }
-    detail.value = await k8sApi.getResource(clusterId.value, config.value.key, row.name, { namespace: row.namespace || undefined })
+    {const _queriedValue0 = await k8sApi.getResource(clusterId.value, config.value.key, row.name, { namespace: row.namespace || undefined });
+ if (!_isCurrentQuery()) return;
+ detail.value = _queriedValue0;}
+if(!_isCurrentQuery())return;
+
     yamlDraft.value = detail.value.yaml
     selected.value = { ...row, ...(detail.value.summary || {}) }
     if (config.value.key === 'pods') {
@@ -798,8 +870,10 @@ async function openDetail(row:any) {
       execContainer.value = podContainers.value[0] || ''
     }
   } finally {
-    detailLoading.value = false
+    if(_isCurrentQuery())detailLoading.value = false
   }
+
+ })
 }
 
 async function collectEvents() {
@@ -814,22 +888,11 @@ async function collectEvents() {
   }
 }
 
-async function loadEvents() {
-  if (!selected.value || eventsLoading.value) return
-  eventsLoading.value = true
-  try {
-    const data:any = await k8sApi.listResources(clusterId.value, 'events', {
-      namespace: selected.value.namespace || undefined,
-      field_selector: `involvedObject.name=${selected.value.name}`,
-      limit: 200,
-    })
-    relatedEvents.value = data.items || []
-  } finally {
-    eventsLoading.value = false
-  }
-}
-
 async function loadRelated() {
+  return pageQueryState.run("loadRelated", async (_isCurrentQuery) => {
+relatedHistory.value=[]
+
+
   if (!selected.value || relatedLoading.value) return
   relatedLoading.value = true
   try {
@@ -837,27 +900,41 @@ async function loadRelated() {
       clusterId.value, config.value.key, selected.value.name,
       { namespace: selected.value.namespace || undefined },
     )
+ if (!_isCurrentQuery()) return;
+
     relatedGroups.value = data.groups || {}
     relatedHistory.value = data.history || []
   } finally { relatedLoading.value = false }
+
+  })
 }
 
 async function loadSecretContent() {
+  return pageQueryState.run("loadSecretContent", async (_isCurrentQuery) => {
+
   if (!selected.value || !canReveal.value || secretLoading.value || secretYaml.value) return
   secretLoading.value = true
   try {
     const data:any = await k8sApi.revealSecret(clusterId.value, selected.value.namespace, selected.value.name)
+ if (!_isCurrentQuery()) return;
+
     secretYaml.value = data.yaml || ''
   } finally { secretLoading.value = false }
+
+  })
 }
 
 function handleDetailTab(name:string) {
-  if (name === 'events' && !relatedEvents.value.length) loadEvents()
   if ((name === 'related' || name === 'revision-history') && !Object.keys(relatedGroups.value).length && !relatedHistory.value.length) loadRelated()
   if (name === 'secret-content') loadSecretContent()
 }
 
+watch([clusterId,namespace,()=>auth.user?.id,()=>auth.user?.role,()=>auth.user?.permissions?.includes('k8s:read')],()=>{
+  detailVisible.value=false;pageQueryState.clear('openDetail');detail.value=null;selected.value=null;stopLogStream();stopExec()
+},{flush:'sync'})
 function handleDrawerClosed() {
+  if(detailVisible.value)return
+  pageQueryState.clear('openDetail');detail.value=null;detailLoading.value=false
   stopLogStream()
   stopExec()
   secretYaml.value = ''
@@ -941,6 +1018,8 @@ async function restartResource(row:any) {
 }
 
 async function loadLogs() {
+  return pageQueryState.run("loadLogs", async (_isCurrentQuery) => {
+
   stopLogStream()
   logsLoading.value = true
   try {
@@ -950,10 +1029,14 @@ async function loadLogs() {
       previous: previousLogs.value,
       timestamps: true,
     })
+ if (!_isCurrentQuery()) return;
+
     logContent.value = data.content || ''
   } finally {
     logsLoading.value = false
   }
+
+  })
 }
 
 function clearLogConnection() {
@@ -1117,7 +1200,7 @@ async function startExec() {
   terminal.loadAddon(fitAddon)
   terminal.open(execTerminalEl.value)
   fitAddon.fit()
-  terminal.writeln('\x1b[36mOpsPilot Kubernetes Exec\x1b[0m')
+  terminal.writeln('\x1b[36mInfraControlHub Kubernetes Exec\x1b[0m')
   terminal.writeln(`Connecting to ${selected.value.namespace}/${selected.value.name} ...`)
 
   const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
@@ -1168,6 +1251,15 @@ function stopExec() {
   terminal = null
   fitAddon = null
   if (execStatus.value !== 'idle') execStatus.value = 'closed'
+}
+
+function exportActions(row: any) {
+  const loading = exportActionTaskNo.value === row.task_no
+  return [
+    { label: '下载', show: !!row.download_available, loading, onClick: () => downloadCompletedExport(row) },
+    { label: '取消', show: ['queued', 'running'].includes(row.status), type: 'danger', loading, onClick: () => cancelExport(row) },
+    { label: '重试', show: ['failed', 'cancelled', 'expired'].includes(row.status), loading, onClick: () => retryExport(row) },
+  ]
 }
 
 function rowActions(row:any) {
@@ -1295,11 +1387,19 @@ async function openExportHistory() {
 }
 
 async function loadExportHistory() {
+  return pageQueryState.run("loadExportHistory", async (_isCurrentQuery) => {
+exportHistory.value=[]
+
+
   exportHistoryLoading.value = true
   try {
     const data:any = await k8sApi.listResourceExports({ cluster_id: clusterId.value || undefined, limit: 100 })
+ if (!_isCurrentQuery()) return;
+
     exportHistory.value = data.items || []
   } finally { exportHistoryLoading.value = false }
+
+  })
 }
 
 async function downloadCompletedExport(row:any) {
@@ -1465,6 +1565,7 @@ function scheduleWatchReconnect() {
 }
 
 watch(() => route.meta.k8sResource, async () => {
+  pageQueryState.clear('refresh');pageQueryState.clear('openDetail');rows.value=[];detailVisible.value=false;stopWatch()
   namespace.value = ''
   keyword.value = ''
   statusFilter.value = ''
@@ -1498,17 +1599,13 @@ onBeforeUnmount(() => { destroyed = true; if (refreshTimer) window.clearInterval
 .live-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--color-success); font: 600 11px var(--font-mono); letter-spacing: .08em; }
 .live-badge i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
 .live-badge.history { color: var(--color-warning); }
-.context-strip { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; flex-wrap: wrap; }
-.context-main, .context-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.cluster-select { width: 220px; } .namespace-select { width: 180px; } .keyword-input { width: 250px; } .status-select { width: 145px; } .event-range-select { width: 150px; }
+.context-strip { display: grid; min-width: 0; gap: 12px; }
+.context-tools { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; }
 .advanced-filters { display:flex; flex-direction:column; gap:13px; }.advanced-filters label { display:flex; flex-direction:column; gap:6px; color:var(--text-secondary); font-size:12px; }.advanced-filters label span { font:600 11px var(--font-mono); }.advanced-filters > div { display:flex; justify-content:flex-end; gap:8px; }
 .refresh-select { width: 140px; } .observed-at { color: var(--text-tertiary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .watch-state { display:inline-flex; align-items:center; gap:6px; color:var(--text-tertiary); font:600 10px var(--font-mono); letter-spacing:.06em; }.watch-state i { width:6px; height:6px; border-radius:50%; background:currentColor; }.watch-state.connected { color:var(--color-success); }.watch-state.connecting,.watch-state.retrying { color:var(--color-warning); }.watch-state.failed { color:var(--color-danger); }
 .cluster-option { display: flex; justify-content: space-between; gap: 18px; } .cluster-option small { color: var(--text-tertiary); }
-.table-shell { background: var(--bg-container); border: 1px solid var(--border-color); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-panel); }
-.label-cell { display: flex; align-items: center; gap: 5px; overflow: hidden; } .more-labels { color: var(--text-tertiary); font-size: 12px; }
-.cursor-footer { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-top: 1px solid var(--divider); color: var(--text-tertiary); font-size: 12px; }
-.cursor-footer > div { display: flex; align-items: center; gap: 8px; } .page-size { width: 105px; } .page-number { min-width: 62px; text-align: center; }
+.label-cell { display: flex; align-items: center; gap: 5px; overflow: hidden; } .more-labels { color: var(--text-tertiary); font-size: 12px; } .page-size { width: 105px; } .page-number { min-width: 62px; text-align: center; }
 .error-state { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--color-danger) 34%, transparent); background: color-mix(in srgb, var(--color-danger) 8%, var(--bg-container)); border-radius: var(--radius-card); color: var(--color-danger); }
 .error-state div { flex: 1; } .error-state p { margin: 4px 0 0; color: var(--text-secondary); }
 .metrics-degraded { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding:10px 13px; border:1px solid color-mix(in srgb, var(--color-warning) 34%, transparent); border-radius:var(--radius-sm); background:color-mix(in srgb, var(--color-warning) 7%, var(--bg-container)); color:var(--color-warning); font-size:12px; }.metrics-degraded span { flex:1; display:flex; gap:8px; color:var(--text-secondary); }.metrics-degraded strong { color:var(--color-warning); }.metrics-degraded code { color:var(--text-tertiary); font-size:10px; }
@@ -1532,5 +1629,5 @@ onBeforeUnmount(() => { destroyed = true; if (refreshTimer) window.clearInterval
 .kv-empty { padding: 48px; text-align: center; color: var(--text-tertiary); }
 .capacity-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }.capacity-grid section { min-width:0; }.capacity-grid h4 { margin:0 0 8px; font-size:13px; }
 .related-groups { display: flex; flex-direction: column; gap: 16px; min-height: 160px; }.related-group { overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius); }.related-group > header { display: flex; align-items: center; justify-content: space-between; padding: 10px 13px; border-bottom: 1px solid var(--divider); background: var(--bg-container-strong); }.related-group header strong { font-size: 13px; }.related-group header span { color: var(--text-tertiary); font-size: 11px; }.secret-viewer { min-height: 420px; margin-top: 12px; color: var(--color-warning-light, #ffd166); }
-@media (max-width: 900px) { .context-strip, .cursor-footer { align-items: stretch; flex-direction: column; } .context-main > * { flex: 1; min-width: 150px; } .context-tools { justify-content: flex-end; } .capacity-grid { grid-template-columns:1fr; } }
+@media (max-width: 900px) { .context-strip { align-items: stretch; flex-direction: column; } .context-tools { justify-content: flex-end; } .capacity-grid { grid-template-columns:1fr; } }
 </style>

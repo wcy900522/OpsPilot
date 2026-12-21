@@ -1,0 +1,87 @@
+{
+  "release_id": "cloud-product-catalog-phase2-20261119",
+  "frontend_release": "navigation-ia-20261119",
+  "deployment_complete": true,
+  "started_at": "2026-11-19T10:20:39.188752+00:00",
+  "database_before": {
+    "revision": "0010_ssl_certificates",
+    "catalog_tables": [],
+    "active_syncs": 0,
+    "counts": {
+      "cloud_accounts": 6,
+      "cloud_resources": 154,
+      "cloud_resource_type_catalog": 1282,
+      "sync_tasks": 2997
+    }
+  },
+  "database_backup": {
+    "path": "/work/my_cmdb/backups/cloud-product-catalog-phase2-20261119/database-before.dump",
+    "bytes": 2287820,
+    "sha256": "a54d2617770768d32544de115b45e7ad101da510e47d52048b142d3fedaedeb0",
+    "archive_verified": true
+  },
+  "backup_directory": "/work/my_cmdb/backups/cloud-product-catalog-phase2-20261119",
+  "source_sha256": {
+    "app/api/router.py": "e96bf673718250a0341557e0342abbca2735b8dbe3f38741ed0d980c6ae1be6d",
+    "app/models/__init__.py": "3ba0f5dad638463edf51b9bf17b47664657e949cf021a68ea2844c4c7656cd86",
+    "app/api/cloud_product_catalog.py": "d23532b04b91a8d358e4687b9fbb12aaf016857745053aad39baf281dcde6519",
+    "app/models/cloud_product_catalog.py": "993cf0856283de2f223394c5d51692b8567be183a458a7e3d53ab204269c2154",
+    "app/schemas/cloud_product_catalog.py": "27d861f4a45259776e6feba333cf604e6b1baa05cd3fe999ce3022fd316fa1b0",
+    "app/services/cloud_product_catalog.py": "72108c28f0d0a841d43e559d7ab245a6ebd3867c740653e9205edd2656d1eb65",
+    "alembic/versions/0011_cloud_product_catalog.py": "32f538d8c450a20f7ebab53be41491028d65f86477a48de662de04552c938ebe",
+    "scripts/cloud_product_catalog.py": "eb840c7c3b34e48e624be98c19d4b5732e849870356966e5ea3ac357b2ac0222",
+    "app/catalog_data/aliyun.json": "0b50bcb84006e4a10b29284754a57326545328332a8fc05ffd0bb491f4107dbc",
+    "app/catalog_data/baidu.json": "d441fe8b0387384d59b601bfca0aabd98f663b7f049e801e12cb1f5e37eb8c48",
+    "app/catalog_data/huawei.json": "f6729ff3af8ff6b5a9eff676e54fcba1435de2877e7479d8bf90c26f71a2551d",
+    "app/catalog_data/jdcloud.json": "ddc8b8939353b890ba2febddca233d492fe9486d8a1851b081fdd79f113759cd",
+    "app/catalog_data/tencent.json": "5302849a50d086bb54b1a8a1c3079b8cf594fad7d16556586b392925a74d6e47",
+    "app/catalog_data/ucloud.json": "ea3c0ee03350db27e2b16c9dfddd417b6913f933bdfa2a37ae0d66f19bf0689b",
+    "app/catalog_data/volcengine.json": "df67c0f8b590d34ce6cc277837021fddd53009725b3d81475571e0b031d0b689"
+  },
+  "candidate_tests": 112,
+  "verification": {
+    "database": {
+      "revision": "0011_cloud_product_catalog",
+      "catalog_tables": [
+        "cloud_catalog_products",
+        "cloud_catalog_publications",
+        "cloud_catalog_releases",
+        "cloud_catalog_resource_types"
+      ],
+      "active_syncs": 0,
+      "counts": {
+        "cloud_accounts": 6,
+        "cloud_resources": 154,
+        "cloud_resource_type_catalog": 1282,
+        "sync_tasks": 2997
+      }
+    },
+    "product_counts": {
+      "aliyun": 233,
+      "tencent": 356,
+      "huawei": 200,
+      "volcengine": 141,
+      "baidu": 271,
+      "jdcloud": 225,
+      "ucloud": 67
+    },
+    "resource_type_mappings": 108,
+    "public_guards": {
+      "/api/cloud-resource-center/product-catalog": 401,
+      "/api/cloud-resource-center/product-catalog/versions": 401,
+      "/api/cloud-resource-center/product-catalog/aliyun/ecs": 401,
+      "/api/cloud-resource-center/product-catalog/aliyun/ecs/discovery?account_id=1": 401,
+      "/api/auth/me": 401,
+      "/api/resources/filters": 401,
+      "/api/resources/type-catalog": 401,
+      "/api/cloud-resource-center/overview": 401
+    },
+    "api_ready": true,
+    "services": {
+      "infracontrolhub-api": true,
+      "infracontrolhub-scheduler": true
+    },
+    "frontend_index_verified": true
+  },
+  "published_at": "2026-11-19T10:21:15.786011+00:00"
+}

@@ -1,0 +1,516 @@
+{
+  "checks": [
+    {
+      "name": "正式环境加载指定版本",
+      "pass": true
+    },
+    {
+      "name": "登录表单可用",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/pods 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/deployments 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/statefulsets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/daemonsets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/replicasets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/jobs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/cronjobs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/services 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/endpoints 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/endpointslices 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/ingresses 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/networkpolicies 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/storage/persistentvolumes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/storage/persistentvolumeclaims 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/storage/storageclasses 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/configuration/configmaps 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/configuration/secrets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cmdb/assets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cmdb/accounts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cmdb/resources 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cmdb/sync-tasks 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/resources 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/ecs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/rds 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/redis 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/oss 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/lb 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/vpc 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/eip 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/dns 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/kubernetes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/security-groups 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/disks 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/snapshots 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/images 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/tags 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/operations 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/tasks 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/providers 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/topology 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/history 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/events 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /applications/environments 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /applications/topology 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /applications/architecture 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/cost-analysis 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/business-costs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/billing 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/efficiency 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/optimization 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /finops/governance 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/platforms 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/pipelines 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/releases 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/approvals 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/history 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/rollback 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cicd/statistics 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/clusters 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/nodes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/namespaces 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/helm 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/argocd 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/events 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/discovery 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/access-grants 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/exec-audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/hosts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/kubernetes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/applications 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/databases 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/middleware 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/custom 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/dashboards 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/alerts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/alert-rules 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/notifications 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/sla 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/settings 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/search 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/linux 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/windows 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/kubernetes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/applications 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/analysis 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/archives 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/settings 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/scripts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/jobs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/templates 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/schedules 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/executions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/approvals 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/resources 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/management 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/files 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/ssh-terminal 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/command-audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/login-audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/sessions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/replay 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/permissions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/statistics 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/windows-commands 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/windows-services 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/windows-files 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/users 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/roles 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/permissions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/dictionaries 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/audit-logs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /change-password 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /dashboard 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /applications 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "正式页面无脚本异常",
+      "pass": true
+    },
+    {
+      "name": "正式页面无资源加载失败",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "mockedRequests": false,
+  "authenticatedBusinessFlowsTested": false
+}

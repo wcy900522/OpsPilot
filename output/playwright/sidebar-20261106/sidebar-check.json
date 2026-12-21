@@ -1,0 +1,721 @@
+{
+  "checks": [
+    {
+      "name": "展开宽度保留224px",
+      "pass": true
+    },
+    {
+      "name": "所有一级菜单可收起",
+      "pass": true
+    },
+    {
+      "name": "一级行高42px",
+      "pass": true
+    },
+    {
+      "name": "一级文字14px/500",
+      "pass": true
+    },
+    {
+      "name": "二级行高36px",
+      "pass": true,
+      "detail": {
+        "h": 36,
+        "p": 34
+      }
+    },
+    {
+      "name": "二级较一级缩进22px",
+      "pass": true
+    },
+    {
+      "name": "工作负载展开且箭头同步旋转",
+      "pass": true
+    },
+    {
+      "name": "工作负载全部子菜单完整",
+      "pass": true
+    },
+    {
+      "name": "工作负载三级行高34px/字体13px/图标16px",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Pod",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Deployment",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "StatefulSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "DaemonSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "ReplicaSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Job",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "CronJob",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "工作负载统一缩进且文字完整居中",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Pod",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Deployment",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "StatefulSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "DaemonSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "ReplicaSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Job",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "CronJob",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "网络展开且箭头同步旋转",
+      "pass": true
+    },
+    {
+      "name": "网络全部子菜单完整",
+      "pass": true
+    },
+    {
+      "name": "网络三级行高34px/字体13px/图标16px",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Service",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Endpoints",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "EndpointSlice",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Ingress",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "NetworkPolicy",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "网络统一缩进且文字完整居中",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Service",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Endpoints",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "EndpointSlice",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Ingress",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "NetworkPolicy",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "存储展开且箭头同步旋转",
+      "pass": true
+    },
+    {
+      "name": "存储全部子菜单完整",
+      "pass": true
+    },
+    {
+      "name": "存储三级行高34px/字体13px/图标16px",
+      "pass": true,
+      "detail": [
+        {
+          "name": "PV",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "PVC",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "StorageClass",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "存储统一缩进且文字完整居中",
+      "pass": true,
+      "detail": [
+        {
+          "name": "PV",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "PVC",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "StorageClass",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "配置中心展开且箭头同步旋转",
+      "pass": true
+    },
+    {
+      "name": "配置中心全部子菜单完整",
+      "pass": true
+    },
+    {
+      "name": "配置中心三级行高34px/字体13px/图标16px",
+      "pass": true,
+      "detail": [
+        {
+          "name": "ConfigMap",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Secret",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "配置中心统一缩进且文字完整居中",
+      "pass": true,
+      "detail": [
+        {
+          "name": "ConfigMap",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Secret",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "多个分组可以同时展开",
+      "pass": true
+    },
+    {
+      "name": "品牌和主体位置保持稳定",
+      "pass": true
+    },
+    {
+      "name": "侧栏无横向滚动且内容不遮挡滚动条",
+      "pass": true,
+      "detail": {
+        "width": 224,
+        "scroll": 1706,
+        "client": 844,
+        "x": 213,
+        "navWidth": 213,
+        "brand": {
+          "x": 0,
+          "y": 0,
+          "width": 223,
+          "height": 56,
+          "top": 0,
+          "right": 223,
+          "bottom": 56,
+          "left": 0
+        },
+        "main": {
+          "x": 224,
+          "y": 0,
+          "width": 1216,
+          "height": 900,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "left": 224
+        },
+        "body": 1440
+      }
+    },
+    {
+      "name": "原路由跳转和选中项正常",
+      "pass": true
+    },
+    {
+      "name": "Hover不会覆盖Active",
+      "pass": true
+    },
+    {
+      "name": "普通Hover与Active区分",
+      "pass": true
+    },
+    {
+      "name": "刷新自动展开活动祖先分组",
+      "pass": true
+    },
+    {
+      "name": "刷新活动项定位在导航视窗内",
+      "pass": true
+    },
+    {
+      "name": "520高度导航独立滚动到底部",
+      "pass": true
+    },
+    {
+      "name": "520高度品牌固定/无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "720高度导航独立滚动到底部",
+      "pass": true
+    },
+    {
+      "name": "720高度品牌固定/无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "900高度导航独立滚动到底部",
+      "pass": true
+    },
+    {
+      "name": "900高度品牌固定/无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "收起宽度保留64px",
+      "pass": true
+    },
+    {
+      "name": "收起图标居中",
+      "pass": true
+    },
+    {
+      "name": "收起悬浮菜单保持可访问",
+      "pass": true
+    },
+    {
+      "name": "恢复展开宽度及选中项",
+      "pass": true
+    },
+    {
+      "name": "窄窗口沿用自动折叠行为",
+      "pass": true
+    },
+    {
+      "name": "箭头过渡200ms",
+      "pass": true,
+      "detail": "0.2s"
+    },
+    {
+      "name": "尊重系统减少动画偏好",
+      "pass": true
+    },
+    {
+      "name": "原权限过滤保留：受限用户无访问授权和终端审计",
+      "pass": true
+    },
+    {
+      "name": "原权限过滤保留：容器资源菜单可访问",
+      "pass": true
+    },
+    {
+      "name": "无脚本异常",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "metrics": [
+    {
+      "name": "工作负载",
+      "rows": [
+        {
+          "name": "Pod",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Deployment",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "StatefulSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "DaemonSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "ReplicaSet",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Job",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "CronJob",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "网络",
+      "rows": [
+        {
+          "name": "Service",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Endpoints",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "EndpointSlice",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Ingress",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "NetworkPolicy",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "存储",
+      "rows": [
+        {
+          "name": "PV",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "PVC",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "StorageClass",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "name": "配置中心",
+      "rows": [
+        {
+          "name": "ConfigMap",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        },
+        {
+          "name": "Secret",
+          "height": 34,
+          "font": "13px",
+          "padding": 56,
+          "icon": "16px",
+          "baseline": 0,
+          "fits": true
+        }
+      ]
+    }
+  ],
+  "mockedRequests": true
+}

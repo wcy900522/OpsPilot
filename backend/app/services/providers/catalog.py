@@ -26,5 +26,5 @@ class CatalogProvider:
     def get_disk(self) -> list[NormalizedResource]: return self._not_implemented("云盘")
     def get_snapshot(self) -> list[NormalizedResource]: return self._not_implemented("快照")
     def get_image(self) -> list[NormalizedResource]: return self._not_implemented("镜像")
-    def get_dns(self) -> list[NormalizedResource]: return self._not_implemented("DNS")
+    def get_dns(self) -> list[NormalizedResource]: return super().get_dns()
     def get_subnet(self) -> list[NormalizedResource]: return self._not_implemented("子网")

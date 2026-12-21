@@ -25,7 +25,7 @@ test('operations cockpit owns cross-domain signals without loading inventory or 
   await page.goto('/dashboard')
   await summaryResponse
 
-  await expect(page.getByRole('heading', { name: '运维驾驶舱' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '平台运营总览' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '运营事件流' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '平台服务健康' })).toBeVisible()
   await expect(page.getByText('当月费用', { exact: true })).toHaveCount(0)

@@ -1,0 +1,269 @@
+diff --git a/backend/tests/test_event_evidence_scope.py b/backend/tests/test_event_evidence_scope.py
+new file mode 100644
+index 0000000..0c3e95b
+--- /dev/null
++++ b/backend/tests/test_event_evidence_scope.py
+@@ -0,0 +1,38 @@
++from app.api import kubernetes_center
++from app.models.k8s import K8sCluster
++from app.models.kubernetes_access import KubernetesAccessGrant
++from app.models.permission import Permission
++from app.models.role import Role
++from app.models.user import User
++
++
++def test_event_query_requires_authorized_namespace_before_gateway(db, api_client, auth_header, monkeypatch):
++    permission = Permission(name='read', code='k8s:read', resource='k8s', action='read')
++    role = Role(name='event reader', code='event-reader', permissions=[permission])
++    user = User(username='event-reader', role=role.code, password_hash='x', is_active=True)
++    cluster = K8sCluster(name='event-evidence', api_server='https://example.invalid', token='fixture', status='active')
++    db.add_all([role, user, cluster]); db.flush()
++    db.add(KubernetesAccessGrant(cluster_id=cluster.id, namespace='east', user_id=user.id)); db.commit()
++    calls = []
++
++    class Gateway(kubernetes_center.KubernetesGateway):
++        def __init__(self, cluster):
++            calls.append(cluster.id)
++
++        async def __aenter__(self): return self
++        async def __aexit__(self, *_): pass
++
++        async def list_resources(self, key, **params):
++            assert (key, params['namespace'], params['field_selector'], params['continue_token']) == ('events', 'east', 'involvedObject.uid=a', 'p2')
++            return {'items': [], 'continue_token': None}
++
++    monkeypatch.setattr(kubernetes_center, 'KubernetesGateway', Gateway)
++    path = f'/api/kubernetes/clusters/{cluster.id}/resources/events'
++    headers = auth_header(user)
++    params = {'field_selector':'involvedObject.uid=a', 'continue_token':'p2'}
++    assert api_client.get(path, headers=headers, params=params).status_code == 422
++    assert api_client.get(path, headers=headers, params={**params,'namespace':'west'}).status_code == 403
++    assert calls == []
++    response = api_client.get(path, headers=headers, params={**params,'namespace':'east'})
++    assert response.status_code == 200, response.text
++    assert response.json()['data']['items'] == [] and calls == [cluster.id]
+diff --git a/frontend/src/components/kubernetes/ResourceEvents.vue b/frontend/src/components/kubernetes/ResourceEvents.vue
+new file mode 100644
+index 0000000..4605f44
+--- /dev/null
++++ b/frontend/src/components/kubernetes/ResourceEvents.vue
+@@ -0,0 +1,43 @@
++<template>
++  <p v-if="!identified" role="status">缺少对象 UID、集群或命名空间，无法确认关联事件。</p>
++  <template v-else>
++    <p>{{ kind }} / {{ resource.name }} · {{ resource.namespace || '集群级资源' }}</p>
++    <el-alert v-if="error" :title="error" type="warning" :closable="false"><el-button @click="load">重新读取</el-button></el-alert>
++    <el-table :data="rows" v-loading="loading" max-height="520" :empty-text="error ? '事件读取未完成' : loading ? '正在读取事件' : '未找到该对象的事件'">
++      <el-table-column prop="type" label="类型" width="90" />
++      <el-table-column prop="reason" label="原因" width="160" />
++      <el-table-column prop="message" label="消息" min-width="300" show-overflow-tooltip />
++      <el-table-column prop="event_time" label="时间" width="190" />
++    </el-table>
++    <el-button v-if="cursor && !error" :disabled="loading" @click="load">读取更多事件</el-button>
++  </template>
++</template>
++<script setup>
++import { computed, ref, watch, onBeforeUnmount } from 'vue'
++import { listResources } from '@/api/kubernetes'
++const props=defineProps({clusterId:Number,kind:String,resource:Object,namespaced:Boolean})
++const identified=computed(()=>!!(props.clusterId && props.kind && props.resource?.name && props.resource.uid && (!props.namespaced || props.resource.namespace)))
++const rows=ref([]),cursor=ref(''),loading=ref(false),error=ref('')
++let version=0
++async function load(){
++  if(!identified.value || loading.value)return
++  const current=version, {uid,namespace}=props.resource
++  loading.value=true;error.value=''
++  try {
++    const data=await listResources(props.clusterId,'events',{namespace:namespace || undefined,field_selector:`involvedObject.uid=${uid}`,limit:200,continue_token:cursor.value || undefined})
++    if(current!==version)return
++    if(!Array.isArray(data?.items))throw Error('Invalid event list')
++    rows.value.push(...data.items.filter(item=>item.regarding_uid===uid && item.regarding_kind===props.kind && item.regarding_name===props.resource.name && (!props.namespaced || item.namespace===namespace)))
++    cursor.value=data.continue_token || ''
++  } catch(cause){
++    if(current!==version)return
++    if(cause?.response?.status===403){rows.value=[];cursor.value='';error.value='当前账号无权读取此对象的事件。'}
++    else if(cause?.response?.status===410){rows.value=[];cursor.value='';error.value='事件分页已过期，请从头读取。'}
++    else error.value='事件读取失败，当前结果可能不完整。'
++  } finally {if(current===version)loading.value=false}
++}
++watch(()=>[props.clusterId,props.namespaced,props.kind,props.resource?.namespace,props.resource?.name,props.resource?.uid],()=>{
++  version++;rows.value=[];cursor.value='';error.value='';loading.value=false;void load()
++},{immediate:true,flush:'sync'})
++onBeforeUnmount(()=>{version++})
++</script>
+diff --git a/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue b/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
+index 70a61d0..4401233 100644
+--- a/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
++++ b/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
+@@ -254,12 +254,7 @@
+           <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+         </el-tab-pane>
+         <el-tab-pane v-if="!isEventHistory" label="Events" name="events">
+-          <el-table :data="relatedEvents" v-loading="(eventsLoading) || pageQueryState.loading" max-height="520">
+-            <el-table-column prop="type" label="类型" width="90" />
+-            <el-table-column prop="reason" label="原因" width="160" />
+-            <el-table-column prop="message" label="消息" min-width="300" show-overflow-tooltip />
+-            <el-table-column prop="event_time" label="时间" width="190" />
+-          <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
++          <ResourceEvents v-if="detailVisible && detailTab === 'events' && detail?.summary" :cluster-id="clusterId" :kind="config.kind" :namespaced="config.namespaced" :resource="detail.summary" />
+         </el-tab-pane>
+         <el-tab-pane v-if="!isEventHistory" label="关联资源" name="related">
+           <div v-loading="relatedLoading" class="related-groups">
+@@ -387,6 +382,7 @@ import QueryFeedback from '@/components/common/QueryFeedback.vue'
+ import ListEmptyState from '@/components/common/ListEmptyState.vue'
+ import StatusTag from '@/components/common/StatusTag.vue'
+ import PodDiagnosis from '@/components/kubernetes/PodDiagnosis.vue'
++import ResourceEvents from '@/components/kubernetes/ResourceEvents.vue'
+ const pageQueryState = usePageQuery()
+ 
+ 
+@@ -584,8 +580,6 @@ const detailLoading = ref(false)
+ const selected = ref<any>(null)
+ const detail = ref<any>(null)
+ const detailTab = ref('basic')
+-const relatedEvents = ref<any[]>([])
+-const eventsLoading = ref(false)
+ const relatedLoading = ref(false)
+ const relatedGroups = ref<Record<string, any[]>>({})
+ const relatedHistory = ref<any[]>([])
+@@ -685,9 +679,13 @@ clusters.value=[]
+  if (!_isCurrentQuery()) return;
+ 
+   clusters.value = data?.items || []
+-  const requested = Number(route.query.cluster_id || 0)
+-  if (requested && clusters.value.some((item:any) => item.id === requested)) clusterId.value = requested
+-  else if (!clusterId.value && clusters.value.length) clusterId.value = clusters.value[0].id
++  if (route.query.cluster_id != null) {
++    const requested = Number(route.query.cluster_id)
++    clusterId.value = clusters.value.some((item:any) => item.id === requested) ? requested : null
++    if (!clusterId.value) loadError.value = '指定集群不存在或当前账号无权访问。'
++  } else if (!clusters.value.some((item:any)=>item.id === clusterId.value)) {
++    clusterId.value = clusters.value[0]?.id ?? null
++  }
+ 
+   })
+ }
+@@ -722,8 +720,6 @@ namespaces.value=[]
+ 
+ async function refresh(resetCursor = false) {
+  return pageQueryState.run('refresh',async _isCurrentQuery=>{
+-rows.value=[];cursorHistory.value=[]
+-
+ rows.value=[];nextCursor.value="";remainingItemCount.value=null
+ 
+   if (!clusterId.value) return
+@@ -840,7 +836,7 @@ function clearAdvancedFilters() {
+ 
+ async function openDetail(row:any) {
+  return pageQueryState.run('openDetail',async _isCurrentQuery=>{
+-relatedEvents.value=[];relatedHistory.value=[]
++relatedHistory.value=[]
+ 
+ detail.value=null
+ 
+@@ -850,7 +846,6 @@ detail.value=null
+   detailLoading.value = true
+   detailTab.value = 'basic'
+   yamlEditing.value = false
+-  relatedEvents.value = []
+   relatedGroups.value = {}
+   relatedHistory.value = []
+   secretYaml.value = ''
+@@ -893,29 +888,6 @@ async function collectEvents() {
+   }
+ }
+ 
+-async function loadEvents() {
+-  return pageQueryState.run("loadEvents", async (_isCurrentQuery) => {
+-relatedEvents.value=[]
+-
+-
+-  if (!selected.value || eventsLoading.value) return
+-  eventsLoading.value = true
+-  try {
+-    const data:any = await k8sApi.listResources(clusterId.value, 'events', {
+-      namespace: selected.value.namespace || undefined,
+-      field_selector: `involvedObject.name=${selected.value.name}`,
+-      limit: 200,
+-    })
+- if (!_isCurrentQuery()) return;
+-
+-    relatedEvents.value = data.items || []
+-  } finally {
+-    eventsLoading.value = false
+-  }
+-
+-  })
+-}
+-
+ async function loadRelated() {
+   return pageQueryState.run("loadRelated", async (_isCurrentQuery) => {
+ relatedHistory.value=[]
+@@ -953,12 +925,15 @@ async function loadSecretContent() {
+ }
+ 
+ function handleDetailTab(name:string) {
+-  if (name === 'events' && !relatedEvents.value.length) loadEvents()
+   if ((name === 'related' || name === 'revision-history') && !Object.keys(relatedGroups.value).length && !relatedHistory.value.length) loadRelated()
+   if (name === 'secret-content') loadSecretContent()
+ }
+ 
++watch([clusterId,namespace,()=>auth.user?.id,()=>auth.user?.role,()=>auth.user?.permissions?.includes('k8s:read')],()=>{
++  detailVisible.value=false;pageQueryState.clear('openDetail');detail.value=null;selected.value=null;stopLogStream();stopExec()
++},{flush:'sync'})
+ function handleDrawerClosed() {
++  if(detailVisible.value)return
+   pageQueryState.clear('openDetail');detail.value=null;detailLoading.value=false
+   stopLogStream()
+   stopExec()
+diff --git a/frontend/tests/components/k8s-event-evidence.cjs b/frontend/tests/components/k8s-event-evidence.cjs
+new file mode 100644
+index 0000000..6fc2dd2
+--- /dev/null
++++ b/frontend/tests/components/k8s-event-evidence.cjs
+@@ -0,0 +1,22 @@
++const assert=require('node:assert/strict'), vue=require('vue')
++const {compile}=require('./dashboard-partitions.cjs')
++async function main(){
++  const pending=[];let dispose
++  const modules={vue:{...vue,onBeforeUnmount:f=>{dispose=f}},'@/api/kubernetes':{listResources:(cluster,key,params)=>new Promise((resolve,reject)=>pending.push({cluster,key,params,resolve,reject}))}}
++  const props=vue.reactive({clusterId:2,kind:'Pod',namespaced:true,resource:{uid:'a',name:'api',namespace:'east'}})
++  const scope=vue.effectScope(), s=scope.run(()=>compile('src/components/kubernetes/ResourceEvents.vue',modules).setup(props,{expose(){}}))
++  const flush=()=>new Promise(setImmediate), item=uid=>({regarding_uid:uid,regarding_name:'api',regarding_kind:'Pod',namespace:'east'})
++  try{
++    assert.deepEqual([pending[0].cluster,pending[0].key,pending[0].params],[2,'events',{namespace:'east',field_selector:'involvedObject.uid=a',limit:200,continue_token:undefined}])
++    props.resource={...props.resource,uid:'b'};pending[0].resolve({items:[item('a')]});await flush();assert.deepEqual(s.rows.value,[]);assert.equal(s.loading.value,true)
++    pending[1].resolve({items:[item('a'),item('b'),{...item('b'),namespace:'west'},{...item('b'),regarding_kind:'Service'}],continue_token:'page2'});await flush()
++    assert.deepEqual(s.rows.value,[item('b')]);s.load();assert.equal(pending[2].params.continue_token,'page2');pending[2].reject({response:{status:403}});await flush()
++    assert.match(s.error.value,/无权/);assert.deepEqual(s.rows.value,[]);assert.equal(s.cursor.value,'')
++    s.load();pending[3].resolve({items:[]});await flush();assert.equal(s.error.value,'');assert.equal(s.loading.value,false)
++    props.resource={name:'api',namespace:'east'};assert.equal(pending.length,4);assert.equal(s.identified.value,false)
++    props.resource={name:'api',uid:'c'};assert.equal(pending.length,4);props.resource.namespace='west';assert.equal(pending[4].params.namespace,'west')
++    dispose();pending[4].resolve({items:[{...item('c'),namespace:'west'}]});await flush();assert.deepEqual(s.rows.value,[])
++  }finally{scope.stop()}
++  console.log('Kubernetes events: scoped UID, replacement, continuation, revoked access, missing identity, late results passed')
++}
++main().catch(e=>{console.error(e);process.exitCode=1})
+diff --git a/frontend/tests/components/k8s-resource-cursor.cjs b/frontend/tests/components/k8s-resource-cursor.cjs
+new file mode 100644
+index 0000000..baacd00
+--- /dev/null
++++ b/frontend/tests/components/k8s-resource-cursor.cjs
+@@ -0,0 +1,17 @@
++const assert=require('node:assert/strict'),vue=require('vue')
++const {compile}=require('./dashboard-partitions.cjs')
++async function main(){
++  const reads=[],route=vue.reactive({meta:{k8sResource:'pods'},query:{cluster_id:'99'}})
++  const modules={vue:{...vue,onMounted(){},onBeforeUnmount(){}},'vue-router':{useRoute:()=>route},'@/stores/auth':{useAuthStore:()=>({user:{id:1}})},
++    '@/composables/usePageQuery':{usePageQuery:()=>({run:(key,fn)=>fn(()=>true),clear(){}})},
++    '@/api/kubernetes':{listClusters:async()=>({items:[{id:5}]}),listResources:async(id,key,params)=>{reads.push([id,params.continue_token]);return {items:[],continue_token:params.continue_token ? '' : 'p2'}}}}
++  const scope=vue.effectScope()
++  try {
++    const s=scope.run(()=>compile('src/views/kubernetes/KubernetesResourceExplorer.vue',modules).setup({},{expose(){}}))
++    s.refreshSeconds.value=0;await s.loadClusters();await s.refresh(true);assert.equal(s.clusterId.value,null);assert.deepEqual(reads,[]);assert.match(s.loadError.value,/无权/)
++    route.query.cluster_id='5';await s.loadClusters();await s.refresh(true);await s.nextPage();assert.equal(s.pageNumber.value,2)
++    await s.previousPage();assert.equal(s.pageNumber.value,1);assert.deepEqual(reads,[[5,undefined],[5,'p2'],[5,undefined]])
++  }finally{scope.stop()}
++  console.log('Kubernetes explorer: unavailable cluster does not fall back; next and previous use exact cursors')
++}
++main().catch(e=>{console.error(e);process.exitCode=1})

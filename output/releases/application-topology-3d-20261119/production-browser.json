@@ -1,0 +1,11 @@
+{
+  "report": {
+    "threeLayers": true,
+    "sharedResource": true,
+    "highlightedEdges": 4,
+    "camera": true,
+    "existingDetails": true
+  },
+  "guestRedirect": true,
+  "errors": []
+}

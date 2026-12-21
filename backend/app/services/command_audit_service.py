@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timedelta
 from typing import Optional, List, Tuple
 
-from sqlalchemy import and_, desc, func, or_, select
+from sqlalchemy import and_, case, desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
@@ -136,6 +136,7 @@ class CommandAuditService:
         self,
         page: int = 1,
         page_size: int = 20,
+        resource_ids: set[int] | None = None,
         keyword: Optional[str] = None,
         user_id: Optional[int] = None,
         resource_id: Optional[int] = None,
@@ -153,6 +154,8 @@ class CommandAuditService:
         query = select(OpsCommandLog)
 
         # Apply filters
+        if resource_ids is not None:
+            query = query.where(OpsCommandLog.resource_id.in_(resource_ids))
         if keyword:
             query = query.where(OpsCommandLog.command.ilike(f"%{keyword}%"))
         if user_id:
@@ -168,6 +171,8 @@ class CommandAuditService:
 
         # Count total
         count_query = select(func.count()).select_from(OpsCommandLog)
+        if resource_ids is not None:
+            count_query = count_query.where(OpsCommandLog.resource_id.in_(resource_ids))
         if keyword:
             count_query = count_query.where(
                 OpsCommandLog.command.ilike(f"%{keyword}%")
@@ -272,6 +277,7 @@ class CommandAuditService:
         self,
         start_time: Optional[datetime] = None,
         end_time: Optional[datetime] = None,
+        resource_ids: set[int] | None = None,
     ) -> dict:
         """Get command statistics.
 
@@ -283,17 +289,22 @@ class CommandAuditService:
         if not start_time:
             start_time = end_time - timedelta(days=30)
 
-        query = select(OpsCommandLog).where(
-            and_(
-                OpsCommandLog.created_at >= start_time,
-                OpsCommandLog.created_at <= end_time,
-            )
-        )
-        logs = self.db.execute(query).scalars().all()
-
-        total_count = len(logs)
-        risky_count = len([l for l in logs if l.risk_level != "normal"])
-        danger_count = len([l for l in logs if l.risk_level == "danger"])
+        filters = [
+            OpsCommandLog.created_at >= start_time,
+            OpsCommandLog.created_at <= end_time,
+        ]
+        if resource_ids is not None:
+            filters.append(OpsCommandLog.resource_id.in_(resource_ids))
+        total_count, risky_count, danger_count = self.db.execute(
+            select(
+                func.count(OpsCommandLog.id),
+                func.count(case((OpsCommandLog.risk_level != "normal", OpsCommandLog.id))),
+                func.count(case((OpsCommandLog.risk_level == "danger", OpsCommandLog.id))),
+            ).where(*filters)
+        ).one()
+        total_count = total_count or 0
+        risky_count = risky_count or 0
+        danger_count = danger_count or 0
 
         return {
             "total_commands": total_count,

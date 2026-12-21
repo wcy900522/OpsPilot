@@ -1,20 +1,16 @@
 <template>
-  <div class="page-container env-page">
-    <PageHeader title="环境管理" icon="Management" accent="#4f8cff">
-      <template #actions>
-        <el-button :icon="Refresh" :loading="loading" @click="loadEnvironments">刷新</el-button>
-        <el-button type="primary" :icon="Plus" @click="openCreate">新增环境</el-button>
-      </template>
-    </PageHeader>
-
-    <div class="search-panel">
-      <div class="search-row">
+  <ListWorkbench class="env-page" title="环境管理" description="在明确的应用上下文中管理开发、测试与生产环境。" icon="Management" :total="total" :count="environments.length" :loading="loading" :error="error" :observed-at="observedAt" @refresh="refreshView">
+    <template #actions><el-button type="primary" :icon="Plus" :disabled="optionsLoading || !!optionsError" v-if="can('app:update')" @click="openCreate">新增环境</el-button></template>
+    <template #filters>
+      <el-alert v-if="optionsError" title="应用选项读取失败，环境列表仍可独立查看。" type="warning" show-icon :closable="false" class="options-error"><el-button link type="primary" @click="loadApplications">重试选项</el-button></el-alert>
         <el-select
           v-model="selectedAppId"
-          placeholder="应用"
+          placeholder="全部应用"
+          aria-label="所属应用"
+          :loading="optionsLoading"
           clearable
           filterable
-          class="search-select-lg"
+         
           @change="onAppChange"
         >
           <el-option v-for="app in applications" :key="app.id" :label="`${app.name} (${app.code})`" :value="app.id" />
@@ -22,29 +18,26 @@
         <el-input
           v-model="query.keyword"
           placeholder="环境名称 / 描述"
+          aria-label="搜索环境"
           :prefix-icon="Search"
           clearable
-          class="search-keyword"
+          class="list-filter-search"
           @keyup.enter="applyFilters"
           @clear="applyFilters"
         />
-        <el-select v-model="query.env_type" placeholder="环境类型" clearable class="search-select" @change="applyFilters">
+        <el-select v-model="query.env_type" aria-label="环境类型" placeholder="环境类型" clearable @change="applyFilters">
           <el-option v-for="item in envTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
-        <el-select v-model="query.status" placeholder="状态" clearable class="search-select-xs" @change="applyFilters">
+        <el-select v-model="query.status" aria-label="环境状态" placeholder="状态" clearable @change="applyFilters">
           <el-option label="启用" value="active" />
           <el-option label="停用" value="inactive" />
           <el-option label="归档" value="archived" />
         </el-select>
-        <div class="grow"></div>
-        <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
-        <el-button type="primary" :icon="Search" @click="applyFilters">查询</el-button>
-      </div>
-    </div>
-
-    <el-card shadow="never">
-      <el-table v-loading="loading" :data="environments" stripe :max-height="650">
-        <el-table-column label="环境" min-width="220">
+        <div class="list-filter-actions"><el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
+        <el-button type="primary" :icon="Search" @click="applyFilters">查询</el-button></div>
+    </template>
+      <el-table class="list-data-table" v-loading="loading" :data="environments" stripe :max-height="650">
+        <el-table-column v-bind="listColumns.name" label="环境">
           <template #default="{ row }">
             <div class="env-name">{{ row.name }}</div>
             <div class="text-muted">{{ row.application_name || appName(row.application_id) }}</div>
@@ -55,42 +48,30 @@
             <el-tag :type="envTypeTag(row.env_type)" effect="light">{{ envTypeLabel(row.env_type) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" label="状态">
           <template #default="{ row }">
             <StatusTag :status="row.status" :label="envStatusLabel(row.status)" />
           </template>
         </el-table-column>
-        <el-table-column prop="resource_count" label="绑定资源" width="100" />
+        <el-table-column v-bind="listColumns.quantity" prop="resource_count" label="绑定资源" />
         <el-table-column prop="description" label="描述" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">{{ row.description || '—' }}</template>
         </el-table-column>
-        <el-table-column label="更新时间" width="170">
+        <el-table-column v-bind="listColumns.date" label="更新时间">
           <template #default="{ row }">{{ formatTime(row.updated_at) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="envActions(row)" />
+            <TableActions :actions="envActions(row)" />
           </template>
         </el-table-column>
         <template #empty>
-          <el-empty description="暂无环境数据" />
+          <ListEmptyState :loading="loading" :error="error" :filtered="hasFilters" title="暂无环境数据" description="创建环境后，可在这里维护环境状态与资源归属。" @retry="loadEnvironments" @reset="resetFilters" />
         </template>
       </el-table>
 
-      <div class="pager">
-        <el-pagination
-          v-model:current-page="query.page"
-          v-model:page-size="query.page_size"
-          :page-sizes="[20, 50, 100, 200]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-          @current-change="loadEnvironments"
-          @size-change="onSizeChange"
-        />
-      </div>
-    </el-card>
-
+    <template #footer><ListPagination :page="query.page" :page-size="query.page_size" :total="total" :disabled="loading || !!error" @page-change="changePage" @size-change="onSizeChange" /></template>
+    <template #overlays>
     <el-dialog v-model="formVisible" :title="editingId ? '编辑环境' : '新增环境'" width="620px" destroy-on-close>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
         <el-form-item label="所属应用" prop="app_id">
@@ -131,17 +112,24 @@
         <el-button type="primary" :loading="saving" @click="saveEnvironment">保存</el-button>
       </template>
     </el-dialog>
-  </div>
+    </template>
+  </ListWorkbench>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { listColumns } from '@/components/common/listColumns'
+import { usePermission } from '@/composables/usePermission'
+const {can}=usePermission()
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, RefreshLeft, Search, Edit, Coin, Delete } from '@element-plus/icons-vue'
+import { Plus, RefreshLeft, Search, Edit, Coin, Delete } from '@element-plus/icons-vue'
 
 import * as appApi from '@/api/applications'
-import PageHeader from '@/components/common/PageHeader.vue'
+import ListWorkbench from '@/components/common/ListWorkbench.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+import { useListQuery } from '@/composables/useListQuery'
 import StatusTag from '@/components/common/StatusTag.vue'
 import TableActions from '@/components/common/TableActions.vue'
 import { formatTime } from '@/utils/format'
@@ -159,23 +147,22 @@ const envTypeOptions = [
   { label: '自定义', value: 'custom' },
 ]
 
-const loading = ref(false)
 const saving = ref(false)
-const applications = ref([])
-const environments = ref([])
-const total = ref(0)
 const selectedAppId = ref(null)
 const formVisible = ref(false)
 const editingId = ref(null)
 const formRef = ref()
 
-const query = reactive({
+const {rows:applications,loading:optionsLoading,error:optionsError,loadData:loadApplications}=useListQuery(appApi.listAllApplications)
+const {query,rows:environments,total,loading,error,observedAt,loadData:loadEnvironments,applyFilters,resetFilters:resetQuery,changePage,changePageSize:onSizeChange}=useListQuery(
+  params=>appApi.listEnvironments({...params,application_id:selectedAppId.value || undefined}), {
   page: 1,
   page_size: 20,
   keyword: '',
   env_type: '',
   status: '',
 })
+const hasFilters=computed(()=>!!(selectedAppId.value || query.keyword || query.env_type || query.status))
 
 const form = reactive({
   app_id: null,
@@ -207,51 +194,10 @@ const envTypeTag = (value) => ({
 
 const appName = (id) => applications.value.find((item) => item.id === id)?.name || `应用 ${id}`
 
-const loadApplications = async () => {
-  const data = await appApi.listAllApplications()
-  applications.value = data.items || []
-}
-
-const buildParams = () => ({
-  page: query.page,
-  page_size: query.page_size,
-  application_id: selectedAppId.value || undefined,
-  keyword: query.keyword || undefined,
-  env_type: query.env_type || undefined,
-  status: query.status || undefined,
-})
-
-const loadEnvironments = async () => {
-  loading.value = true
-  try {
-    const data = await appApi.listEnvironments(buildParams())
-    environments.value = data.items || []
-    total.value = data.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
-const applyFilters = () => {
-  query.page = 1
-  loadEnvironments()
-}
-
-const resetFilters = () => {
-  selectedAppId.value = null
-  query.keyword = ''
-  query.env_type = ''
-  query.status = ''
-  query.page = 1
-  loadEnvironments()
-}
+const resetFilters = () => {selectedAppId.value=null;return resetQuery()}
+const refreshView = () => Promise.all([loadApplications(),loadEnvironments()])
 
 const onAppChange = () => applyFilters()
-
-const onSizeChange = () => {
-  query.page = 1
-  loadEnvironments()
-}
 
 const resetForm = () => {
   Object.assign(form, {
@@ -324,67 +270,29 @@ const goTopology = (row) => {
 }
 
 const envActions = (row) => [
-  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openEdit(row) },
+  { label: '编辑', show: can('app:update'), icon: Edit, type: 'primary', pinned: true, onClick: () => openEdit(row) },
   { label: '资源', icon: Coin, type: 'success', onClick: () => goTopology(row) },
-  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removeEnvironment(row) },
+  { label: '删除', show: can('app:update'), icon: Delete, type: 'danger', divided: true, onClick: () => removeEnvironment(row) },
 ]
 
+watch(()=>route.query.app_id,()=>{const id=Number(route.query.app_id);selectedAppId.value=Number.isFinite(id)&&id>0?id:null;void applyFilters()})
 onMounted(async () => {
   const appId = Number(route.query.app_id)
   selectedAppId.value = Number.isFinite(appId) && appId > 0 ? appId : null
-  await loadApplications()
-  await loadEnvironments()
+  await refreshView()
 })
 </script>
 
 <style scoped>
+.options-error{flex-basis:100%}
+
 .env-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.search-panel {
-  padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-container);
-}
-.search-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.search-select-lg {
-  width: 280px;
-}
-.search-keyword {
-  width: 260px;
-}
-.search-select {
-  width: 140px;
-}
-.search-select-xs {
-  width: 120px;
-}
-.grow {
-  flex: 1;
-}
 .env-name {
   color: var(--txt-strong);
   font-weight: 600;
-}
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-@media (max-width: 980px) {
-  .search-select-lg,
-  .search-keyword,
-  .search-select,
-  .search-select-xs {
-    width: 100%;
-  }
 }
 </style>

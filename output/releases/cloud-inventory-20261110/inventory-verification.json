@@ -1,0 +1,60 @@
+{
+  "verified_at": "2026-11-10T04:41:35.137833+00:00",
+  "accounts_synced": 6,
+  "task_statuses": {
+    "success": 5,
+    "partial": 1
+  },
+  "inventory_rows_before": 113,
+  "inventory_rows_after": 154,
+  "new_inventory_rows": 41,
+  "active_resources": 136,
+  "no_historical_resources_deleted": true,
+  "catalog_entries": 1268,
+  "native_types": 720,
+  "catalog_statuses": {
+    "not_observed": 483,
+    "observed": 46,
+    "empty": 46,
+    "not_scanned": 12,
+    "not_integrated": 439,
+    "partial": 2,
+    "not_enabled": 239,
+    "access_denied": 1
+  },
+  "registered_domains": 5,
+  "dns_zones": 5,
+  "resources_by_cloud": {
+    "aliyun": 47,
+    "tencent": 7,
+    "volcengine": 3,
+    "huawei": 35,
+    "baidu": 22,
+    "jdcloud": 22
+  },
+  "exports": [
+    "exports/resources.csv",
+    "exports/resource-types.csv",
+    "exports/domains.csv"
+  ],
+  "confirmed_resources": 134,
+  "retained_unconfirmed_resources": 2,
+  "retained_inventory": [
+    {
+      "云账号": "阿里云-TEST",
+      "云厂商": "阿里云",
+      "资源类型": "ecs",
+      "区域": "local",
+      "最近同步": "2026-07-01T03:40:36.568588+00:00"
+    },
+    {
+      "云账号": "华为云-TEST",
+      "云厂商": "华为云",
+      "资源类型": "安全组",
+      "区域": "cn-south-4",
+      "最近同步": "2026-07-17T05:24:19.009428+00:00"
+    }
+  ],
+  "collected_resources": 134,
+  "unique_domain_names": 5
+}

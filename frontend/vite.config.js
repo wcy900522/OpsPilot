@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const lowMemoryBuild = process.env.KNOWLEDGE_LOW_MEMORY_BUILD === '1'
   // Where to forward `/api` calls during `npm run dev`.
   // Default to the existing port-80 environment instead of starting or
   // targeting a separate backend port from the browser-facing route.
@@ -29,13 +30,17 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
+      // Avoid parallel gzip size reporting on the shared small-memory host.
+      reportCompressedSize: false,
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
         output: {
-          manualChunks(id) {
+          manualChunks: lowMemoryBuild ? undefined : function manualChunks(id) {
             if (!id.includes('node_modules')) {
               return undefined
             }
+            if (id.includes('/vditor/')) return 'knowledge-editor'
+            if (/\/(markdown-it|dompurify|highlight\.js)\//.test(id)) return 'knowledge-renderer'
             if (
               id.includes('/vue') ||
               id.includes('/pinia') ||

@@ -1,0 +1,336 @@
+{
+  "checks": [
+    {
+      "name": "/monitoring/alert-rules 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/monitoring/alert-rules 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/monitoring/alert-rules 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/monitoring/alert-rules 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/monitoring/alert-rules 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/monitoring/alert-rules empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/monitoring/sla 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/monitoring/sla 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/monitoring/sla 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/monitoring/sla 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/monitoring/sla empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/monitoring/settings 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/monitoring/settings 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/monitoring/settings 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/monitoring/settings 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/monitoring/settings empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/monitoring/alert-rules",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/monitoring/sla",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/monitoring/sla",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/monitoring/sla",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/monitoring/sla",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/monitoring/sla",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/monitoring/settings",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/monitoring/settings",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/monitoring/settings",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/monitoring/settings",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/monitoring/settings",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 3
+}

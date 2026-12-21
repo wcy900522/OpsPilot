@@ -1,0 +1,2030 @@
+{
+  "provider": "volcengine",
+  "version": "2026-11-19.r1",
+  "sources": [
+    {
+      "key": "volc",
+      "url": "https://www.volcengine.com/product/list",
+      "role": "product_listing",
+      "sha256": "ad439b3e4436f71111503772cccb887bb7449858878f4126b45c53de14d8fd15",
+      "fetched_at": "2026-11-19T09:51:25.379133+00:00"
+    },
+    {
+      "key": "volcproducts",
+      "url": "https://www.volcengine.com/api/ssr/prefetch",
+      "role": "product_listing",
+      "sha256": "ca1d67d4cf059ca8a8acc1412007b7a49bf39f7afb2ef0ed116940444ca3a3a9",
+      "fetched_at": "2026-11-19T09:51:25.379133+00:00"
+    },
+    {
+      "key": "volcdoc",
+      "url": "https://docs.volcengine.com/docs?lang=zh",
+      "role": "product_reference",
+      "sha256": "ee72b8f8d41a575951f1a8dc67dc1a4ee7d45129500bd5ab3799d9c1a8bd3f2d",
+      "fetched_at": "2026-11-19T09:51:25.379133+00:00"
+    }
+  ],
+  "fetched_at": "2026-11-19T09:51:25.379133+00:00",
+  "products": [
+    {
+      "product_code": "1176799",
+      "name": "CLI 工具",
+      "category": "developer_tools",
+      "source_category": "管理与治理 / 云开发",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://docs.volcengine.com/docs/83927/1176799",
+      "documentation_url": "https://docs.volcengine.com/docs/cli-toolkit?lang=zh"
+    },
+    {
+      "product_code": "acep",
+      "name": "云手机",
+      "category": "compute",
+      "source_category": "计算 / 弹性计算",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ACEP",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-phone?lang=zh"
+    },
+    {
+      "product_code": "agent-toolkit",
+      "name": "火山引擎技能包",
+      "category": "developer_tools",
+      "source_category": "管理与治理 / 云开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/developer-tools/agent-toolkit"
+    },
+    {
+      "product_code": "agentkit",
+      "name": "AgentKit",
+      "category": "compute",
+      "source_category": "计算 / Agent 应用及平台",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/agentkit",
+      "documentation_url": "https://docs.volcengine.com/docs/agentkit?lang=zh",
+      "english_name": "AgentKit"
+    },
+    {
+      "product_code": "agentsentry",
+      "name": "AI 助手安全",
+      "category": "security",
+      "source_category": "安全 / 大模型安全",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/agentsentry"
+    },
+    {
+      "product_code": "ai-all-in-one",
+      "name": "veStack 轻量智算版",
+      "category": "compute",
+      "source_category": "计算 / 混合云",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/ai-all-in-one"
+    },
+    {
+      "product_code": "ai-content-agent",
+      "name": "AI 内容助手",
+      "category": "ai",
+      "source_category": "人工智能 / 智能内容",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/ai-content-agent"
+    },
+    {
+      "product_code": "ai-search-rec",
+      "name": "Viking AI 搜索",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/AI-Search-Rec",
+      "documentation_url": "https://docs.volcengine.com/docs/viking-ai-search?lang=zh"
+    },
+    {
+      "product_code": "aicc",
+      "name": "Jeddak AICC",
+      "category": "security",
+      "source_category": "安全 / 大模型安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/AICC",
+      "documentation_url": "https://docs.volcengine.com/docs/jeddak-aicc?lang=zh",
+      "english_name": "Jeddak AICC"
+    },
+    {
+      "product_code": "aipp",
+      "name": "智能体安全防护平台",
+      "category": "security",
+      "source_category": "安全 / 大模型安全",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/aipp"
+    },
+    {
+      "product_code": "alb",
+      "name": "应用型负载均衡",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/alb"
+    },
+    {
+      "product_code": "api-docs",
+      "name": "API 文档",
+      "category": "developer_tools",
+      "source_category": "管理与治理 / 云开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://api.volcengine.com/api-docs"
+    },
+    {
+      "product_code": "api-explorer",
+      "name": "API Explorer",
+      "category": "developer_tools",
+      "source_category": "管理与治理 / 云开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://api.volcengine.com/api-explorer",
+      "english_name": "API Explorer"
+    },
+    {
+      "product_code": "api-sdk",
+      "name": "SDK",
+      "category": "developer_tools",
+      "source_category": "管理与治理 / 云开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://api.volcengine.com/api-sdk",
+      "english_name": "SDK"
+    },
+    {
+      "product_code": "apig",
+      "name": "API 网关",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 微服务治理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/apig",
+      "documentation_url": "https://docs.volcengine.com/docs/apig?lang=zh"
+    },
+    {
+      "product_code": "apmplus",
+      "name": "应用性能监控全链路版",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/apmplus",
+      "documentation_url": "https://docs.volcengine.com/docs/apmplus?lang=zh"
+    },
+    {
+      "product_code": "ark",
+      "name": "火山方舟",
+      "category": "ai",
+      "source_category": "人工智能 / 模型平台与服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ark",
+      "documentation_url": "https://docs.volcengine.com/docs/ark?lang=zh"
+    },
+    {
+      "product_code": "arkclaw",
+      "name": "ArkClaw",
+      "category": "compute",
+      "source_category": "计算 / Agent 应用及平台",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/arkclaw",
+      "english_name": "ArkClaw"
+    },
+    {
+      "product_code": "arkclaw-enterprise",
+      "name": "ArkClaw 企业版",
+      "category": "compute",
+      "source_category": "计算 / Agent 应用及平台",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/arkclaw-enterprise",
+      "documentation_url": "https://docs.volcengine.com/docs/arkclaw?lang=zh"
+    },
+    {
+      "product_code": "as",
+      "name": "弹性伸缩",
+      "category": "compute",
+      "source_category": "计算 / 弹性计算",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/as",
+      "documentation_url": "https://docs.volcengine.com/docs/as?lang=zh"
+    },
+    {
+      "product_code": "avatar",
+      "name": "虚拟数字人",
+      "category": "ai",
+      "source_category": "人工智能 / 智能创作与营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/avatar",
+      "documentation_url": "https://docs.volcengine.com/docs/virtual-digital-human?lang=zh"
+    },
+    {
+      "product_code": "bmq",
+      "name": "云原生消息引擎",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 中间件",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/bmq",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-native-message-engine?lang=zh"
+    },
+    {
+      "product_code": "business-security",
+      "name": "业务风险识别",
+      "category": "ai",
+      "source_category": "人工智能 / 智能创作与营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/business-security",
+      "documentation_url": "https://docs.volcengine.com/docs/business-risk-identification?lang=zh"
+    },
+    {
+      "product_code": "bwp",
+      "name": "共享带宽包",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/bwp",
+      "documentation_url": "https://docs.volcengine.com/docs/bandwidth-package?lang=zh"
+    },
+    {
+      "product_code": "bytehouse",
+      "name": "ByteHouse",
+      "category": "big_data",
+      "source_category": "大数据 / 数据中台",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/bytehouse",
+      "english_name": "ByteHouse"
+    },
+    {
+      "product_code": "cbr",
+      "name": "云备份",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移与工具",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cbr",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-backup-and-recovery?lang=zh"
+    },
+    {
+      "product_code": "cdn",
+      "name": "内容分发网络",
+      "category": "cdn_edge",
+      "source_category": "视频与边缘 / CDN 与加速",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/CDN",
+      "documentation_url": "https://docs.volcengine.com/docs/information-delivery-network?lang=zh"
+    },
+    {
+      "product_code": "cdt",
+      "name": "云数据传输",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cdt",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-data-transfer?lang=zh"
+    },
+    {
+      "product_code": "cen",
+      "name": "云企业网",
+      "category": "network",
+      "source_category": "网络 / 跨地域网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cen",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-enterprise-network?lang=zh"
+    },
+    {
+      "product_code": "certificate-center",
+      "name": "证书中心",
+      "category": "domain_web",
+      "source_category": "企业服务与云通信 / 域名与网站",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/certificate-center",
+      "documentation_url": "https://docs.volcengine.com/docs/certificate-center?lang=zh"
+    },
+    {
+      "product_code": "cfs",
+      "name": "大数据文件存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cfs",
+      "documentation_url": "https://docs.volcengine.com/docs/big-data-file-storage?lang=zh"
+    },
+    {
+      "product_code": "clb",
+      "name": "负载均衡",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/clb",
+      "documentation_url": "https://docs.volcengine.com/docs/load-balancer?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/load-balancer",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "clb",
+          "api_url": "https://docs.volcengine.com/docs/load-balancer",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cloud-detect",
+      "name": "云拨测",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cloud-detect",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-detect?lang=zh"
+    },
+    {
+      "product_code": "cloud-sms",
+      "name": "短信服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cloud-sms",
+      "documentation_url": "https://docs.volcengine.com/docs/sms-service?lang=zh"
+    },
+    {
+      "product_code": "cloudfirewall",
+      "name": "云防火墙",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cloudfirewall",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-firewall?lang=zh"
+    },
+    {
+      "product_code": "cloudmonitor",
+      "name": "云监控",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cloudmonitor",
+      "documentation_url": "https://docs.volcengine.com/docs/cm?lang=zh"
+    },
+    {
+      "product_code": "cloudtrail",
+      "name": "操作审计",
+      "category": "enterprise_other",
+      "source_category": "管理与治理 / 云管理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://console.volcengine.com/cloudtrail",
+      "documentation_url": "https://docs.volcengine.com/docs/operations-audit?lang=zh"
+    },
+    {
+      "product_code": "context-search",
+      "name": "ContextSearch",
+      "category": "ai",
+      "source_category": "数据库 / AI 原生数据服务",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/context-search",
+      "english_name": "ContextSearch"
+    },
+    {
+      "product_code": "coze-pro",
+      "name": "扣子",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/coze-pro",
+      "documentation_url": "https://docs.volcengine.com/docs/coze?lang=zh"
+    },
+    {
+      "product_code": "cp",
+      "name": "持续交付",
+      "category": "developer_tools",
+      "source_category": "容器与中间件 / 开发与运维",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cp",
+      "documentation_url": "https://docs.volcengine.com/docs/cp?lang=zh"
+    },
+    {
+      "product_code": "cr",
+      "name": "镜像仓库",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/cr",
+      "documentation_url": "https://docs.volcengine.com/docs/cr?lang=zh"
+    },
+    {
+      "product_code": "dataagent",
+      "name": "数据智能体服务",
+      "category": "ai",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/DataAgent"
+    },
+    {
+      "product_code": "datafinder",
+      "name": "增长分析 DataFinder",
+      "category": "big_data",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/datafinder",
+      "documentation_url": "https://docs.volcengine.com/docs/growth-analysis-data-finder?lang=zh"
+    },
+    {
+      "product_code": "dataleap",
+      "name": "大数据研发治理套件 DataLeap",
+      "category": "big_data",
+      "source_category": "大数据 / 数据中台",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/dataleap"
+    },
+    {
+      "product_code": "datasail",
+      "name": "全域数据集成 DataSail",
+      "category": "big_data",
+      "source_category": "大数据 / 数据中台",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/datasail"
+    },
+    {
+      "product_code": "datatester",
+      "name": "A/B 测试 DataTester",
+      "category": "big_data",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/datatester"
+    },
+    {
+      "product_code": "datawind",
+      "name": "智能数据洞察 DataWind",
+      "category": "big_data",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/datawind",
+      "documentation_url": "https://docs.volcengine.com/docs/loading-1?lang=zh"
+    },
+    {
+      "product_code": "dbw",
+      "name": "数据库工作台",
+      "category": "database",
+      "source_category": "数据库 / 数据库管理服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/dbw",
+      "documentation_url": "https://docs.volcengine.com/docs/dbw?lang=zh"
+    },
+    {
+      "product_code": "dcdn",
+      "name": "全站加速",
+      "category": "cdn_edge",
+      "source_category": "视频与边缘 / CDN 与加速",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/dcdn",
+      "documentation_url": "https://docs.volcengine.com/docs/station-wide-acceleration?lang=zh"
+    },
+    {
+      "product_code": "ddos",
+      "name": "DDoS 防护",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ddos",
+      "documentation_url": "https://docs.volcengine.com/docs/ddos-protection?lang=zh"
+    },
+    {
+      "product_code": "department",
+      "name": "企业组织",
+      "category": "enterprise_other",
+      "source_category": "管理与治理 / 云管理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://console.volcengine.com/organization/department/",
+      "documentation_url": "https://docs.volcengine.com/docs/enterprise-organization?lang=zh"
+    },
+    {
+      "product_code": "des",
+      "name": "数据闪送服务",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移与工具",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/des",
+      "documentation_url": "https://docs.volcengine.com/docs/data-flash-service?lang=zh"
+    },
+    {
+      "product_code": "directconnect",
+      "name": "专线连接",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/directconnect",
+      "documentation_url": "https://docs.volcengine.com/docs/direct-connect?lang=zh"
+    },
+    {
+      "product_code": "dms",
+      "name": "存储迁移服务",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移与工具",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/dms",
+      "documentation_url": "https://docs.volcengine.com/docs/data-migration-service?lang=zh"
+    },
+    {
+      "product_code": "domain-service",
+      "name": "域名服务",
+      "category": "domain_web",
+      "source_category": "企业服务与云通信 / 域名与网站",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/domain-service",
+      "documentation_url": "https://docs.volcengine.com/docs/domain-name-service?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/domain-name-service/get-a-list-of-domain-names?lang=zh",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domain_openapi",
+          "api_url": "https://docs.volcengine.com/docs/domain-name-service/get-a-list-of-domain-names?lang=zh",
+          "api_version": "2022-12-12",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "ListDomains",
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "doubao",
+      "name": "豆包大模型",
+      "category": "ai",
+      "source_category": "人工智能 / 模型平台与服务",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/doubao"
+    },
+    {
+      "product_code": "doubao-img2img",
+      "name": "图像生成大模型",
+      "category": "ai",
+      "source_category": "人工智能 / 模型平台与服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/doubao-Img2Img",
+      "documentation_url": "https://docs.volcengine.com/docs/large-model-of-image-generation?lang=zh"
+    },
+    {
+      "product_code": "dramart",
+      "name": "剧创 Agent",
+      "category": "ai",
+      "source_category": "人工智能 / 智能创作与营销",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/dramart"
+    },
+    {
+      "product_code": "dts",
+      "name": "数据库传输服务",
+      "category": "database",
+      "source_category": "数据库 / 数据库管理服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/dts",
+      "documentation_url": "https://docs.volcengine.com/docs/dts?lang=zh"
+    },
+    {
+      "product_code": "ebm",
+      "name": "弹性裸金属服务器",
+      "category": "compute",
+      "source_category": "计算 / 弹性计算",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/ebm"
+    },
+    {
+      "product_code": "ebs",
+      "name": "弹性块存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ebs",
+      "documentation_url": "https://docs.volcengine.com/docs/elastic-block-storage?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+      "resource_types": [
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "storage_ebs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+          "api_version": "2020-04-01",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "ecs:volume",
+          "list_action": "DescribeVolumes",
+          "name": "云盘",
+          "native_type": "ecs:volume",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "storage_ebs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+          "api_version": "2020-04-01",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "ecs:snapshot",
+          "list_action": "DescribeSnapshots",
+          "name": "快照",
+          "native_type": "ecs:snapshot",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ecs",
+      "name": "云服务器",
+      "category": "compute",
+      "source_category": "计算 / 弹性计算",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ecs",
+      "documentation_url": "https://docs.volcengine.com/docs/ecs?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/ecs/DescribeInstances?lang=en",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "ecs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/DescribeInstances?lang=en",
+          "api_version": "2020-04-01",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "InstanceId",
+            "instance_name": "InstanceName",
+            "region": "请求 Region"
+          },
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "ecs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+          "api_version": "2020-04-01",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "ecs:image",
+          "list_action": "DescribeImages",
+          "name": "镜像",
+          "native_type": "ecs:image",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "efs",
+      "name": "弹性文件存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/efs",
+      "documentation_url": "https://docs.volcengine.com/docs/elastic-file-storage?lang=zh"
+    },
+    {
+      "product_code": "eic",
+      "name": "弹性极速缓存",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/eic",
+      "documentation_url": "https://docs.volcengine.com/docs/elastic-instant-cache?lang=zh"
+    },
+    {
+      "product_code": "eip",
+      "name": "公网 IP",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/eip",
+      "documentation_url": "https://docs.volcengine.com/docs/elastic-ip-address?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/elastic-ip-address",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/elastic-ip-address",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeEipAddresses",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "emr",
+      "name": "E-MapReduce",
+      "category": "big_data",
+      "source_category": "大数据 / 数据中台",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/emr",
+      "documentation_url": "https://docs.volcengine.com/docs/e-map-reduce?lang=zh",
+      "english_name": "E-MapReduce"
+    },
+    {
+      "product_code": "es",
+      "name": "云搜索服务",
+      "category": "database",
+      "source_category": "数据库 / 智能检索服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/es",
+      "documentation_url": "https://docs.volcengine.com/docs/cloudsearch?lang=zh"
+    },
+    {
+      "product_code": "feilian",
+      "name": "飞连",
+      "category": "security",
+      "source_category": "安全 / 办公安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/feilian",
+      "documentation_url": "https://docs.volcengine.com/docs/feilian?lang=zh"
+    },
+    {
+      "product_code": "flink",
+      "name": "流式计算 Flink 版",
+      "category": "compute",
+      "source_category": "大数据 / 数据中台",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/flink",
+      "documentation_url": "https://docs.volcengine.com/docs/streaming-computing-flink-version?lang=zh"
+    },
+    {
+      "product_code": "foresight-agent",
+      "name": "市场洞察 Agent",
+      "category": "ai",
+      "source_category": "人工智能 / 智能内容",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/foresight-agent"
+    },
+    {
+      "product_code": "ga",
+      "name": "全球加速",
+      "category": "cdn_edge",
+      "source_category": "视频与边缘 / CDN 与加速",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ga",
+      "documentation_url": "https://docs.volcengine.com/docs/global-accelerator?lang=zh"
+    },
+    {
+      "product_code": "gmp",
+      "name": "增长营销平台 GMP",
+      "category": "big_data",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/gmp"
+    },
+    {
+      "product_code": "gpu",
+      "name": "GPU 云服务器",
+      "category": "compute",
+      "source_category": "计算 / 弹性计算",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/gpu",
+      "documentation_url": "https://docs.volcengine.com/docs/gpu?lang=zh"
+    },
+    {
+      "product_code": "hbase",
+      "name": "表格数据库 HBase 版",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/hbase",
+      "documentation_url": "https://docs.volcengine.com/docs/hbase?lang=zh"
+    },
+    {
+      "product_code": "hiagent",
+      "name": "HiAgent",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/hiagent",
+      "english_name": "HiAgent"
+    },
+    {
+      "product_code": "highqualitydataset",
+      "name": "高质量数据集 HQD",
+      "category": "big_data",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/HighQualityDataset"
+    },
+    {
+      "product_code": "imagex",
+      "name": "veImageX",
+      "category": "media",
+      "source_category": "视频与边缘 / 视频服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/imagex",
+      "documentation_url": "https://docs.volcengine.com/docs/veimagex?lang=zh",
+      "english_name": "veImageX"
+    },
+    {
+      "product_code": "imp",
+      "name": "AI MediaKit",
+      "category": "media",
+      "source_category": "视频与边缘 / 视频服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/imp",
+      "documentation_url": "https://docs.volcengine.com/docs/intelligent-processing?lang=zh",
+      "english_name": "AI MediaKit"
+    },
+    {
+      "product_code": "jimeng",
+      "name": "即梦 AI",
+      "category": "ai",
+      "source_category": "人工智能 / 模型平台与服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/jimeng",
+      "documentation_url": "https://docs.volcengine.com/docs/jimeng-ai?lang=zh"
+    },
+    {
+      "product_code": "kickart",
+      "name": "KickArt",
+      "category": "ai",
+      "source_category": "人工智能 / 智能创作与营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/kickart",
+      "documentation_url": "https://docs.volcengine.com/docs/creative-agent?lang=zh",
+      "english_name": "KickArt"
+    },
+    {
+      "product_code": "kms",
+      "name": "密钥管理系统",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/kms",
+      "documentation_url": "https://docs.volcengine.com/docs/key-management-system?lang=zh"
+    },
+    {
+      "product_code": "knowledgebase",
+      "name": "Viking 知识库",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/KnowledgeBase"
+    },
+    {
+      "product_code": "las",
+      "name": "AI 数据湖服务",
+      "category": "big_data",
+      "source_category": "大数据 / 数据中台",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/las",
+      "documentation_url": "https://docs.volcengine.com/docs/lake-ai-service?lang=zh"
+    },
+    {
+      "product_code": "live",
+      "name": "视频直播",
+      "category": "media",
+      "source_category": "视频与边缘 / 视频服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/live",
+      "documentation_url": "https://docs.volcengine.com/docs/video-live?lang=zh"
+    },
+    {
+      "product_code": "live-saas",
+      "name": "企业直播",
+      "category": "media",
+      "source_category": "视频与边缘 / 视频服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/live-saas",
+      "documentation_url": "https://docs.volcengine.com/docs/enterprise-live?lang=zh"
+    },
+    {
+      "product_code": "llm-fw",
+      "name": "大模型应用防火墙",
+      "category": "security",
+      "source_category": "安全 / 大模型安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/LLM-FW",
+      "documentation_url": "https://docs.volcengine.com/docs/llm-application-firewall?lang=zh"
+    },
+    {
+      "product_code": "llm-scan",
+      "name": "大模型安全测评",
+      "category": "security",
+      "source_category": "安全 / 大模型安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/llm-scan",
+      "documentation_url": "https://docs.volcengine.com/docs/loading-3?lang=zh"
+    },
+    {
+      "product_code": "mainpage",
+      "name": "边缘智能",
+      "category": "cdn_edge",
+      "source_category": "视频与边缘 / 边缘计算",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vei/mainpage",
+      "documentation_url": "https://docs.volcengine.com/docs/edge-intelligence?lang=zh"
+    },
+    {
+      "product_code": "mem0",
+      "name": "记忆库 Mem0",
+      "category": "ai",
+      "source_category": "数据库 / AI 原生数据服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/mem0",
+      "documentation_url": "https://docs.volcengine.com/docs/mem0?lang=zh"
+    },
+    {
+      "product_code": "message-queue-for-kafka",
+      "name": "消息队列 Kafka 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 中间件",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/Message-Queue-for-Kafka",
+      "documentation_url": "https://docs.volcengine.com/docs/message-queue-for-kafka?lang=zh"
+    },
+    {
+      "product_code": "message-queue-for-rabbitmq",
+      "name": "消息队列 RabbitMQ 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 中间件",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/Message-Queue-for-RabbitMQ",
+      "documentation_url": "https://docs.volcengine.com/docs/message-queue-for-rabbitmq?lang=zh"
+    },
+    {
+      "product_code": "message-queue-for-rocketmq",
+      "name": "消息队列 RocketMQ 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 中间件",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/Message-Queue-for-RocketMQ",
+      "documentation_url": "https://docs.volcengine.com/docs/message-queue-for-rocketmq?lang=zh"
+    },
+    {
+      "product_code": "milvus",
+      "name": "向量数据库 Milvus 版",
+      "category": "database",
+      "source_category": "数据库 / 智能检索服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/milvus",
+      "documentation_url": "https://docs.volcengine.com/docs/milvus-for-vectordb?lang=zh"
+    },
+    {
+      "product_code": "mirror",
+      "name": "开源镜像站",
+      "category": "developer_tools",
+      "source_category": "管理与治理 / 云开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://developer.volcengine.com/mirror"
+    },
+    {
+      "product_code": "ml-platform",
+      "name": "机器学习平台",
+      "category": "ai",
+      "source_category": "人工智能 / 模型平台与服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ml-platform",
+      "documentation_url": "https://docs.volcengine.com/docs/ml-platform?lang=zh"
+    },
+    {
+      "product_code": "mongodb",
+      "name": "文档数据库 MongoDB 版",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/mongodb",
+      "documentation_url": "https://docs.volcengine.com/docs/mongodb?lang=zh"
+    },
+    {
+      "product_code": "mse",
+      "name": "微服务引擎",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 微服务治理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/mse",
+      "documentation_url": "https://docs.volcengine.com/docs/mse?lang=zh"
+    },
+    {
+      "product_code": "my_resource",
+      "name": "资源管理",
+      "category": "enterprise_other",
+      "source_category": "管理与治理 / 云管理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://console.volcengine.com/resourcemanager/resource_center/my_resource",
+      "documentation_url": "https://docs.volcengine.com/docs/resource-management?lang=zh"
+    },
+    {
+      "product_code": "nat",
+      "name": "NAT 网关",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/nat",
+      "documentation_url": "https://docs.volcengine.com/docs/nat-gateway?lang=zh"
+    },
+    {
+      "product_code": "observe",
+      "name": "全栈可观测平台",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/observe",
+      "documentation_url": "https://docs.volcengine.com/docs/observability?lang=zh"
+    },
+    {
+      "product_code": "openviking-service",
+      "name": "OpenViking Context",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/openviking-service?ov_target=landing",
+      "english_name": "OpenViking Context"
+    },
+    {
+      "product_code": "pl",
+      "name": "私网连接",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/pl",
+      "documentation_url": "https://docs.volcengine.com/docs/private-link?lang=zh"
+    },
+    {
+      "product_code": "prometheus",
+      "name": "托管 Prometheus",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/prometheus",
+      "documentation_url": "https://docs.volcengine.com/docs/vmp?lang=zh"
+    },
+    {
+      "product_code": "rds-mysql",
+      "name": "云数据库 MySQL 版",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/rds-mysql",
+      "documentation_url": "https://docs.volcengine.com/docs/rds-for-mysql?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/rds-for-mysql",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "rds_mysql",
+          "api_url": "https://docs.volcengine.com/docs/rds-for-mysql",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "ListDBInstances",
+          "name": "数据库实例",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "rds-pg",
+      "name": "云数据库 PostgreSQL 版",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/rds-pg",
+      "documentation_url": "https://docs.volcengine.com/docs/rds-for-pg?lang=zh"
+    },
+    {
+      "product_code": "redis",
+      "name": "缓存数据库 Redis 版",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/redis",
+      "documentation_url": "https://docs.volcengine.com/docs/cache?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/cache",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "redis",
+          "api_url": "https://docs.volcengine.com/docs/cache",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "DescribeDBInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "resourcemanagement",
+      "name": "配置审计",
+      "category": "enterprise_other",
+      "source_category": "管理与治理 / 云管理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://console.volcengine.com/config/resourceManagement",
+      "documentation_url": "https://docs.volcengine.com/docs/config?lang=zh"
+    },
+    {
+      "product_code": "search-agent",
+      "name": "联网问答 Agent",
+      "category": "ai",
+      "source_category": "人工智能 / 智能内容",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/search-agent",
+      "documentation_url": "https://docs.volcengine.com/docs/networked-qa-agent?lang=zh"
+    },
+    {
+      "product_code": "searchinfinity",
+      "name": "豆包搜索",
+      "category": "ai",
+      "source_category": "人工智能 / 智能内容",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/SearchInfinity",
+      "documentation_url": "https://docs.volcengine.com/docs/networked-search?lang=zh"
+    },
+    {
+      "product_code": "security-center",
+      "name": "云安全中心",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/security-center",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-security-center?lang=zh"
+    },
+    {
+      "product_code": "securityintelligent",
+      "name": "安全运营智能体",
+      "category": "security",
+      "source_category": "安全 / 大模型安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/SecurityIntelligent",
+      "documentation_url": "https://docs.volcengine.com/docs/secops-worker?lang=zh"
+    },
+    {
+      "product_code": "servicecopilot",
+      "name": "智能语音客服",
+      "category": "ai",
+      "source_category": "人工智能 / 智能创作与营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/ServiceCopilot",
+      "documentation_url": "https://docs.volcengine.com/docs/customer-service-agent?lang=zh"
+    },
+    {
+      "product_code": "serviceopen",
+      "name": "云身份中心",
+      "category": "enterprise_other",
+      "source_category": "管理与治理 / 云管理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://console.volcengine.com/cloudidentity/region:cn-beijing/serviceOpen/",
+      "documentation_url": "https://docs.volcengine.com/docs/cloud-identity-center?lang=zh"
+    },
+    {
+      "product_code": "smart-outbound",
+      "name": "智能外呼",
+      "category": "ai",
+      "source_category": "人工智能 / 智能创作与营销",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/smart-outbound",
+      "documentation_url": "https://docs.volcengine.com/docs/intelligent-outbound-call?lang=zh"
+    },
+    {
+      "product_code": "smc",
+      "name": "服务器迁移中心 SMC",
+      "category": "compute",
+      "source_category": "计算 / 弹性计算",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/smc"
+    },
+    {
+      "product_code": "sql-server",
+      "name": "云数据库 SQL Server 版",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/sql-server",
+      "documentation_url": "https://docs.volcengine.com/docs/rds-for-sql-server?lang=zh"
+    },
+    {
+      "product_code": "supabase",
+      "name": "AI 原生 BaaS 平台 Supabase 版",
+      "category": "ai",
+      "source_category": "数据库 / AI 原生数据服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/supabase",
+      "documentation_url": "https://docs.volcengine.com/docs/aidap?lang=zh"
+    },
+    {
+      "product_code": "tidb",
+      "name": "云数据库 TiDB 版",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/tidb",
+      "documentation_url": "https://docs.volcengine.com/docs/newsql-for-tidb?lang=zh"
+    },
+    {
+      "product_code": "tls",
+      "name": "日志服务",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/tls",
+      "documentation_url": "https://docs.volcengine.com/docs/torch-log-service?lang=zh"
+    },
+    {
+      "product_code": "tos",
+      "name": "对象存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/TOS",
+      "documentation_url": "https://docs.volcengine.com/docs/torch-object-storage?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/torch-object-storage",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "tos",
+          "api_url": "https://docs.volcengine.com/docs/torch-object-storage",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "tr",
+      "name": "中转路由器",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/tr",
+      "documentation_url": "https://docs.volcengine.com/docs/transit-router?lang=zh"
+    },
+    {
+      "product_code": "trademark",
+      "name": "企业基础服务",
+      "category": "domain_web",
+      "source_category": "企业服务与云通信 / 域名与网站",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/trademark",
+      "documentation_url": "https://docs.volcengine.com/docs/enterprise-basic-services?lang=zh"
+    },
+    {
+      "product_code": "trae",
+      "name": "TRAE CN",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/trae",
+      "documentation_url": "https://docs.volcengine.com/docs/trae-cn?lang=zh",
+      "english_name": "TRAE CN"
+    },
+    {
+      "product_code": "trafficroute",
+      "name": "TrafficRoute DNS 套件",
+      "category": "domain_web",
+      "source_category": "企业服务与云通信 / 域名与网站",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/trafficroute",
+      "documentation_url": "https://docs.volcengine.com/docs/traffic-route-dns-suite?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/dns",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "dns",
+          "api_url": "https://docs.volcengine.com/docs/dns",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "ListZones",
+          "name": "托管域",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "user",
+      "name": "访问控制",
+      "category": "security",
+      "source_category": "管理与治理 / 云管理",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://console.volcengine.com/iam/identitymanage/user",
+      "documentation_url": "https://docs.volcengine.com/docs/iam?lang=zh"
+    },
+    {
+      "product_code": "vbh",
+      "name": "云堡垒机",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vbh",
+      "documentation_url": "https://docs.volcengine.com/docs/volcengine-bastion-host?lang=zh"
+    },
+    {
+      "product_code": "vecdp",
+      "name": "客户数据平台 VeCDP",
+      "category": "big_data",
+      "source_category": "大数据 / 增长营销",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/veCDP"
+    },
+    {
+      "product_code": "vedb-mysql",
+      "name": "云数据库 veDB MySQL 版",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vedb-mysql",
+      "documentation_url": "https://docs.volcengine.com/docs/vedb-for-mysql?lang=zh"
+    },
+    {
+      "product_code": "veen",
+      "name": "边缘计算节点",
+      "category": "cdn_edge",
+      "source_category": "视频与边缘 / 边缘计算",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/veen",
+      "documentation_url": "https://docs.volcengine.com/docs/edge-computing-node?lang=zh"
+    },
+    {
+      "product_code": "vefaas",
+      "name": "函数服务",
+      "category": "compute",
+      "source_category": "容器与中间件 / Serverless",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vefaas",
+      "documentation_url": "https://docs.volcengine.com/docs/vefaas?lang=zh"
+    },
+    {
+      "product_code": "velinux",
+      "name": "veLinux",
+      "category": "compute",
+      "source_category": "计算 / 操作系统",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/velinux",
+      "english_name": "veLinux"
+    },
+    {
+      "product_code": "vepfs",
+      "name": "文件存储 vePFS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vepfs",
+      "documentation_url": "https://docs.volcengine.com/docs/file-storage-vepfs?lang=zh"
+    },
+    {
+      "product_code": "vertc",
+      "name": "实时音视频",
+      "category": "media",
+      "source_category": "视频与边缘 / 视频服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/veRTC",
+      "documentation_url": "https://docs.volcengine.com/docs/real-time-communication?lang=zh"
+    },
+    {
+      "product_code": "vestack",
+      "name": "veStack 全栈版",
+      "category": "compute",
+      "source_category": "计算 / 混合云",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/veStack",
+      "documentation_url": "https://docs.volcengine.com/docs/vestack-full-stack-version?lang=zh"
+    },
+    {
+      "product_code": "vikingdb",
+      "name": "VikingDB 向量数据库",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI应用开发",
+      "source_keys": [
+        "volc",
+        "volcproducts"
+      ],
+      "product_url": "https://www.volcengine.com/product/VikingDB"
+    },
+    {
+      "product_code": "vke",
+      "name": "容器服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vke",
+      "documentation_url": "https://docs.volcengine.com/docs/vke?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/vke",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vke",
+          "api_url": "https://docs.volcengine.com/docs/vke",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "vod",
+      "name": "视频点播",
+      "category": "media",
+      "source_category": "视频与边缘 / 视频服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vod",
+      "documentation_url": "https://docs.volcengine.com/docs/video-on-demand?lang=zh"
+    },
+    {
+      "product_code": "voice-tech",
+      "name": "豆包语音",
+      "category": "ai",
+      "source_category": "人工智能 / 模型平台与服务",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/voice-tech",
+      "documentation_url": "https://docs.volcengine.com/docs/doubao-voice?lang=zh"
+    },
+    {
+      "product_code": "vpc",
+      "name": "私有网络",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vpc",
+      "documentation_url": "https://docs.volcengine.com/docs/virtual-private-cloud?lang=zh",
+      "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "DescribeSecurityGroups",
+          "name": "安全组",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "DescribeSubnets",
+          "name": "子网",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "vpn",
+      "name": "VPN 连接",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/vpn",
+      "documentation_url": "https://docs.volcengine.com/docs/vpn-connet?lang=zh"
+    },
+    {
+      "product_code": "waf",
+      "name": "Web 应用防火墙",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "volc",
+        "volcproducts",
+        "volcdoc"
+      ],
+      "product_url": "https://www.volcengine.com/product/waf",
+      "documentation_url": "https://docs.volcengine.com/docs/web-application-firewall?lang=zh"
+    }
+  ]
+}

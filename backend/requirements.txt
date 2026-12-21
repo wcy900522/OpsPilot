@@ -1,9 +1,10 @@
 # ===== Web framework =====
-fastapi==0.115.6
+fastapi==0.133.0
+starlette==1.4.1
 uvicorn[standard]==0.34.0
 PyYAML==6.0.3
 websockets==16.0
-python-multipart==0.0.20
+python-multipart==0.0.33
 
 # ===== Data / ORM =====
 sqlalchemy==2.0.36
@@ -17,11 +18,12 @@ redis==5.2.1
 pydantic==2.10.4
 pydantic-settings==2.7.1
 email-validator==2.2.0
+regex==2025.7.34
 
 # ===== Auth / crypto =====
-pyjwt==2.10.1
+pyjwt==2.15.1
 bcrypt==4.2.1
-cryptography==44.0.0
+cryptography==50.0.2
 
 # ===== Scheduler =====
 apscheduler==3.11.0
@@ -34,7 +36,7 @@ pywinrm==0.5.0
 paramiko==5.0.0
 
 # ===== Aliyun official SDK (Darabonba / OpenAPI V2) =====
-alibabacloud_tea_openapi==0.3.12
+alibabacloud_tea_openapi==0.4.6
 alibabacloud_tea_util==0.3.13
 alibabacloud_ecs20140526==6.0.0
 alibabacloud_rds20140815==9.0.0
@@ -50,9 +52,11 @@ tencentcloud-sdk-python==3.0.1290
 cos-python-sdk-v5==1.9.33
 
 # ===== Additional cloud providers (official SDKs) =====
-huaweicloudsdkcore==3.1.204
+huaweicloudsdkcore==3.1.220
 huaweicloudsdkiam==3.1.204
 huaweicloudsdkecs==3.1.204
+huaweicloudsdkevs==3.1.204
+huaweicloudsdkims==3.1.204
 huaweicloudsdkvpc==3.1.204
 huaweicloudsdkrds==3.1.204
 huaweicloudsdkdcs==3.1.204
@@ -71,3 +75,6 @@ ucloud-sdk-python3==0.11.103
 # ===== Aliyun old-style SDK (BSS billing — installed 2026-06-25) =====
 aliyun-python-sdk-core==2.16.0
 aliyun-python-sdk-bssopenapi==2.0.3
+
+# Re-encode and inspect uploaded raster images before private storage.
+Pillow==13.0.0

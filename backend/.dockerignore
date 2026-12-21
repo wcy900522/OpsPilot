@@ -23,6 +23,7 @@ dist/
 
 # ---- Logs ----
 *.log
+*.log.*
 uvicorn.log
 
 # ---- Large / runtime artefacts (mounted or provisioned separately) ----

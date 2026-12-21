@@ -1,3 +1,5 @@
+import json
+
 from app.models.enums import CloudType
 from app.services.providers import build_provider, supported_clouds
 from app.services.providers.aliyun import AliyunProvider
@@ -81,6 +83,74 @@ def test_aliyun_redis_uses_the_official_sdk_endpoint_map():
 
     assert client._region_id == "cn-hangzhou"
     assert client._endpoint == "r-kvstore.aliyuncs.com"
+
+
+@pytest.mark.parametrize("deny_eip", [False, True])
+def test_aliyun_network_products_use_their_own_region_catalogue(monkeypatch, deny_eip):
+    provider = build_provider("aliyun", "ak", "sk", regions=["cn-fuzhou", "cn-nanjing", "cn-hangzhou", "cn-wuhan-lr"])
+    calls = []
+
+    def response(data):
+        return SimpleNamespace(body=SimpleNamespace(to_map=lambda: data))
+
+    def describe_regions(request):
+        calls.append(request.product_type)
+        return response({"Regions": {"Region": [{"RegionId": "cn-hangzhou"}, {"RegionId": "cn-shanghai"}]}})
+
+    def describe_eips(request):
+        calls.append(request.region_id)
+        if deny_eip:
+            raise RuntimeError("403 AccessDenied")
+        return response({"EipAddresses": {"EipAddress": []}})
+
+    def client(region):
+        assert region == "cn-hangzhou"
+        return SimpleNamespace(describe_regions=describe_regions, describe_eip_addresses=describe_eips,
+                               describe_vpcs=lambda _: response({"Vpcs": {"Vpc": []}}))
+
+    monkeypatch.setattr(provider, "_vpc", client)
+    monkeypatch.setattr(provider, "collectors", lambda: {ResourceType.VPC: provider.get_vpc, ResourceType.EIP: provider.get_eip})
+    result = provider.sync_resources()
+    assert calls == ["VPC", "EIP", "cn-hangzhou"]
+    assert result.incomplete_types == {"VPC", "EIP"}
+    for product in ("VPC", "EIP"):
+        assert "cn-wuhan-lr" in result.notices[product]
+        assert "cn-fuzhou" not in result.notices[product] and "cn-nanjing" not in result.notices[product]
+    if deny_eip:
+        assert "403 AccessDenied" in result.errors["EIP"]
+    else:
+        assert not result.errors
+
+
+def test_tencent_subnet_collector_pages_and_normalizes_ip_ranges(monkeypatch):
+    provider = build_provider("tencent", "ak", "sk", regions=["ap-guangzhou"])
+    offsets = []
+
+    def describe(request):
+        offsets.append(request.Offset)
+        rows = [{"SubnetId": "subnet-first", "SubnetName": "first", "VpcId": "vpc-fixture",
+                 "Zone": "ap-guangzhou-3", "CidrBlock": "10.0.0.0/24", "Ipv6CidrBlock": "2001:db8::/64"}]
+        if request.Offset == "1":
+            rows = [{"SubnetId": "subnet-second"}]
+        return SimpleNamespace(to_json_string=lambda: json.dumps({"TotalCount": 2, "SubnetSet": rows}))
+
+    monkeypatch.setattr(provider, "_client", lambda *_: SimpleNamespace(DescribeSubnets=describe))
+    rows = provider.get_subnet()
+    assert offsets == ["0", "1"]
+    assert {row.instance_id for row in rows} == {"subnet-first", "subnet-second"}
+    assert rows[0].resource_type == ResourceType.SUBNET and rows[0].zone == "ap-guangzhou-3"
+    assert "10.0.0.0/24" in rows[0].private_ip and "2001:db8::/64" in rows[0].private_ip
+    assert rows[0].raw_data["VpcId"] == "vpc-fixture"
+
+
+def test_tencent_subnet_collector_does_not_accept_a_truncated_list(monkeypatch):
+    provider = build_provider("tencent", "ak", "sk", regions=["ap-guangzhou"])
+    response = SimpleNamespace(to_json_string=lambda: '{"TotalCount":1,"SubnetSet":[]}')
+    monkeypatch.setattr(provider, "_client", lambda *_: SimpleNamespace(DescribeSubnets=lambda _: response))
+    monkeypatch.setattr(provider, "collectors", lambda: {ResourceType.SUBNET: provider.get_subnet})
+    result = provider.sync_resources()
+    assert not result.resources
+    assert "子网分页结果与总数不一致" in result.errors["SUBNET"]
 
 
 def test_new_providers_do_not_require_a_single_region_binding():
@@ -282,7 +352,7 @@ def test_huawei_extended_collectors_normalize_sdk_responses(monkeypatch):
     monkeypatch.setattr(
         provider,
         "_obs",
-        lambda _: SimpleNamespace(listBuckets=lambda: SimpleNamespace(status=200, body=SimpleNamespace(buckets=[
+        lambda _: SimpleNamespace(listBuckets=lambda **_kwargs: SimpleNamespace(status=200, body=SimpleNamespace(buckets=[
             SimpleNamespace(name="artifacts", location="cn-north-4", create_date="2026-01-01T00:00:00Z")
         ]))),
     )
@@ -337,6 +407,56 @@ def test_baidu_marker_pagination_consumes_every_page(monkeypatch):
     assert calls == [None, "i-1"]
 
 
+def test_baidu_repeated_marker_is_an_incomplete_scan(monkeypatch):
+    provider = build_provider("baidu", "ak", "sk")
+    monkeypatch.setattr(provider, "_response_body", lambda response: response)
+    with pytest.raises(RuntimeError, match="重复"):
+        provider._marker_pages(lambda marker: {"instances": [], "nextMarker": "stuck"}, "instances")
+
+
+def test_jdcloud_null_list_needs_explicit_zero_total(monkeypatch):
+    from app.services.providers.jdcloud import DescribeInstancesParameters, DescribeInstancesRequest
+
+    provider = build_provider("jdcloud", "ak", "sk")
+    data = {"instances": None, "totalCount": 0}
+    monkeypatch.setattr(provider, "_send", lambda *_: data)
+    args = ("cn-north-1", None, DescribeInstancesParameters, DescribeInstancesRequest, "instances")
+    assert provider._paginated(*args) == []
+    data["totalCount"] = 1
+    with pytest.raises(ValueError, match="列表"):
+        provider._paginated(*args)
+
+
+def test_inventory_limit_keeps_observed_hosts_and_marks_failure(monkeypatch):
+    from app.services.providers import tencent
+    provider = build_provider("tencent", "ak", "sk", regions=["ap-guangzhou"])
+    monkeypatch.setattr(tencent, "_MAX_PAGES", 1)
+    monkeypatch.setattr(tencent, "_LIMIT", 1)
+    page = {"InstanceSet": [{"InstanceId": "ins-1"}], "TotalCount": 2}
+    client = SimpleNamespace(DescribeInstances=lambda req: SimpleNamespace(to_json_string=lambda: json.dumps(page)))
+    monkeypatch.setattr(provider, "_client", lambda *_: client)
+    monkeypatch.setattr(provider, "collectors", lambda: {ResourceType.ECS: provider.get_ecs})
+    snapshot = provider.sync_resources()
+    assert [row.instance_id for row in snapshot.resources] == ["ins-1"]
+    assert ResourceType.ECS.value in snapshot.errors
+    page["TotalCount"] = 1
+    assert not provider.sync_resources().errors
+
+
+def test_invalid_billing_summary_cannot_replace_last_monthly_read(monkeypatch):
+    provider = build_provider("aliyun", "ak", "sk")
+    monkeypatch.setattr(provider, "_billing_client", lambda: SimpleNamespace(
+        do_action_with_exception=lambda _: b'{"Data":{}}',
+    ))
+    assert not provider.get_monthly_cost().supported
+    provider = build_provider("tencent", "ak", "sk")
+    client = SimpleNamespace(DescribeBillSummaryByProduct=lambda _: SimpleNamespace(
+        to_json_string=lambda: '{"Ready":0,"SummaryOverview":[]}',
+    ))
+    monkeypatch.setattr(provider, "_client", lambda *_: client)
+    assert not provider.get_monthly_cost().supported
+
+
 def test_baidu_uses_official_network_endpoints_and_all_compute_regions():
     provider = build_provider("baidu", "ak", "sk")
 
@@ -346,7 +466,8 @@ def test_baidu_uses_official_network_endpoints_and_all_compute_regions():
     assert provider._scs("bj").config.endpoint == b"redis.bj.baidubce.com"
 
 
-def test_baidu_regions_are_discovered_from_the_official_provider_catalogue(monkeypatch):
+@pytest.mark.parametrize("transpiled", [False, True])
+def test_baidu_regions_are_discovered_from_the_official_provider_catalogue(monkeypatch, transpiled):
     import app.services.providers.baidu as baidu_module
 
     provider = build_provider("baidu", "ak", "sk")
@@ -376,6 +497,8 @@ def test_baidu_regions_are_discovered_from_the_official_provider_catalogue(monke
         '{text:i.getText("华北 - 阳泉"),value:"yq"}'
         '],t.DEFAULT_REGION="bj"'
     )
+    if transpiled:
+        bundle = bundle.replace('text:i.getText', 'alias:"REGION",text:(0,i.getText)')
 
     requested_urls = []
 
@@ -479,6 +602,9 @@ def test_huawei_region_discovery_uses_live_public_sdk_catalogue(monkeypatch):
         def with_endpoint(self, _endpoint): return self
         def build(self): return self
         def keystone_list_regions(self, _request): return response
+        def keystone_list_projects(self, _request): return {'projects': [
+            {'name': row['id'], 'id': 'project-' + row['id']} for row in response['regions']
+        ]}
 
     monkeypatch.setattr(
         huawei_module.IamClient,
@@ -526,6 +652,7 @@ def test_huawei_reports_unopened_region_projects_once(monkeypatch):
     provider._regions_cache = ["cn-north-4", "ap-southeast-5"]
     provider._region_names = {"ap-southeast-5": "亚太-马尼拉"}
     provider._region_project_ids_cache = {"cn-north-4": "project-beijing-4"}
+    provider._unopened_regions = ["ap-southeast-5"]
     monkeypatch.setattr(
         CloudProvider,
         "sync_resources",
@@ -534,9 +661,9 @@ def test_huawei_reports_unopened_region_projects_once(monkeypatch):
 
     result = provider.sync_resources()
 
-    assert list(result.errors) == ["区域权限"]
-    assert "ap-southeast-5(亚太-马尼拉)" in result.errors["区域权限"]
-    assert "project_id" not in result.errors["区域权限"]
+    assert result.errors == {}
+    assert "ap-southeast-5(亚太-马尼拉)" in result.notices["未开通区域"]
+    assert "project_id" not in result.notices["未开通区域"]
 
 
 def test_huawei_scans_only_regions_supported_by_each_service(monkeypatch):
@@ -686,7 +813,7 @@ def test_known_optional_service_errors_are_skipped_but_other_errors_are_not():
     assert jdcloud._is_skippable_region_error(
         "cn-east-2", RuntimeError("400: Invalid RegionId 'cn-east-2'")
     )
-    assert not jdcloud._is_skippable_region_error(
+    assert jdcloud._is_skippable_region_error(
         "cn-north-1",
         RuntimeError(
             "403: User does not open OSS storage service on OSS console or "
@@ -728,12 +855,12 @@ def test_volcengine_rds_permission_error_distinguishes_personal_account_regions(
 
     error = ApiError("verbose headers and response body")
     assert provider._format_error(error) == (
-        "AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS "
-        "ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS"
+        "AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；"
+        "请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零"
     )
     assert not provider._is_skippable_region_error("cn-beijing", error)
-    assert provider._is_skippable_region_error("cn-hongkong", error)
-    assert provider._is_skippable_region_error("ap-southeast-1", error)
+    assert not provider._is_skippable_region_error("cn-hongkong", error)
+    assert not provider._is_skippable_region_error("ap-southeast-1", error)
 
     class EcsApiError(ApiError):
         body = ApiError.body.replace("rds_mysql", "ecs")
@@ -966,6 +1093,22 @@ def test_tencent_cost_line_items_keep_resource_and_component_amounts(monkeypatch
     assert item.provider_bill_id.startswith("line-1-2026-07-01-CPU-0")
 
 
+def test_tencent_bill_detail_reads_beyond_inventory_page_limit(monkeypatch):
+    provider = build_provider("tencent", "ak", "sk")
+    requests = []
+    def page(req):
+        requests.append((req.Offset, req.NeedRecordNum))
+        records = [{"Id": str(i), "ComponentSet": [{"RealCost": "0.1"}]}
+                   for i in range(req.Offset, min(req.Offset + req.Limit, 6001))]
+        data = {"DetailSet": records, "Total": 6001 if req.NeedRecordNum else 0}
+        return SimpleNamespace(to_json_string=lambda: json.dumps(data))
+
+    monkeypatch.setattr(provider, "_client", lambda *_: SimpleNamespace(DescribeBillDetail=page))
+    result = provider.get_cost_line_items("2026-11")
+    assert result.complete and len(result.items) == 6001
+    assert requests == [(offset, int(offset == 0)) for offset in range(0, 6001, 300)]
+
+
 def test_huawei_cost_line_items_group_by_resource_without_fabricating_transactions(monkeypatch):
     provider = build_provider("huawei", "ak", "sk", provider_config={"project_id": "project-1"})
     response = SimpleNamespace(
@@ -1047,3 +1190,16 @@ def test_huawei_resource_metrics_normalize_ces_cpu_samples(monkeypatch):
     assert [(item.resource_identifier, item.metric_name, item.value) for item in result.items] == [
         ("ecs-1", "cpu_utilization", 7.5)
     ]
+
+
+def test_monthly_bills_do_not_use_service_start_as_a_bill_day(monkeypatch):
+    jd = build_provider('jdcloud', 'ak', 'sk')
+    monkeypatch.setattr(jd, '_bill_rows', lambda *_: [[{'resourceId':'r', 'startTime':'2026-07-16', 'realTotalFee':'68'}]])
+    baidu = build_provider('baidu', 'ak', 'sk')
+    monkeypatch.setattr(baidu, '_billing_month_page', lambda cycle, kind, page: {
+        'bills': [{'instanceId':'r', 'startTime':'2026-07-17', 'financePrice':'59.04'}] if kind == 'prepay' else [],
+        'totalCount': int(kind == 'prepay')})
+    for provider, expected in [(jd,68), (baidu,59.04)]:
+        result = provider.get_cost_line_items('2026-07')
+        assert result.complete and len(result.items) == 1
+        assert result.items[0].billing_date is None and result.items[0].amount == expected

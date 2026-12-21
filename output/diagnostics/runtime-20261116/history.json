@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-11-16T10:16:31.453585+00:00",
+  "sample_count": 1,
+  "events": [
+    {
+      "timestamp": "2026-11-16T02:15:00.000797Z",
+      "level": "WARNING",
+      "logger": "opspilot.scheduler",
+      "message": "daily FinOps jobs skipped: FINOPS_SCHEDULER_ACTOR_ID is not configured"
+    }
+  ],
+  "scheduler_heartbeat_age_seconds": 1.44,
+  "scheduler_heartbeat_fresh": true
+}

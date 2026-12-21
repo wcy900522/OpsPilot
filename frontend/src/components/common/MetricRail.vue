@@ -21,6 +21,7 @@ defineProps({
   position: relative;
   display: flex;
   align-items: stretch;
+  flex-wrap: wrap;
   min-height: 56px;
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -29,27 +30,17 @@ defineProps({
   box-shadow: var(--shadow-panel);
 }
 
-.metric-rail::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 88px;
-  height: 1px;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgba(77, 203, 255, 0.46);
-}
-
 .metric-rail__item {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
   gap: 7px;
-  min-width: 118px;
+  min-width: min(118px, 100%);
+  max-width: 100%;
   padding: 11px 16px;
   border-left: 1px solid var(--divider);
-  transition: background var(--motion-fast) var(--ease-out);
 }
-
-.metric-rail__item:hover { background: rgba(77, 203, 255, 0.035); }
 
 .metric-rail__item:first-child { border-left: 0; }
 
@@ -62,7 +53,7 @@ defineProps({
   white-space: nowrap;
 }
 
-.metric-rail__value.is-accent { color: var(--color-accent); text-shadow: 0 0 14px rgba(77, 203, 255, 0.22); }
+.metric-rail__value.is-accent { color: var(--color-accent); }
 .metric-rail__value.is-success { color: var(--color-success); }
 .metric-rail__value.is-warning { color: var(--color-warning); }
 .metric-rail__value.is-danger { color: var(--color-danger); }
@@ -75,6 +66,8 @@ defineProps({
 
 .metric-rail__actions {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   margin-left: auto;

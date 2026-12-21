@@ -1,0 +1,7 @@
+{
+  "guestRedirect": true,
+  "appTable": true,
+  "pagination": true,
+  "menu": true,
+  "errors": []
+}

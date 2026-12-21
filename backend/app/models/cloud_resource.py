@@ -16,6 +16,7 @@ from sqlalchemy import (
     Index,
     String,
     UniqueConstraint,
+    column,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -41,6 +42,11 @@ class CloudResource(Base):
         ),
         Index("ix_resource_cloud_type", "cloud_type"),
         Index("ix_resource_type", "resource_type"),
+        # Existing inventory can contain historical mixed-case values.  Keep
+        # the compatibility predicates in resource_service while making them
+        # indexable on PostgreSQL and SQLite.
+        Index("ix_resource_cloud_type_lower", func.lower(column("cloud_type"))),
+        Index("ix_resource_type_upper", func.upper(column("resource_type"))),
         Index("ix_resource_os_type", "os_type"),
         Index("ix_resource_region", "region"),
         Index("ix_resource_status", "status"),

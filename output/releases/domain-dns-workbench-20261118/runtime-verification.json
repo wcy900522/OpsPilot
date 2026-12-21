@@ -1,0 +1,1 @@
+{"schema_revision": "0010_ssl_certificates", "domains": 5, "with_registration_and_expiry": 5, "with_nameservers": 5, "dns_reads_ok": 5, "total_records": 6, "production_dns_writes": 0}

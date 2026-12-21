@@ -1,0 +1,271 @@
+{
+  "ucloud": {
+    "authenticated_encryption_valid": true,
+    "encrypted_public_key": true,
+    "encrypted_private_key": true,
+    "public_whitespace": false,
+    "private_whitespace": false,
+    "non_ascii_public": false,
+    "non_ascii_private": false,
+    "updated_at": "2026-07-17 06:30:41.991388+00:00",
+    "recent_tasks": [
+      {
+        "id": 3394,
+        "status": "failed",
+        "start_time": "2026-11-06 03:37:32.469149+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3387,
+        "status": "failed",
+        "start_time": "2026-11-05 21:37:29.150210+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3380,
+        "status": "failed",
+        "start_time": "2026-11-05 15:37:31.042346+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3373,
+        "status": "failed",
+        "start_time": "2026-11-05 09:37:33.696162+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3366,
+        "status": "failed",
+        "start_time": "2026-11-04 21:40:48.879470+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3359,
+        "status": "failed",
+        "start_time": "2026-11-04 15:40:52.610699+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3352,
+        "status": "failed",
+        "start_time": "2026-11-03 21:40:49.515410+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3345,
+        "status": "failed",
+        "start_time": "2026-11-03 15:40:53.580402+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3338,
+        "status": "failed",
+        "start_time": "2026-11-03 04:22:47.834808+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3331,
+        "status": "failed",
+        "start_time": "2026-11-02 22:22:45.343207+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3324,
+        "status": "failed",
+        "start_time": "2026-11-02 16:22:52.959099+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3317,
+        "status": "failed",
+        "start_time": "2026-11-02 05:49:24.250634+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3310,
+        "status": "failed",
+        "start_time": "2026-11-01 23:49:18.422444+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3303,
+        "status": "failed",
+        "start_time": "2026-11-01 17:49:19.496121+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3296,
+        "status": "failed",
+        "start_time": "2026-11-01 11:49:19.698406+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3289,
+        "status": "failed",
+        "start_time": "2026-11-01 05:49:21.090538+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3282,
+        "status": "failed",
+        "start_time": "2026-10-31 23:49:18.802523+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3275,
+        "status": "failed",
+        "start_time": "2026-10-31 17:49:19.201507+00:00",
+        "resource_count": 0,
+        "failed_count": 0
+      },
+      {
+        "id": 3268,
+        "status": "success",
+        "start_time": "2026-10-31 11:49:20.663827+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3261,
+        "status": "success",
+        "start_time": "2026-10-31 05:49:22.375497+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3254,
+        "status": "success",
+        "start_time": "2026-10-30 23:49:19.283718+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3247,
+        "status": "success",
+        "start_time": "2026-10-30 17:49:19.115805+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3240,
+        "status": "success",
+        "start_time": "2026-10-30 11:49:20.911130+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3233,
+        "status": "success",
+        "start_time": "2026-10-30 05:49:20.452413+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3226,
+        "status": "success",
+        "start_time": "2026-10-29 23:49:19.351885+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3219,
+        "status": "success",
+        "start_time": "2026-10-29 17:49:21.889217+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3212,
+        "status": "success",
+        "start_time": "2026-10-29 11:49:26.295451+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3205,
+        "status": "success",
+        "start_time": "2026-10-29 05:49:21.915523+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3198,
+        "status": "success",
+        "start_time": "2026-10-28 23:49:19.651494+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3191,
+        "status": "success",
+        "start_time": "2026-10-28 17:49:18.475641+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3184,
+        "status": "success",
+        "start_time": "2026-10-28 11:49:21.376084+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3177,
+        "status": "success",
+        "start_time": "2026-10-28 05:49:22.362752+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3170,
+        "status": "success",
+        "start_time": "2026-10-27 23:49:20.038188+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3163,
+        "status": "success",
+        "start_time": "2026-10-27 17:49:19.052875+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      },
+      {
+        "id": 3156,
+        "status": "success",
+        "start_time": "2026-10-27 11:49:21.444166+00:00",
+        "resource_count": 22,
+        "failed_count": 0
+      }
+    ],
+    "sdk_credentials_match_decrypted_pair": true,
+    "existing_region_host_probe": {
+      "success": false,
+      "code": 171,
+      "exception": "RetCodeException"
+    }
+  },
+  "volcengine": {
+    "exception": "ApiException",
+    "code": "AccountPrivilegeInsufficient",
+    "message": "账号权限不足。",
+    "service": "rds_mysql"
+  }
+}

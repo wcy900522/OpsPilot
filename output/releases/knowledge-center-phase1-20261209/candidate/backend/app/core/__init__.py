@@ -1,0 +1,1 @@
+"""InfraControlHub application core package."""

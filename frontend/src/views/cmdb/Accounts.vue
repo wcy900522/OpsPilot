@@ -1,17 +1,19 @@
 <template>
-  <div class="page-container">
+  <div class="page-container ui-workbench">
 
-    <PageHeader title="云账号" description="管理云厂商凭证、连接状态与资源同步" icon="Key" accent="#4dcbff">
+    <PageHeader title="云账号" :description="canManage ? '管理云厂商凭证、连接状态与资源同步' : '查看云账号接入与资源同步状态'" icon="Key" accent="var(--color-primary)">
       <template #actions>
         <el-button :icon="Refresh" circle title="刷新" @click="load" />
-        <el-button type="primary" :icon="Plus" @click="openCreate">新增云账号</el-button>
+        <el-button v-if="canManage" type="primary" :icon="Plus" @click="openCreate">新增云账号</el-button>
       </template>
     </PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <!-- ── 空状态 ── -->
-    <el-empty
-      v-if="!loading && !accounts.length"
-      description="暂无云账号，点击「新增云账号」开始接入"
+    <ListEmptyState
+      v-if="!loading && !pageQueryState.error && !accounts.length"
+      title="暂无云账号"
+      :description="canManage ? '接入云账号后，可查看连接状态与同步进度。' : ''"
       class="accounts-empty"
     />
 
@@ -39,11 +41,11 @@
         <!-- 卡片体: 指标 -->
         <div class="ac-metrics">
           <div class="ac-metric">
-            <span class="ac-metric-value text-neon">{{ row.resource_count ?? 0 }}</span>
-            <span class="ac-metric-label text-muted">资源数</span>
+            <span class="ac-metric-value text-neon">{{ row.last_sync_resource_count ?? '—' }}</span>
+            <span class="ac-metric-label text-muted">{{ row.last_sync_status === 'partial' ? '已获取资源（部分）' : '云端已获取' }}</span>
           </div>
-          <div class="ac-metric-divider"></div>
-          <div class="ac-metric">
+          <div v-if="canManage" class="ac-metric-divider"></div>
+          <div v-if="canManage" class="ac-metric">
             <span class="ac-metric-value" style="color: var(--txt); font-size: 12px; font-weight: 400">
               {{ row.access_key_masked || '-' }}
             </span>
@@ -54,11 +56,17 @@
         <!-- 最近同步时间 -->
         <div class="ac-sync-time text-muted">
           <el-icon><Clock /></el-icon>
-          创建于 {{ formatTime(row.created_at) }}
+          {{ row.last_sync_time ? `最近同步 ${formatTime(row.last_sync_time)}` : '尚未同步' }}
+        </div>
+        <div class="ac-inventory-note">
+          <span>保留库存 {{ row.resource_count ?? 0 }} 项</span>
+          <router-link :to="{ path: '/cmdb/sync-tasks', query: { account_id: row.id } }">
+            {{ row.last_sync_status ? syncStatusLabel(row.last_sync_status) : '查看同步说明' }}
+          </router-link>
         </div>
 
         <!-- 卡片操作 -->
-        <div class="ac-actions">
+        <div v-if="canManage" class="ac-actions">
           <el-button
             size="small"
             :loading="testingId === row.id"
@@ -90,12 +98,14 @@
 
     <!-- ── 新增 / 编辑 Dialog ── -->
     <el-dialog
+      v-if="canManage"
       v-model="dialogVisible"
       :title="isEdit ? '编辑云账号' : '新增云账号'"
       width="480px"
       @closed="resetForm"
     >
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
+      <el-form class="grouped-form" ref="formRef" :model="form" :rules="rules" label-position="top">
+        <h3 class="form-section-title">账号信息</h3>
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="例如：生产环境-阿里云" maxlength="128" />
         </el-form-item>
@@ -104,6 +114,10 @@
             <el-option v-for="c in CLOUD_OPTIONS" :key="c.value" :label="c.label" :value="c.value" />
           </el-select>
         </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model="form.remark" type="textarea" :rows="2" maxlength="512" show-word-limit />
+        </el-form-item>
+        <h3 class="form-section-title">访问凭据</h3>
         <el-form-item :label="akLabel" prop="access_key">
           <el-input v-model="form.access_key" :placeholder="isEdit ? '留空则不修改' : akLabel" />
         </el-form-item>
@@ -114,9 +128,6 @@
             show-password
             :placeholder="isEdit ? '留空则不修改' : skLabel"
           />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="form.remark" type="textarea" :rows="2" maxlength="512" show-word-limit />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -138,10 +149,18 @@ import {
   CLOUD_TAG_TYPE,
   accountStatusLabel,
   cloudLabel,
+  syncStatusLabel,
 } from '@/constants'
 import { formatTime } from '@/utils/format'
 import StatusTag from '@/components/common/StatusTag.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import { usePermission } from '@/composables/usePermission'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+const pageQueryState = usePageQuery()
+const { isAdmin: canManage } = usePermission()
+
 
 const CLOUD_OPTIONS = Object.entries(CLOUD_LABELS).map(([value, label]) => ({ value, label }))
 
@@ -184,12 +203,20 @@ const rules = computed(() => ({
 }))
 
 async function load() {
+  return pageQueryState.run("load", async (_isCurrentQuery) => {
+
   loading.value = true
   try {
-    accounts.value = await accountsApi.listAccounts()
+    {const _queriedValue0 = await accountsApi.listAccounts();
+ if (!_isCurrentQuery()) return;
+ accounts.value = _queriedValue0;}
+ if (!_isCurrentQuery()) return;
+
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 function resetForm() {
@@ -285,8 +312,13 @@ onMounted(load)
 </script>
 
 <style scoped>
+.ac-inventory-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 8px 0 12px; color: var(--text-tertiary); font-size: 12px; }
+.ac-inventory-note a { color: var(--color-primary); text-decoration: none; }
 .accounts-empty {
-  margin-top: 60px;
+  margin-block: 16px;
+  background: var(--bg-container);
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-card);
 }
 .accounts-grid {
   display: grid;
@@ -331,32 +363,32 @@ onMounted(load)
 .logo-aliyun  {
   background: rgba(255, 102, 0, 0.10);
   border: 1px solid rgba(255, 102, 0, 0.35);
-  color: #ff8533;
+  color: var(--chart-amber);
 }
 .logo-tencent {
   background: rgba(47, 123, 255, 0.10);
   border: 1px solid rgba(47, 123, 255, 0.35);
-  color: #5b97ff;
+  color: var(--chart-blue);
 }
 .logo-volcengine, .logo-huawei {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.32);
-  color: #f87171;
+  color: var(--color-danger);
 }
 .logo-ctyun {
   background: rgba(59, 130, 246, 0.12);
   border: 1px solid rgba(59, 130, 246, 0.32);
-  color: #60a5fa;
+  color: var(--chart-blue);
 }
 .logo-baidu {
   background: rgba(41, 98, 255, 0.10);
   border: 1px solid rgba(82, 125, 255, 0.30);
-  color: #78a0ff;
+  color: var(--chart-blue);
 }
 .logo-jdcloud {
   background: rgba(239, 68, 68, 0.10);
   border: 1px solid rgba(239, 68, 68, 0.28);
-  color: #f87171;
+  color: var(--color-danger);
 }
 .logo-ucloud {
   background: rgba(57, 201, 145, 0.10);

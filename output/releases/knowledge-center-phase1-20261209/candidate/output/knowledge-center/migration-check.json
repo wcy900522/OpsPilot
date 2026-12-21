@@ -1,0 +1,5 @@
+{
+  "migration_head": "0013_knowledge_center_phase1",
+  "knowledge_tables": 15,
+  "immutable_trigger": 1
+}

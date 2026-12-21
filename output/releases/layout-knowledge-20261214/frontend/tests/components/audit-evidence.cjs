@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'), vue=require('vue'), fs=require('node:fs'), {transformSync}=require('esbuild')
+const {compile}=require('./dashboard-partitions.cjs')
+async function main(){
+  const runtime={...vue,onBeforeUnmount(){}}, m={exports:{}}, pending=[]
+  new Function('module','exports','require',transformSync(fs.readFileSync('src/composables/usePageQuery.js','utf8'),{format:'cjs'}).code)(m,m.exports,()=>runtime)
+  const perms=vue.ref(['cloud_resource:view']),route=vue.reactive({query:{resource_id:'3',source:'resource_change'}})
+  const auth=vue.reactive({user:{id:1,role:'operator'}})
+  const s=compile('src/views/log-center/Audit.vue',{vue:runtime,'vue-router':{useRoute:()=>route,useRouter:()=>({})},'@/stores/auth':{useAuthStore:()=>auth},'@/composables/usePermission':{usePermission:()=>({can:key=>perms.value.includes(key)})},'@/composables/usePageQuery':m.exports,'@/api/logCenter':{listAuditViews:p=>new Promise(resolve=>pending.push({p,resolve}))}}).setup({},{expose(){}})
+  const flush=()=>new Promise(setImmediate)
+  assert.equal(pending.length,0);perms.value=['ops:audit_read'];await flush();assert.equal(pending[0].p.resource_id,'3')
+  route.query.resource_id='7';await flush();pending[0].resolve({items:[{id:'old'}],total:1});await flush();assert.equal(s.loading.value,true)
+  pending[1].resolve({items:[{id:'new'}],total:1});await flush();assert.equal(s.rows.value[0].id,'new')
+  s.visible.value=true;s.current.value=s.rows.value[0];s.loadData();perms.value=[];await flush();pending[2].resolve({items:[{id:'hidden'}],total:1});await flush()
+  assert.equal(s.current.value,null);assert.equal(s.visible.value,false);assert.deepEqual(s.rows.value,[])
+  perms.value=['audit:read'];await flush();pending[3].resolve({items:[{id:'platform'}],total:1});await flush()
+  s.visible.value=true;s.current.value=s.rows.value[0];perms.value=['ops:audit_read'];await flush()
+  assert.equal(s.current.value,null);assert.deepEqual(s.rows.value,[]);assert.equal(pending.length,5)
+  auth.user.id=2;await flush();pending[4].resolve({items:[{id:'previous-user'}],total:1});await flush()
+  assert.deepEqual(s.rows.value,[]);pending[5].resolve({items:[{id:'current-user'}],total:1});await flush();assert.equal(s.rows.value[0].id,'current-user')
+  console.log('audit evidence: role gating, scope change, stale reads and revocation passed')
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

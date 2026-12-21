@@ -10,9 +10,11 @@ import re
 import uuid
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import case, func, or_, select
+from sqlalchemy.orm import Session, load_only, selectinload
 
+from app.core.config import settings
+from app.core.site_viewer import SITE_VIEWER
 from app.core.exceptions import NotFoundError, PermissionDeniedError, ValidationError
 from app.models.application import Application
 from app.models.application_audit import ApplicationAuditLog
@@ -43,7 +45,105 @@ from app.services.cloud_resource_center_service import CloudResourceCenterServic
 from app.services.monitoring_service import MonitoringService
 from app.services.providers.base import ResourceMetricSample
 from app.services.providers import provider_from_account
+from app.services.providers.aliyun import instance_bill_id
+from app.services.providers.inventory_api import safe_error, safe_message
 from app.services.providers.sdk_utils import json_value
+from app.utils.name_matching import NameMatchResult, PreparedNameMatcher
+
+
+# Which ownership matcher wins when both are available. "name" (default) lets
+# per-application ``name_patterns`` beat ``ops:*`` tags so clouds that cannot tag
+# resources (京东/百度) are still covered; "tag" flips the order for shops that
+# treat Ali/Tencent tags as the source of truth.
+MAPPING_PRIORITY = settings.finops_mapping_priority
+_AUTO_MATCH_ADVISORY_LOCK_ID = 1129137218
+
+# Sentinel returned by _match_by_name when a resource name matches >1 application.
+_AMBIGUOUS = object()
+
+
+def _match_by_name(instance_name: str | None, apps: list["Application"]) -> tuple[Any, str | None]:
+    """Match a resource's ``instance_name`` against per-application name rules.
+
+    Patterns live in ``Application.tags['name_patterns']`` (a list of strings) and
+    are matched case-insensitively: a ``re:`` prefix is a regular expression
+    (``re.search``); anything else is a glob (``fnmatch``), so ``AI-Tools`` is an
+    exact match, ``AI-Tools*`` a prefix and ``*payment*`` a contains match.
+
+    Returns ``(application, matched_pattern)`` on a unique hit, ``(None, None)``
+    when nothing matches, or ``(_AMBIGUOUS, None)`` when more than one application
+    matches (caller should treat it as ambiguous and skip).
+    """
+    result = PreparedNameMatcher(apps).match(instance_name)
+    if result.is_ambiguous:
+        return _AMBIGUOUS, None
+    if not result.is_unique:
+        return None, None
+    return result.application, result.matched_pattern
+
+
+def _normalized_tags(tags: Any) -> dict[str, str]:
+    if not isinstance(tags, dict):
+        return {}
+    return {
+        str(key).casefold(): str(value).strip()
+        for key, value in tags.items()
+        if value is not None and str(value).strip()
+    }
+
+
+def _tag_match(
+    tags: dict[str, str],
+    apps_by_code: dict[str, "Application"],
+    apps_by_system_code: dict[str, list["Application"]],
+    *,
+    require_complete: bool = False,
+) -> NameMatchResult:
+    if require_complete and not (
+        all(tags.get(key) for key in ("ops:environment", "ops:owner", "ops:cost-center"))
+        and (tags.get("ops:application") or tags.get("ops:system"))
+    ):
+        return NameMatchResult()
+    application = apps_by_code.get(tags.get("ops:application", "").casefold())
+    if application is not None:
+        return NameMatchResult(application=application)
+    system_matches = apps_by_system_code.get(tags.get("ops:system", "").casefold(), [])
+    if len(system_matches) == 1:
+        return NameMatchResult(application=system_matches[0])
+    if len(system_matches) > 1:
+        return NameMatchResult(
+            ambiguous_application_ids=tuple(sorted(item.id for item in system_matches))
+        )
+    return NameMatchResult()
+
+
+def _name_or_tag_match(
+    instance_name: str | None,
+    tags: Any,
+    matcher: PreparedNameMatcher,
+    apps_by_code: dict[str, "Application"],
+    apps_by_system_code: dict[str, list["Application"]],
+    *,
+    require_complete_tags: bool = False,
+) -> NameMatchResult:
+    """Resolve the two authoritative tiers using the configured precedence."""
+    normalized = _normalized_tags(tags)
+    name_result = matcher.match(instance_name)
+    tag_result = _tag_match(
+        normalized,
+        apps_by_code,
+        apps_by_system_code,
+        require_complete=require_complete_tags,
+    )
+    ordered = (
+        (name_result, tag_result)
+        if MAPPING_PRIORITY == "name"
+        else (tag_result, name_result)
+    )
+    for result in ordered:
+        if result.is_ambiguous or result.is_unique:
+            return result
+    return NameMatchResult()
 
 
 _ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
@@ -119,7 +219,7 @@ class FinOpsService:
     @staticmethod
     def data_scope(db: Session, *, user_id: int, role: str) -> tuple[set[int] | None, set[int] | None]:
         """Return allowed business systems and applications; ``None`` means global."""
-        if role in {"admin", "operator"}:
+        if role in {"admin", "operator", SITE_VIEWER}:
             return None, None
         owned_systems = set(db.execute(
             select(BusinessSystem.id).where(BusinessSystem.owner_id == user_id)
@@ -226,7 +326,13 @@ class FinOpsService:
         )
         if exists:
             raise ValidationError("业务系统编码或名称已存在")
-        item = BusinessSystem(**payload.model_dump(), owner_id=payload.owner_id or user_id)
+        # ``model_dump`` always includes ``owner_id`` (including ``None``), so
+        # passing it alongside the fallback actor used to raise ``TypeError``
+        # for every create request instead of creating the business system.
+        item = BusinessSystem(
+            **payload.model_dump(exclude={"owner_id"}),
+            owner_id=payload.owner_id or user_id,
+        )
         db.add(item)
         db.flush()
         FinOpsService._audit_finops(
@@ -296,11 +402,16 @@ class FinOpsService:
             raise ValidationError("应用服务编码已存在")
         item = ApplicationComponent(
             application_id=application_id,
-            **payload.model_dump(),
+            # See business-system creation above: Pydantic includes
+            # ``owner_id=None`` by default, so it must not be supplied twice.
+            **payload.model_dump(exclude={"owner_id"}),
             owner_id=payload.owner_id or user_id,
         )
         db.add(item)
-        db.refresh(item)
+        # Allocate the primary key before recording the immutable application
+        # audit event. Calling ``refresh`` before ``add`` made every component
+        # creation fail because the instance was not yet persistent.
+        db.flush()
         FinOpsService._audit_application(
             db, application_id=application_id, operator_id=user_id,
             action="finops_component_create", summary=f"创建服务组件 {item.name}",
@@ -448,12 +559,21 @@ class FinOpsService:
         ]
 
     @staticmethod
+    def _lock_resource(db: Session, resource_id: int) -> CloudResource | None:
+        """Lock a resource row so ownership checks and writes are atomic."""
+        return db.execute(
+            select(CloudResource)
+            .where(CloudResource.id == resource_id)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+    @staticmethod
     def create_binding(db: Session, *, application_id: int, payload, user_id: int) -> ApplicationResourceBinding:
         FinOpsService._get_application(db, application_id)
         FinOpsService._validate_component_and_environment(
             db, application_id, payload.application_service_id, payload.environment_id
         )
-        resource = db.get(CloudResource, payload.cloud_resource_id)
+        resource = FinOpsService._lock_resource(db, payload.cloud_resource_id)
         if not resource:
             raise NotFoundError("云资源不存在")
         active_bindings = db.execute(
@@ -507,6 +627,8 @@ class FinOpsService:
         item = db.get(ApplicationResourceBinding, binding_id)
         if not item or item.application_id != application_id or item.valid_to is not None:
             raise NotFoundError("有效资源绑定不存在")
+        if FinOpsService._lock_resource(db, item.cloud_resource_id) is None:
+            raise NotFoundError("云资源不存在")
         changes = payload.model_dump(exclude_unset=True)
         FinOpsService._validate_component_and_environment(
             db, application_id, changes.get("application_service_id"), changes.get("environment_id")
@@ -544,13 +666,38 @@ class FinOpsService:
         return item
 
     @staticmethod
-    def auto_match_resource_bindings(db: Session, *, user_id: int, application_id: int | None = None) -> dict[str, int]:
-        """Create tag-derived *pending* bindings; never allocate until confirmed."""
-        app_rows = db.execute(select(Application)).scalars().all()
-        if application_id:
-            app_rows = [item for item in app_rows if item.id == application_id]
-            if not app_rows:
+    def auto_match_resource_bindings(
+        db: Session,
+        *,
+        user_id: int,
+        application_id: int | None = None,
+        allowed_application_ids: set[int] | None = None,
+    ) -> dict[str, int]:
+        """Create pending ownership suggestions with global conflict detection."""
+        if application_id is not None:
+            requested_app = db.get(Application, application_id)
+            if requested_app is None:
                 raise NotFoundError("应用不存在")
+            if requested_app.status != "active" or requested_app.lifecycle_status != "active":
+                raise ValidationError("停用或归档应用不能执行资源自动发现")
+            if allowed_application_ids is not None and application_id not in allowed_application_ids:
+                raise PermissionDeniedError("无权操作该应用的资源归属")
+
+        # PostgreSQL advisory locking serializes matcher batches across workers.
+        # Per-resource row locks below also coordinate with manual binding writes.
+        if db.bind is not None and db.bind.dialect.name == "postgresql":
+            db.execute(select(func.pg_advisory_xact_lock(_AUTO_MATCH_ADVISORY_LOCK_ID)))
+
+        app_rows = db.execute(select(Application).where(
+            Application.status == "active",
+            Application.lifecycle_status == "active",
+        )).scalars().all()
+        target_scope = (
+            {application_id}
+            if application_id is not None
+            else allowed_application_ids
+        )
+        matcher = PreparedNameMatcher(app_rows)
         apps_by_code = {item.code.lower(): item for item in app_rows if item.code}
         systems = {item.id: item for item in db.execute(select(BusinessSystem)).scalars().all()}
         apps_by_system_code: dict[str, list[Application]] = defaultdict(list)
@@ -575,15 +722,50 @@ class FinOpsService:
                 skipped += 1
                 continue
             tags = {str(key).lower(): str(value).strip() for key, value in (resource.tags or {}).items() if value is not None}
-            target = apps_by_code.get(tags.get("ops:application", "").lower())
-            mapping_source = "tag"
+            target = None
+            mapping_source = None
+            matched_pattern = None
+
+            # Tier: per-application name rules. Primary matcher by default
+            # (MAPPING_PRIORITY == "name") because instance_name is settable on
+            # every cloud, unlike ops:* tags which 京东/百度 cannot attach.
+            if MAPPING_PRIORITY == "name":
+                name_result = matcher.match(resource.instance_name)
+                if name_result.is_ambiguous:
+                    if target_scope is None or target_scope.intersection(name_result.ambiguous_application_ids):
+                        ambiguous += 1
+                    continue
+                if name_result.is_unique:
+                    target = name_result.application
+                    matched_pattern = name_result.matched_pattern
+                    mapping_source = "name"
+
+            # Tier: ops:application / ops:system tags (Ali/Tencent).
+            if target is None:
+                tag_target = apps_by_code.get(tags.get("ops:application", "").lower())
+                if tag_target is not None:
+                    target, mapping_source = tag_target, "tag"
             if target is None:
                 system_matches = apps_by_system_code.get(tags.get("ops:system", "").lower(), [])
                 if len(system_matches) == 1:
-                    target = system_matches[0]
+                    target, mapping_source = system_matches[0], "tag"
                 elif len(system_matches) > 1:
-                    ambiguous += 1
+                    if target_scope is None or target_scope.intersection(item.id for item in system_matches):
+                        ambiguous += 1
                     continue
+
+            # Tier: when tags are the source of truth, name rules run after them.
+            if target is None and MAPPING_PRIORITY == "tag":
+                name_result = matcher.match(resource.instance_name)
+                if name_result.is_ambiguous:
+                    if target_scope is None or target_scope.intersection(name_result.ambiguous_application_ids):
+                        ambiguous += 1
+                    continue
+                if name_result.is_unique:
+                    target = name_result.application
+                    matched_pattern = name_result.matched_pattern
+                    mapping_source = "name"
+
             if target is None:
                 raw = resource.raw_data or {}
                 project_id = str(raw.get("ProjectId") or raw.get("project_id") or raw.get("ResourceGroupId") or raw.get("resource_group_id") or "")
@@ -605,7 +787,8 @@ class FinOpsService:
                     target = candidates[0]
                     mapping_source = "rule"
                 elif len(candidates) > 1:
-                    ambiguous += 1
+                    if target_scope is None or target_scope.intersection(item.id for item in candidates):
+                        ambiguous += 1
                     continue
             if target is None:
                 resource_name = (resource.instance_name or resource.instance_id or "").lower()
@@ -614,9 +797,27 @@ class FinOpsService:
                     target = inferred[0]
                     mapping_source = "inferred"
                 elif len(inferred) > 1:
-                    ambiguous += 1
+                    if target_scope is None or target_scope.intersection(item.id for item in inferred):
+                        ambiguous += 1
                     continue
             if target is None:
+                continue
+            if target_scope is not None and target.id not in target_scope:
+                continue
+
+            # Recheck under a resource row lock. This closes the race between the
+            # initial snapshot and another automatic/manual binding transaction.
+            resource = FinOpsService._lock_resource(db, resource.id)
+            if resource is None or resource.inventory_state != "active":
+                skipped += 1
+                continue
+            existing = db.scalar(select(ApplicationResourceBinding.id).where(
+                ApplicationResourceBinding.cloud_resource_id == resource.id,
+                ApplicationResourceBinding.valid_to.is_(None),
+            ).limit(1))
+            if existing is not None:
+                active_resource_ids.add(resource.id)
+                skipped += 1
                 continue
             component = components_by_app[target.id].get(tags.get("ops:service", "").lower())
             environment = environments_by_app[target.id].get(tags.get("ops:environment", "").lower())
@@ -637,18 +838,61 @@ class FinOpsService:
                 db, application_id=target.id, operator_id=user_id,
                 action="finops_resource_binding_suggest", summary=f"发现待确认资源归属 {resource.instance_name or resource.instance_id}",
                 target_type="cloud_resource", target_id=resource.id,
-                detail={"mapping_source": mapping_source, "tags": {key: tags.get(key) for key in ("ops:application", "ops:system", "ops:service", "ops:environment")}},
+                detail={"mapping_source": mapping_source, "matched_pattern": matched_pattern, "tags": {key: tags.get(key) for key in ("ops:application", "ops:system", "ops:service", "ops:environment")}},
             )
             active_resource_ids.add(resource.id)
             created += 1
+        diagnostics = {
+            "created": created,
+            "skipped": skipped,
+            "ambiguous": ambiguous,
+            "invalid_patterns": len(matcher.invalid_patterns),
+            "timed_out_patterns": len(matcher.timed_out_patterns),
+        }
+        FinOpsService._audit_finops(
+            db,
+            operator_id=user_id,
+            action="resource_binding.auto_match",
+            summary="执行资源归属自动发现",
+            target_type="application" if application_id is not None else "resource_binding",
+            target_id=application_id,
+            detail={
+                **diagnostics,
+                "mapping_priority": MAPPING_PRIORITY,
+                "invalid_pattern_details": matcher.invalid_patterns[:20],
+                "timed_out_pattern_details": matcher.timed_out_patterns[:20],
+            },
+        )
         db.commit()
-        return {"created": created, "skipped": skipped, "ambiguous": ambiguous}
+        return diagnostics
 
     @staticmethod
     def confirm_binding(db: Session, *, application_id: int, binding_id: int, user_id: int) -> ApplicationResourceBinding:
         item = db.get(ApplicationResourceBinding, binding_id)
         if not item or item.application_id != application_id or item.valid_to is not None:
             raise NotFoundError("待确认资源绑定不存在")
+        if item.confidence == "confirmed":
+            return item
+        if item.confidence != "pending":
+            raise ValidationError("资源绑定状态不允许确认")
+        resource = FinOpsService._lock_resource(db, item.cloud_resource_id)
+        if resource is None:
+            raise NotFoundError("云资源不存在")
+        peers = db.execute(select(ApplicationResourceBinding).where(
+            ApplicationResourceBinding.cloud_resource_id == item.cloud_resource_id,
+            ApplicationResourceBinding.valid_to.is_(None),
+            ApplicationResourceBinding.id != item.id,
+        )).scalars().all()
+        if item.ownership_type == "dedicated" and peers:
+            raise ValidationError("该资源已存在其他有效归属，不能确认专属绑定")
+        if any(peer.ownership_type == "dedicated" for peer in peers):
+            raise ValidationError("该资源已作为专属资源归属，不能确认当前绑定")
+        peer_ratio = sum(
+            (_decimal(peer.allocation_ratio) for peer in peers if peer.ownership_type != "platform"),
+            _ZERO,
+        )
+        if item.ownership_type != "platform" and peer_ratio + _decimal(item.allocation_ratio) > _ONE + _RATIO_TOLERANCE:
+            raise ValidationError("确认后同一资源的有效分摊比例将超过 100%")
         item.confidence = "confirmed"
         item.confirmed_by = user_id
         item.confirmed_at = datetime.now(timezone.utc)
@@ -769,7 +1013,7 @@ class FinOpsService:
                 "billing_date": row.billing_date, "amount": _money_output(allocated_amount), "currency": row.currency,
             })
         return {
-            "billing_cycle": cycle, "total": _money_output(sum((_decimal(item["amount"]) for item in items), _ZERO)),
+            "billing_cycle": cycle, "total": _money_output(sum(by_product.values(), _ZERO)),
             "resource_count": len(set(row.cloud_resource_id for row in rows if row.cloud_resource_id is not None)),
             "items": items,
             "by_product": [{"name": name, "amount": _money_output(amount)} for name, amount in sorted(by_product.items(), key=lambda item: item[1], reverse=True)],
@@ -812,7 +1056,13 @@ class FinOpsService:
         }
 
     @staticmethod
-    def _rule_matches(db: Session, rule: CostAllocationRule, cost: CloudResourceCost | CloudCostLineItem, cycle: str) -> bool:
+    def _rule_matches(
+        db: Session,
+        rule: CostAllocationRule,
+        cost: CloudResourceCost | CloudCostLineItem,
+        cycle: str,
+        resource_tags: dict[int, dict[str, Any]] | None = None,
+    ) -> bool:
         if rule.status != "active":
             return False
         if rule.valid_from and cycle < rule.valid_from:
@@ -840,8 +1090,12 @@ class FinOpsService:
         normalized = {str(key).lower(): str(value) for key, value in source_tags.items()} if isinstance(source_tags, dict) else {}
         resource_id = getattr(cost, "cloud_resource_id", None)
         if resource_id:
-            resource = db.get(CloudResource, resource_id)
-            normalized.update({str(key).lower(): str(value) for key, value in (resource.tags or {}).items()} if resource else {})
+            if resource_tags is None:
+                resource = db.get(CloudResource, resource_id)
+                tags = resource.tags if resource else {}
+            else:
+                tags = resource_tags.get(resource_id, {})
+            normalized.update({str(key).lower(): str(value) for key, value in (tags or {}).items()})
         return bool(expected) and all(normalized.get(str(key).lower()) == str(value) for key, value in expected.items())
 
     @staticmethod
@@ -854,14 +1108,20 @@ class FinOpsService:
         apps: dict[int, Application],
         amounts: dict[int, Decimal],
         scope_amounts: dict[str, Decimal],
+        resource_tags: dict[int, dict[str, Any]] | None = None,
+        usage_ratios: dict[int, Decimal | None] | None = None,
+        observed_at: datetime | None = None,
         evidence: list[dict[str, Any]] | None = None,
         source_summary: dict[str, Any] | None = None,
     ) -> Decimal:
         """Allocate a remaining amount through ordered product/account rules."""
         cost_amount = _decimal(cost.amount)
-        remaining = cost_amount
+        sign = Decimal("-1") if cost_amount < 0 else Decimal("1")
+        remaining_abs = abs(cost_amount)
         for rule in rules:
-            if remaining <= 0 or not FinOpsService._rule_matches(db, rule, cost, cycle):
+            if remaining_abs <= 0 or not FinOpsService._rule_matches(
+                db, rule, cost, cycle, resource_tags=resource_tags
+            ):
                 continue
             if rule.allocation_method == "unallocated":
                 break
@@ -886,21 +1146,35 @@ class FinOpsService:
                     total_resource_ids = definition.get("total_resource_ids") or []
                     if not metric_name or not resource_ids or not total_resource_ids:
                         continue
-                    cutoff = datetime.now(timezone.utc) - timedelta(days=int(definition.get("window_days") or 30))
-                    usage = _decimal(db.scalar(select(func.coalesce(func.sum(CloudResourceMonitor.metric_value), 0)).where(
-                        CloudResourceMonitor.resource_id.in_(resource_ids),
-                        CloudResourceMonitor.metric_name == metric_name,
-                        CloudResourceMonitor.collected_at >= cutoff,
-                    )))
-                    total = _decimal(db.scalar(select(func.coalesce(func.sum(CloudResourceMonitor.metric_value), 0)).where(
-                        CloudResourceMonitor.resource_id.in_(total_resource_ids),
-                        CloudResourceMonitor.metric_name == metric_name,
-                        CloudResourceMonitor.collected_at >= cutoff,
-                    )))
-                    if total <= 0:
+                    if usage_ratios is None:
+                        usage_ratios = {}
+                    if rule.id not in usage_ratios:
+                        cutoff = (observed_at or datetime.now(timezone.utc)) - timedelta(
+                            days=int(definition.get("window_days") or 30)
+                        )
+                        # Read both populations in one query. Keep separate
+                        # conditions: numerator IDs need not be a denominator subset.
+                        usage, total = db.execute(select(
+                            func.coalesce(func.sum(case((
+                                CloudResourceMonitor.resource_id.in_(resource_ids),
+                                CloudResourceMonitor.metric_value,
+                            ), else_=0)), 0),
+                            func.coalesce(func.sum(case((
+                                CloudResourceMonitor.resource_id.in_(total_resource_ids),
+                                CloudResourceMonitor.metric_value,
+                            ), else_=0)), 0),
+                        ).where(
+                            CloudResourceMonitor.resource_id.in_(set(resource_ids) | set(total_resource_ids)),
+                            CloudResourceMonitor.metric_name == metric_name,
+                            CloudResourceMonitor.collected_at >= cutoff,
+                        )).one()
+                        usage, total = _decimal(usage), _decimal(total)
+                        usage_ratios[rule.id] = min(max(usage / total, _ZERO), _ONE) if total > 0 else None
+                    ratio = usage_ratios[rule.id]
+                    if ratio is None:
                         continue
-                    ratio = min(max(usage / total, _ZERO), _ONE)
-            allocated = min(remaining, cost_amount * ratio)
+            allocated_abs = min(remaining_abs, abs(cost_amount) * ratio)
+            allocated = sign * allocated_abs
             allocation_scope = "platform" if rule.allocation_method == "platform" else "business_system"
             if allocation_scope == "platform":
                 scope_amounts["platform"] += allocated
@@ -913,8 +1187,8 @@ class FinOpsService:
                     "allocation_scope": allocation_scope,
                     "source_summary": {**(source_summary or {}), "allocation_method": rule.allocation_method, "rule_id": rule.id},
                 })
-            remaining -= allocated
-        return max(remaining, _ZERO)
+            remaining_abs -= allocated_abs
+        return sign * remaining_abs
 
     @staticmethod
     def cost_breakdown(
@@ -926,9 +1200,13 @@ class FinOpsService:
         application_ids: set[int] | None = None,
         environment_ids: set[int] | None = None,
         cloud_types: set[str] | None = None,
+        currency: str | None = None,
     ) -> dict[str, Any]:
         cycle = billing_cycle or FinOpsService.current_cycle()
         system_stmt = select(BusinessSystem).where(BusinessSystem.status == "active")
+        # Request-local only: a subsequent allocation observes new samples.
+        usage_ratios: dict[int, Decimal | None] = {}
+        observed_at = datetime.now(timezone.utc)
         app_stmt = select(Application)
         rule_stmt = select(CostAllocationRule).where(CostAllocationRule.status == "active")
         if system_ids is not None:
@@ -972,6 +1250,9 @@ class FinOpsService:
             CloudResourceCost.billing_cycle == cycle,
             CloudResourceCost.is_deleted.is_(False),
         )
+        if currency:
+            line_stmt = line_stmt.where(CloudCostLineItem.currency == currency)
+            product_stmt = product_stmt.where(CloudResourceCost.currency == currency)
         if system_ids is not None:
             resource_ids = set(bindings_by_resource)
             line_stmt = line_stmt.where(CloudCostLineItem.cloud_resource_id.in_(resource_ids))
@@ -986,18 +1267,41 @@ class FinOpsService:
             product_stmt = product_stmt.where(CloudResourceCost.cloud_type.in_(cloud_types))
         line_items = db.execute(line_stmt).scalars().all()
         product_costs = db.execute(product_stmt).scalars().all()
+        line_account_currencies = {(item.account_id, item.currency) for item in line_items}
+        effective_product_costs = [
+            item for item in product_costs
+            if (item.account_id, item.currency) not in line_account_currencies
+        ]
+        currencies = {item.currency for item in (*line_items, *effective_product_costs)}
+        if len(currencies) > 1:
+            raise ValidationError("账期包含多个币种，请指定 currency 分别查询")
+        result_currency = currency or (next(iter(currencies)) if currencies else "CNY")
+        tagged_resource_ids = {
+            resource_id
+            for item in line_items
+            if (resource_id := item.cloud_resource_id) is not None
+        } if any(rule.allocation_method == "tag_ratio" for rule in rules) else set()
+        resource_tags = {
+            resource_id: tags or {}
+            for resource_id, tags in db.execute(
+                select(CloudResource.id, CloudResource.tags).where(
+                    CloudResource.id.in_(tagged_resource_ids)
+                )
+            ).all()
+        } if tagged_resource_ids else {}
 
         # An account with any persisted resource bill is represented by those
         # lines only. This prevents product summaries and resource bills from
         # being counted twice during the transition to resource-level billing.
-        line_accounts = {item.account_id for item in line_items}
         direct_allocated = _ZERO
         for line in line_items:
             line_amount = _decimal(line.amount)
-            remaining = line_amount
+            sign = Decimal("-1") if line_amount < 0 else Decimal("1")
+            remaining_abs = abs(line_amount)
             for binding in bindings_by_resource.get(line.cloud_resource_id or -1, []):
                 if binding.ownership_type == "platform":
-                    allocated = min(remaining, line_amount * _decimal(binding.allocation_ratio))
+                    allocated_abs = min(remaining_abs, abs(line_amount) * _decimal(binding.allocation_ratio))
+                    allocated = sign * allocated_abs
                     scope_amounts["platform"] += allocated
                     if allocation_evidence is not None:
                         allocation_evidence.append({
@@ -1011,13 +1315,14 @@ class FinOpsService:
                                 "cloud_resource_id": line.cloud_resource_id,
                             },
                         })
-                    remaining -= allocated
+                    remaining_abs -= allocated_abs
                     continue
                 application = apps.get(binding.application_id)
                 system_id = application.business_system_id if application else None
-                if system_id is None or remaining <= 0:
+                if system_id is None or remaining_abs <= 0:
                     continue
-                allocated = min(remaining, line_amount * _decimal(binding.allocation_ratio))
+                allocated_abs = min(remaining_abs, abs(line_amount) * _decimal(binding.allocation_ratio))
+                allocated = sign * allocated_abs
                 amounts[system_id] += allocated
                 direct_allocated += allocated
                 if allocation_evidence is not None:
@@ -1033,7 +1338,8 @@ class FinOpsService:
                             "resource_identifier": line.resource_identifier,
                         },
                     })
-                remaining -= allocated
+                remaining_abs -= allocated_abs
+            remaining = sign * remaining_abs
             if remaining:
                 # Reuse ordered governance rules for the unbound part of a
                 # resource bill, never overwrite the direct ownership mapping.
@@ -1050,6 +1356,8 @@ class FinOpsService:
                 )
                 rule_remaining = FinOpsService._apply_rules(
                     db=db, rules=rules, cost=proxy, cycle=cycle, apps=apps, amounts=amounts, scope_amounts=scope_amounts,
+                    resource_tags=resource_tags,
+                    usage_ratios=usage_ratios, observed_at=observed_at,
                     evidence=allocation_evidence,
                     source_summary={"line_item_id": line.id, "cloud_resource_id": line.cloud_resource_id, "resource_identifier": line.resource_identifier},
                 )
@@ -1057,11 +1365,11 @@ class FinOpsService:
                 if allocation_evidence is not None and rule_remaining:
                     allocation_evidence.append({"business_system_id": None, "amount": rule_remaining, "allocation_scope": "unallocated", "source_summary": {"line_item_id": line.id, "reason": "未确认资源归属或未命中规则"}})
 
-        for cost in product_costs:
-            if cost.account_id in line_accounts:
-                continue
+        for cost in effective_product_costs:
             rule_remaining = FinOpsService._apply_rules(
                 db=db, rules=rules, cost=cost, cycle=cycle, apps=apps, amounts=amounts, scope_amounts=scope_amounts,
+                resource_tags=resource_tags,
+                usage_ratios=usage_ratios, observed_at=observed_at,
                 evidence=allocation_evidence,
                 source_summary={"product_cost_id": cost.id, "account_id": cost.account_id, "product_name": cost.product_name},
             )
@@ -1074,16 +1382,16 @@ class FinOpsService:
         ]
         items.sort(key=lambda row: row["amount"], reverse=True)
         resource_total = sum((_decimal(item.amount) for item in line_items), _ZERO)
-        product_total = sum(
-            (_decimal(item.amount) for item in product_costs if item.account_id not in line_accounts),
-            _ZERO,
-        )
+        product_total = sum((_decimal(item.amount) for item in effective_product_costs), _ZERO)
         total = resource_total + product_total
         business_allocated = sum(amounts.values())
         platform_allocated = scope_amounts["platform"]
         allocated_total = business_allocated + platform_allocated
+        if total != allocated_total + unallocated:
+            raise RuntimeError("FinOps allocation does not balance with source bills")
         result = {
             "billing_cycle": cycle,
+            "currency": result_currency,
             "total": _money_output(total),
             "allocated": _money_output(allocated_total),
             "business_allocated": _money_output(business_allocated),
@@ -1097,6 +1405,8 @@ class FinOpsService:
             "items": items,
         }
         if allocation_evidence is not None:
+            for item in allocation_evidence:
+                item["currency"] = result_currency
             result["allocation_evidence"] = allocation_evidence
         return result
 
@@ -1109,10 +1419,12 @@ class FinOpsService:
         application_ids: set[int] | None = None,
         environment_ids: set[int] | None = None,
         cloud_types: set[str] | None = None,
+        currency: str | None = None,
     ) -> dict[str, Any]:
         breakdown = FinOpsService.cost_breakdown(
             db, billing_cycle=billing_cycle, include_evidence=True, system_ids=system_ids,
             application_ids=application_ids, environment_ids=environment_ids, cloud_types=cloud_types,
+            currency=currency,
         )
         cycle = breakdown["billing_cycle"]
         line_stmt = select(CloudCostLineItem).where(CloudCostLineItem.billing_cycle == cycle)
@@ -1471,6 +1783,7 @@ class FinOpsService:
         ) or 0
         run = FinOpsAllocationRun(
             billing_cycle=billing_cycle,
+            currency=breakdown["currency"],
             calculation_version=int(current_version) + 1,
             source_line_count=int(breakdown["resource_line_count"]),
             source_product_count=int(sum(1 for _ in db.execute(
@@ -1494,6 +1807,7 @@ class FinOpsService:
                 allocation_run_id=run.id,
                 business_system_id=item["business_system_id"],
                 amount=_decimal(item["amount"]),
+                currency=breakdown["currency"],
                 allocation_scope=item["allocation_scope"],
                 source_summary=item["source_summary"],
             ))
@@ -1507,6 +1821,7 @@ class FinOpsService:
         return {
             "run_id": run.id,
             "billing_cycle": run.billing_cycle,
+            "currency": run.currency,
             "calculation_version": run.calculation_version,
             "total": run.total_amount,
             "allocated": run.allocated_amount,
@@ -1514,20 +1829,28 @@ class FinOpsService:
         }
 
     @staticmethod
-    def list_allocation_runs(db: Session, *, billing_cycle: str | None = None) -> list[dict[str, Any]]:
+    def list_allocation_runs(db: Session, *, billing_cycle: str | None = None, page: int | None = None, page_size: int = 10) -> list[dict[str, Any]] | dict[str, Any]:
         stmt = select(FinOpsAllocationRun).order_by(FinOpsAllocationRun.billing_cycle.desc(), FinOpsAllocationRun.calculation_version.desc())
         if billing_cycle:
             stmt = stmt.where(FinOpsAllocationRun.billing_cycle == billing_cycle)
-        return [
+        total = None
+        if page is not None:
+            total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
+            stmt = stmt.offset((page - 1) * page_size).limit(page_size)
+        else:
+            stmt = stmt.limit(100)
+        items = [
             {
-                "id": run.id, "billing_cycle": run.billing_cycle, "calculation_version": run.calculation_version,
+                "id": run.id, "billing_cycle": run.billing_cycle, "currency": run.currency, "calculation_version": run.calculation_version,
                 "source_line_count": run.source_line_count, "source_product_count": run.source_product_count,
                 "total_amount": run.total_amount, "allocated_amount": run.allocated_amount,
                 "unallocated_amount": run.unallocated_amount, "calculation_note": run.calculation_note,
                 "created_at": run.created_at,
             }
-            for run in db.execute(stmt.limit(100)).scalars().all()
+            for run in db.execute(stmt).scalars().all()
         ]
+
+        return {"items": items, "total": total, "page": page, "page_size": page_size} if page is not None else items
 
     @staticmethod
     def list_audit_logs(db: Session, *, limit: int = 200) -> list[dict[str, Any]]:
@@ -1773,6 +2096,22 @@ class FinOpsService:
         active_bindings = {row.cloud_resource_id for row in binding_rows}
         binding_by_resource = {row.cloud_resource_id: row for row in binding_rows}
         applications = {row.id: row for row in db.execute(select(Application)).scalars().all()}
+        matchable_applications = [
+            row for row in applications.values()
+            if row.status == "active" and row.lifecycle_status == "active"
+        ]
+        ownership_matcher = PreparedNameMatcher(matchable_applications)
+        matchable_apps_by_code = {
+            row.code.casefold(): row for row in matchable_applications if row.code
+        }
+        business_systems = {
+            row.id: row for row in db.execute(select(BusinessSystem)).scalars().all()
+        }
+        matchable_apps_by_system_code: dict[str, list[Application]] = defaultdict(list)
+        for matchable_app in matchable_applications:
+            business_system = business_systems.get(matchable_app.business_system_id)
+            if business_system is not None:
+                matchable_apps_by_system_code[business_system.code.casefold()].append(matchable_app)
         environments = {row.id: row for row in db.execute(select(Environment)).scalars().all()}
         topology_edge_counts = dict(db.execute(
             select(ApplicationTopology.application_id, func.count(ApplicationTopologyEdge.id))
@@ -1855,9 +2194,24 @@ class FinOpsService:
                 findings.append({**base, "type": "stopped_but_retained", "priority": "high", "evidence": f"资源已停止但本账期仍产生 ¥{current_cost:.2f} 费用"})
             if row.resource_type in billable_types and row.id not in active_bindings:
                 findings.append({**base, "type": "unowned_resource", "priority": "low", "risk_level": "low", "evidence": "该可计费资源没有有效的应用归属绑定"})
-            tags = {str(key).lower(): value for key, value in (row.tags or {}).items()}
-            if row.resource_type in billable_types and not any(tags.get(key) for key in ("ops:application", "ops:system", "ops:owner", "ops:cost-center")):
-                findings.append({**base, "type": "missing_governance_tags", "priority": "low", "risk_level": "low", "evidence": "缺少 ops:application、ops:system、ops:owner 或 ops:cost-center 治理标签"})
+            ownership_result = _name_or_tag_match(
+                row.instance_name,
+                row.tags,
+                ownership_matcher,
+                matchable_apps_by_code,
+                matchable_apps_by_system_code,
+            )
+            if (
+                row.resource_type in billable_types
+                and row.id not in active_bindings
+                and not ownership_result.is_unique
+            ):
+                evidence = (
+                    "资源名称同时命中多个应用，无法自动归属，请细化名称规则"
+                    if ownership_result.is_ambiguous
+                    else "资源名称未唯一命中应用，且无有效 ops 归属标签，无法自动归属"
+                )
+                findings.append({**base, "type": "missing_ownership_mapping", "priority": "low", "risk_level": "low", "evidence": evidence})
             raw = row.raw_data or {}
             if FinOpsService._is_orphan_resource(row.resource_type, raw):
                 findings.append({**base, "type": f"orphan_{row.resource_type.lower()}", "priority": "medium", "risk_level": "low", "evidence": "云厂商返回的关联字段明确为空，资源可能未被使用"})
@@ -1985,13 +2339,34 @@ class FinOpsService:
         user_id: int | None = None,
     ) -> dict[str, Any]:
         """Collect official provider metrics and persist normalized samples."""
+        def as_utc(value: datetime) -> datetime:
+            # SQLite drops tzinfo on read; persisted naive values represent UTC.
+            if value.tzinfo is None or value.utcoffset() is None:
+                return value.replace(tzinfo=timezone.utc)
+            return value.astimezone(timezone.utc)
+
         end_time = datetime.now(timezone.utc)
         start_time = end_time - timedelta(hours=max(1, min(hours, 168)))
-        accounts = db.execute(select(CloudAccount)).scalars().all()
+        account_stmt = select(CloudAccount)
+        if cloud_types:
+            account_stmt = account_stmt.where(CloudAccount.cloud_type.in_(cloud_types))
+        accounts = db.execute(account_stmt).scalars().all()
+        existing_by_account: dict[int, set[tuple[int | None, str, datetime]]] = defaultdict(set)
+        if accounts:
+            for account_id, resource_id, metric_name, collected_at in db.execute(
+                select(
+                    CloudResourceMonitor.account_id,
+                    CloudResourceMonitor.resource_id,
+                    CloudResourceMonitor.metric_name,
+                    CloudResourceMonitor.collected_at,
+                ).where(
+                    CloudResourceMonitor.account_id.in_([account.id for account in accounts]),
+                    CloudResourceMonitor.collected_at >= start_time,
+                )
+            ).all():
+                existing_by_account[account_id].add((resource_id, metric_name, as_utc(collected_at)))
         results = []
         for account in accounts:
-            if cloud_types and account.cloud_type not in cloud_types:
-                continue
             resources = db.execute(
                 select(CloudResource).where(
                     CloudResource.account_id == account.id,
@@ -2000,19 +2375,21 @@ class FinOpsService:
                 ).limit(500)
             ).scalars().all()
             provider_message = None
+            provider = None
             try:
-                result = provider_from_account(account).get_resource_metrics(
+                provider = provider_from_account(account)
+                result = provider.get_resource_metrics(
                     resources=[{"id": row.id, "instance_id": row.instance_id, "resource_type": row.resource_type, "region": row.region} for row in resources],
                     start_time=start_time,
                     end_time=end_time,
                 )
             except Exception as exc:  # noqa: BLE001
                 result = None
-                provider_message = f"监控读取初始化失败: {exc}"
+                provider_message = f"监控读取初始化失败: {safe_error(provider, exc)}"
             samples = list(result.items) if result and result.supported else []
             source = "provider"
             if not samples:
-                provider_message = provider_message or (result.message if result else None)
+                provider_message = provider_message or (safe_message(provider, result.message) if result and result.message else None)
                 samples = FinOpsService._prometheus_resource_metrics(
                     db, resources=resources, start_time=start_time, end_time=end_time
                 )
@@ -2025,25 +2402,18 @@ class FinOpsService:
                 })
                 continue
             resource_map = {row.instance_id: row.id for row in resources}
-            existing = {
-                (row.resource_id, row.metric_name, row.collected_at)
-                for row in db.execute(
-                    select(CloudResourceMonitor.resource_id, CloudResourceMonitor.metric_name, CloudResourceMonitor.collected_at).where(
-                        CloudResourceMonitor.account_id == account.id,
-                        CloudResourceMonitor.collected_at >= start_time,
-                    )
-                ).all()
-            }
+            existing = existing_by_account[account.id]
             written = 0
             for sample in samples:
                 resource_id = resource_map.get(sample.resource_identifier)
-                key = (resource_id, sample.metric_name, sample.collected_at)
+                collected_at = as_utc(sample.collected_at)
+                key = (resource_id, sample.metric_name, collected_at)
                 if resource_id is None or key in existing:
                     continue
                 db.add(CloudResourceMonitor(
                     resource_id=resource_id, account_id=account.id, cloud_type=account.cloud_type,
                     metric_name=sample.metric_name, metric_value=sample.value, unit=sample.unit,
-                    dimensions=sample.dimensions, collected_at=sample.collected_at,
+                    dimensions=sample.dimensions, collected_at=collected_at,
                 ))
                 existing.add(key)
                 written += 1
@@ -2155,10 +2525,14 @@ class FinOpsService:
         cycle = FinOpsService.current_cycle()
         bindings = {
             row.cloud_resource_id: row
-            for row in db.execute(select(ApplicationResourceBinding).where(
-                ApplicationResourceBinding.valid_to.is_(None),
-                ApplicationResourceBinding.confidence == "confirmed",
-            )).scalars().all()
+            for row in db.execute(
+                select(ApplicationResourceBinding)
+                .options(selectinload(ApplicationResourceBinding.application))
+                .where(
+                    ApplicationResourceBinding.valid_to.is_(None),
+                    ApplicationResourceBinding.confidence == "confirmed",
+                )
+            ).scalars().all()
         }
         costs = dict(db.execute(
             select(CloudCostLineItem.cloud_resource_id, func.coalesce(func.sum(CloudCostLineItem.amount), 0))
@@ -2170,7 +2544,7 @@ class FinOpsService:
             "stopped_but_retained": "确认保留原因；无保留需求时按变更流程释放或关停计费项。",
             "low_cpu_utilization": "结合业务峰值、容量和依赖关系评估降配、合并或定时启停。",
             "unowned_resource": "确认资源所属应用、业务负责人和成本中心，或按变更流程释放。",
-            "missing_governance_tags": "补齐标准治理标签后再确认资源归属和费用分摊。",
+            "missing_ownership_mapping": "为应用配置资源名称匹配规则（或补齐 ops 治理标签）后再确认资源归属和费用分摊。",
             "low_database_utilization": "结合连接峰值、容量和主备关系评估数据库或缓存规格调整。",
             "nonprod_night_running": "确认工作时段后配置非生产环境定时启停，并保留人工例外窗口。",
             "cost_anomaly": "复核近期扩容、流量和账单调整，确认增长是否符合业务预期。",
@@ -2182,20 +2556,29 @@ class FinOpsService:
             "low_cpu_utilization": Decimal("0.3"),
             "low_database_utilization": Decimal("0.25"),
             "nonprod_night_running": Decimal("0.45"),
-            "missing_governance_tags": _ZERO,
+            "missing_ownership_mapping": _ZERO,
             "unowned_resource": _ZERO,
             "cost_anomaly": _ZERO,
         }
-        for finding in FinOpsService.efficiency_findings(db):
-            resource_id = finding["resource_id"]
-            recommendation = db.scalar(
-                select(FinOpsRecommendation).where(
-                    FinOpsRecommendation.recommendation_type == finding["type"],
-                    FinOpsRecommendation.cloud_resource_id == resource_id,
+        findings = list(FinOpsService.efficiency_findings(db))
+        finding_types = {str(finding["type"]) for finding in findings}
+        resource_ids = {int(finding["resource_id"]) for finding in findings if finding.get("resource_id") is not None}
+        active_recommendations = {
+            (recommendation_type, resource_id)
+            for recommendation_type, resource_id in db.execute(
+                select(
+                    FinOpsRecommendation.recommendation_type,
+                    FinOpsRecommendation.cloud_resource_id,
+                ).where(
+                    FinOpsRecommendation.recommendation_type.in_(finding_types),
+                    FinOpsRecommendation.cloud_resource_id.in_(resource_ids),
                     FinOpsRecommendation.status.in_(("open", "approved", "executed")),
                 )
-            )
-            if recommendation:
+            ).all()
+        } if finding_types and resource_ids else set()
+        for finding in findings:
+            resource_id = finding["resource_id"]
+            if (finding["type"], resource_id) in active_recommendations:
                 existing += 1
                 continue
             binding = bindings.get(resource_id)
@@ -2224,6 +2607,7 @@ class FinOpsService:
             )
             db.add(item)
             db.flush()
+            active_recommendations.add((finding["type"], resource_id))
             FinOpsService._audit_application(
                 db, application_id=app_id, operator_id=user_id,
                 action="finops_recommendation_generate", summary=item.title,
@@ -2257,7 +2641,6 @@ class FinOpsService:
         allowed = {"approved": {"open"}, "executed": {"approved"}, "verified": {"executed"}}
         if item.status not in allowed[target_status]:
             raise ValidationError(f"当前状态 {item.status} 不能变更为 {target_status}")
-        item.status = target_status
         if target_status == "approved":
             item.approved_by = user_id
             item.approved_at = datetime.now(timezone.utc)
@@ -2269,6 +2652,7 @@ class FinOpsService:
         elif target_status == "verified":
             item.verified_saving = verified_saving if verified_saving is not None else FinOpsService._verify_saving_from_bills(db, item)
             item.verified_at = datetime.now(timezone.utc)
+        item.status = target_status
         if assignee_id is not None:
             item.assignee_id = assignee_id
         if due_at is not None:
@@ -2413,19 +2797,24 @@ class FinOpsService:
     def _verify_saving_from_bills(db: Session, item: FinOpsRecommendation) -> Decimal:
         if item.cloud_resource_id is None or item.executed_at is None:
             raise ValidationError("缺少执行时间或资源账单，无法自动验证收益")
-        before_cycle = (item.executed_at.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
-        after_cycle = FinOpsService.current_cycle()
-        before = _decimal(db.scalar(select(func.coalesce(func.sum(CloudCostLineItem.amount), 0)).where(
-            CloudCostLineItem.cloud_resource_id == item.cloud_resource_id,
-            CloudCostLineItem.billing_cycle == before_cycle,
-        )))
-        after = _decimal(db.scalar(select(func.coalesce(func.sum(CloudCostLineItem.amount), 0)).where(
-            CloudCostLineItem.cloud_resource_id == item.cloud_resource_id,
-            CloudCostLineItem.billing_cycle == after_cycle,
-        )))
-        if before <= 0:
-            raise ValidationError("执行前账期没有可用账单，无法自动验证收益")
-        return max(before - after, _ZERO).quantize(_DISPLAY_MONEY, rounding=ROUND_HALF_UP)
+        # Compare the month before execution with the first whole month after it.
+        execution_month = item.executed_at.date().replace(day=1)
+        before_cycle = (execution_month - timedelta(days=1)).strftime("%Y-%m")
+        after_cycle = (execution_month + timedelta(days=32)).strftime("%Y-%m")
+        if after_cycle >= FinOpsService.current_cycle():
+            raise ValidationError("执行后的首个完整自然月尚未结束，无法自动验证收益")
+        rows = db.execute(
+            select(CloudCostLineItem.billing_cycle, CloudCostLineItem.currency, func.sum(CloudCostLineItem.amount))
+            .where(CloudCostLineItem.cloud_resource_id == item.cloud_resource_id,
+                   CloudCostLineItem.billing_cycle.in_([before_cycle, after_cycle]))
+            .group_by(CloudCostLineItem.billing_cycle, CloudCostLineItem.currency)
+        ).all()
+        if any(currency != item.currency for _, currency, _ in rows):
+            raise ValidationError("账单与优化建议币种不一致，无法自动验证收益")
+        amounts = {cycle: _decimal(amount) for cycle, _, amount in rows}
+        if amounts.get(before_cycle, _ZERO) <= 0 or after_cycle not in amounts:
+            raise ValidationError("执行前后缺少可比较的资源账单，无法自动验证收益")
+        return max(amounts[before_cycle] - amounts[after_cycle], _ZERO).quantize(_DISPLAY_MONEY, rounding=ROUND_HALF_UP)
 
     @staticmethod
     def sync_cost_line_items(
@@ -2443,56 +2832,77 @@ class FinOpsService:
                 continue
             batch_no = f"bill-{uuid.uuid4().hex[:20]}"
             synced_at = datetime.now(timezone.utc)
+            provider = None
             try:
-                result = provider_from_account(account).get_cost_line_items(billing_cycle)
+                if db.get_bind().dialect.name == "postgresql":
+                    lock_key = f"bill-sync:{account.id}:{billing_cycle}"
+                    db.execute(select(func.pg_advisory_xact_lock(func.hashtext(lock_key))))
+                provider = provider_from_account(account)
+                result = provider.get_cost_line_items(billing_cycle)
+                deduped = {}
+                for item in result.items:
+                    if result.complete:
+                        if not item.provider_bill_id:
+                            raise ValueError("厂商账单缺少明细标识")
+                        previous = deduped.get(item.provider_bill_id)
+                        if previous is not None and previous != item:
+                            raise ValueError("不同账单明细使用了同一标识，请核对厂商数据")
+                    if item.provider_bill_id:
+                        deduped[item.provider_bill_id] = item
+                if result.complete and len({item.currency for item in deduped.values()}) > 1:
+                    raise ValueError("账单包含多个币种，无法写入单币种快照")
             except Exception as exc:  # noqa: BLE001 - one credential must not abort all accounts
-                message = f"账单读取初始化失败: {exc}"
+                message = f"账单读取失败: {safe_error(provider, exc)}"
                 db.add(CloudBillSnapshot(
                     account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle,
                     sync_batch_no=batch_no, status="failed", error_message=message,
                 ))
                 db.commit()
-                results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": False, "message": message})
+                results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": False, "status": "failed", "message": message})
                 continue
             if not result.supported:
+                message = safe_message(provider, result.message) if result.message else result.message
+                status = "failed" if result.failed else "unsupported"
                 db.add(CloudBillSnapshot(
                     account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle,
-                    sync_batch_no=batch_no, status="unsupported", error_message=result.message,
+                    sync_batch_no=batch_no, status=status, error_message=message,
                 ))
                 db.commit()
-                results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": False, "message": result.message})
+                results.append({"account_id": account.id, "cloud_type": account.cloud_type, "supported": False, "status": status, "message": message})
                 continue
-            # Collapse duplicate provider bills within one batch (last write wins)
-            # so ``written`` and the snapshot totals match the rows actually
-            # persisted instead of counting the same bill line twice.
-            deduped: dict[str, Any] = {}
-            for item in result.items:
-                if not item.provider_bill_id:
-                    continue
-                deduped[item.provider_bill_id] = item
-            # Prefetch the instance→resource map and existing bill rows for this
-            # account in one query each, replacing the previous per-line N+1
-            # SELECTs with in-memory lookups.
-            identifiers = {item.resource_identifier for item in deduped.values() if item.resource_identifier}
+            identifiers = sorted({item.resource_identifier for item in deduped.values() if item.resource_identifier})
             resource_ids = {
                 instance_id: resource_id
+                for start in range(0, len(identifiers), 500)
                 for instance_id, resource_id in db.execute(
                     select(CloudResource.instance_id, CloudResource.id).where(
                         CloudResource.account_id == account.id,
-                        CloudResource.instance_id.in_(list(identifiers)),
+                        CloudResource.instance_id.in_(identifiers[start:start + 500]),
                     )
                 ).all()
-            } if identifiers else {}
+            }
             existing_rows = {
                 row.provider_bill_id: row
                 for row in db.execute(
                     select(CloudCostLineItem).where(
                         CloudCostLineItem.account_id == account.id,
                         CloudCostLineItem.billing_cycle == billing_cycle,
-                        CloudCostLineItem.provider_bill_id.in_(list(deduped.keys())),
                     )
                 ).scalars().all()
-            } if deduped else {}
+            }
+            if account.cloud_type == "aliyun" and result.complete:
+                # Match historical QueryInstanceBill rows using their saved vendor
+                # dimensions so the retained line keeps its original database ID.
+                for old_key, row in list(existing_rows.items()):
+                    raw = row.raw_data
+                    if not isinstance(raw, dict) or old_key.startswith("ali-bss:"):
+                        continue
+                    legacy_key = "-".join(str(raw.get(k) or "") for k in ("BillAccountName", "InstanceID", "BillingDate", "BillingItem"))
+                    if old_key == legacy_key:
+                        key = instance_bill_id(raw)
+                        if key in deduped and key not in existing_rows:
+                            row.provider_bill_id = key
+                            existing_rows[key] = existing_rows.pop(old_key)
             written = matched = 0
             total_amount = _ZERO
             for provider_bill_id, item in deduped.items():
@@ -2508,7 +2918,7 @@ class FinOpsService:
                     except (InvalidOperation, TypeError, ValueError):
                         return None
                 resource_id = resource_ids.get(item.resource_identifier) if item.resource_identifier else None
-                row = existing_rows.get(provider_bill_id)
+                row = existing_rows.pop(provider_bill_id, None)
                 if not row:
                     row = CloudCostLineItem(account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle, provider_bill_id=provider_bill_id, product_name=item.product_name)
                     db.add(row)
@@ -2532,6 +2942,10 @@ class FinOpsService:
                 written += 1
                 matched += int(resource_id is not None)
                 total_amount += _decimal(item.amount)
+            if result.complete:
+                for stale in existing_rows.values():
+                    if stale.source_synced_at is not None:
+                        db.delete(stale)
             db.add(CloudBillSnapshot(
                 account_id=account.id, cloud_type=account.cloud_type, billing_cycle=billing_cycle,
                 sync_batch_no=batch_no, status="success", item_count=written,
@@ -2603,7 +3017,11 @@ class FinOpsService:
             cloud_types=cloud_types, account_id=account_id, product_name=product_name, currency=currency,
         )
         return list(db.execute(
-            select(CloudCostLineItem).where(*conditions).order_by(CloudCostLineItem.id)
+            select(CloudCostLineItem).options(load_only(
+                CloudCostLineItem.cloud_type, CloudCostLineItem.billing_cycle, CloudCostLineItem.billing_date,
+                CloudCostLineItem.amount, CloudCostLineItem.payable_amount, CloudCostLineItem.paid_amount,
+                CloudCostLineItem.original_amount,
+            )).where(*conditions).order_by(CloudCostLineItem.id)
         ).scalars().all())
 
     @staticmethod
@@ -2624,8 +3042,8 @@ class FinOpsService:
             raise ValidationError("end_date不能早于start_date")
         if (end_date - start_date).days > 1826:
             raise ValidationError("费用分析时间范围不能超过5年")
-        if granularity not in {"day", "month", "year"}:
-            raise ValidationError("granularity仅支持day、month或year")
+        if granularity not in {"day", "month", "quarter", "year"}:
+            raise ValidationError("不支持的费用统计粒度")
         if amount_basis not in {"amount", "payable", "paid", "original"}:
             raise ValidationError("amount_basis不受支持")
         conditions = FinOpsService._analytics_conditions(
@@ -2653,7 +3071,7 @@ class FinOpsService:
                 CloudCostLineItem.billing_date >= start_date,
                 CloudCostLineItem.billing_date <= end_date,
             ]
-        elif granularity == "month":
+        elif granularity in {"month", "quarter"}:
             bucket_column = func.substr(CloudCostLineItem.billing_cycle, 1, 7)
             in_bucket = list(conditions)
         else:
@@ -2668,6 +3086,9 @@ class FinOpsService:
             if granularity == "day":
                 bucket_date = _billing_date(bucket_value)
                 key = bucket_date.isoformat() if bucket_date else None
+            elif granularity == "quarter":
+                year, month = str(bucket_value).split("-")
+                key = f"{year}-Q{(int(month) - 1) // 3 + 1}"
             else:
                 key = str(bucket_value) if bucket_value is not None else None
             if key is None:
@@ -2686,14 +3107,13 @@ class FinOpsService:
             by_product[name] = by_product.get(name, _ZERO) + _decimal(amount)
         total = _decimal(db.scalar(select(func.sum(basis_column)).where(*included_conditions)))
 
-        source_line_count, latest_raw = db.execute(
-            select(func.count(CloudCostLineItem.id), func.max(CloudCostLineItem.billing_date)).where(*conditions)
+        source_line_count, dated_count, latest_raw = db.execute(
+            select(func.count(CloudCostLineItem.id), func.count(CloudCostLineItem.billing_date),
+                   func.max(CloudCostLineItem.billing_date)).where(*conditions)
         ).one()
         latest_date = _billing_date(latest_raw)
         included = int(db.scalar(select(func.count(CloudCostLineItem.id)).where(*included_conditions)) or 0)
-        undated = int(db.scalar(
-            select(func.count(CloudCostLineItem.id)).where(*conditions, CloudCostLineItem.billing_date.is_(None))
-        ) or 0) if granularity == "day" else 0
+        undated = source_line_count - dated_count
         missing_basis = int(db.scalar(
             select(func.count(CloudCostLineItem.id)).where(*in_bucket, missing_field.is_(None))
         ) or 0) if missing_field is not None else 0
@@ -2726,7 +3146,7 @@ class FinOpsService:
                 "missing_basis_line_count": missing_basis,
                 "fallback_basis_line_count": fallback_basis,
                 "latest_billing_date": latest_date.isoformat() if latest_date else None,
-                "daily_available": latest_date is not None,
+                "daily_available": included > 0 if granularity == "day" else latest_date is not None,
             },
             "observed_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -2754,16 +3174,29 @@ class FinOpsService:
         ).scalars().all()
         configured = {account.cloud_type for account in accounts}
         configured.update(line.cloud_type for line in lines)
+        cycle = anchor_date.strftime("%Y-%m")
+        quarter_start = f"{anchor_date.year}-{((anchor_date.month - 1) // 3 * 3 + 1):02d}"
+        empty_accounts = set()
+        if accounts:
+            newest = select(func.max(CloudBillSnapshot.id)).where(
+                CloudBillSnapshot.billing_cycle == cycle
+            ).group_by(CloudBillSnapshot.account_id)
+            empty_accounts = set(db.scalars(select(CloudBillSnapshot.account_id).where(
+                CloudBillSnapshot.id.in_(newest), CloudBillSnapshot.status == "success",
+                CloudBillSnapshot.item_count == 0, CloudBillSnapshot.currency == currency.upper(),
+            )))
         grouped: dict[str, list[CloudCostLineItem]] = defaultdict(list)
         for line in lines:
             grouped[line.cloud_type].append(line)
         items = []
         for cloud in sorted(configured):
             rows = grouped.get(cloud, [])
-            daily_supported = any(_billing_date(row.billing_date) is not None for row in rows)
-            month_available = any(row.billing_cycle[:7] == anchor_date.strftime("%Y-%m") for row in rows)
-            year_available = any(row.billing_cycle[:4] == str(anchor_date.year) for row in rows)
-            day_amount = month_amount = year_amount = _ZERO
+            ids = {account.id for account in accounts if account.cloud_type == cloud}
+            empty_month = bool(ids) and ids <= empty_accounts
+            daily_supported = empty_month
+            month_available = empty_month
+            quarter_available = year_available = False
+            day_amount = month_amount = quarter_amount = year_amount = _ZERO
             basis_lines = dated_lines = 0
             latest_date: date | None = None
             for row in rows:
@@ -2777,20 +3210,27 @@ class FinOpsService:
                     latest_date = max(latest_date, row_date) if latest_date else row_date
                     if row_date == anchor_date:
                         day_amount += value
-                if row.billing_cycle[:7] == anchor_date.strftime("%Y-%m"):
+                        daily_supported = True
+                if row.billing_cycle == cycle:
                     month_amount += value
+                    month_available = True
+                if quarter_start <= row.billing_cycle <= cycle:
+                    quarter_amount += value
+                    quarter_available = True
                 if row.billing_cycle[:4] == str(anchor_date.year):
                     year_amount += value
+                    year_available = True
             items.append({
                 "cloud_type": cloud,
                 "currency": currency.upper(),
                 "day": {"amount": _money_output(day_amount), "available": daily_supported},
                 "month": {"amount": _money_output(month_amount), "available": month_available},
+                "quarter": {"amount": _money_output(quarter_amount), "available": quarter_available},
                 "year": {"amount": _money_output(year_amount), "available": year_available},
                 "line_count": len(rows),
                 "latest_billing_date": latest_date.isoformat() if latest_date else None,
                 "completeness": round(dated_lines / basis_lines * 100, 2) if basis_lines else None,
-                "status": "complete" if rows and daily_supported else ("partial" if rows else "not_synced"),
+                "status": "empty" if empty_month else ("complete" if daily_supported else ("partial" if rows else "not_synced")),
             })
         return {
             "anchor_date": anchor_date.isoformat(),
@@ -2813,6 +3253,8 @@ class FinOpsService:
         product_name: str | None = None,
         billing_status: str | None = None,
         offset: int = 0,
+        cloud_types: list[str] | None = None,
+        currency: str | None = None,
     ) -> dict[str, Any]:
         """Safe bill-line view for allocation remediation; raw vendor payload stays private."""
         cycle = billing_cycle or FinOpsService.current_cycle()
@@ -2833,6 +3275,10 @@ class FinOpsService:
             stmt = stmt.where(CloudCostLineItem.account_id == account_id)
         if cloud_type:
             stmt = stmt.where(CloudCostLineItem.cloud_type == cloud_type)
+        if cloud_types:
+            stmt = stmt.where(CloudCostLineItem.cloud_type.in_(cloud_types))
+        if currency:
+            stmt = stmt.where(func.upper(CloudCostLineItem.currency) == currency.upper())
         if product_name:
             stmt = stmt.where(CloudCostLineItem.product_name.ilike(f"%{product_name.strip()}%"))
         if billing_status:
@@ -2877,31 +3323,68 @@ class FinOpsService:
     def billing_reconciliation(db: Session, *, billing_cycle: str | None = None) -> dict[str, Any]:
         cycle = billing_cycle or FinOpsService.current_cycle()
         accounts = db.execute(select(CloudAccount).order_by(CloudAccount.cloud_type, CloudAccount.name)).scalars().all()
+        account_ids = [account.id for account in accounts]
+        product_stats = {
+            int(account_id): (int(row_count), _decimal(total), currency_min, currency_max)
+            for account_id, row_count, total, currency_min, currency_max in db.execute(
+                select(
+                    CloudResourceCost.account_id,
+                    func.count(CloudResourceCost.id),
+                    func.coalesce(func.sum(CloudResourceCost.amount), 0),
+                    func.min(CloudResourceCost.currency), func.max(CloudResourceCost.currency),
+                )
+                .where(
+                    CloudResourceCost.account_id.in_(account_ids),
+                    CloudResourceCost.billing_cycle == cycle,
+                    CloudResourceCost.is_deleted.is_(False),
+                )
+                .group_by(CloudResourceCost.account_id)
+            ).all()
+        } if account_ids else {}
+        resource_totals = {
+            int(account_id): (_decimal(total), currency_min, currency_max)
+            for account_id, total, currency_min, currency_max in db.execute(
+                select(
+                    CloudCostLineItem.account_id,
+                    func.coalesce(func.sum(CloudCostLineItem.amount), 0),
+                    func.min(CloudCostLineItem.currency), func.max(CloudCostLineItem.currency),
+                )
+                .where(
+                    CloudCostLineItem.account_id.in_(account_ids),
+                    CloudCostLineItem.billing_cycle == cycle,
+                )
+                .group_by(CloudCostLineItem.account_id)
+            ).all()
+        } if account_ids else {}
+        latest_snapshots: dict[int, CloudBillSnapshot] = {}
+        if account_ids:
+            snapshots = db.execute(
+                select(CloudBillSnapshot).options(load_only(
+                    CloudBillSnapshot.account_id, CloudBillSnapshot.status, CloudBillSnapshot.error_message,
+                    CloudBillSnapshot.sync_batch_no, CloudBillSnapshot.created_at,
+                ))
+                .where(
+                    CloudBillSnapshot.account_id.in_(account_ids),
+                    CloudBillSnapshot.billing_cycle == cycle,
+                )
+                .order_by(CloudBillSnapshot.account_id, CloudBillSnapshot.id.desc())
+            ).scalars().all()
+            for snapshot in snapshots:
+                latest_snapshots.setdefault(snapshot.account_id, snapshot)
         items = []
         for account in accounts:
-            product_row_count = int(db.scalar(select(func.count(CloudResourceCost.id)).where(
-                CloudResourceCost.account_id == account.id,
-                CloudResourceCost.billing_cycle == cycle,
-                CloudResourceCost.is_deleted.is_(False),
-            )) or 0)
-            product_total = _decimal(db.scalar(select(func.coalesce(func.sum(CloudResourceCost.amount), 0)).where(
-                CloudResourceCost.account_id == account.id,
-                CloudResourceCost.billing_cycle == cycle,
-                CloudResourceCost.is_deleted.is_(False),
-            )))
-            resource_total = _decimal(db.scalar(select(func.coalesce(func.sum(CloudCostLineItem.amount), 0)).where(
-                CloudCostLineItem.account_id == account.id,
-                CloudCostLineItem.billing_cycle == cycle,
-            )))
-            snapshot = db.scalar(select(CloudBillSnapshot).where(
-                CloudBillSnapshot.account_id == account.id,
-                CloudBillSnapshot.billing_cycle == cycle,
-            ).order_by(CloudBillSnapshot.id.desc()))
-            difference = (resource_total - product_total).quantize(_DISPLAY_MONEY, rounding=ROUND_HALF_UP)
+            product_row_count, product_total, pmin, pmax = product_stats.get(account.id, (0, _ZERO, None, None))
+            resource_total, rmin, rmax = resource_totals.get(account.id, (_ZERO, None, None))
+            currencies = {value for value in (pmin, pmax, rmin, rmax) if value}
+            snapshot = latest_snapshots.get(account.id)
+            difference = resource_total - product_total
             tolerance = max(abs(product_total) * Decimal("0.01"), _DISPLAY_MONEY)
             if not snapshot or snapshot.status != "success":
                 status = "pending"
                 explanation = snapshot.error_message if snapshot else "尚未同步资源级账单"
+            elif currencies - {"CNY"}:
+                status = "review"
+                explanation = "此对账页使用人民币口径，账单币种需单独核对"
             elif product_total == 0 and product_row_count == 0:
                 status = "review"
                 explanation = "缺少产品级汇总，需与云厂商账单核对"
@@ -2915,9 +3398,9 @@ class FinOpsService:
                 "account_id": account.id,
                 "account_name": account.name,
                 "cloud_type": account.cloud_type,
-                "product_total": _money_output(product_total),
-                "resource_total": _money_output(resource_total),
-                "difference": _money_output(difference),
+                "product_total": None if currencies - {"CNY"} else _money_output(product_total),
+                "resource_total": None if currencies - {"CNY"} else _money_output(resource_total),
+                "difference": None if currencies - {"CNY"} else _money_output(difference),
                 "status": status,
                 "explanation": explanation,
                 "snapshot_status": snapshot.status if snapshot else None,
@@ -2933,11 +3416,39 @@ class FinOpsService:
             ApplicationResourceBinding.valid_to.is_(None),
             ApplicationResourceBinding.confidence == "confirmed",
         )) or 0)
-        tagged_resources = 0
-        for tags in db.execute(select(CloudResource.tags).where(CloudResource.inventory_state == "active")).scalars().all():
-            normalized = {str(key).lower(): value for key, value in (tags or {}).items()}
-            if all(normalized.get(key) for key in ("ops:application", "ops:environment", "ops:owner", "ops:cost-center")):
-                tagged_resources += 1
+        # "Mappable" = the resource can be auto-attributed to an application by a
+        # name rule OR by full ops:* tags. Name coverage keeps 京东/百度 (which
+        # cannot tag) out of the false-negative bucket. Field names kept for the
+        # existing frontend; the number now reflects name-or-tag coverage.
+        apps_with_rules = list(db.execute(select(Application).where(
+            Application.status == "active",
+            Application.lifecycle_status == "active",
+        )).scalars().all())
+        ownership_matcher = PreparedNameMatcher(apps_with_rules)
+        apps_by_code = {row.code.casefold(): row for row in apps_with_rules if row.code}
+        systems = {row.id: row for row in db.execute(select(BusinessSystem)).scalars().all()}
+        apps_by_system_code: dict[str, list[Application]] = defaultdict(list)
+        for application in apps_with_rules:
+            system = systems.get(application.business_system_id)
+            if system is not None:
+                apps_by_system_code[system.code.casefold()].append(application)
+        mappable_resources = 0
+        ambiguous_resources = 0
+        for instance_name, res_tags in db.execute(
+            select(CloudResource.instance_name, CloudResource.tags).where(CloudResource.inventory_state == "active")
+        ).all():
+            result = _name_or_tag_match(
+                instance_name,
+                res_tags,
+                ownership_matcher,
+                apps_by_code,
+                apps_by_system_code,
+                require_complete_tags=True,
+            )
+            if result.is_unique:
+                mappable_resources += 1
+            elif result.is_ambiguous:
+                ambiguous_resources += 1
         cycle = FinOpsService.current_cycle()
         line_count = int(db.scalar(select(func.count(CloudCostLineItem.id)).where(CloudCostLineItem.billing_cycle == cycle)) or 0)
         matched_lines = int(db.scalar(select(func.count(CloudCostLineItem.id)).where(
@@ -2953,13 +3464,17 @@ class FinOpsService:
             "billing_cycle": cycle,
             "resource_ownership_rate": percent(confirmed_resources, active_resources),
             "cost_allocation_rate": breakdown["allocation_coverage"],
-            "tag_compliance_rate": percent(tagged_resources, active_resources),
+            "tag_compliance_rate": percent(mappable_resources, active_resources),
             "bill_match_rate": percent(matched_lines, line_count),
             "recommendation_verification_rate": percent(verified, executed),
             "counts": {
                 "active_resources": active_resources,
                 "confirmed_resources": confirmed_resources,
-                "tagged_resources": tagged_resources,
+                "tagged_resources": mappable_resources,
+                "mappable_resources": mappable_resources,
+                "ambiguous_resources": ambiguous_resources,
+                "invalid_name_patterns": len(ownership_matcher.invalid_patterns),
+                "timed_out_name_patterns": len(ownership_matcher.timed_out_patterns),
                 "line_items": line_count,
                 "matched_line_items": matched_lines,
                 "executed_recommendations": executed,

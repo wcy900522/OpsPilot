@@ -4,6 +4,7 @@ from __future__ import annotations
 from sqlalchemy import and_, func
 
 from app.models.cloud_resource import CloudResource
+from app.services.resource_visibility import resource_display_condition
 from app.models.enums import ResourceStatus, ResourceType
 
 SERVER_RESOURCE_TYPES = {
@@ -31,6 +32,7 @@ def server_resource_condition():
     return and_(
         CloudResource.resource_type.in_(SERVER_RESOURCE_TYPES),
         CloudResource.inventory_state == "active",
+        resource_display_condition(),
     )
 
 

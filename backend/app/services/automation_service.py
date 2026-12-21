@@ -4,22 +4,29 @@ from __future__ import annotations
 import uuid
 import base64
 import logging
+import hashlib
+import json
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from ipaddress import ip_address
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import AppException, ValidationError
+from app.core.exceptions import AppException, PermissionDeniedError, ValidationError
+from app.services.observation_window import preceding_day
 from app.models.automation import AutomationExecution, AutomationJob, AutomationLog, AutomationSchedule, AutomationScript, AutomationTemplate
 from app.models.cloud_resource import CloudResource
+from app.models.enums import UserRole
 from app.models.operations import OpsCommandLog, OpsHostCredential
 from app.models.user import User
 from app.schemas.common import Page
-from app.schemas.automation import ExecuteRequest, ScheduleCreate, ScheduleOut, ScheduleUpdate, TargetScope
+from app.schemas.automation import ExecuteRequest, JobCreate, ScheduleCreate, ScheduleOut, ScheduleUpdate, TargetScope
 from app.services.credential_encryption import CredentialEncryptionService
+from app.services.rbac_service import RBACService
+from app.services import script_risk
 from app.services.server_resource_filter import server_resource_condition
 from app.services.ssh_connection import SSHConnectionManager
 
@@ -61,6 +68,58 @@ class AutomationService:
         return row
 
     @staticmethod
+    def list_visible_executions(
+        db: Session,
+        viewer: User,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        status: str | None = None,
+        job_id: int | None = None,
+        observed_at: datetime | None = None,
+    ) -> Page:
+        """Return execution history visible to ``viewer``.
+
+        Automation output can contain host names, paths, command output and
+        operational errors. The coarse view permission only authorizes use of
+        the feature; it must not turn every execution into a tenant-wide log
+        feed. Administrators keep the incident-response view, while other
+        users can read executions they initiated themselves.
+        """
+        conditions = [AutomationExecution.is_deleted.is_(False)]
+        if observed_at is not None:
+            conditions.append(AutomationExecution.created_at.between(*preceding_day(observed_at)))
+        if viewer.role != UserRole.ADMIN.value:
+            conditions.append(AutomationExecution.triggered_by == viewer.id)
+        if status:
+            conditions.append(AutomationExecution.status == status)
+        if job_id is not None:
+            conditions.append(AutomationExecution.job_id == job_id)
+        stmt = select(AutomationExecution).where(*conditions).order_by(
+            AutomationExecution.created_at.desc(), AutomationExecution.id.desc()
+        )
+        count_stmt = select(func.count(AutomationExecution.id)).where(*conditions)
+        return _page(db, stmt, count_stmt, page, page_size)
+
+    @staticmethod
+    def get_visible_execution(
+        db: Session,
+        execution_id: int,
+        viewer: User,
+    ) -> AutomationExecution:
+        """Fetch one execution without exposing another user's existence."""
+        conditions = [
+            AutomationExecution.id == execution_id,
+            AutomationExecution.is_deleted.is_(False),
+        ]
+        if viewer.role != UserRole.ADMIN.value:
+            conditions.append(AutomationExecution.triggered_by == viewer.id)
+        row = db.scalar(select(AutomationExecution).where(*conditions))
+        if row is None:
+            raise AppException("数据不存在", status_code=404)
+        return row
+
+    @staticmethod
     def soft_delete(db: Session, model, row_id: int, user_id: int) -> None:
         row = AutomationService.get_or_404(db, model, row_id)
         row.is_deleted = True
@@ -69,7 +128,31 @@ class AutomationService:
 
     @staticmethod
     def resolve_targets(db: Session, scope: TargetScope | dict[str, Any]) -> list[CloudResource]:
+        """Resolve a target scope to server resources. **No authorization.**
+
+        Use :meth:`resolve_authorized_targets` on any path that leads to command
+        execution; this variant exists only for validating a scope when saving a
+        job template.
+        """
         data = scope.model_dump(exclude_none=True) if isinstance(scope, TargetScope) else {k: v for k, v in (scope or {}).items() if v is not None}
+
+        # An empty scope must never mean "every managed host". Without this, a
+        # `TargetScope()` with nothing set resolves to the whole fleet — and the
+        # caller's `if not target_scope` check does not catch it, because an
+        # empty model instance is still truthy.
+        unsupported = [key for key in ("application_id", "environment_id", "cluster_id") if data.get(key)]
+        if unsupported:
+            # These selectors exist on the schema but were never implemented
+            # below. Silently ignoring them is the dangerous failure mode: the
+            # caller believes they scoped to one application and actually
+            # selected everything.
+            raise AppException(
+                f"暂不支持的执行目标选择器: {', '.join(unsupported)}；请改用 resource_ids 或 tags",
+                status_code=400,
+            )
+        if not data.get("resource_ids") and not data.get("tags"):
+            raise AppException("必须通过 resource_ids 或 tags 指定执行目标，不允许空范围", status_code=400)
+
         conditions = [server_resource_condition()]
         if data.get("resource_ids"):
             conditions.append(CloudResource.id.in_(data["resource_ids"]))
@@ -77,7 +160,9 @@ class AutomationService:
             for key, value in data["tags"].items():
                 conditions.append(CloudResource.tags[key].astext == str(value))
         conditions.append(CloudResource.inventory_state == "active")
-        rows = db.execute(select(CloudResource).where(*conditions).order_by(CloudResource.id.asc()).limit(10000)).scalars().all()
+        rows = db.execute(select(CloudResource).where(*conditions).order_by(CloudResource.id.asc()).limit(10001)).scalars().all()
+        if len(rows) > 10000:
+            raise AppException("目标超过 10000 台，请缩小执行范围", status_code=400)
         if data.get("resource_ids"):
             found = {row.id for row in rows}
             missing = sorted(set(data["resource_ids"]) - found)
@@ -86,7 +171,72 @@ class AutomationService:
         return rows
 
     @staticmethod
+    def resolve_authorized_targets(
+        db: Session,
+        scope: TargetScope | dict[str, Any],
+        actor: User,
+        *,
+        permission: str = "execute",
+    ) -> list[CloudResource]:
+        """Resolve a target scope down to the hosts ``actor`` is authorized on.
+
+        Object-level authorization for automation. Holding the coarse
+        ``automation_execution:execute`` permission says the user may *use* the
+        automation feature; it must not decide *which hosts* they may run
+        commands on. Every resolved target is checked against
+        :class:`~app.models.operations.OpsResourceGrant`, the same grant table
+        the terminal and file-manager already use.
+
+        An explicitly enumerated target the actor cannot touch is an error — the
+        caller named that host, so silently dropping it would change the request.
+        Tag selectors follow the same all-or-nothing rule.
+        """
+        data = scope.model_dump(exclude_none=True) if isinstance(scope, TargetScope) else {k: v for k, v in (scope or {}).items() if v is not None}
+        targets = AutomationService.resolve_targets(db, data)
+        if not targets:
+            return targets
+
+        allowed = RBACService.filter_accessible_resources(
+            db, actor, [row.id for row in targets], permission
+        )
+        denied = [row.id for row in targets if row.id not in allowed]
+        if not denied:
+            return targets
+
+        raise PermissionDeniedError("执行范围包含未授权资源，整单已拒绝")
+
+    @staticmethod
+    def _approval_fingerprint(execution, script, targets, timeout_seconds: int) -> str:
+        plan = {
+            "script": {key: getattr(script, key) for key in ("id", "name", "content", "version", "script_type", "risk_level", "status")},
+            "scope": execution.target_scope,
+            "targets": [{"id": target.id, "private_ip": target.private_ip, "public_ip": target.public_ip} for target in targets],
+            "parameters": execution.parameters,
+            "strategy": execution.strategy,
+            "timeout_seconds": timeout_seconds,
+        }
+        encoded = json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _record_approval_snapshot(db, execution, script, targets, timeout_seconds: int) -> None:
+        # Use the existing append-only execution log, not a new schema column.
+        db.add(AutomationLog(
+            execution_id=execution.id,
+            stream="approval_guard",
+            content=json.dumps({
+                "fingerprint": AutomationService._approval_fingerprint(execution, script, targets, timeout_seconds),
+                "timeout_seconds": timeout_seconds,
+            }),
+            status="info", created_by=execution.triggered_by, updated_by=execution.triggered_by,
+        ))
+
+    @staticmethod
     def create_script(db: Session, data: dict[str, Any], user_id: int) -> AutomationScript:
+        data = dict(data)
+        data["risk_level"] = script_risk.combine(
+            data.get("risk_level"), script_risk.evaluate(data.get("content"))[0]
+        )
         row = AutomationScript(**data, created_by=user_id, updated_by=user_id)
         db.add(row)
         db.commit()
@@ -98,10 +248,51 @@ class AutomationService:
         row = AutomationService.get_or_404(db, model, row_id)
         for key, value in data.items():
             setattr(row, key, value.model_dump(exclude_none=True) if hasattr(value, "model_dump") else value)
+        if model is AutomationScript:
+            # Re-assess after any edit: the stored level must never be lower
+            # than what the current content warrants, whatever the editor sent.
+            row.risk_level = script_risk.combine(
+                row.risk_level, script_risk.evaluate(row.content)[0]
+            )
         row.updated_by = user_id
         db.commit()
         db.refresh(row)
         return row
+
+    @staticmethod
+    def instantiate_template(db: Session, template_id: int, overrides: dict, actor: User) -> AutomationJob:
+        template = AutomationService.get_or_404(db, AutomationTemplate, template_id)
+        if not template.enabled:
+            raise AppException("模板已停用", status_code=400)
+        config = template.config or {}
+        blueprint = config.get("job", config)
+        if not isinstance(blueprint, dict) or set(blueprint) - set(JobCreate.model_fields):
+            raise AppException("模板包含不支持的编排字段，请先调整作业配置", status_code=400)
+        data = {**blueprint, **{key: value for key, value in overrides.items() if value is not None}}
+        data.update(template_id=template_id, status="draft")
+        data["parameters"] = {**(blueprint.get("parameters") or {}), **(overrides.get("parameters") or {})}
+        from pydantic import ValidationError as SchemaValidationError
+        try:
+            payload = JobCreate.model_validate(data)
+        except SchemaValidationError:
+            raise AppException("模板作业配置不完整或无效，请检查脚本、目标和策略", status_code=400)
+        if not payload.script_id:
+            raise AppException("请选择可执行脚本", status_code=400)
+        AutomationService.resolve_authorized_targets(db, payload.target_scope, actor, permission="view")
+        return AutomationService.create_job(db, payload.model_dump(), actor.id)
+
+    @staticmethod
+    def update_job(db: Session, job_id: int, data: dict, actor: User) -> AutomationJob:
+        row = AutomationService.get_or_404(db, AutomationJob, job_id)
+        from pydantic import ValidationError as SchemaValidationError
+        try:
+            payload = JobCreate.model_validate({**{key: getattr(row, key) for key in JobCreate.model_fields}, **data})
+        except SchemaValidationError:
+            raise AppException("作业配置无效，请检查目标和执行策略", status_code=400)
+        if payload.script_id:
+            AutomationService.get_or_404(db, AutomationScript, payload.script_id)
+        AutomationService.resolve_authorized_targets(db, payload.target_scope, actor, permission="view")
+        return AutomationService.update_row(db, AutomationJob, job_id, payload.model_dump(), actor.id)
 
     @staticmethod
     def create_job(db: Session, data: dict[str, Any], user_id: int) -> AutomationJob:
@@ -253,26 +444,56 @@ class AutomationService:
             .limit(limit)
         ).all()
         summary = {"due": len(schedules), "executed": 0, "failed": 0}
+        dispatches: list[tuple[int, int, int]] = []
         for schedule in schedules:
+            # Legacy schedules can outlive their creator (the FK is nullable).
+            # They must never run as a substitute administrator, and leaving
+            # them enabled would retry and log the same unsafe dispatch every
+            # cron tick. Disable them until an operator assigns a valid owner.
+            if not schedule.created_by:
+                schedule.enabled = False
+                schedule.next_run_at = None
+                summary["failed"] += 1
+                logger.warning(
+                    "disabled automation schedule without creator schedule_id=%s",
+                    schedule.id,
+                )
+                continue
+
             scheduled_at = schedule.next_run_at
             if scheduled_at is not None and scheduled_at.tzinfo is None:
                 scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
             try:
-                schedule.next_run_at = AutomationService.next_cron_time(
+                next_run_at = AutomationService.next_cron_time(
                     schedule.cron_expr,
                     schedule.timezone,
                     after=max(now, scheduled_at or now) + timedelta(microseconds=1),
                 )
-                schedule.last_run_at = now
-                db.commit()
-                user_id = schedule.created_by or db.scalar(
-                    select(User.id).where(User.role == "admin", User.is_active.is_(True)).order_by(User.id)
-                )
-                if user_id is None:
-                    raise AppException("没有可用于调度执行的有效用户", status_code=500)
+            except Exception:
+                # A manually corrupted/legacy cron expression must not keep
+                # poisoning every scheduler tick either.
+                schedule.enabled = False
+                schedule.next_run_at = None
+                summary["failed"] += 1
+                logger.exception("disabled automation schedule with invalid cron schedule_id=%s", schedule.id)
+                continue
+
+            schedule.next_run_at = next_run_at
+            schedule.last_run_at = now
+            dispatches.append((schedule.id, schedule.job_id, schedule.created_by))
+
+        # Claim the entire selected batch in one transaction. Committing inside
+        # the loop releases locks on the remaining due rows; another scheduler
+        # worker could then pick them while this worker still has stale copies,
+        # causing duplicate remote execution.
+        if schedules:
+            db.commit()
+
+        for schedule_id, job_id, user_id in dispatches:
+            try:
                 AutomationService.execute(
                     db,
-                    ExecuteRequest(job_id=schedule.job_id),
+                    ExecuteRequest(job_id=job_id),
                     user_id,
                     trigger_type="schedule",
                 )
@@ -280,7 +501,7 @@ class AutomationService:
             except Exception:
                 db.rollback()
                 summary["failed"] += 1
-                logger.exception("automation schedule dispatch failed schedule_id=%s", schedule.id)
+                logger.exception("automation schedule dispatch failed schedule_id=%s", schedule_id)
         return summary
 
     @staticmethod
@@ -311,11 +532,28 @@ class AutomationService:
         script = AutomationService.get_or_404(db, AutomationScript, script_id)
         if not target_scope:
             raise AppException("必须指定执行目标", status_code=400)
-        targets = AutomationService.resolve_targets(db, target_scope)
+        actor = db.get(User, user_id)
+        if actor is None or not actor.is_active:
+            raise PermissionDeniedError("执行身份无效或已被禁用")
+        if not RBACService.check_permission(db, actor.id, "automation_execution", "execute"):
+            raise PermissionDeniedError("执行身份已无自动化执行权限")
+        if script.status != "active":
+            raise AppException("脚本未启用", status_code=400)
+        # Object-level authorization: the coarse ``automation_execution:execute``
+        # permission is not a licence to run commands on every managed host.
+        # Scheduled runs land here too, carrying the schedule owner's identity,
+        # so a schedule cannot be used to escape the grant check.
+        targets = AutomationService.resolve_authorized_targets(db, target_scope, actor)
         if not targets:
             raise AppException("没有匹配到可执行服务器资源", status_code=400)
         now = utcnow()
-        status = "pending_approval" if require_approval or script.risk_level in {"high", "critical"} else "running"
+        # The approval gate must not key off a level the script's author chose:
+        # marking a destructive script "normal" would skip approval entirely.
+        # Take the higher of declared and server-evaluated risk.
+        risk_level, risk_reasons = script_risk.effective_level(
+            script.risk_level, script.content, script.script_type
+        )
+        status = "pending_approval" if require_approval or risk_level in {"high", "critical"} else "running"
         approval_status = "pending" if status == "pending_approval" else "not_required"
         error_message = None
         execution = AutomationExecution(
@@ -344,11 +582,15 @@ class AutomationService:
         if status == "running":
             AutomationService._execute_shell_over_ssh(db, execution, script, targets, timeout_seconds, user_id)
         else:
+            AutomationService._record_approval_snapshot(db, execution, script, targets, timeout_seconds)
+            detail = "执行进入审批等待状态"
+            if risk_reasons:
+                detail += f"（服务端评定风险 {risk_level}：{'、'.join(risk_reasons)}）"
             db.add(
                 AutomationLog(
                     execution_id=execution.id,
                     stream="system",
-                    content="执行进入审批等待状态",
+                    content=detail,
                     status="warning",
                     created_by=user_id,
                     updated_by=user_id,
@@ -392,6 +634,15 @@ class AutomationService:
         return f"printf '%s' '{encoded}' | base64 -d | bash"
 
     @staticmethod
+    def _command_audit(db, script, target_id, user_id, exit_code, result) -> None:
+        risk, _ = script_risk.effective_level(script.risk_level, script.content, script.script_type)
+        db.add(OpsCommandLog(
+            user_id=user_id, resource_id=target_id, command=f"automation:{script.name}",
+            result=result[-8000:], exit_code=exit_code,
+            risk_level="danger" if risk in {"high", "critical"} else "normal",
+        ))
+
+    @staticmethod
     def _execute_shell_over_ssh(
         db: Session,
         execution: AutomationExecution,
@@ -408,6 +659,8 @@ class AutomationService:
             execution.ended_at = utcnow()
             execution.duration_ms = int((execution.ended_at - execution.started_at).total_seconds() * 1000) if execution.started_at else 0
             db.add(AutomationLog(execution_id=execution.id, stream="system", content=message, exit_code=127, status="error", created_by=user_id, updated_by=user_id))
+            for target in targets:
+                AutomationService._command_audit(db, script, target.id, user_id, 127, message)
             return
 
         encryption = CredentialEncryptionService()
@@ -426,6 +679,7 @@ class AutomationService:
                 failed_messages.append(msg)
                 worst_exit_code = max(worst_exit_code, 126)
                 db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="system", content=msg, exit_code=126, status="error", created_by=user_id, updated_by=user_id))
+                AutomationService._command_audit(db, script, target.id, user_id, 126, msg)
                 continue
 
             credential = AutomationService._credential_for_target(db, target.id)
@@ -434,6 +688,7 @@ class AutomationService:
                 failed_messages.append(msg)
                 worst_exit_code = max(worst_exit_code, 127)
                 db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="system", content=msg, exit_code=127, status="error", created_by=user_id, updated_by=user_id))
+                AutomationService._command_audit(db, script, target.id, user_id, 127, msg)
                 continue
 
             if not hosts:
@@ -441,26 +696,27 @@ class AutomationService:
                 failed_messages.append(msg)
                 worst_exit_code = max(worst_exit_code, 127)
                 db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="system", content=msg, exit_code=127, status="error", created_by=user_id, updated_by=user_id))
+                AutomationService._command_audit(db, script, target.id, user_id, 127, msg)
                 continue
 
+            manager = None
             try:
                 if credential.auth_type == "password":
-                    password = encryption.decrypt(credential.password_encrypted)
+                    password = encryption.decrypt(credential.secret_source.password_encrypted)
                     private_key = None
                 else:
                     password = None
-                    private_key = encryption.decrypt(credential.private_key_encrypted)
+                    private_key = encryption.decrypt(credential.secret_source.private_key_encrypted)
                 manager = SSHConnectionManager(
                     host=hosts[0],
                     host_candidates=hosts,
-                    port=credential.ssh_port or credential.port or 22,
+                    port=credential.resolve_ssh_port(),
                     username=credential.username,
                     password=password,
                     private_key=private_key,
                     timeout=min(max(timeout_seconds, 5), 60),
                 )
                 stdout, stderr, exit_code = manager.execute_command(command)
-                manager.disconnect()
                 credential.last_used_at = utcnow()
 
                 if stdout:
@@ -469,16 +725,7 @@ class AutomationService:
                     db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="stderr", content=stderr, exit_code=exit_code, status="error" if exit_code else "warning", created_by=user_id, updated_by=user_id))
                 if not stdout and not stderr:
                     db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="stdout", content="", exit_code=exit_code, status="success" if exit_code == 0 else "error", created_by=user_id, updated_by=user_id))
-                db.add(
-                    OpsCommandLog(
-                        user_id=user_id,
-                        resource_id=target.id,
-                        command=f"automation:{script.name}",
-                        result=stdout[-8000:] if stdout else stderr[-8000:] if stderr else "",
-                        exit_code=exit_code,
-                        risk_level=script.risk_level if script.risk_level in {"normal", "warning", "danger"} else "normal",
-                    )
-                )
+                AutomationService._command_audit(db, script, target.id, user_id, exit_code, stdout or stderr or "")
                 if exit_code:
                     failed_messages.append(f"资源 {target.id} 执行失败 exit_code={exit_code}")
                     worst_exit_code = max(worst_exit_code, int(exit_code))
@@ -487,6 +734,13 @@ class AutomationService:
                 failed_messages.append(msg)
                 worst_exit_code = max(worst_exit_code, 1)
                 db.add(AutomationLog(execution_id=execution.id, target_id=target.id, stream="system", content=msg, exit_code=1, status="error", created_by=user_id, updated_by=user_id))
+                AutomationService._command_audit(db, script, target.id, user_id, 1, msg)
+            finally:
+                if manager is not None:
+                    try:
+                        manager.disconnect()
+                    except Exception:
+                        logger.warning("SSH cleanup failed resource_id=%s", target.id)
 
         ended = utcnow()
         execution.ended_at = ended
@@ -497,24 +751,108 @@ class AutomationService:
 
     @staticmethod
     def _is_local_target(hosts: list[str]) -> bool:
-        return any(host in {"127.0.0.1", "localhost", "::1"} for host in hosts)
+        for host in hosts:
+            if host.lower().rstrip(".") == "localhost":
+                return True
+            try:
+                address = ip_address(host.strip("[]"))
+                address = getattr(address, "ipv4_mapped", None) or address
+                if address.is_loopback or address.is_unspecified:
+                    return True
+            except ValueError:
+                continue
+        return False
 
     @staticmethod
     def approve(db: Session, execution_id: int, approved: bool, user_id: int, comment: str | None = None) -> AutomationExecution:
-        row = AutomationService.get_or_404(db, AutomationExecution, execution_id)
+        """Approve or reject a pending execution.
+
+        Separation of duties is enforced here: the approver may not be the
+        requester, and authorization is re-evaluated at approval time against
+        the *requester's* grants, because a grant may have been revoked while
+        the request sat in the queue.
+
+        On approval the execution actually runs, using the same SSH executor as
+        the direct path. It previously recorded ``failed``/exit 127 with a note
+        that no executor was wired, which was no longer true and quietly turned
+        the approval queue into a black hole — pushing operators to lower a
+        script's ``risk_level`` to escape approval altogether.
+        """
+        row = db.scalar(
+            select(AutomationExecution).where(
+                AutomationExecution.id == execution_id,
+                AutomationExecution.is_deleted.is_(False),
+            ).with_for_update().execution_options(populate_existing=True)
+        )
+        if row is None:
+            raise AppException("执行不存在", status_code=404)
         if row.approval_status != "pending":
             raise AppException("当前执行不在待审批状态", status_code=400)
-        row.approval_status = "approved" if approved else "rejected"
+        if not RBACService.check_permission(db, user_id, "automation_approval", "manage"):
+            raise PermissionDeniedError("无自动化审批权限")
+
+        if not approved:
+            row.approval_status = "rejected"
+            row.approved_by = user_id
+            row.approved_at = utcnow()
+            row.status = "rejected"
+            row.started_at = row.started_at or utcnow()
+            row.ended_at = utcnow()
+            row.duration_ms = 0
+            row.exit_code = None
+            row.error_message = comment
+            row.updated_by = user_id
+            db.add(AutomationLog(execution_id=row.id, stream="system", content=comment or "审批已拒绝", status="warning", created_by=user_id, updated_by=user_id))
+            db.commit()
+            db.refresh(row)
+            return row
+
+        if row.triggered_by == user_id:
+            raise PermissionDeniedError("不能审批自己提交的执行请求")
+
+        requester = db.get(User, row.triggered_by) if row.triggered_by else None
+        if requester is None or not requester.is_active:
+            raise AppException("提交人已失效，无法批准该执行", status_code=400)
+        if not RBACService.check_permission(db, requester.id, "automation_execution", "execute"):
+            raise PermissionDeniedError("提交人已无自动化执行权限")
+
+        script = AutomationService.get_or_404(db, AutomationScript, row.script_id)
+        targets = AutomationService.resolve_authorized_targets(db, row.target_scope or {}, requester)
+        if not targets:
+            raise AppException("提交人已无该执行目标的授权，或目标已不可用", status_code=400)
+
+        snapshot = db.scalar(select(AutomationLog).where(
+            AutomationLog.execution_id == row.id, AutomationLog.stream == "approval_guard",
+            AutomationLog.is_deleted.is_(False),
+        ).order_by(AutomationLog.id).limit(1))
+        if snapshot is None:
+            raise AppException("待审批执行缺少安全快照，请重新提交", status_code=409)
+        try:
+            guard = json.loads(snapshot.content)
+            timeout_seconds = guard["timeout_seconds"]
+            fingerprint = guard["fingerprint"]
+            if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 86400:
+                raise ValueError("invalid timeout")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise AppException("执行快照无效，请重新提交", status_code=409) from exc
+        if fingerprint != AutomationService._approval_fingerprint(row, script, targets, timeout_seconds):
+            raise AppException("脚本或执行目标已变更，请重新提交审批", status_code=409)
+
+        row.approval_status = "approved"
         row.approved_by = user_id
         row.approved_at = utcnow()
-        row.status = "failed" if approved else "rejected"
-        row.started_at = row.started_at or utcnow()
-        row.ended_at = utcnow()
-        row.duration_ms = 0
-        row.exit_code = 127 if approved else None
-        row.error_message = "审批通过，但自动化执行器尚未配置可用的远程执行后端；未伪造执行结果" if approved else comment
+        row.status = "running"
+        row.started_at = utcnow()
+        row.resolved_targets = [
+            {"id": t.id, "name": t.instance_name or t.instance_id, "private_ip": t.private_ip, "public_ip": t.public_ip}
+            for t in targets
+        ]
         row.updated_by = user_id
-        db.add(AutomationLog(execution_id=row.id, stream="system", content=row.error_message or "审批已拒绝", exit_code=row.exit_code, status="error" if approved else "warning", created_by=user_id, updated_by=user_id))
+        db.add(AutomationLog(execution_id=row.id, stream="system", content=f"审批通过（审批人 user_id={user_id}），开始执行", status="success", created_by=user_id, updated_by=user_id))
+
+        # Run as the requester: the approver authorizes, the requester owns the
+        # action, and the command log must attribute it to them.
+        AutomationService._execute_shell_over_ssh(db, row, script, targets, timeout_seconds, requester.id)
         db.commit()
         db.refresh(row)
         return row

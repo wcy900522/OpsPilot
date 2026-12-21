@@ -1,48 +1,47 @@
 <template>
-  <div class="cloud-page">
-    <div class="page-head">
-      <div>
-        <h2>资源关系拓扑</h2>
-        <p>展示应用、环境和云资源之间的绑定关系。</p>
-      </div>
-      <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
-    </div>
+  <div class="cloud-page ui-workbench">
+    <PageHeader :title="&quot;资源关系拓扑&quot;" :description="&quot;展示应用、环境和云资源之间的绑定关系。&quot;" icon="Document" accent="var(--color-primary)"><template #actions><el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button></template></PageHeader>
+    <QueryFeedback :state="pageQueryState" />
     <section class="panel">
       <div class="toolbar">
         <el-input v-model="query.keyword" clearable placeholder="搜索节点" class="filter" @keyup.enter="loadData" />
       </div>
-      <div ref="chartRef" class="chart"></div>
+      <BaseChart :option="graphOption" :height="graphData.nodes.length ? 'clamp(360px, 65vh, 820px)' : '180px'" :loading="pageQueryState.loading" :empty="!!pageQueryState.error || !graphData.nodes.length" :empty-text="pageQueryState.error ? '资源拓扑读取失败' : '暂无资源关系'" aria-label="应用环境与云资源绑定关系" />
     </section>
   </div>
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import * as echarts from 'echarts'
+import BaseChart from '@/components/BaseChart.vue'
+import { chartColor, token } from '@/utils/chart-policy'
+
+import { computed, onMounted, reactive, ref } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/cloudResourceCenter'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
 
-const chartRef = ref(null)
 const query = reactive({ keyword: '' })
-let chart
 
-function render(nodes, edges) {
-  if (!chartRef.value) return
-  chart = chart || echarts.init(chartRef.value, 'dark')
+const graphData=ref({nodes:[],edges:[]})
+const graphOption = computed(() => {
+  const { nodes, edges } = graphData.value
   const categories = [
-    { name: 'application' },
-    { name: 'environment' },
-    { name: 'resource' },
+    { name: '应用', symbol: 'roundRect', itemStyle: { color: chartColor('blue') } },
+    { name: '环境', symbol: 'diamond', itemStyle: { color: chartColor('green') } },
+    { name: '资源', symbol: 'circle', itemStyle: { color: chartColor('amber') } },
   ]
-  chart.setOption({
+  return ({
     backgroundColor: 'transparent',
     tooltip: {
       formatter: (params) => {
-        if (params.dataType === 'node') return `${params.data.label}<br/>${params.data.type}`
+        if (params.dataType === 'node') return `${params.data.displayName}<br/>${params.data.type}`
         return `${params.data.type || 'edge'}`
       },
     },
-    legend: [{ data: categories.map((item) => item.name), textStyle: { color: '#cbd5e1' } }],
+    legend: [{ data: categories.map(({name, symbol}) => ({ name, icon: symbol })) }],
     series: [{
       type: 'graph',
       layout: 'force',
@@ -52,53 +51,43 @@ function render(nodes, edges) {
       data: nodes.map((item) => ({
         id: item.id,
         name: item.id,
-        label: item.label,
+        displayName: item.label || item.id,
         type: item.group,
         category: ['application', 'environment', 'resource'].indexOf(item.group),
         symbolSize: item.group === 'resource' ? 36 : 48,
-        itemStyle: {
-          color: item.group === 'application' ? '#3b82f6' : item.group === 'environment' ? '#10b981' : '#f59e0b',
-        },
       })),
       edges: edges.map((item) => ({
         source: item.source,
         target: item.target,
         type: item.type,
-        lineStyle: { color: '#64748b', width: 1.2 },
       })),
       categories,
-      label: { show: true, color: '#e2e8f0' },
-      lineStyle: { curveness: 0.1 },
+      label: { show: true, position: 'bottom', formatter: p => p.data.displayName, color: token('--text-primary'), backgroundColor: token('--bg-container'), padding: 2 },
+      labelLayout: { hideOverlap: true },
+      lineStyle: { color: token('--border-control'), width: 1.2, opacity: 1, curveness: 0.1 },
     }],
-  })
-}
+  })})
 
 async function loadData() {
-  const data = await api.getTopology()
-  await nextTick()
-  const nodes = (data.nodes || []).filter((item) => {
-    if (!query.keyword) return true
+  return pageQueryState.run('loadData', async isCurrent => {
+    graphData.value = { nodes: [], edges: [] }
     const keyword = query.keyword.trim().toLowerCase()
-    return [item.label, item.id, item.resource_type, item.cloud_type, item.region].some((value) => String(value || '').toLowerCase().includes(keyword))
+    const data = await api.getTopology()
+    if (!isCurrent()) return
+    const nodes = (data.nodes || []).filter(item => !keyword ||
+      [item.label, item.id, item.resource_type, item.cloud_type, item.region]
+        .some(value => String(value || '').toLowerCase().includes(keyword)))
+    const nodeIds = new Set(nodes.map(item => item.id))
+    const edges = (data.edges || []).filter(edge => nodeIds.has(edge.source) && nodeIds.has(edge.target))
+    graphData.value = { nodes, edges }
   })
-  const nodeIds = new Set(nodes.map((item) => item.id))
-  const edges = (data.edges || []).filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target))
-  render(nodes, edges)
-}
-
-function resizeChart() {
-  chart?.resize()
 }
 
 onMounted(() => {
   loadData()
-  window.addEventListener('resize', resizeChart)
+
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', resizeChart)
-  chart?.dispose()
-})
 </script>
 
 <style scoped>

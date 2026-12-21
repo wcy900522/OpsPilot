@@ -1,9 +1,7 @@
 <template>
-  <div class="page">
-    <div class="head">
-      <div><h2>日志概览</h2><p>统一查看日志 Provider、日志源和归档任务状态</p></div>
-      <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
-    </div>
+  <div class="page ui-workbench">
+    <PageHeader :title="&quot;日志概览&quot;" :description="&quot;统一查看日志 Provider、日志源和归档任务状态&quot;" icon="Document" accent="var(--color-primary)"><template #actions><el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button></template></PageHeader>
+    <QueryFeedback :state="pageQueryState" />
     <el-row :gutter="16">
       <el-col v-for="item in cards" :key="item.key" :xs="24" :sm="8">
         <section class="tile"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></section>
@@ -11,12 +9,12 @@
     </el-row>
     <section class="panel">
       <div class="title">Provider状态</div>
-      <el-table v-loading="loading" :data="providers" empty-text="暂无日志Provider">
+      <el-table v-loading="(loading) || pageQueryState.loading" :data="providers" empty-text="暂无日志Provider">
         <el-table-column prop="name" label="名称" min-width="180" />
         <el-table-column prop="provider_type" label="类型" width="110" />
         <el-table-column prop="base_url" label="地址" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="120" />
-      </el-table>
+        <el-table-column prop="status" label="状态" width="120"><template #default="{row}"><StatusTag :status="row.status" /></template></el-table-column>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无日志Provider&quot;" @retry="pageQueryState.retry" /></template></el-table>
     </section>
   </div>
 </template>
@@ -25,25 +23,40 @@
 import { computed, onMounted, ref } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/logCenter'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import StatusTag from '@/components/common/StatusTag.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const overview = ref({})
 const providers = ref([])
 const cards = computed(() => [
-  { key: 'providers', label: 'Provider', value: overview.value.provider_count ?? 0 },
-  { key: 'sources', label: '日志源', value: overview.value.source_count ?? 0 },
-  { key: 'archives', label: '归档任务', value: overview.value.archive_count ?? 0 },
+  { key: 'providers', label: 'Provider', value: pageQueryState.display(overview.value.provider_count ?? 0) },
+  { key: 'sources', label: '日志源', value: pageQueryState.display(overview.value.source_count ?? 0) },
+  { key: 'archives', label: '归档任务', value: pageQueryState.display(overview.value.archive_count ?? 0) },
 ])
 
 async function loadData() {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+  providers.value=[];overview.value={}
+
+
   loading.value = true
   try {
     const [summary, providerPage] = await Promise.all([api.getOverview(), api.listProviders({ page_size: 20 })])
+ if (!_isCurrentQuery()) return;
+
     overview.value = summary || {}
     providers.value = providerPage?.items || []
   } finally {
     loading.value = false
   }
+
+  })
 }
 onMounted(loadData)
 </script>

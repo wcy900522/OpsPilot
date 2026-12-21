@@ -1,0 +1,7 @@
+[Unit]
+Description=OpsPilot TLS certificate expiry check
+
+[Service]
+Type=oneshot
+ExecStart=/work/my_cmdb/cloudcmdb/deploy/nginx/check_tls_certificate.sh /work/SSL/www.ichctl.com.pem
+

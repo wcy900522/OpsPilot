@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "name": "正式环境加载指定版本",
+      "pass": true
+    },
+    {
+      "name": "登录表单可用",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /dashboard 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/scripts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/jobs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/templates 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/schedules 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/executions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /automation/approvals 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/overview 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/search 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/linux 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/windows 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/kubernetes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/applications 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/analysis 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/archives 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /log-center/settings 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/users 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/roles 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/permissions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/dictionaries 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /system/audit-logs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "正式页面无脚本异常",
+      "pass": true
+    },
+    {
+      "name": "正式页面无资源加载失败",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "mockedRequests": false,
+  "authenticatedBusinessFlowsTested": false
+}

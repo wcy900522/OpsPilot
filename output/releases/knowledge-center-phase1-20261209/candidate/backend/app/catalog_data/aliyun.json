@@ -1,0 +1,2880 @@
+{
+  "provider": "aliyun",
+  "version": "2026-11-19.r1",
+  "sources": [
+    {
+      "key": "ali",
+      "url": "https://www.aliyun.com/product/list",
+      "role": "product_listing",
+      "sha256": "b60726a3418855bccf890139206da19342278aaa2ab08aa0686b3aacedce7c1b",
+      "fetched_at": "2026-11-19T09:51:25.378133+00:00",
+      "source_updated_at": "2026-11-19T03:46:34+00:00"
+    },
+    {
+      "key": "alimeta",
+      "url": "https://api.aliyun.com/meta/v1/products.json",
+      "role": "api_metadata",
+      "sha256": "53d812bae99d552f355b5664450a455d2d17b0aa9fe97ec59dd668bfa8890af4",
+      "fetched_at": "2026-11-19T09:51:25.378133+00:00"
+    }
+  ],
+  "fetched_at": "2026-11-19T09:51:25.378133+00:00",
+  "products": [
+    {
+      "product_code": "acr",
+      "name": "容器镜像服务 ACR",
+      "category": "container",
+      "source_category": "容器 / 容器服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/acr"
+    },
+    {
+      "product_code": "acs",
+      "name": "容器计算服务",
+      "category": "compute",
+      "source_category": "计算 / Serverless 计算",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/acs",
+      "official_code": "acc",
+      "api_url": "https://api.aliyun.com/document/acc/2024-04-02"
+    },
+    {
+      "product_code": "actiontrail",
+      "name": "操作审计",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/actiontrail",
+      "official_code": "Actiontrail",
+      "api_url": "https://api.aliyun.com/document/Actiontrail/2020-07-06"
+    },
+    {
+      "product_code": "adcp",
+      "name": "分布式云容器平台 ACK One",
+      "category": "container",
+      "source_category": "容器 / 容器服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/aliware/adcp"
+    },
+    {
+      "product_code": "agent-studio",
+      "name": "智能体服务平台 Agent Studio",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 模型平台与服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/agent-studio"
+    },
+    {
+      "product_code": "agentcore",
+      "name": "智能体构建和治理平台 AgentCore",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/agentcore"
+    },
+    {
+      "product_code": "agentloop",
+      "name": "Agent 观测与优化 AgentLoop",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/agentloop"
+    },
+    {
+      "product_code": "agentone",
+      "name": "企业 AI 员工 AgentOne",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/agentone"
+    },
+    {
+      "product_code": "ahas",
+      "name": "应用高可用服务 AHAS",
+      "category": "middleware",
+      "source_category": "中间件 / 微服务工具与平台",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/h3a/ahas"
+    },
+    {
+      "product_code": "ai-deepsign",
+      "name": "AI 数据标识",
+      "category": "security",
+      "source_category": "安全 / AI 安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ai-deepsign"
+    },
+    {
+      "product_code": "ai-stack",
+      "name": "AI Stack",
+      "category": "ai",
+      "source_category": "专有云 / 专有云",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ai-stack",
+      "english_name": "AI Stack"
+    },
+    {
+      "product_code": "aiccs",
+      "name": "智能联络中心",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/aiccs",
+      "official_code": "aiccs",
+      "api_url": "https://api.aliyun.com/document/aiccs/2023-05-16"
+    },
+    {
+      "product_code": "aidbs",
+      "name": "AI 原生数据库服务",
+      "category": "database",
+      "source_category": "数据库 / AI 原生数据库",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/aidbs"
+    },
+    {
+      "product_code": "aidge",
+      "name": "电商经营助手 Aidge",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/aidge"
+    },
+    {
+      "product_code": "alimt",
+      "name": "机器翻译",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 自然语言处理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ai/alimt",
+      "official_code": "alimt",
+      "api_url": "https://api.aliyun.com/document/alimt/2018-10-12"
+    },
+    {
+      "product_code": "alinux",
+      "name": "Alibaba Cloud Linux",
+      "category": "compute",
+      "source_category": "计算 / 操作系统",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/alinux",
+      "english_name": "Alibaba Cloud Linux"
+    },
+    {
+      "product_code": "aliyuncvc",
+      "name": "钉钉会议",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/aliyuncvc"
+    },
+    {
+      "product_code": "amqp",
+      "name": "云消息队列 RabbitMQ 版",
+      "category": "middleware",
+      "source_category": "中间件 / 云消息队列",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/amqp"
+    },
+    {
+      "product_code": "analyticdb",
+      "name": "云原生数据仓库 AnalyticDB",
+      "category": "database",
+      "source_category": "数据库 / 数据仓库",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/analyticdb"
+    },
+    {
+      "product_code": "api-gateway",
+      "name": "API 网关",
+      "category": "middleware",
+      "source_category": "中间件 / 应用集成",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/api-gateway",
+      "official_code": "CloudAPI",
+      "api_url": "https://api.aliyun.com/document/CloudAPI/2016-07-14"
+    },
+    {
+      "product_code": "appstack",
+      "name": "应用交付",
+      "category": "developer_tools",
+      "source_category": "开发工具 / DevOps",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/yunxiao/appstack"
+    },
+    {
+      "product_code": "appstreaming",
+      "name": "无影云应用",
+      "category": "compute",
+      "source_category": "计算 / 无影",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs/appstreaming",
+      "official_code": "appstream-center",
+      "api_url": "https://api.aliyun.com/document/appstream-center/2021-09-01"
+    },
+    {
+      "product_code": "apsara",
+      "name": "飞天企业版",
+      "category": "enterprise_other",
+      "source_category": "专有云 / 专有云",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsara"
+    },
+    {
+      "product_code": "arms",
+      "name": "应用实时监控服务 ARMS",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/arms",
+      "official_code": "ARMS",
+      "api_url": "https://api.aliyun.com/document/ARMS/2019-08-08"
+    },
+    {
+      "product_code": "asc",
+      "name": "智能体安全中心",
+      "category": "security",
+      "source_category": "安全 / AI 安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/asc"
+    },
+    {
+      "product_code": "assettech",
+      "name": "云行情",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/assettech"
+    },
+    {
+      "product_code": "atp",
+      "name": "应用诊断分析平台 ATP",
+      "category": "observability",
+      "source_category": "迁移与运维管理 / 运维与监控",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/atp"
+    },
+    {
+      "product_code": "bailian",
+      "name": "大模型服务平台百炼",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 模型平台与服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/bailian",
+      "official_code": "bailian",
+      "api_url": "https://api.aliyun.com/document/bailian/2023-12-29"
+    },
+    {
+      "product_code": "bastionhost",
+      "name": "运维安全中心（堡垒机）",
+      "category": "security",
+      "source_category": "安全 / 身份与数据安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/bastionhost",
+      "official_code": "Yundun-bastionhost",
+      "api_url": "https://api.aliyun.com/document/Yundun-bastionhost/2019-12-09"
+    },
+    {
+      "product_code": "bdrc",
+      "name": "数据灾备中心 BDRC",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bdrc"
+    },
+    {
+      "product_code": "beebot",
+      "name": "智能对话机器人",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能客服",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/intelligentservice/beebot",
+      "official_code": "Chatbot",
+      "api_url": "https://api.aliyun.com/document/Chatbot/2022-04-08"
+    },
+    {
+      "product_code": "bigdatacst",
+      "name": "大数据专家服务",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据开发与管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/bigdatacst"
+    },
+    {
+      "product_code": "bizworks",
+      "name": "云原生应用组装平台 BizWorks",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/bizworks"
+    },
+    {
+      "product_code": "brainindustrial",
+      "name": "工业大脑",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ai/brainindustrial",
+      "official_code": "brain-industrial",
+      "api_url": "https://api.aliyun.com/document/brain-industrial/2020-09-20"
+    },
+    {
+      "product_code": "cadt",
+      "name": "云速搭",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/cadt",
+      "official_code": "BPStudio",
+      "api_url": "https://api.aliyun.com/document/BPStudio/2021-09-31"
+    },
+    {
+      "product_code": "cams",
+      "name": "Chat App 消息服务",
+      "category": "middleware",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloudcomm/cams",
+      "official_code": "cams",
+      "api_url": "https://api.aliyun.com/document/cams/2020-06-06"
+    },
+    {
+      "product_code": "cap",
+      "name": "云原生应用开发平台 CAP",
+      "category": "developer_tools",
+      "source_category": "Serverless / 应用集成",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cap"
+    },
+    {
+      "product_code": "captcha",
+      "name": "验证码",
+      "category": "security",
+      "source_category": "安全 / 业务安全与安全服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/captcha",
+      "official_code": "captcha",
+      "api_url": "https://api.aliyun.com/document/captcha/2023-03-05"
+    },
+    {
+      "product_code": "cbn",
+      "name": "云企业网",
+      "category": "network",
+      "source_category": "网络与CDN / 跨地域网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/cbn",
+      "official_code": "Cbn",
+      "api_url": "https://api.aliyun.com/document/Cbn/2017-09-12"
+    },
+    {
+      "product_code": "cbwp",
+      "name": "共享带宽",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cbwp"
+    },
+    {
+      "product_code": "cddc",
+      "name": "云数据库专属集群",
+      "category": "database",
+      "source_category": "数据库 / 数据库平台与服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaradb/cddc",
+      "official_code": "cddc",
+      "api_url": "https://api.aliyun.com/document/cddc/2020-03-20"
+    },
+    {
+      "product_code": "cdn",
+      "name": "CDN",
+      "category": "cdn_edge",
+      "source_category": "网络与CDN / CDN",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cdn",
+      "english_name": "CDN"
+    },
+    {
+      "product_code": "cdp",
+      "name": "数据集成 Data Integration",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据开发与管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cdp"
+    },
+    {
+      "product_code": "cdt",
+      "name": "云数据传输",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/cdt"
+    },
+    {
+      "product_code": "cityvisual",
+      "name": "城市视觉智能引擎",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cityvisual"
+    },
+    {
+      "product_code": "cleversee",
+      "name": "AI 原生搜索 CleverSee",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cleversee"
+    },
+    {
+      "product_code": "clickhouse",
+      "name": "云数据库 ClickHouse",
+      "category": "database",
+      "source_category": "数据库 / 数据仓库",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaradb/clickhouse"
+    },
+    {
+      "product_code": "cloud-backup",
+      "name": "云备份",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloud-backup"
+    },
+    {
+      "product_code": "cloud-firewall",
+      "name": "云防火墙",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloud-firewall",
+      "official_code": "Cloudfw",
+      "api_url": "https://api.aliyun.com/document/Cloudfw/2017-12-07"
+    },
+    {
+      "product_code": "cloud-phone",
+      "name": "无影云手机",
+      "category": "compute",
+      "source_category": "计算 / 无影",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloud-phone",
+      "official_code": "eds-aic",
+      "api_url": "https://api.aliyun.com/document/eds-aic/2023-09-30"
+    },
+    {
+      "product_code": "cloudcontrol",
+      "name": "云控制 API",
+      "category": "developer_tools",
+      "source_category": "开发工具 / API 与工具",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/cloudcontrol",
+      "official_code": "cloudcontrol",
+      "api_url": "https://api.aliyun.com/document/cloudcontrol/2022-08-30"
+    },
+    {
+      "product_code": "cloudshell",
+      "name": "云命令行",
+      "category": "developer_tools",
+      "source_category": "开发工具 / API 与工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/cloudshell"
+    },
+    {
+      "product_code": "cloudsiem",
+      "name": "Agentic 安全运营中心",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloudsiem"
+    },
+    {
+      "product_code": "cmn",
+      "name": "云网管",
+      "category": "observability",
+      "source_category": "迁移与运维管理 / 运维与监控",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/cmn"
+    },
+    {
+      "product_code": "cms",
+      "name": "云监控",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/cms",
+      "official_code": "Cms",
+      "api_url": "https://api.aliyun.com/document/Cms/2019-01-01"
+    },
+    {
+      "product_code": "code-security",
+      "name": "代码安全",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/code-security",
+      "official_code": "CodeSec",
+      "api_url": "https://api.aliyun.com/document/CodeSec/2026-04-01"
+    },
+    {
+      "product_code": "codestore",
+      "name": "机器人流程自动化 RPA",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/codestore"
+    },
+    {
+      "product_code": "codeup",
+      "name": "代码管理",
+      "category": "developer_tools",
+      "source_category": "开发工具 / DevOps",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/yunxiao/codeup"
+    },
+    {
+      "product_code": "computenest",
+      "name": "计算巢服务",
+      "category": "compute",
+      "source_category": "计算 / 应用托管",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/computenest",
+      "official_code": "ComputeNest",
+      "api_url": "https://api.aliyun.com/document/ComputeNest/2021-06-01"
+    },
+    {
+      "product_code": "config",
+      "name": "配置审计",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/config",
+      "official_code": "Config",
+      "api_url": "https://api.aliyun.com/document/Config/2020-09-07"
+    },
+    {
+      "product_code": "csas",
+      "name": "办公安全平台 SASE",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/csas"
+    },
+    {
+      "product_code": "dashvector",
+      "name": "向量检索服务 DashVector",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 模型平台与服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ai/dashvector"
+    },
+    {
+      "product_code": "datahub",
+      "name": "数据总线 DataHub",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据开发与管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/datahub"
+    },
+    {
+      "product_code": "dataphin",
+      "name": "智能数据建设与治理 Dataphin",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据开发与管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/dataphin",
+      "official_code": "dataphin-public",
+      "api_url": "https://api.aliyun.com/document/dataphin-public/2023-06-30"
+    },
+    {
+      "product_code": "datav",
+      "name": "DataV 数据可视化",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据应用与可视化",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/datav"
+    },
+    {
+      "product_code": "ddh",
+      "name": "专有宿主机",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs/ddh"
+    },
+    {
+      "product_code": "ddos",
+      "name": "DDoS 防护",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/ddos",
+      "official_code": "antiddos-public",
+      "api_url": "https://api.aliyun.com/document/antiddos-public/2017-05-18"
+    },
+    {
+      "product_code": "dide",
+      "name": "大数据开发治理平台 DataWorks",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据开发与管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/dide",
+      "official_code": "dataworks-public",
+      "api_url": "https://api.aliyun.com/document/dataworks-public/2024-05-18"
+    },
+    {
+      "product_code": "dingtalkpro",
+      "name": "专属钉钉",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/dingtalkpro"
+    },
+    {
+      "product_code": "directmail",
+      "name": "邮件推送",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/directmail",
+      "official_code": "Dm",
+      "api_url": "https://api.aliyun.com/document/Dm/2015-11-23"
+    },
+    {
+      "product_code": "disk",
+      "name": "块存储 EBS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/disk"
+    },
+    {
+      "product_code": "dlf",
+      "name": "数据湖构建 Data Lake Formation",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据开发与管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/dlf"
+    },
+    {
+      "product_code": "dms",
+      "name": "数据管理 DMS",
+      "category": "database",
+      "source_category": "数据库 / 数据库管理工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/dms"
+    },
+    {
+      "product_code": "dns",
+      "name": "云解析DNS",
+      "category": "domain_web",
+      "source_category": "域名与网站 / 域名与备案服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/dns",
+      "api_url": "https://api.aliyun.com/document/Alidns/2015-01-09",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Alidns",
+          "api_url": "https://api.aliyun.com/document/Alidns/2015-01-09",
+          "api_version": "2015-01-09",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "DescribeDomains",
+          "name": "托管域",
+          "pagination": "PageNumber / PageSize",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "docmind",
+      "name": "文档智能",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 自然语言处理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ai/docmind"
+    },
+    {
+      "product_code": "dragonwell",
+      "name": "Dragonwell",
+      "category": "developer_tools",
+      "source_category": "开发工具 / API 与工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/dragonwell",
+      "english_name": "Dragonwell"
+    },
+    {
+      "product_code": "dts",
+      "name": "数据传输服务 DTS",
+      "category": "database",
+      "source_category": "数据库 / 数据库管理工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/dts"
+    },
+    {
+      "product_code": "dypns",
+      "name": "号码认证服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloudcomm/dypns"
+    },
+    {
+      "product_code": "dytns",
+      "name": "号码百科",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloudcomm/dytns",
+      "official_code": "Dytnsapi",
+      "api_url": "https://api.aliyun.com/document/Dytnsapi/2020-02-17"
+    },
+    {
+      "product_code": "eas",
+      "name": "模型在线服务 PAI-EAS",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 人工智能平台",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/learn/eas"
+    },
+    {
+      "product_code": "ebm",
+      "name": "弹性裸金属服务器",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ebm"
+    },
+    {
+      "product_code": "eci",
+      "name": "弹性容器实例 ECI",
+      "category": "compute",
+      "source_category": "计算 / Serverless 计算",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs/eci"
+    },
+    {
+      "product_code": "ecs",
+      "name": "云服务器 ECS",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs",
+      "official_code": "Ecs",
+      "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "ECS",
+          "describe_action": "DescribeInstanceAttribute",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeInstances",
+          "name": "实例",
+          "native_type": "ACS::ECS::Instance",
+          "normalization": {
+            "instance_id": "InstanceId",
+            "instance_name": "InstanceName",
+            "region": "RegionId"
+          },
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeInstances"
+          ],
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "DescribeDisks",
+          "name": "云盘",
+          "native_type": "ACS::ECS::Disk",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeDisks"
+          ],
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "DescribeSnapshots",
+          "name": "快照",
+          "native_type": "ACS::ECS::Snapshot",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeSnapshots"
+          ],
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "DescribeImages",
+          "name": "镜像",
+          "native_type": "ACS::ECS::Image",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeImages"
+          ],
+          "resource_type_code": "image",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "DescribeSecurityGroups",
+          "name": "安全组",
+          "native_type": "ACS::ECS::SecurityGroup",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeSecurityGroups"
+          ],
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "describe_action": "DescribeNetworkInterfaceAttribute",
+          "legacy_scan_type": "ACS::ECS::NetworkInterface",
+          "list_action": "DescribeNetworkInterfaces",
+          "name": "弹性网卡",
+          "native_type": "ACS::ECS::NetworkInterface",
+          "permissions": [
+            "ecs:DescribeNetworkInterfaces"
+          ],
+          "resource_type_code": "eni",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "list_action": "DescribeKeyPairs",
+          "name": "密钥对",
+          "permissions": [
+            "ecs:DescribeKeyPairs"
+          ],
+          "resource_type_code": "key_pair",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "list_action": "DescribeAutoSnapshotPolicyEx",
+          "name": "自动快照策略",
+          "permissions": [
+            "ecs:DescribeAutoSnapshotPolicyEx"
+          ],
+          "resource_type_code": "auto_snapshot_policy",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "edas",
+      "name": "企业级分布式应用服务 EDAS",
+      "category": "middleware",
+      "source_category": "中间件 / 微服务工具与平台",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/edas"
+    },
+    {
+      "product_code": "editor",
+      "name": "云端智能剪辑",
+      "category": "media",
+      "source_category": "媒体服务 / 媒体处理与内容生产",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/ice/editor"
+    },
+    {
+      "product_code": "edse",
+      "name": "无影云电脑企业版",
+      "category": "compute",
+      "source_category": "计算 / 无影",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/edse"
+    },
+    {
+      "product_code": "egs",
+      "name": "GPU 云服务器",
+      "category": "ai",
+      "source_category": "计算 / AI 计算",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/egs"
+    },
+    {
+      "product_code": "ehpc",
+      "name": "弹性高性能计算 E-HPC",
+      "category": "compute",
+      "source_category": "计算 / 高性能计算",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ehpc"
+    },
+    {
+      "product_code": "eip",
+      "name": "弹性公网 IP",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/eip",
+      "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Vpc",
+          "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+          "api_version": "2016-04-28",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeEipAddresses",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "elasticsearch",
+      "name": "检索分析服务 Elasticsearch 版",
+      "category": "compute",
+      "source_category": "大数据计算 / 数据计算与分析",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/elasticsearch"
+    },
+    {
+      "product_code": "emapreduce",
+      "name": "开源大数据平台 E-MapReduce",
+      "category": "compute",
+      "source_category": "大数据计算 / 数据计算与分析",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/emapreduce"
+    },
+    {
+      "product_code": "emas",
+      "name": "移动研发平台 EMAS",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/emas"
+    },
+    {
+      "product_code": "ens",
+      "name": "边缘节点服务 ENS",
+      "category": "cdn_edge",
+      "source_category": "计算 / 边缘计算",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/ens",
+      "official_code": "Ens",
+      "api_url": "https://api.aliyun.com/document/Ens/2017-11-10"
+    },
+    {
+      "product_code": "entconsole",
+      "name": "资源管理",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/entconsole",
+      "official_code": "ResourceManager",
+      "api_url": "https://api.aliyun.com/document/ResourceManager/2020-03-31"
+    },
+    {
+      "product_code": "esa",
+      "name": "边缘安全加速",
+      "category": "cdn_edge",
+      "source_category": "网络与CDN / CDN",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/esa",
+      "official_code": "ESA",
+      "api_url": "https://api.aliyun.com/document/ESA/2024-09-10"
+    },
+    {
+      "product_code": "ess",
+      "name": "弹性伸缩",
+      "category": "observability",
+      "source_category": "迁移与运维管理 / 运维与监控",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ess/",
+      "official_code": "Ess",
+      "api_url": "https://api.aliyun.com/document/Ess/2022-02-22"
+    },
+    {
+      "product_code": "ettraffic",
+      "name": "交通云控平台",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/industryengine/ettraffic"
+    },
+    {
+      "product_code": "eventbridge",
+      "name": "事件总线 EventBridge",
+      "category": "middleware",
+      "source_category": "中间件 / 应用集成",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/eventbridge"
+    },
+    {
+      "product_code": "expressconnect",
+      "name": "高速通道",
+      "category": "network",
+      "source_category": "网络与CDN / 混合云网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/expressconnect"
+    },
+    {
+      "product_code": "fc",
+      "name": "函数计算 FC",
+      "category": "compute",
+      "source_category": "计算 / Serverless 计算",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/fc"
+    },
+    {
+      "product_code": "filetrans",
+      "name": "录音文件识别",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能语音交互",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://ai.aliyun.com/nls/filetrans"
+    },
+    {
+      "product_code": "flink",
+      "name": "实时计算 Flink 版",
+      "category": "compute",
+      "source_category": "大数据计算 / 数据计算与分析",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/flink",
+      "official_code": "ververica",
+      "api_url": "https://api.aliyun.com/document/ververica/2022-07-18"
+    },
+    {
+      "product_code": "flow",
+      "name": "流水线",
+      "category": "developer_tools",
+      "source_category": "开发工具 / DevOps",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/yunxiao/flow"
+    },
+    {
+      "product_code": "flowbag",
+      "name": "共享流量包",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/flowbag"
+    },
+    {
+      "product_code": "fnf",
+      "name": "云工作流 CloudFlow",
+      "category": "middleware",
+      "source_category": "中间件 / 应用集成",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/aliware/fnf"
+    },
+    {
+      "product_code": "ga",
+      "name": "全球加速 GA",
+      "category": "network",
+      "source_category": "网络与CDN / 跨地域网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/ga"
+    },
+    {
+      "product_code": "govdingtalk",
+      "name": "专有钉钉",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/govdingtalk"
+    },
+    {
+      "product_code": "governance",
+      "name": "AI 云治理中心",
+      "category": "ai",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/governance"
+    },
+    {
+      "product_code": "gpu-eds",
+      "name": "无影 GPU 云电脑",
+      "category": "compute",
+      "source_category": "终端用户计算 / 无影",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/gpu-eds"
+    },
+    {
+      "product_code": "grafana",
+      "name": "可观测可视化 Grafana 版",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/aliware/grafana"
+    },
+    {
+      "product_code": "hcs",
+      "name": "云存储网关",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移与工具",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/hcs",
+      "official_code": "sgw",
+      "api_url": "https://api.aliyun.com/document/sgw/2018-05-11"
+    },
+    {
+      "product_code": "hdm",
+      "name": "数据库自治服务 DAS",
+      "category": "database",
+      "source_category": "数据库 / 数据库管理工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/hdm"
+    },
+    {
+      "product_code": "hdr",
+      "name": "混合云容灾服务 HDR",
+      "category": "storage",
+      "source_category": "存储 / 混合云存储",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/hdr"
+    },
+    {
+      "product_code": "hgw",
+      "name": "混合云存储",
+      "category": "storage",
+      "source_category": "存储 / 混合云存储",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/hgw"
+    },
+    {
+      "product_code": "hologres",
+      "name": "实时数仓 Hologres",
+      "category": "compute",
+      "source_category": "大数据计算 / 数据计算与分析",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/hologres",
+      "official_code": "Hologram",
+      "api_url": "https://api.aliyun.com/document/Hologram/2022-06-01"
+    },
+    {
+      "product_code": "hosting",
+      "name": "云虚拟主机",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs/hosting"
+    },
+    {
+      "product_code": "ice",
+      "name": "智能媒体服务",
+      "category": "media",
+      "source_category": "媒体服务 / 媒体处理与内容生产",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/ice"
+    },
+    {
+      "product_code": "id-verification",
+      "name": "实人认证",
+      "category": "security",
+      "source_category": "安全 / 业务安全与安全服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/id-verification"
+    },
+    {
+      "product_code": "idaas",
+      "name": "应用身份服务 (IDaaS)",
+      "category": "security",
+      "source_category": "安全 / 身份与数据安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/idaas"
+    },
+    {
+      "product_code": "imagesearch",
+      "name": "图像搜索",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 视觉智能",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://ai.aliyun.com/imagesearch",
+      "official_code": "ImageSearch",
+      "api_url": "https://api.aliyun.com/document/ImageSearch/2019-03-25"
+    },
+    {
+      "product_code": "imarketing",
+      "name": "营销引擎",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/imarketing"
+    },
+    {
+      "product_code": "imm",
+      "name": "智能媒体管理 IMM",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/imm"
+    },
+    {
+      "product_code": "interactlive",
+      "name": "实时音视频",
+      "category": "media",
+      "source_category": "媒体服务 / 视频服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/live/interactlive"
+    },
+    {
+      "product_code": "internetbank",
+      "name": "场景金融链接器",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/Internetbank",
+      "official_code": "InternetBankOpen",
+      "api_url": "https://api.aliyun.com/document/InternetBankOpen/2024-06-12"
+    },
+    {
+      "product_code": "iovcc",
+      "name": "自动驾驶云开发平台",
+      "category": "developer_tools",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/iot/iovcc"
+    },
+    {
+      "product_code": "iqs",
+      "name": "信息查询服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/iqs",
+      "official_code": "IQS",
+      "api_url": "https://api.aliyun.com/document/IQS/2024-11-11"
+    },
+    {
+      "product_code": "itag",
+      "name": "智能数据标注 PAI-iTAG",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 人工智能平台",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/learn/itag"
+    },
+    {
+      "product_code": "kafka",
+      "name": "云消息队列 Kafka 版",
+      "category": "middleware",
+      "source_category": "中间件 / 云消息队列",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/kafka",
+      "official_code": "AlikafkaStreaming",
+      "api_url": "https://api.aliyun.com/document/AlikafkaStreaming/2026-02-02"
+    },
+    {
+      "product_code": "kms",
+      "name": "密钥管理服务",
+      "category": "security",
+      "source_category": "安全 / 身份与数据安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/kms",
+      "official_code": "Kms",
+      "api_url": "https://api.aliyun.com/document/Kms/2016-01-20"
+    },
+    {
+      "product_code": "kubernetes",
+      "name": "容器服务Kubernetes版",
+      "category": "container",
+      "source_category": "容器 / 容器服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/kubernetes",
+      "official_code": "CS",
+      "api_url": "https://api.aliyun.com/document/CS/2015-12-15",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CS",
+          "api_url": "https://api.aliyun.com/document/CS/2015-12-15",
+          "api_version": "2015-12-15",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "DescribeClustersV1",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "kvcache",
+      "name": "Tair KVCache",
+      "category": "database",
+      "source_category": "数据库 / NoSQL数据库",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/kvcache",
+      "english_name": "Tair KVCache"
+    },
+    {
+      "product_code": "kvcachestore",
+      "name": "KVCacheStore",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/kvcachestore",
+      "official_code": "Kvcachestore",
+      "api_url": "https://api.aliyun.com/document/Kvcachestore/2026-06-17",
+      "english_name": "KVCacheStore"
+    },
+    {
+      "product_code": "learn",
+      "name": "人工智能平台 PAI",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 人工智能平台",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/learn",
+      "official_code": "PaiStudio",
+      "api_url": "https://api.aliyun.com/document/PaiStudio/2022-01-12"
+    },
+    {
+      "product_code": "lindorm",
+      "name": "云原生多模数据库 Lindorm",
+      "category": "database",
+      "source_category": "数据库 / NoSQL数据库",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaradb/lindorm",
+      "official_code": "hitsdb",
+      "api_url": "https://api.aliyun.com/document/hitsdb/2020-06-15"
+    },
+    {
+      "product_code": "lingjun",
+      "name": "智能计算灵骏",
+      "category": "ai",
+      "source_category": "计算 / AI 计算",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/lingjun",
+      "official_code": "eflo",
+      "api_url": "https://api.aliyun.com/document/eflo/2022-05-30"
+    },
+    {
+      "product_code": "lingma",
+      "name": "Qoder CN",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/lingma",
+      "english_name": "Qoder CN"
+    },
+    {
+      "product_code": "linkedmall",
+      "name": "企业购 LinkedMall 系统",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/linkedmall"
+    },
+    {
+      "product_code": "live",
+      "name": "视频直播",
+      "category": "media",
+      "source_category": "媒体服务 / 视频服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/live",
+      "official_code": "live",
+      "api_url": "https://api.aliyun.com/document/live/2016-11-01"
+    },
+    {
+      "product_code": "lowlatencylive",
+      "name": "超低延时直播",
+      "category": "media",
+      "source_category": "媒体服务 / 视频服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/lowlatencylive"
+    },
+    {
+      "product_code": "lvwang",
+      "name": "AI 安全护栏",
+      "category": "security",
+      "source_category": "安全 / AI 安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/lvwang"
+    },
+    {
+      "product_code": "mail",
+      "name": "阿里邮箱",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://wanwang.aliyun.com/mail"
+    },
+    {
+      "product_code": "maxcompute",
+      "name": "云原生大数据计算服务 MaxCompute",
+      "category": "compute",
+      "source_category": "大数据计算 / 数据计算与分析",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/maxcompute",
+      "official_code": "MaxCompute",
+      "api_url": "https://api.aliyun.com/document/MaxCompute/2022-01-04"
+    },
+    {
+      "product_code": "mediaai",
+      "name": "智能媒资服务",
+      "category": "media",
+      "source_category": "媒体服务 / 媒体处理与内容生产",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/ice/mediaai"
+    },
+    {
+      "product_code": "meoo",
+      "name": "Meoo 秒悟",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/meoo"
+    },
+    {
+      "product_code": "mgw",
+      "name": "闪电立方 Data Transport",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移与工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/mgw"
+    },
+    {
+      "product_code": "milvus",
+      "name": "向量检索服务 Milvus 版",
+      "category": "compute",
+      "source_category": "大数据计算 / 数据计算与分析",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/milvus"
+    },
+    {
+      "product_code": "miniappdev",
+      "name": "多端低代码开发平台魔笔",
+      "category": "developer_tools",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/miniappdev"
+    },
+    {
+      "product_code": "mlpse",
+      "name": "等保咨询服务",
+      "category": "security",
+      "source_category": "安全 / 业务安全与安全服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/xianzhi/mlpse"
+    },
+    {
+      "product_code": "mns",
+      "name": "轻量消息队列（原 MNS）",
+      "category": "middleware",
+      "source_category": "中间件 / 云消息队列",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/mns",
+      "official_code": "SMQProxy",
+      "api_url": "https://api.aliyun.com/document/SMQProxy/2026-04-09"
+    },
+    {
+      "product_code": "mongodb",
+      "name": "云数据库 MongoDB 版",
+      "category": "database",
+      "source_category": "数据库 / NoSQL数据库",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/mongodb",
+      "official_code": "Dds",
+      "api_url": "https://api.aliyun.com/document/Dds/2015-12-01"
+    },
+    {
+      "product_code": "mq4iot",
+      "name": "云消息队列 MQTT 版",
+      "category": "middleware",
+      "source_category": "中间件 / 云消息队列",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/mq4iot"
+    },
+    {
+      "product_code": "mse",
+      "name": "微服务引擎 MSE",
+      "category": "middleware",
+      "source_category": "中间件 / 微服务工具与平台",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/mse"
+    },
+    {
+      "product_code": "mts",
+      "name": "媒体处理",
+      "category": "media",
+      "source_category": "媒体服务 / 媒体处理与内容生产",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/mts",
+      "official_code": "Mts",
+      "api_url": "https://api.aliyun.com/document/Mts/2014-06-18"
+    },
+    {
+      "product_code": "nas",
+      "name": "文件存储 NAS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/nas"
+    },
+    {
+      "product_code": "nas_cpfs",
+      "name": "文件存储 CPFS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/storage/nas_cpfs"
+    },
+    {
+      "product_code": "nat",
+      "name": "NAT 网关",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/nat"
+    },
+    {
+      "product_code": "netana",
+      "name": "网络智能服务",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/netana",
+      "official_code": "nis",
+      "api_url": "https://api.aliyun.com/document/nis/2021-12-16"
+    },
+    {
+      "product_code": "nlp",
+      "name": "自然语言处理 NLP",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 自然语言处理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://ai.aliyun.com/nlp"
+    },
+    {
+      "product_code": "ntr",
+      "name": "转发路由器 TR",
+      "category": "network",
+      "source_category": "网络与CDN / 跨地域网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/ntr"
+    },
+    {
+      "product_code": "ocr",
+      "name": "文字识别 OCR",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 视觉智能",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://ai.aliyun.com/ocr"
+    },
+    {
+      "product_code": "oos",
+      "name": "系统运维管理 OOS",
+      "category": "observability",
+      "source_category": "迁移与运维管理 / 运维与监控",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/oos"
+    },
+    {
+      "product_code": "openagent",
+      "name": "智能云管理 OpenAgent",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/openagent"
+    },
+    {
+      "product_code": "openapiexplorer",
+      "name": "OpenAPI Explorer",
+      "category": "developer_tools",
+      "source_category": "开发工具 / API 与工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/openapiexplorer",
+      "english_name": "OpenAPI Explorer"
+    },
+    {
+      "product_code": "opensearch",
+      "name": "智能开放搜索 OpenSearch",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能搜索与推荐",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/opensearch",
+      "official_code": "OpenSearch",
+      "api_url": "https://api.aliyun.com/document/OpenSearch/2017-12-25"
+    },
+    {
+      "product_code": "opentrek",
+      "name": "智能体工厂 OpenTrek",
+      "category": "ai",
+      "source_category": "专有云 / 专有云",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/opentrek"
+    },
+    {
+      "product_code": "oss",
+      "name": "对象存储 OSS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/oss",
+      "api_url": "https://help.aliyun.com/zh/oss/developer-reference/listbuckets",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Oss",
+          "api_url": "https://help.aliyun.com/zh/oss/developer-reference/listbuckets",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "pagination": "Marker",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "outboundbot",
+      "name": "智能外呼机器人",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能客服",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/intelligentservice/outboundbot"
+    },
+    {
+      "product_code": "p-2063caccfd1b",
+      "name": "云 Agent 服务目录",
+      "category": "developer_tools",
+      "source_category": "开发工具 / API 与工具",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://agentcatalog.aliyun.com/"
+    },
+    {
+      "product_code": "p-61f1596d6fe3",
+      "name": "Teambition 企业协同",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.teambition.com/"
+    },
+    {
+      "product_code": "p-6435767aa4d4",
+      "name": "商标服务",
+      "category": "domain_web",
+      "source_category": "域名与网站 / 知识产权服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://tm.aliyun.com/"
+    },
+    {
+      "product_code": "p-bc2ee9a03709",
+      "name": "备案服务",
+      "category": "domain_web",
+      "source_category": "域名与网站 / 域名与备案服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://zizhi.aliyun.com/"
+    },
+    {
+      "product_code": "p-f41f57e582d0",
+      "name": "域名与网站",
+      "category": "domain_web",
+      "source_category": "域名与网站 / 域名与备案服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://wanwang.aliyun.com/",
+      "api_url": "https://api.aliyun.com/document/Domain/2018-01-29",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Domain",
+          "api_url": "https://api.aliyun.com/document/Domain/2018-01-29",
+          "api_version": "2018-01-29",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "QueryDomainList",
+          "name": "注册域名",
+          "pagination": "PageNum / PageSize",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "packages",
+      "name": "制品仓库",
+      "category": "developer_tools",
+      "source_category": "开发工具 / DevOps",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/yunxiao/packages"
+    },
+    {
+      "product_code": "pailingjun",
+      "name": "智算服务 PAI-灵骏",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 人工智能平台",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/bigdata/learn/pailingjun"
+    },
+    {
+      "product_code": "pds",
+      "name": "网盘与相册服务",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/storage/pds",
+      "official_code": "pds",
+      "api_url": "https://api.aliyun.com/document/pds/2022-03-01"
+    },
+    {
+      "product_code": "personal_edition",
+      "name": "无影云电脑个人版",
+      "category": "compute",
+      "source_category": "计算 / 无影",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/wuying/gws/personal_edition"
+    },
+    {
+      "product_code": "pls",
+      "name": "号码隐私保护",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/pls"
+    },
+    {
+      "product_code": "polardb",
+      "name": "云原生数据库 PolarDB",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/polardb"
+    },
+    {
+      "product_code": "ppu",
+      "name": "真武 PPU 云服务",
+      "category": "ai",
+      "source_category": "计算 / AI 计算",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/ppu"
+    },
+    {
+      "product_code": "privatelink",
+      "name": "私网连接",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/privatelink",
+      "official_code": "Privatelink",
+      "api_url": "https://api.aliyun.com/document/Privatelink/2020-04-15"
+    },
+    {
+      "product_code": "producer",
+      "name": "云导播台",
+      "category": "media",
+      "source_category": "媒体服务 / 视频服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/apsaravideo/live/producer"
+    },
+    {
+      "product_code": "project",
+      "name": "项目协作",
+      "category": "developer_tools",
+      "source_category": "开发工具 / DevOps",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/yunxiao/project"
+    },
+    {
+      "product_code": "prometheus",
+      "name": "可观测监控 Prometheus 版",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/prometheus"
+    },
+    {
+      "product_code": "pt",
+      "name": "渗透测试服务",
+      "category": "security",
+      "source_category": "安全 / 业务安全与安全服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/pt"
+    },
+    {
+      "product_code": "pts",
+      "name": "性能测试",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/pts",
+      "official_code": "PTS",
+      "api_url": "https://api.aliyun.com/document/PTS/2020-10-20"
+    },
+    {
+      "product_code": "pvtz",
+      "name": "云解析 PrivateZone",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/pvtz",
+      "official_code": "pvtz",
+      "api_url": "https://api.aliyun.com/document/pvtz/2018-01-01"
+    },
+    {
+      "product_code": "quick-audience",
+      "name": "智能用户增长 Quick Audience",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据应用与可视化",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/quick-audience"
+    },
+    {
+      "product_code": "quick-bi",
+      "name": "智能商业分析 Quick BI",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据应用与可视化",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/quick-bi"
+    },
+    {
+      "product_code": "quick-tracking",
+      "name": "全域采集与增长分析 Quick Tracking",
+      "category": "big_data",
+      "source_category": "大数据计算 / 数据应用与可视化",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/quick-tracking"
+    },
+    {
+      "product_code": "quotas",
+      "name": "配额中心",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/quotas",
+      "official_code": "quotas",
+      "api_url": "https://api.aliyun.com/document/quotas/2020-05-10"
+    },
+    {
+      "product_code": "qwenintelligence",
+      "name": "Qwen Intelligence",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/qwenintelligence",
+      "official_code": "MaasQIService",
+      "api_url": "https://api.aliyun.com/document/MaasQIService/2026-08-31",
+      "english_name": "Qwen Intelligence"
+    },
+    {
+      "product_code": "ram",
+      "name": "访问控制 RAM",
+      "category": "security",
+      "source_category": "迁移与运维管理 / 云管理",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ram"
+    },
+    {
+      "product_code": "rds",
+      "name": "云数据库 RDS",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/rds",
+      "official_code": "Rds",
+      "api_url": "https://api.aliyun.com/document/Rds/2014-08-15",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Rds",
+          "api_url": "https://api.aliyun.com/document/Rds/2014-08-15",
+          "api_version": "2014-08-15",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "DescribeDBInstances",
+          "name": "数据库实例",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "rocketmq",
+      "name": "云消息队列 RocketMQ 版",
+      "category": "middleware",
+      "source_category": "中间件 / 云消息队列",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/rocketmq"
+    },
+    {
+      "product_code": "ros",
+      "name": "资源编排",
+      "category": "developer_tools",
+      "source_category": "开发工具 / API 与工具",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ros",
+      "official_code": "ROS",
+      "api_url": "https://api.aliyun.com/document/ROS/2019-09-10"
+    },
+    {
+      "product_code": "sae",
+      "name": "Serverless 应用引擎 SAE",
+      "category": "compute",
+      "source_category": "计算 / 应用托管",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/aliware/sae"
+    },
+    {
+      "product_code": "saf",
+      "name": "风险识别",
+      "category": "security",
+      "source_category": "安全 / 业务安全与安全服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/saf",
+      "official_code": "safconsole",
+      "api_url": "https://api.aliyun.com/document/safconsole/2021-01-12"
+    },
+    {
+      "product_code": "salesforce",
+      "name": "Salesforce on Alibaba Cloud",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业云服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/salesforce",
+      "english_name": "Salesforce on Alibaba Cloud"
+    },
+    {
+      "product_code": "sandbox",
+      "name": "智能体沙箱",
+      "category": "ai",
+      "source_category": "计算 / 沙箱",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/sandbox",
+      "official_code": "Sandbox",
+      "api_url": "https://api.aliyun.com/document/Sandbox/2026-08-20"
+    },
+    {
+      "product_code": "sas",
+      "name": "云安全中心",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/sas",
+      "official_code": "Sas",
+      "api_url": "https://api.aliyun.com/document/Sas/2018-12-03"
+    },
+    {
+      "product_code": "sca",
+      "name": "智能对话分析",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能客服",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/sca",
+      "official_code": "Qualitycheck",
+      "api_url": "https://api.aliyun.com/document/Qualitycheck/2019-01-15"
+    },
+    {
+      "product_code": "scu",
+      "name": "存储容量单位包 SCU",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/storage/scu"
+    },
+    {
+      "product_code": "sddp",
+      "name": "数据安全中心",
+      "category": "security",
+      "source_category": "安全 / 身份与数据安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/security/sddp"
+    },
+    {
+      "product_code": "selectdb",
+      "name": "云数据库 SelectDB 版",
+      "category": "database",
+      "source_category": "数据库 / 数据仓库",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/selectdb",
+      "official_code": "selectdb",
+      "api_url": "https://api.aliyun.com/document/selectdb/2023-05-22"
+    },
+    {
+      "product_code": "servicemesh",
+      "name": "服务网格 ASM",
+      "category": "container",
+      "source_category": "容器 / 容器服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cs/servicemesh"
+    },
+    {
+      "product_code": "slb",
+      "name": "负载均衡",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/slb",
+      "official_code": "Slb",
+      "api_url": "https://api.aliyun.com/document/Slb/2014-05-15",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Slb",
+          "api_url": "https://api.aliyun.com/document/Slb/2014-05-15",
+          "api_version": "2014-05-15",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "sls",
+      "name": "日志服务 SLS",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/sls"
+    },
+    {
+      "product_code": "smartag",
+      "name": "智能接入网关",
+      "category": "network",
+      "source_category": "网络与CDN / 混合云网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/smartag",
+      "official_code": "Smartag",
+      "api_url": "https://api.aliyun.com/document/Smartag/2018-03-13"
+    },
+    {
+      "product_code": "smc",
+      "name": "服务器迁移中心",
+      "category": "enterprise_other",
+      "source_category": "迁移与运维管理 / 备份与迁移",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs/smc",
+      "official_code": "smc",
+      "api_url": "https://api.aliyun.com/document/smc/2019-06-01"
+    },
+    {
+      "product_code": "sms",
+      "name": "短信服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/sms",
+      "official_code": "Dysmsapi",
+      "api_url": "https://api.aliyun.com/document/Dysmsapi/2017-05-25"
+    },
+    {
+      "product_code": "snsu",
+      "name": "边缘网络加速 ENA",
+      "category": "cdn_edge",
+      "source_category": "计算 / 边缘计算",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/cloudcomm/snsu"
+    },
+    {
+      "product_code": "sos",
+      "name": "安全管家服务",
+      "category": "security",
+      "source_category": "安全 / 业务安全与安全服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/sos"
+    },
+    {
+      "product_code": "ssecp",
+      "name": "智能科教内容生成平台",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 行业智能",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/ssecp"
+    },
+    {
+      "product_code": "ssl-certificate",
+      "name": "数字证书管理服务（原SSL证书）",
+      "category": "security",
+      "source_category": "安全 / 身份与数据安全",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ssl-certificate",
+      "official_code": "cas",
+      "api_url": "https://api.aliyun.com/document/cas/2020-04-07"
+    },
+    {
+      "product_code": "starops",
+      "name": "全域智能运维平台 STAROps",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/starops"
+    },
+    {
+      "product_code": "swas",
+      "name": "轻量应用服务器",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/swas",
+      "official_code": "SWAS-OPEN",
+      "api_url": "https://api.aliyun.com/document/SWAS-OPEN/2020-06-01"
+    },
+    {
+      "product_code": "tablestore",
+      "name": "表格存储 Tablestore",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/tablestore"
+    },
+    {
+      "product_code": "tair",
+      "name": "云数据库 Tair（兼容 Redis）",
+      "category": "database",
+      "source_category": "数据库 / NoSQL数据库",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/tair",
+      "official_code": "R-kvstore",
+      "api_url": "https://api.aliyun.com/document/R-kvstore/2015-01-01",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "R-kvstore",
+          "api_url": "https://api.aliyun.com/document/R-kvstore/2015-01-01",
+          "api_version": "2015-01-01",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "DescribeInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "tongyi",
+      "name": "千问大模型",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 模型平台与服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/tongyi"
+    },
+    {
+      "product_code": "trans",
+      "name": "实时语音识别",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能语音交互",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://ai.aliyun.com/nls/trans"
+    },
+    {
+      "product_code": "tts",
+      "name": "语音合成",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能语音交互",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://ai.aliyun.com/nls/tts"
+    },
+    {
+      "product_code": "uis",
+      "name": "云连接器",
+      "category": "network",
+      "source_category": "网络与CDN / 混合云网络",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/uis",
+      "official_code": "IoTCC",
+      "api_url": "https://api.aliyun.com/document/IoTCC/2021-05-13"
+    },
+    {
+      "product_code": "vod",
+      "name": "视频点播",
+      "category": "media",
+      "source_category": "媒体服务 / 视频服务",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/vod",
+      "official_code": "vod",
+      "api_url": "https://api.aliyun.com/document/vod/2017-03-21"
+    },
+    {
+      "product_code": "voicepica",
+      "name": "伶鹊",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 智能客服",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/voicepica"
+    },
+    {
+      "product_code": "vpc",
+      "name": "专有网络VPC",
+      "category": "network",
+      "source_category": "网络与CDN / 云上网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/vpc",
+      "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Vpc",
+          "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+          "api_version": "2016-04-28",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "Vpc",
+          "api_url": "https://help.aliyun.com/zh/vpc/developer-reference/api-vpc-2016-04-28-describevswitches",
+          "api_version": "2016-04-28",
+          "cmdb_type": "SUBNET",
+          "list_action": "DescribeVSwitches",
+          "name": "子网",
+          "native_type": "ACS::VPC::VSwitch",
+          "pagination": "PageNumber / PageSize",
+          "permissions": [
+            "vpc:DescribeVSwitches"
+          ],
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "vpn",
+      "name": "VPN 网关",
+      "category": "network",
+      "source_category": "网络与CDN / 混合云网络",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/network/vpn"
+    },
+    {
+      "product_code": "waf",
+      "name": "Web应用防火墙 WAF",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/waf"
+    },
+    {
+      "product_code": "wonderclip",
+      "name": "万镜一刻",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用与构建",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/wonderclip",
+      "official_code": "Yike",
+      "api_url": "https://api.aliyun.com/document/Yike/2026-07-07"
+    },
+    {
+      "product_code": "wtc",
+      "name": "无影终端",
+      "category": "compute",
+      "source_category": "计算 / 无影",
+      "source_keys": [
+        "ali",
+        "alimeta"
+      ],
+      "product_url": "https://www.aliyun.com/product/ecs/wtc",
+      "official_code": "wyota",
+      "api_url": "https://api.aliyun.com/document/wyota/2021-04-20"
+    },
+    {
+      "product_code": "xiaozhi",
+      "name": "AI 建站万小智",
+      "category": "domain_web",
+      "source_category": "域名与网站 / 域名与备案服务",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://wanwang.aliyun.com/website/xiaozhi"
+    },
+    {
+      "product_code": "xtrace",
+      "name": "可观测链路 OpenTelemetry 版",
+      "category": "observability",
+      "source_category": "中间件 / 云原生可观测",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/developerservices/xtrace"
+    },
+    {
+      "product_code": "yida",
+      "name": "宜搭",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 企业办公协同",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/applicationservice/yida"
+    },
+    {
+      "product_code": "yunxiao",
+      "name": "云效",
+      "category": "developer_tools",
+      "source_category": "开发工具 / DevOps",
+      "source_keys": [
+        "ali"
+      ],
+      "product_url": "https://www.aliyun.com/product/yunxiao"
+    }
+  ]
+}

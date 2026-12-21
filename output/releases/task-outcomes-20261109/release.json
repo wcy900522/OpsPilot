@@ -1,0 +1,42 @@
+{
+  "release_id": "task-outcomes-20261109",
+  "previous_release_id": "ui-20261106-sidebar",
+  "published_at": "2026-11-09T03:54:57.965877+00:00",
+  "public_url": "http://129.211.221.190",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/task-outcomes-20261109",
+  "before_index_sha256": "e0ebe3e6d63cbdd49ca24dc36b0ba46580deca27b5af16a6a8816f1246f34153",
+  "released_index_sha256": "f17347a5f6dd8fe9803240880d6d0701fcc4c1a06cbbc207c549ea34d43c10ec",
+  "backend_sha256": "96067418ff4c1d731bffbc8135af5ee23cc82bd7440e1afd636d6f404f3b8142",
+  "database_schema_changed": false,
+  "database_records_changed": false,
+  "old_assets_retained": true,
+  "backend_services_restarted": true,
+  "stage_validation": {
+    "backend_tests": 20,
+    "browser_checks": 26
+  },
+  "deployment_complete": true,
+  "verification": {
+    "http_checks": 3,
+    "static_assets_verified": 277,
+    "api_ready": true,
+    "browser_checks": 7,
+    "page_errors": [],
+    "resource_failures": [],
+    "authenticated_business_flows_tested": false,
+    "actual_activity": {
+      "observed_at": "2026-11-09T06:27:43.991109+00:00",
+      "completeness": "complete",
+      "unclassified": 0,
+      "success": 20,
+      "failed": 4,
+      "partial": 4,
+      "completed": 28,
+      "success_rate": 71.4
+    }
+  },
+  "completion_document": "docs/product/ui-dashboard/TASK_OUTCOMES_COMPLETION_2026_11_09.md",
+  "rollback_script": "output/releases/task-outcomes-20261109/rollback.py",
+  "verified_at": "2026-11-09T06:28:58.910059+00:00"
+}

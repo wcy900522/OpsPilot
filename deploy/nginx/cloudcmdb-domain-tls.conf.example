@@ -1,0 +1,144 @@
+# CloudCMDB unified reverse proxy.
+# Host nginx serves the built frontend and proxies API/WebSocket traffic to the
+# existing native uvicorn backend on 127.0.0.1:8000.
+
+log_format cloudcmdb_sanitized
+    '$remote_addr - $remote_user [$time_local] '
+    '"$request_method $uri $server_protocol" $status $body_bytes_sent '
+    '"$http_referer" "$http_user_agent"';
+
+upstream backend {
+    server 127.0.0.1:8000;
+    keepalive 32;
+}
+
+limit_req_zone $binary_remote_addr zone=opspilot_login:10m rate=5r/s;
+
+server {
+    listen 80 default_server;
+    server_name www.ichctl.com ichctl.com;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://www.ichctl.com$request_uri; }
+}
+
+# Numeric IP requests must use the certificate-covered domain for login/API/WS.
+server {
+    listen 80;
+    server_name 129.211.221.190;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://www.ichctl.com$request_uri; }
+}
+
+server {
+    listen 443 ssl http2 default_server;
+    server_name www.ichctl.com ichctl.com;
+
+    ssl_certificate /work/SSL/www.ichctl.com.pem;
+    ssl_certificate_key /work/SSL/www.ichctl.com.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+    add_header Strict-Transport-Security "max-age=300" always;
+
+    access_log /var/log/nginx/cloudcmdb_access.log cloudcmdb_sanitized;
+    error_log /var/log/nginx/cloudcmdb_error.log warn;
+
+    client_max_body_size 100M;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+    add_header Content-Security-Policy "default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    location = /docs {
+        return 404;
+    }
+
+    location ^~ /docs/ {
+        return 404;
+    }
+
+    location = /redoc {
+        return 404;
+    }
+
+    location = /openapi.json {
+        return 404;
+    }
+
+    # Prometheus scrapes the backend service on its private network.  Do not
+    # serve aggregate operational metrics through the browser-facing proxy.
+    location = /metrics {
+        return 404;
+    }
+
+    location = /api/auth/login {
+        limit_req zone=opspilot_login burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass http://backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /api/ {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+    }
+
+    location /ws/ {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+        proxy_connect_timeout 7d;
+    }
+
+    location /health {
+        access_log off;
+        proxy_pass http://backend/api/health/ready;
+        proxy_set_header Host $host;
+    }
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    location / {
+        root /work/my_cmdb/cloudcmdb/frontend/dist;
+        try_files $uri $uri/ /index.html;
+
+        expires -1;
+        add_header Cache-Control "no-store, no-cache, must-revalidate, max-age=0" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=300" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+        add_header Content-Security-Policy "default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    }
+}

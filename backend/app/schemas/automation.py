@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 ScriptType = Literal["shell", "python", "powershell", "ansible", "bash", "cmd", "sql", "kubernetes_job"]
@@ -49,6 +49,8 @@ class ScriptOut(BaseModel):
 
 
 class TargetScope(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     resource_ids: list[int] | None = Field(None, max_length=10000)
     application_id: int | None = None
     environment_id: int | None = None
@@ -197,6 +199,27 @@ class TemplateCreate(BaseModel):
     description: str | None = None
     config: dict[str, Any]
     enabled: bool = True
+
+
+class TemplateInstantiate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, max_length=128)
+    script_id: int | None = Field(None, ge=1)
+    target_scope: TargetScope | None = None
+    parameters: dict[str, Any] | None = None
+    strategy: Literal["serial", "parallel", "batch", "rolling"] | None = None
+    batch_size: int | None = Field(None, ge=1, le=1000)
+    timeout_seconds: int | None = Field(None, ge=1, le=86400)
+    retry_count: int | None = Field(None, ge=0, le=10)
+    require_approval: bool | None = None
+
+
+class TemplateUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=128)
+    template_type: str | None = Field(None, min_length=1, max_length=32)
+    description: str | None = None
+    config: dict[str, Any] | None = None
+    enabled: bool | None = None
 
 
 class TemplateOut(BaseModel):

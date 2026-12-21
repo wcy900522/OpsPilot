@@ -1,0 +1,39 @@
+--- a/frontend/src/router/index.ts
++++ b/frontend/src/router/index.ts
+@@ -4,6 +4,7 @@
+ import { useAuthStore } from '@/stores/auth'
+ import { usePermission } from '@/composables/usePermission'
+ import { DASHBOARD_TITLE } from '@/constants'
++import '@/styles/knowledge.css'
+ 
+ // Views
+ import Login from '@/views/Login.vue'
+@@ -767,6 +768,28 @@
+           }
+         ]
+       },
++      // Knowledge Center shares the platform shell and permission metadata.
++      {
++        path: 'knowledge',
++        redirect: '/knowledge/overview',
++        meta: { menuTitle: '文档与知识库', title: 'Knowledge Center', icon: 'Reading', order: 10.5, permissions: ['knowledge:read'], menuKeywords: ['knowledge', '知识', '文档'] },
++        children: [
++          { path: 'overview', name: 'KnowledgeHome', component: () => import('@/views/knowledge/KnowledgeHome.vue'), meta: { title: '知识首页', icon: 'Reading', order: 1, permissions: ['knowledge:read'] } },
++          { path: 'spaces', name: 'KnowledgeSpaces', component: () => import('@/views/knowledge/KnowledgeSpaces.vue'), meta: { title: '知识空间', icon: 'Collection', order: 2, permissions: ['knowledge:read'] } },
++          { path: 'spaces/:id', name: 'KnowledgeSpace', component: () => import('@/views/knowledge/KnowledgeSpace.vue'), meta: { title: '知识空间详情', hidden: true, permissions: ['knowledge:read'] } },
++          { path: 'documents', name: 'KnowledgeDocuments', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '全部文档', icon: 'Document', order: 3, knowledgeMode: 'all', permissions: ['knowledge:read'] } },
++          { path: 'mine', name: 'KnowledgeMine', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '我的文档', icon: 'Edit', order: 4, knowledgeMode: 'mine', permissions: ['knowledge:read'] } },
++          { path: 'favorites', name: 'KnowledgeFavorites', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '我的收藏', icon: 'Star', order: 5, knowledgeMode: 'favorites', permissions: ['knowledge:read'] } },
++          { path: 'templates', name: 'KnowledgeTemplates', component: () => import('@/views/knowledge/KnowledgeTemplates.vue'), meta: { title: '文档模板', icon: 'DocumentCopy', order: 6, permissions: ['knowledge:read'] } },
++          { path: 'governance', name: 'KnowledgeGovernance', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '知识治理', icon: 'Checked', order: 7, knowledgeMode: 'review', permissions: ['knowledge:read'] } },
++          { path: 'trash', name: 'KnowledgeTrash', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '回收站', hidden: true, knowledgeMode: 'trash', permissions: ['knowledge:publish'] } },
++          { path: 'search', name: 'KnowledgeSearch', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '知识搜索', hidden: true, knowledgeMode: 'search', permissions: ['knowledge:read'] } },
++          { path: 'documents/new', name: 'KnowledgeNew', component: () => import('@/views/knowledge/KnowledgeDocuments.vue'), meta: { title: '新建文档', hidden: true, knowledgeMode: 'new', permissions: ['knowledge:write'] } },
++          { path: 'documents/:id', name: 'KnowledgeDocument', component: () => import('@/views/knowledge/KnowledgeDocument.vue'), meta: { title: '文档阅读', hidden: true, permissions: ['knowledge:read'] } },
++          { path: 'documents/:id/edit', name: 'KnowledgeEdit', component: () => import('@/views/knowledge/KnowledgeDocument.vue'), meta: { title: '文档编辑', hidden: true, knowledgeMode: 'edit', permissions: ['knowledge:write'] } },
++          { path: 'documents/:id/versions', name: 'KnowledgeVersions', component: () => import('@/views/knowledge/KnowledgeDocument.vue'), meta: { title: '版本历史', hidden: true, knowledgeMode: 'versions', permissions: ['knowledge:read'] } },
++        ]
++      },
+       // System routes
+       {
+         path: 'system',

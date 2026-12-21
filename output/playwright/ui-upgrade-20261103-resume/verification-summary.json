@@ -1,0 +1,31 @@
+{
+  "state-check": {
+    "checks": 34,
+    "passed": 34,
+    "page_errors": []
+  },
+  "layout-check": {
+    "checks": 43,
+    "passed": 43,
+    "page_errors": []
+  },
+  "interaction-check": {
+    "checks": 12,
+    "passed": 12,
+    "page_errors": []
+  },
+  "navigation-check": {
+    "checks": 12,
+    "passed": 12,
+    "page_errors": []
+  },
+  "total_checks": 101,
+  "evidence": "Local Chromium with mocked API responses; no production integration or deployment.",
+  "build": {
+    "command": "npm run build -- --outDir /tmp/ich-ui-resume-final-build",
+    "exit_code": 0,
+    "log": "build.log",
+    "warning": "Two dependency PURE annotation notices from @vueuse/core; build succeeded."
+  },
+  "diff_check": "passed"
+}

@@ -1,29 +1,24 @@
 <template>
-  <div class="monitoring-page">
-    <div class="page-head">
-      <div>
-        <h2>Dashboard</h2>
-        <p>保存可复用监控视图，组件数据来自真实 PromQL 查询</p>
-      </div>
-      <el-button :icon="Plus" type="primary" @click="openDashboard()">新增Dashboard</el-button>
-    </div>
+  <div class="monitoring-page ui-workbench">
+    <PageHeader :title="&quot;Dashboard&quot;" :description="&quot;保存可复用监控视图，组件数据来自真实 PromQL 查询&quot;" icon="Monitor" accent="var(--color-primary)"><template #actions><el-button :icon="Plus" type="primary" @click="openDashboard()">新增Dashboard</el-button></template></PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <el-row :gutter="16">
       <el-col :xs="24" :lg="7">
-        <section class="panel">
+        <DataTableCard>
           <div class="panel-title">Dashboard列表</div>
-          <el-table v-loading="loading" :data="dashboards" height="520" empty-text="暂无Dashboard" @row-click="selectDashboard">
-            <el-table-column prop="name" label="名称" min-width="180" />
-            <el-table-column label="操作" width="120">
+          <el-table class="list-data-table" v-loading="(loading) || pageQueryState.loading" :data="dashboards" height="520" empty-text="暂无Dashboard" @row-click="selectDashboard">
+            <el-table-column v-bind="listColumns.name" prop="name" label="名称" />
+            <el-table-column v-bind="listColumns.action" label="操作">
               <template #default="{ row }">
-                <TableActions :max="1" :actions="[
+                <TableActions :actions="[
                   { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openDashboard(row) },
                   { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => removeDashboard(row) },
                 ]" />
               </template>
             </el-table-column>
-          </el-table>
-        </section>
+          <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无Dashboard&quot;" @retry="pageQueryState.retry" /></template></el-table>
+        </DataTableCard>
       </el-col>
       <el-col :xs="24" :lg="17">
         <section class="panel dashboard-canvas">
@@ -31,7 +26,7 @@
             <span>{{ current?.name || '未选择Dashboard' }}</span>
             <el-button :disabled="!current" :icon="Plus" type="primary" @click="openWidget()">新增组件</el-button>
           </div>
-          <el-empty v-if="!current" description="请选择Dashboard" />
+          <el-empty v-if="!current" :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;请选择Dashboard&quot;)" />
           <div v-else class="widget-grid">
             <div v-for="widget in widgets" :key="widget.id" class="widget">
               <div class="widget-head">
@@ -47,7 +42,7 @@
                 <el-button link type="danger" @click="removeWidget(widget)">删除</el-button>
               </div>
             </div>
-            <el-empty v-if="!widgets.length" description="暂无组件" />
+            <el-empty v-if="!widgets.length" :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;暂无组件&quot;)" />
           </div>
         </section>
       </el-col>
@@ -96,11 +91,19 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { Plus, Edit, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const dashboards = ref([])
@@ -114,21 +117,38 @@ const dashboardForm = reactive({ id: null, name: '', description: '', scope: 'gl
 const widgetForm = reactive({ id: null, title: '', widget_type: 'line', datasource_id: null, promql: '', sort_order: 0 })
 
 async function loadDashboards() {
+  return pageQueryState.run("loadDashboards", async (_isCurrentQuery) => {
+dashboards.value=[];datasources.value=[]
+
+
   loading.value = true
   try {
     const [dash, ds] = await Promise.all([api.listDashboards({ page_size: 100 }), api.listDatasources({ datasource_type: 'prometheus', page_size: 100 })])
+ if (!_isCurrentQuery()) return;
+
     dashboards.value = dash?.items || []
     datasources.value = ds?.items || []
     if (!current.value && dashboards.value.length) await selectDashboard(dashboards.value[0])
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 async function selectDashboard(row) {
+ return pageQueryState.run('selectDashboard',async _isCurrentQuery=>{
+widgets.value=[]
+
+widgets.value=[]
+
   current.value = row
   const data = await api.listWidgets(row.id, { page_size: 100 })
+if(!_isCurrentQuery())return;
+
   widgets.value = data?.items || []
+
+ })
 }
 
 function openDashboard(row) {

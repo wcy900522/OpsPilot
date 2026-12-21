@@ -1,40 +1,39 @@
 <template>
-  <div class="session-replay">
-    <el-page-header :icon="DataAnalysis" title="会话回放" content="运维中心" />
+  <div class="session-replay ui-workbench">
+    <PageHeader :title="&quot;会话回放&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>会话录像</span>
-          <div class="header-actions">
-            <el-input
+    <DataTableCard>
+      <template #header><span>会话录像</span></template>
+      <template #filters>
+        <ListFilterBar>
+            <el-input class="list-filter-search"
               v-model="searchKeyword"
               placeholder="搜索会话ID"
-              style="width: 200px"
               clearable
               @keyup.enter="loadData"
             />
-            <el-button @click="loadData">搜索</el-button>
+            <template #actions>
+              <el-button @click="loadData">搜索</el-button>
             <el-button @click="refreshData">刷新</el-button>
-          </div>
-        </div>
+            </template>
+          </ListFilterBar>
       </template>
 
       <!-- 会话列表 -->
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="sessionList"
         stripe
-        style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="session_id" label="会话ID" min-width="180" show-overflow-tooltip />
+        <el-table-column v-bind="listColumns.key" prop="session_id" label="会话ID" />
         <el-table-column prop="user_id" label="用户ID" width="80" />
         <el-table-column prop="resource_id" label="资源ID" width="80" />
-        <el-table-column prop="started_at" label="开始时间" width="170" />
+        <el-table-column v-bind="listColumns.date" prop="started_at" label="开始时间" />
         <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
-        <el-table-column prop="command_count" label="命令数" width="100" />
-        <el-table-column prop="record_count" label="录像片段" width="100" />
+        <el-table-column v-bind="listColumns.quantity" prop="command_count" label="命令数" />
+        <el-table-column v-bind="listColumns.quantity" prop="record_count" label="录像片段" />
         <el-table-column label="来源" width="110">
           <template #default="{ row }">
             <el-tag :type="row.replay_source === 'terminal' ? 'success' : 'warning'" size="small">
@@ -42,22 +41,17 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination v-model:page="currentPage" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]" :total="total" show-total jumper />
+      </template>
 
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; text-align: right"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 播放器对话框 -->
     <el-dialog v-model="playerVisible" title="会话回放播放器" width="90%" @closed="stopSession">
@@ -94,7 +88,7 @@
             style="margin: 20px 0"
             @change="seekProgress"
           />
-          <div style="text-align: center; color: #666; font-size: 12px">
+          <div style="text-align: center; color: var(--text-tertiary); font-size: 12px">
             {{ currentTime }} / {{ totalTime }}
           </div>
         </div>
@@ -118,11 +112,21 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { DataAnalysis, VideoPlay, Download, View } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const sessionList = ref([])
@@ -147,6 +151,10 @@ const detailsVisible = ref(false)
 const currentSession = ref(null)
 
 const loadData = async () => {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+sessionList.value=[]
+
+
   loading.value = true
   try {
     const response = await axios.get('/api/ops/session-records', {
@@ -156,14 +164,20 @@ const loadData = async () => {
         keyword: searchKeyword.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
 
     sessionList.value = response.data.data.items
     total.value = response.data.data.total
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadData", error);
+
     ElMessage.error('加载数据失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const refreshData = () => {
@@ -363,12 +377,6 @@ onBeforeUnmount(() => {
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
   align-items: center;
 }
 

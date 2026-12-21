@@ -13,14 +13,26 @@ The frontend simply relabels these fields based on the selected ``cloud_type``.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Annotated, Any, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from app.models.enums import CloudType
 
 
+def _validate_credential(value: SecretStr) -> SecretStr:
+    plaintext = value.get_secret_value().strip()
+    if plaintext.startswith("enc:"):
+        raise ValueError("请填写云厂商提供的密钥")
+    return SecretStr(plaintext)
+
+
+CloudCredential = Annotated[SecretStr, Field(max_length=512), AfterValidator(_validate_credential)]
+
+
 class CloudAccountBase(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     name: str = Field(..., min_length=1, max_length=128)
     cloud_type: CloudType
     remark: Optional[str] = Field(None, max_length=512)
@@ -38,23 +50,25 @@ class CloudAccountBase(BaseModel):
 
 
 class CloudAccountCreate(CloudAccountBase):
-    access_key: str = Field(..., min_length=1, max_length=512)
-    secret_key: str = Field(..., min_length=1, max_length=512)
+    access_key: CloudCredential
+    secret_key: CloudCredential
 
     @field_validator("access_key", "secret_key")
     @classmethod
-    def _not_blank(cls, v: str) -> str:
-        if not v or not v.strip():
+    def _not_blank(cls, v: SecretStr) -> SecretStr:
+        if not v.get_secret_value():
             raise ValueError("must not be blank")
-        return v.strip()
+        return v
 
 
 class CloudAccountUpdate(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     name: Optional[str] = Field(None, min_length=1, max_length=128)
     remark: Optional[str] = Field(None, max_length=512)
     # Optional credential rotation: leave blank to keep existing values.
-    access_key: Optional[str] = Field(None, max_length=512)
-    secret_key: Optional[str] = Field(None, max_length=512)
+    access_key: CloudCredential | None = None
+    secret_key: CloudCredential | None = None
     provider_config: Optional[dict[str, Any]] = None
 
     @field_validator("provider_config", mode="before")
@@ -79,6 +93,9 @@ class CloudAccountOut(BaseModel):
     # Masked, never the raw secret.
     access_key_masked: str = ""
     resource_count: int = 0
+    last_sync_status: Optional[str] = None
+    last_sync_time: Optional[datetime] = None
+    last_sync_resource_count: Optional[int] = None
     provider_config: Optional[dict[str, Any]] = None
     created_at: datetime
     updated_at: datetime

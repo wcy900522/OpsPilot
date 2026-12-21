@@ -189,19 +189,34 @@ class KubernetesExportService:
         cancelled_by: int,
     ) -> KubernetesExportTask:
         """Request cancellation without killing a scheduler thread."""
-        if task.status == "cancelled":
-            return task
-        if task.status not in {"queued", "running", "cancelling"}:
-            raise AppException("当前状态的导出任务不可取消", status_code=409)
         now = datetime.now(timezone.utc)
-        if task.status == "queued":
-            task.status = "cancelled"
-            task.finished_at = now
-        elif task.status == "running":
-            task.status = "cancelling"
-        task.cancel_requested_at = task.cancel_requested_at or now
-        task.cancelled_by = cancelled_by
-        task.error_message = None
+        # The API may have loaded ``task`` before a worker published its file.
+        # Change state only if the persisted status still permits cancellation.
+        queued = db.execute(
+            update(KubernetesExportTask)
+            .where(KubernetesExportTask.id == task.id, KubernetesExportTask.status == "queued")
+            .values(
+                status="cancelled", finished_at=now,
+                cancel_requested_at=now, cancelled_by=cancelled_by, error_message=None,
+            )
+            .execution_options(synchronize_session=False)
+        )
+        if queued.rowcount != 1:
+            running = db.execute(
+                update(KubernetesExportTask)
+                .where(KubernetesExportTask.id == task.id, KubernetesExportTask.status == "running")
+                .values(
+                    status="cancelling", cancel_requested_at=now,
+                    cancelled_by=cancelled_by, error_message=None,
+                )
+                .execution_options(synchronize_session=False)
+            )
+            if running.rowcount != 1:
+                db.rollback()
+                db.refresh(task)
+                if task.status in {"cancelled", "cancelling"}:
+                    return task
+                raise AppException("当前状态的导出任务不可取消", status_code=409)
         db.commit()
         db.refresh(task)
         return task
@@ -387,26 +402,37 @@ class KubernetesExportService:
         cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age_minutes)
         now = datetime.now(timezone.utc)
         with SessionLocal() as db:
-            tasks = list(db.scalars(
-                select(KubernetesExportTask).where(
-                    KubernetesExportTask.status.in_(("running", "cancelling")),
+            # Conditional updates serialize with the final publish lock. A
+            # worker that completed after an earlier read must not be reset,
+            # and a worker still writing must never be replayed into the same
+            # task_no / .part file by another process.
+            failed = db.scalars(
+                update(KubernetesExportTask)
+                .where(
+                    KubernetesExportTask.status == "running",
                     KubernetesExportTask.started_at < cutoff,
                 )
-            ).all())
-            for task in tasks:
-                if task.status == "cancelling":
-                    task.status = "cancelled"
-                    task.finished_at = now
-                    task.error_message = None
-                else:
-                    task.status = "queued"
-                    task.started_at = None
-                    task.error_message = "任务进程中断，已自动重新入队"
+                .values(
+                    status="failed",
+                    finished_at=now,
+                    error_message="任务可能已中断；请核对后手动重试导出",
+                )
+                .returning(KubernetesExportTask.task_no)
+            ).all()
+            cancelled = db.scalars(
+                update(KubernetesExportTask)
+                .where(
+                    KubernetesExportTask.status == "cancelling",
+                    KubernetesExportTask.started_at < cutoff,
+                )
+                .values(status="cancelled", finished_at=now, error_message=None)
+                .returning(KubernetesExportTask.task_no)
+            ).all()
             db.commit()
         root = export_root()
-        for task in tasks:
-            (root / f"{task.task_no}.csv.part").unlink(missing_ok=True)
-        return len(tasks)
+        for task_no in (*failed, *cancelled):
+            (root / f"{task_no}.csv.part").unlink(missing_ok=True)
+        return len(failed) + len(cancelled)
 
     @staticmethod
     def cleanup_expired() -> int:

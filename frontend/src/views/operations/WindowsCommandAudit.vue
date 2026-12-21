@@ -1,13 +1,13 @@
 <template>
-  <div class="windows-command-audit">
-    <el-page-header :icon="DocumentCopy" title="Windows 命令审计" content="运维中心" />
+  <div class="windows-command-audit ui-workbench">
+    <PageHeader :title="&quot;Windows 命令审计&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>命令执行日志</span>
-          <div class="header-actions">
-            <el-select v-model="filters.resourceId" placeholder="选择服务器" style="width: 200px" clearable>
+    <DataTableCard>
+      <template #header><span>命令执行日志</span></template>
+      <template #filters>
+        <ListFilterBar>
+            <el-select v-model="filters.resourceId" placeholder="选择服务器" clearable>
               <el-option
                 v-for="resource in windowsResources"
                 :key="resource.id"
@@ -15,50 +15,45 @@
                 :value="resource.id"
               />
             </el-select>
-            <el-select v-model="filters.riskLevel" placeholder="风险等级" style="width: 150px" clearable>
+            <el-select v-model="filters.riskLevel" placeholder="风险等级" clearable>
               <el-option label="普通" value="normal" />
               <el-option label="高" value="high" />
               <el-option label="严重" value="critical" />
             </el-select>
-            <el-button type="primary" @click="loadAuditLogs">查询</el-button>
-          </div>
-        </div>
+            <template #actions>
+              <el-button type="primary" @click="loadAuditLogs">查询</el-button>
+            </template>
+          </ListFilterBar>
       </template>
 
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="auditLogs"
         stripe
-        style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="command" label="执行的命令" min-width="160" show-overflow-tooltip />
         <el-table-column prop="exit_code" label="退出码" width="100" />
-        <el-table-column prop="risk_level" label="风险等级" width="110">
+        <el-table-column v-bind="listColumns.status" prop="risk_level" label="风险等级">
           <template #default="{ row }">
             <el-tag :type="getRiskLevelType(row.risk_level)">
               {{ getRiskLevelLabel(row.risk_level) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="execution_time_ms" label="执行时间(ms)" width="100" />
-        <el-table-column prop="created_at" label="执行时间" width="170" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.quantity" prop="execution_time_ms" label="执行时间(ms)" />
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="执行时间" />
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination v-model:page="currentPage" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]" :total="total" show-total jumper />
+      </template>
 
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; text-align: right"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 详情对话框 -->
     <el-dialog v-model="detailVisible" title="命令执行详情" width="700px">
@@ -90,11 +85,21 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { DocumentCopy, View } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const auditLogs = ref([])
@@ -113,6 +118,10 @@ const detailVisible = ref(false)
 const selectedLog = ref({})
 
 const loadWindowsResources = async () => {
+  return pageQueryState.run("loadWindowsResources", async (_isCurrentQuery) => {
+windowsResources.value=[]
+
+
   try {
     const response = await axios.get('/api/ops/resources', {
       params: {
@@ -121,13 +130,23 @@ const loadWindowsResources = async () => {
         os_type: 'windows'
       }
     })
+ if (!_isCurrentQuery()) return;
+
     windowsResources.value = response.data.data.items || []
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadWindowsResources", error);
+
     ElMessage.error('加载资源失败')
   }
+
+  })
 }
 
 const loadAuditLogs = async () => {
+  return pageQueryState.run("loadAuditLogs", async (_isCurrentQuery) => {
+auditLogs.value=[]
+
+
   if (!filters.value.resourceId) {
     ElMessage.warning('请选择服务器')
     return
@@ -142,13 +161,19 @@ const loadAuditLogs = async () => {
         offset: (currentPage.value - 1) * pageSize.value
       }
     })
+ if (!_isCurrentQuery()) return;
+
     auditLogs.value = response.data.data || []
     total.value = response.data.data?.length || 0
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadAuditLogs", error);
+
     ElMessage.error('加载日志失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const getRiskLevelType = (level) => {
@@ -188,19 +213,9 @@ onMounted(() => {
   padding: 20px;
 }
 
-.box-card {
-  margin-top: 20px;
-}
-
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
   align-items: center;
 }
 </style>

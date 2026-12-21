@@ -43,20 +43,21 @@ def get_known_hosts_path() -> str:
     return path
 
 
-def apply_tofu_host_key_policy(client: SSHClient, *, auto_add: bool = True) -> None:
+def apply_tofu_host_key_policy(client: SSHClient, *, auto_add: bool = False) -> None:
     """Apply a trust-on-first-use (TOFU) host key policy to ``client``.
 
     Loads the project known_hosts file so paramiko can (a) accept and persist a
     host's key the first time it is seen and (b) raise ``BadHostKeyException`` if
     a previously trusted host presents a different key (MITM / key change). This
     replaces the previous blanket ``AutoAddPolicy`` that trusted every key
-    silently. ``auto_add=False`` falls back to ``RejectPolicy`` for unknown hosts.
+    silently. Unknown hosts are rejected by default; TOFU must be explicitly
+    requested by a reviewed enrollment path.
     """
     try:
         with _KNOWN_HOSTS_LOCK:
             client.load_host_keys(get_known_hosts_path())
-    except Exception as e:  # noqa: BLE001 - never let host-key bookkeeping break connectivity
-        logger.warning(f"Could not load known_hosts for host-key verification: {e}")
+    except Exception as e:  # noqa: BLE001 - a missing trust store must fail closed
+        raise SSHException("Could not load known_hosts for host-key verification") from e
     client.set_missing_host_key_policy(AutoAddPolicy() if auto_add else RejectPolicy())
 
 
@@ -87,7 +88,7 @@ class SSHConnectionManager:
         private_key: Optional[str] = None,
         host_candidates: Optional[list[str]] = None,
         timeout: int = 10,
-        auto_add_policy: bool = True,
+        auto_add_policy: bool = False,
     ):
         """Initialize SSH connection manager.
 
@@ -98,7 +99,7 @@ class SSHConnectionManager:
             password: SSH password (if password auth)
             private_key: SSH private key content (if key auth)
             timeout: Connection timeout in seconds
-            auto_add_policy: Auto accept unknown hosts
+            auto_add_policy: Explicitly allow trust-on-first-use enrollment.
         """
         self.host = host
         self.host_candidates = self._normalize_hosts(host_candidates or [host])

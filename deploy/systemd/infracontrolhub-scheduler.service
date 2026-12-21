@@ -1,0 +1,29 @@
+[Unit]
+Description=InfraControlHub scheduler
+After=network-online.target infracontrolhub-api.service
+Requires=infracontrolhub-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opspilot
+Group=opspilot
+UMask=0077
+WorkingDirectory=/work/my_cmdb/cloudcmdb/backend
+Environment=PYTHONPATH=.
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/work/my_cmdb/cloudcmdb/backend/data
+Environment=PATH=/work/my_cmdb/cloudcmdb/backend/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=SCHEDULER_ENABLED=true
+ExecStart=/work/my_cmdb/cloudcmdb/backend/.venv/bin/python -m scripts.run_scheduler
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/work/my_cmdb/cloudcmdb/backend/data
+
+[Install]
+WantedBy=multi-user.target

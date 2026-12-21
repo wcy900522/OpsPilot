@@ -1,0 +1,252 @@
+- generic [ref=f1e4]:
+  - complementary [ref=f1e5]:
+    - generic [ref=f1e6] [cursor=pointer]:
+      - generic [ref=f1e7]: OP
+      - generic [ref=f1e8]: OpsPilot V3.0
+    - menubar [ref=f1e10]:
+      - menuitem "运维驾驶舱" [ref=f1e11] [cursor=pointer]
+      - menuitem "CMDB" [ref=f1e16]
+      - menuitem "云资源" [ref=f1e25]
+      - menuitem "应用与业务" [ref=f1e34]
+      - menuitem "FinOps 云成本" [expanded] [ref=f1e45]:
+        - menu [ref=f1e56]:
+          - menuitem "成本总览" [ref=f1e57] [cursor=pointer]
+          - menuitem "费用分析" [ref=f1e62] [cursor=pointer]
+          - menuitem "业务系统成本" [ref=f1e67] [cursor=pointer]
+          - menuitem "账单与分摊" [ref=f1e73] [cursor=pointer]
+          - menuitem "资源效率" [ref=f1e78] [cursor=pointer]
+          - menuitem "优化执行" [ref=f1e83] [cursor=pointer]
+          - menuitem "预算与治理配置" [ref=f1e89] [cursor=pointer]
+      - menuitem "交付中心" [ref=f1e97]
+      - menuitem "容器平台" [ref=f1e106]
+      - menuitem "监控与告警" [ref=f1e115]
+      - menuitem "日志分析" [ref=f1e124]
+      - menuitem "自动化" [ref=f1e133]
+      - menuitem "主机运维" [ref=f1e142]
+      - menuitem "平台管理" [ref=f1e151]
+  - main [ref=f1e160]:
+    - generic [ref=f1e161]:
+      - generic [ref=f1e162]:
+        - button [ref=f1e163] [cursor=pointer]
+        - generic [ref=f1e167]:
+          - generic [ref=f1e168]: OpsPilot Console
+          - strong [ref=f1e169]: 费用分析
+        - navigation "面包屑" [ref=f1e170]:
+          - link "首页" [ref=f1e172]
+          - link "FinOps 云成本" [ref=f1e177]
+          - link "费用分析" [ref=f1e182]
+      - generic [ref=f1e183]:
+        - textbox "搜索资源、菜单" [ref=f1e190]
+        - button [ref=f1e192] [cursor=pointer]
+        - button "A admin 管理员" [ref=f1e199] [cursor=pointer]:
+          - generic [ref=f1e200]: A
+          - generic [ref=f1e201]:
+            - generic [ref=f1e202]: admin
+            - generic [ref=f1e203]: 管理员
+    - main [ref=f1e205]:
+      - generic [ref=f1e206]:
+        - generic [ref=f1e207]: FO
+        - generic [ref=f1e209]:
+          - text: FINOPS COST OPERATIONS
+          - heading "费用分析" [level=1] [ref=f1e210]
+          - paragraph [ref=f1e211]: 按真实账单日期与金额口径分析费用走势、云厂商和产品构成，不使用月均值伪造日费用
+        - generic [ref=f1e212]:
+          - generic [ref=f1e213]: 成本事实已连接
+          - generic [ref=f1e215]: 观测 2026/7/29 14:15:50
+        - generic [ref=f1e216]:
+          - button "账单明细" [ref=f1e217] [cursor=pointer]
+          - button "刷新" [ref=f1e222] [cursor=pointer]
+        - generic [ref=f1e228]:
+          - radiogroup "费用聚合粒度" [ref=f1e229]:
+            - generic [ref=f1e230]:
+              - generic [ref=f1e231] [cursor=pointer]:
+                - radio "日费用" [checked]
+                - generic [ref=f1e232]: 日费用
+              - generic [ref=f1e233] [cursor=pointer]:
+                - radio "月费用"
+                - generic [ref=f1e234]: 月费用
+              - generic [ref=f1e235] [cursor=pointer]:
+                - radio "年费用"
+                - generic [ref=f1e236]: 年费用
+          - combobox "分析锚点日期" [ref=f1e243]: 2026-07-29
+          - generic [ref=f1e245] [cursor=pointer]:
+            - generic:
+              - combobox "金额口径" [ref=f1e247]
+              - generic [ref=f1e248]: 标准账单金额
+          - generic [ref=f1e254] [cursor=pointer]:
+            - generic:
+              - combobox "币种" [ref=f1e256]
+              - generic [ref=f1e257]: CNY 人民币
+          - generic [ref=f1e263] [cursor=pointer]:
+            - generic:
+              - combobox "云厂商" [ref=f1e265]
+              - generic [ref=f1e266]: 全部云厂商
+      - region "当前分析期间" [ref=f1e271]:
+        - generic [ref=f1e272]: 分析期间
+        - strong [ref=f1e273]: 2026-07-01 — 2026-07-31
+        - generic [ref=f1e274]: 金额口径 标准金额
+        - generic [ref=f1e275]: 币种 CNY
+        - generic [ref=f1e276]: 最新账单日 2026-07-17
+      - region "费用与数据质量指标" [ref=f1e277]:
+        - article [ref=f1e278]:
+          - generic [ref=f1e279]: 每日费用
+          - strong [ref=f1e281]: ¥127.04
+          - paragraph [ref=f1e282]: 2026-07-01 — 2026-07-31 · 标准金额
+        - article [ref=f1e283]:
+          - generic [ref=f1e284]: 纳入账单
+          - strong [ref=f1e286]: "4"
+          - paragraph [ref=f1e287]: 来源共 5 条
+        - article [ref=f1e288]:
+          - generic [ref=f1e289]: 账单纳入率
+          - strong [ref=f1e291]: 80.0%
+          - paragraph [ref=f1e292]: 当前筛选条件下参与计算的账单比例
+        - article [ref=f1e293]:
+          - generic [ref=f1e294]: 缺少日期
+          - strong [ref=f1e296]: "1"
+          - paragraph [ref=f1e297]: 仅影响真实日粒度分析
+        - article [ref=f1e298]:
+          - generic [ref=f1e299]: 口径回退
+          - strong [ref=f1e301]: "0"
+          - paragraph [ref=f1e302]: 标准金额缺失时回退标准金额
+      - generic [ref=f1e303]:
+        - article [ref=f1e304]:
+          - generic [ref=f1e305]:
+            - generic [ref=f1e306]:
+              - text: COST TRAJECTORY
+              - heading "每日费用趋势" [level=2] [ref=f1e307]
+              - paragraph [ref=f1e308]: 仅展示具有可验证账单日期的日费用
+            - generic [ref=f1e309]: 2 个真实周期
+          - img "费用趋势" [ref=f1e311]
+        - article [ref=f1e317]:
+          - generic [ref=f1e318]:
+            - generic [ref=f1e319]:
+              - text: CLOUD MIX
+              - heading "云厂商费用构成" [level=2] [ref=f1e320]
+              - paragraph [ref=f1e321]: 筛选期间内各云厂商标准账单费用排名
+            - generic [ref=f1e322]: 2 家云厂商
+          - img "云厂商费用构成" [ref=f1e324]
+      - article [ref=f1e330]:
+        - generic [ref=f1e331]:
+          - generic [ref=f1e332]:
+            - text: PRODUCT CONCENTRATION
+            - heading "产品费用 Top 20" [level=2] [ref=f1e333]
+            - paragraph [ref=f1e334]: 识别费用集中度最高的云产品，作为架构优化与采购治理入口
+          - generic [ref=f1e335]: 4 个产品
+        - img "产品费用排名" [ref=f1e337]
+      - article [ref=f1e343]:
+        - generic [ref=f1e344]:
+          - generic [ref=f1e345]:
+            - text: PROVIDER MATRIX
+            - heading "各云日 / 月 / 年费用" [level=2] [ref=f1e346]
+            - paragraph [ref=f1e347]: 保留一张供应商核对矩阵；日费用不可用时显示“—”，不使用月均值替代
+          - generic [ref=f1e348]: 锚点 2026-07-29
+        - generic [ref=f1e351]:
+          - table [ref=f1e353]:
+            - rowgroup [ref=f1e363]:
+              - row [ref=f1e364]:
+                - columnheader "云厂商" [ref=f1e365]
+                - columnheader "所选日" [ref=f1e367]
+                - columnheader "本月" [ref=f1e369]
+                - columnheader "本年" [ref=f1e371]
+                - columnheader "数据状态" [ref=f1e373]
+                - columnheader "日期完整度" [ref=f1e375]
+                - columnheader "最新账单日" [ref=f1e377]
+                - columnheader "账单行" [ref=f1e379]
+          - table [ref=f1e385]:
+            - rowgroup [ref=f1e395]:
+              - row [ref=f1e396]:
+                - cell "阿里云 aliyun" [ref=f1e397]:
+                  - generic [ref=f1e398]:
+                    - strong [ref=f1e399]: 阿里云
+                    - generic [ref=f1e400]: aliyun
+                - cell "—" [ref=f1e401]
+                - cell "¥0.00" [ref=f1e403]
+                - cell "¥0.00" [ref=f1e405]
+                - cell [ref=f1e407]
+                - cell "0.0%" [ref=f1e409]
+                - cell "仅月账单/未同步" [ref=f1e411]
+                - cell "1" [ref=f1e413]
+              - row [ref=f1e415]:
+                - cell "百度智能云 baidu" [ref=f1e416]:
+                  - generic [ref=f1e417]:
+                    - strong [ref=f1e418]: 百度智能云
+                    - generic [ref=f1e419]: baidu
+                - cell "¥0.00" [ref=f1e420]
+                - cell "¥59.04" [ref=f1e422]
+                - cell "¥59.04" [ref=f1e424]
+                - cell [ref=f1e426]
+                - cell "100.0%" [ref=f1e428]
+                - cell "2026-07-17" [ref=f1e430]
+                - cell "3" [ref=f1e432]
+              - row [ref=f1e434]:
+                - cell "天翼云 ctyun" [ref=f1e435]:
+                  - generic [ref=f1e436]:
+                    - strong [ref=f1e437]: 天翼云
+                    - generic [ref=f1e438]: ctyun
+                - cell "—" [ref=f1e439]
+                - cell "—" [ref=f1e441]
+                - cell "—" [ref=f1e443]
+                - cell [ref=f1e445]
+                - cell "不可计算" [ref=f1e447]
+                - cell "仅月账单/未同步" [ref=f1e449]
+                - cell "0" [ref=f1e451]
+              - row [ref=f1e453]:
+                - cell "华为云 huawei" [ref=f1e454]:
+                  - generic [ref=f1e455]:
+                    - strong [ref=f1e456]: 华为云
+                    - generic [ref=f1e457]: huawei
+                - cell "—" [ref=f1e458]
+                - cell "—" [ref=f1e460]
+                - cell "—" [ref=f1e462]
+                - cell [ref=f1e464]
+                - cell "不可计算" [ref=f1e466]
+                - cell "仅月账单/未同步" [ref=f1e468]
+                - cell "0" [ref=f1e470]
+              - row [ref=f1e472]:
+                - cell "京东云 jdcloud" [ref=f1e473]:
+                  - generic [ref=f1e474]:
+                    - strong [ref=f1e475]: 京东云
+                    - generic [ref=f1e476]: jdcloud
+                - cell "¥0.00" [ref=f1e477]
+                - cell "¥68.00" [ref=f1e479]
+                - cell "¥68.00" [ref=f1e481]
+                - cell [ref=f1e483]
+                - cell "100.0%" [ref=f1e485]
+                - cell "2026-07-16" [ref=f1e487]
+                - cell "1" [ref=f1e489]
+              - row [ref=f1e491]:
+                - cell "腾讯云 tencent" [ref=f1e492]:
+                  - generic [ref=f1e493]:
+                    - strong [ref=f1e494]: 腾讯云
+                    - generic [ref=f1e495]: tencent
+                - cell "—" [ref=f1e496]
+                - cell "—" [ref=f1e498]
+                - cell "—" [ref=f1e500]
+                - cell [ref=f1e502]
+                - cell "不可计算" [ref=f1e504]
+                - cell "仅月账单/未同步" [ref=f1e506]
+                - cell "0" [ref=f1e508]
+              - row [ref=f1e510]:
+                - cell "UCloud ucloud" [ref=f1e511]:
+                  - generic [ref=f1e512]:
+                    - strong [ref=f1e513]: UCloud
+                    - generic [ref=f1e514]: ucloud
+                - cell "—" [ref=f1e515]
+                - cell "—" [ref=f1e517]
+                - cell "—" [ref=f1e519]
+                - cell [ref=f1e521]
+                - cell "不可计算" [ref=f1e523]
+                - cell "仅月账单/未同步" [ref=f1e525]
+                - cell "0" [ref=f1e527]
+              - row [ref=f1e529]:
+                - cell "火山引擎 volcengine" [ref=f1e530]:
+                  - generic [ref=f1e531]:
+                    - strong [ref=f1e532]: 火山引擎
+                    - generic [ref=f1e533]: volcengine
+                - cell "—" [ref=f1e534]
+                - cell "—" [ref=f1e536]
+                - cell "—" [ref=f1e538]
+                - cell [ref=f1e540]
+                - cell "不可计算" [ref=f1e542]
+                - cell "仅月账单/未同步" [ref=f1e544]
+                - cell "0" [ref=f1e546]

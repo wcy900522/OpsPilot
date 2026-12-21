@@ -1,0 +1,121 @@
+[
+  {
+    "name": "applications/Architecture.vue",
+    "readers": [
+      "loadData",
+      "loadInitial"
+    ],
+    "tables": 6,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "PageHeader"
+  },
+  {
+    "name": "applications/Topology.vue",
+    "readers": [
+      "loadApplications",
+      "loadTopology",
+      "loadCandidates"
+    ],
+    "tables": 7,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cmdb/Accounts.vue",
+    "readers": [
+      "load"
+    ],
+    "tables": 0,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cmdb/Assets.vue",
+    "readers": [
+      "loadStats",
+      "loadAssets",
+      "loadFilterOptions",
+      "reloadAll"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "cmdb/SyncTasks.vue",
+    "readers": [
+      "load"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "finops/Billing.vue",
+    "readers": [
+      "loadLines",
+      "load"
+    ],
+    "tables": 6,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "finops/BusinessCosts.vue",
+    "readers": [
+      "loadUnmatched",
+      "load"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "FinOpsPageHeader"
+  },
+  {
+    "name": "finops/CostAnalysis.vue",
+    "readers": [
+      "load"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "FinOpsPageHeader"
+  },
+  {
+    "name": "finops/Efficiency.vue",
+    "readers": [
+      "load"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "finops/Governance.vue",
+    "readers": [
+      "loadAll",
+      "loadApplications"
+    ],
+    "tables": 6,
+    "pagination": 0,
+    "statusColumns": 3,
+    "header": "PageHeader"
+  },
+  {
+    "name": "finops/Optimization.vue",
+    "readers": [
+      "load"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  }
+]

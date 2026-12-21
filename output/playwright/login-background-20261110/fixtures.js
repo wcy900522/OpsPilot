@@ -1,0 +1,1 @@
+async ({ page }) => ({ready: true})

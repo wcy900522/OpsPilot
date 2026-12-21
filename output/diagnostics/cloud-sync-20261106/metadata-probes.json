@@ -1,0 +1,152 @@
+{
+  "volcengine": {
+    "account_id": 6,
+    "regions": [
+      "cn-beijing",
+      "cn-guangzhou",
+      "cn-shanghai",
+      "ap-southeast-1",
+      "cn-hongkong",
+      "ap-southeast-3"
+    ],
+    "rds_list": {
+      "success": false,
+      "code": null,
+      "message": null,
+      "service": null
+    }
+  },
+  "huawei": {
+    "account_id": 7,
+    "regions": [
+      "af-north-1",
+      "af-south-1",
+      "ap-southeast-1",
+      "ap-southeast-2",
+      "ap-southeast-3",
+      "ap-southeast-4",
+      "ap-southeast-5",
+      "cn-east-2",
+      "cn-east-3",
+      "cn-east-4",
+      "cn-east-5",
+      "cn-north-1",
+      "cn-north-12",
+      "cn-north-4",
+      "cn-north-9",
+      "cn-south-1",
+      "cn-south-4",
+      "cn-southwest-2",
+      "la-north-2",
+      "la-south-2",
+      "me-east-1",
+      "na-mexico-1",
+      "sa-brazil-1",
+      "tr-west-1"
+    ],
+    "region_names": {
+      "af-north-1": "非洲-开罗",
+      "af-south-1": "非洲-约翰内斯堡",
+      "ap-southeast-1": "中国-香港",
+      "ap-southeast-2": "亚太-曼谷",
+      "ap-southeast-3": "亚太-新加坡",
+      "ap-southeast-4": "亚太-雅加达",
+      "ap-southeast-5": "亚太-马尼拉",
+      "cn-east-2": "华东-上海二",
+      "cn-east-3": "华东-上海一",
+      "cn-east-4": "华东二",
+      "cn-east-5": "华东-青岛",
+      "cn-north-1": "华北-北京一",
+      "cn-north-12": "华北三",
+      "cn-north-4": "华北-北京四",
+      "cn-north-9": "华北-乌兰察布一",
+      "cn-south-1": "华南-广州",
+      "cn-south-4": "华南-广州-友好用户环境",
+      "cn-southwest-2": "西南-贵阳一",
+      "la-north-2": "拉美-墨西哥城二",
+      "la-south-2": "拉美-圣地亚哥",
+      "me-east-1": "中东-利雅得",
+      "na-mexico-1": "拉美-墨西哥城一",
+      "sa-brazil-1": "拉美-圣保罗一",
+      "tr-west-1": "土耳其-伊斯坦布尔"
+    },
+    "project_names": [
+      "af-north-1",
+      "af-south-1",
+      "ap-southeast-1",
+      "ap-southeast-2",
+      "ap-southeast-3",
+      "ap-southeast-4",
+      "cn-east-2",
+      "cn-east-3",
+      "cn-east-4",
+      "cn-east-5",
+      "cn-north-1",
+      "cn-north-12",
+      "cn-north-4",
+      "cn-north-9",
+      "cn-south-1",
+      "cn-southwest-2",
+      "la-north-2",
+      "la-south-2",
+      "me-east-1",
+      "MOS",
+      "na-mexico-1",
+      "sa-brazil-1",
+      "tr-west-1"
+    ],
+    "catalogue_without_project": [
+      "ap-southeast-5",
+      "cn-south-4"
+    ],
+    "obs_location_status": 200,
+    "buckets": []
+  },
+  "jdcloud": {
+    "account_id": 10,
+    "regions": [
+      "cn-north-1",
+      "cn-east-1",
+      "cn-east-2",
+      "cn-south-1"
+    ]
+  },
+  "ucloud": {
+    "account_id": 11,
+    "get_region": {
+      "success": false,
+      "error": "[adb6af77-ff48-4663-8d77-34805ef3394d] GetRegion - 171: Signature VerifyAC Error",
+      "retcode": 171
+    },
+    "get_project_list": {
+      "success": false,
+      "error": "[517c7194-79c2-4dab-ac20-c36c073d6ee6] GetProjectList - 171: Signature VerifyAC Error",
+      "retcode": 171
+    },
+    "official_json_request": {
+      "RetCode": 171,
+      "Message": "Signature VerifyAC Error",
+      "Action": null
+    },
+    "task_history": [
+      {
+        "status": "failed",
+        "first": "2026-07-14 17:00:41.821261+00:00",
+        "last": "2026-11-06 03:37:32.469149+00:00",
+        "runs": 21
+      },
+      {
+        "status": "partial",
+        "first": "2026-08-04 11:14:16.185283+00:00",
+        "last": "2026-08-04 11:14:16.185283+00:00",
+        "runs": 1
+      },
+      {
+        "status": "success",
+        "first": "2026-07-15 02:53:23.102909+00:00",
+        "last": "2026-10-31 11:49:20.663827+00:00",
+        "runs": 406
+      }
+    ]
+  }
+}

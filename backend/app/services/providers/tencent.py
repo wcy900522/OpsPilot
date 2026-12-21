@@ -15,6 +15,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, List, Optional
 
 from app.models.enums import CloudType, ResourceStatus, ResourceType
+from app.services.providers.billing import BillPages
 from app.services.providers.base import (
     CloudProvider,
     ConnectionTestResult,
@@ -125,6 +126,8 @@ class TencentProvider(CloudProvider):
         """Enumerate every China-site CVM region for this account."""
         client = self._client(cvm_client.CvmClient, "ap-guangzhou")
         data = _resp_dict(client.DescribeRegions(cvm_models.DescribeRegionsRequest()))
+        self._region_names = {str(row['Region']): str(row.get('RegionName') or row['Region'])
+                              for row in data.get('RegionSet') or [] if row.get('Region')}
         china_site_name = re.compile(
             r"^(?:华北|华东|华南|华中|西南|西北|东北|港澳台)|中国"
         )
@@ -199,16 +202,17 @@ class TencentProvider(CloudProvider):
             req.BeginTime = begin
             req.EndTime = end
             data = _resp_dict(client.DescribeBillSummaryByProduct(req))
-
+            if str(data.get("Ready")) == "0":
+                raise ValueError("腾讯云账单正在生成，请稍后重试")
+            total_value = (data.get("SummaryTotal") or {}).get("RealTotalCost")
+            if data.get("SummaryOverview") is None and total_value is None:
+                raise ValueError("腾讯云未返回可用的费用汇总")
             items: List[CostItem] = []
             for r in data.get("SummaryOverview") or []:
-                amount = float(r.get("RealTotalCost") or 0)
+                amount = float(r["RealTotalCost"])
                 name = r.get("BusinessCodeName") or r.get("BusinessCode") or "其他"
-                if amount:
-                    items.append(CostItem(name=name, amount=amount))
-            total = float((data.get("SummaryTotal") or {}).get("RealTotalCost") or 0)
-            if not total:
-                total = sum(i.amount for i in items)
+                items.append(CostItem(name=name, amount=amount))
+            total = float(total_value) if total_value is not None else sum(i.amount for i in items)
             return CostResult(supported=True, total=total, items=items)
         except Exception as exc:  # noqa: BLE001
             msg = _err_text(exc)
@@ -237,14 +241,16 @@ class TencentProvider(CloudProvider):
         try:
             client = self._client(billing_client.BillingClient, "ap-guangzhou")
             items: list[CostLineItem] = []
-            for page in range(_MAX_PAGES):
+            pages = BillPages(300)
+            while not pages.done:
                 request = billing_models.DescribeBillDetailRequest()
                 request.Month = billing_cycle
-                request.Offset = page * 300
-                request.Limit = 300
-                request.NeedRecordNum = 0
+                request.Offset = pages.offset
+                request.Limit = pages.size
+                request.NeedRecordNum = int(pages.number == 1)
                 response = _resp_dict(client.DescribeBillDetail(request))
-                rows = response.get("DetailSet") or []
+                rows = response["DetailSet"]
+                pages.advance(rows, response.get("Total") if request.NeedRecordNum else None)
                 for row in rows:
                     resource_id = row.get("ResourceId")
                     base_id = row.get("Id") or row.get("BillId") or row.get("OrderId")
@@ -274,19 +280,17 @@ class TencentProvider(CloudProvider):
                                 payable_amount=payable_amount,
                                 paid_amount=paid_amount or None,
                                 discount_amount=payable_amount - real_amount if payable_amount else None,
-                                billing_date=row.get("BillDay") or row.get("PayTime") or row.get("FeeBeginTime"),
+                                billing_date=row.get("BillDay"),
                                 region=row.get("RegionId") or row.get("RegionName"),
                                 raw_data={"bill": row, "component": component},
                             )
                         )
-                if len(rows) < 300:
-                    break
-            return CostLineItemsResult(supported=True, items=items)
+            return CostLineItemsResult(supported=True, items=items, complete=True)
         except Exception as exc:  # noqa: BLE001
             message = _err_text(exc)
             if "AuthFailure" in message or "UnauthorizedOperation" in message:
                 message = f"无财务权限（需开通财务/账单明细读取权限）: {message}"
-            return CostLineItemsResult(supported=False, message=message)
+            return CostLineItemsResult(supported=False, failed=True, message=message)
 
     def get_resource_metrics(
         self,
@@ -384,7 +388,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(cvm_client.CvmClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = cvm_models.DescribeInstancesRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -406,7 +410,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -431,7 +435,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(cdb_client.CdbClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = cdb_models.DescribeDBInstancesRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -453,7 +457,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -478,7 +482,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(redis_client.RedisClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = redis_models.DescribeInstancesRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -500,7 +504,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("Createtime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -524,7 +528,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(clb_client.ClbClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = clb_models.DescribeLoadBalancersRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -549,7 +553,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -562,7 +566,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(vpc_client.VpcClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = vpc_models.DescribeAddressesRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -584,7 +588,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -632,7 +636,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(vpc_client.VpcClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = vpc_models.DescribeVpcsRequest()
                 req.Limit = str(_LIMIT)
                 req.Offset = str(page * _LIMIT)
@@ -654,9 +658,49 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
+
+        return self._scan_regions(self.regions, scan)
+
+    def get_subnet(self) -> List[NormalizedResource]:
+        def scan(region: str) -> List[NormalizedResource]:
+            client = self._client(vpc_client.VpcClient, region)
+            items: dict[str, NormalizedResource] = {}
+            expected_total = None
+            for _ in range(_MAX_PAGES):
+                request = vpc_models.DescribeSubnetsRequest()
+                request.Limit = str(_LIMIT)
+                request.Offset = str(len(items))
+                data = json.loads(client.DescribeSubnets(request).to_json_string())
+                rows, total = data.get("SubnetSet"), data.get("TotalCount")
+                if not isinstance(rows, list) or type(total) is not int or total < 0:
+                    raise RuntimeError("腾讯云子网响应缺少列表或总数")
+                if expected_total is not None and total != expected_total:
+                    raise RuntimeError("腾讯云子网总数在分页期间变化")
+                expected_total = total
+                for row in rows:
+                    subnet_id = row.get("SubnetId")
+                    if not subnet_id or subnet_id in items:
+                        raise RuntimeError("腾讯云子网分页含缺失或重复的子网 ID")
+                    items[subnet_id] = NormalizedResource(
+                        resource_type=ResourceType.SUBNET,
+                        instance_id=subnet_id,
+                        instance_name=row.get("SubnetName") or subnet_id,
+                        region=region,
+                        zone=row.get("Zone"),
+                        status="Available",
+                        private_ip=join_ips([row.get("CidrBlock"), row.get("Ipv6CidrBlock")]),
+                        tags=to_tag_dict(row.get("TagSet")),
+                        raw_data=row,
+                        created_time=parse_datetime(row.get("CreatedTime")),
+                    )
+                if len(items) == total:
+                    return list(items.values())
+                if not rows or len(items) > total:
+                    raise RuntimeError("腾讯云子网分页结果与总数不一致")
+            raise RuntimeError("腾讯云子网查询超过分页安全限制")
 
         return self._scan_regions(self.regions, scan)
 
@@ -667,7 +711,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(vpc_client.VpcClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = vpc_models.DescribeSecurityGroupsRequest()
                 req.Limit = str(_LIMIT)
                 req.Offset = str(page * _LIMIT)
@@ -690,7 +734,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -703,7 +747,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(cbs_client.CbsClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = cbs_models.DescribeDisksRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -727,7 +771,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -740,7 +784,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(cbs_client.CbsClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = cbs_models.DescribeSnapshotsRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -762,7 +806,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -777,7 +821,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(cvm_client.CvmClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = cvm_models.DescribeImagesRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -804,7 +848,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 
@@ -817,7 +861,7 @@ class TencentProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._client(tke_client.TkeClient, region)
             items: List[NormalizedResource] = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 req = tke_models.DescribeClustersRequest()
                 req.Limit = _LIMIT
                 req.Offset = page * _LIMIT
@@ -841,7 +885,7 @@ class TencentProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreatedTime")),
                         )
                     )
-                if len(rows) < _LIMIT:
+                if self._inventory_page_complete(page * _LIMIT, _LIMIT, len(rows), data.get("TotalCount")):
                     break
             return items
 

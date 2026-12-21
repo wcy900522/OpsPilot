@@ -1,19 +1,15 @@
 <template>
-  <div class="monitoring-page">
-    <div class="page-head">
-      <div>
-        <h2>监控设置</h2>
-        <p>管理 Prometheus 与 AlertManager 数据源，执行真实连接测试和同步任务</p>
-      </div>
-      <el-button :icon="Plus" type="primary" @click="openDialog()">新增数据源</el-button>
-    </div>
+  <div class="monitoring-page ui-workbench">
+    <PageHeader :title="&quot;监控设置&quot;" :description="&quot;管理 Prometheus 与 AlertManager 数据源，执行真实连接测试和同步任务&quot;" icon="Monitor" accent="var(--color-primary)"><template #actions><el-button :icon="Plus" type="primary" @click="openDialog()">新增数据源</el-button></template></PageHeader>
+<SetupGuide title="使用指引" description="创建共享监控数据源并测试连接，随后发现监控目标。应用可以直接引用数据源，沿用统一凭据。"/>
+    <QueryFeedback :state="pageQueryState" />
 
-    <section class="panel">
-      <el-table v-loading="loading" :data="rows" empty-text="暂无数据源">
-        <el-table-column prop="name" label="名称" min-width="180" />
+    <DataTableCard>
+      <el-table class="list-data-table" v-loading="(loading) || pageQueryState.loading" :data="rows" empty-text="暂无数据源">
+        <el-table-column v-bind="listColumns.name" prop="name" label="名称" />
         <el-table-column prop="datasource_type" label="类型" width="110" />
-        <el-table-column prop="base_url" label="地址" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-bind="listColumns.location" prop="base_url" label="地址" />
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : row.status === 'error' ? 'danger' : 'info'">{{ row.status }}</el-tag>
           </template>
@@ -22,9 +18,9 @@
           <template #default="{ row }"><el-switch v-model="row.enabled" disabled /></template>
         </el-table-column>
         <el-table-column prop="last_sync_at" label="最近同步" width="170" />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="[
+            <TableActions :actions="[
               { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openDialog(row) },
               { label: '测试', icon: MagicStick, onClick: () => test(row) },
               { label: '同步 Targets', icon: Refresh, show: row.datasource_type === 'prometheus', onClick: () => sync(row, 'targets') },
@@ -34,8 +30,8 @@
             ]" />
           </template>
         </el-table-column>
-      </el-table>
-    </section>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无数据源&quot;" @retry="pageQueryState.retry" /></template></el-table>
+    </DataTableCard>
 
     <el-dialog v-model="visible" :title="form.id ? '编辑数据源' : '新增数据源'" width="680px">
       <el-form label-width="110px">
@@ -69,11 +65,20 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import SetupGuide from '@/components/common/SetupGuide.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { Plus, Edit, Delete, MagicStick, Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const visible = ref(false)
@@ -90,13 +95,21 @@ function openDialog(row) {
 }
 
 async function loadData() {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+rows.value=[]
+
+
   loading.value = true
   try {
     const data = await api.listDatasources({ page_size: 100 })
+ if (!_isCurrentQuery()) return;
+
     rows.value = data?.items || []
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 async function save() {
@@ -138,6 +151,5 @@ onMounted(loadData)
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .page-head h2 { margin: 0; font-size: 22px; }
 .page-head p { margin: 6px 0 0; color: var(--text-tertiary); }
-.panel { padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
 :deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 </style>

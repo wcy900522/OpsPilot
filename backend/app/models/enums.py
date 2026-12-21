@@ -74,6 +74,8 @@ class ResourceType(str, Enum):
     IMAGE = "IMAGE"
     DNS = "DNS"
     SUBNET = "SUBNET"
+    DOMAIN = "DOMAIN"
+    CLOUD_NATIVE = "CLOUD_NATIVE"
 
     @property
     def label(self) -> str:
@@ -92,6 +94,8 @@ class ResourceType(str, Enum):
             "IMAGE": "镜像",
             "DNS": "DNS",
             "SUBNET": "子网",
+            "DOMAIN": "注册域名",
+            "CLOUD_NATIVE": "跨服务资源清单",
         }[self.value]
 
 
@@ -102,6 +106,11 @@ class ResourceStatus(str, Enum):
     STOPPED = "Stopped"
     AVAILABLE = "Available"
     UNKNOWN = "Unknown"
+    UNREPORTED = "Unreported"
+    NORMAL = "Normal"
+    EXPIRED = "Expired"
+    RENEWAL_DUE = "RenewalDue"
+    REDEMPTION_DUE = "RedemptionDue"
     MISSING = "Missing"
 
 

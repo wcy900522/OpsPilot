@@ -1,77 +1,41 @@
 <template>
-  <div class="cloud-page">
-    <div class="page-head">
-      <div>
-        <h2>资源变更历史</h2>
-        <p>查看资源的历史变更记录与前后数据对比。</p>
-      </div>
-      <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
-    </div>
-    <section class="panel">
-      <div class="toolbar">
-        <el-input v-model.number="query.resource_id" type="number" clearable placeholder="资源ID" class="filter" @keyup.enter="loadData" />
-        <el-input v-model="query.event_type" clearable placeholder="事件类型" class="filter" @keyup.enter="loadData" />
-        <el-button :icon="Search" @click="loadData">查询</el-button>
-      </div>
-      <el-table v-loading="loading" :data="rows" height="620" empty-text="暂无资源变更记录">
-        <el-table-column prop="created_at" label="时间" width="170" />
-        <el-table-column prop="resource_id" label="资源ID" width="100" />
-        <el-table-column prop="event_type" label="事件类型" min-width="180" />
-        <el-table-column prop="operator_id" label="操作人" width="120" />
-        <el-table-column label="前后数据" width="120">
-          <template #default="{ row }">
-            <el-button size="small" @click="current = row; visible = true">查看</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="footer">
-        <el-pagination v-model:current-page="query.page" v-model:page-size="query.page_size" background layout="total, sizes, prev, pager, next" :total="total" @current-change="loadData" @size-change="loadData" />
-      </div>
-    </section>
-    <el-dialog v-model="visible" title="变更详情" width="860px">
-      <pre class="json-view">{{ JSON.stringify(current, null, 2) }}</pre>
-    </el-dialog>
-  </div>
+  <ListWorkbench title="资源变更历史" description="追溯资源配置变化，对照变更前后的实际数据。" icon="Clock" :total="total" :count="rows.length" :loading="loading" :error="error" :observed-at="observedAt" @refresh="loadData">
+    <template #filters>
+      <el-input-number v-model="query.resource_id" :min="1" :controls="false" placeholder="资源 ID" aria-label="变更资源 ID" @keyup.enter="applyFilters" />
+      <el-input v-model="query.event_type" clearable placeholder="事件类型" aria-label="变更事件类型" @keyup.enter="applyFilters" @clear="applyFilters" />
+      <div class="list-filter-actions"><el-button @click="resetFilters">重置</el-button><el-button type="primary" :icon="Search" @click="applyFilters">查询</el-button></div>
+    </template>
+    <el-table class="list-data-table" :data="rows" v-loading="loading" :max-height="560" row-key="id">
+      <el-table-column prop="event_type" label="事件类型" min-width="210" />
+      <el-table-column v-bind="listColumns.key" prop="resource_id" label="资源 ID" />
+      <el-table-column v-bind="listColumns.person" prop="operator_id" label="操作人 ID"><template #default="{row}">{{ row.operator_id ?? '—' }}</template></el-table-column>
+      <el-table-column v-bind="listColumns.date" label="变更时间"><template #default="{row}">{{ formatTime(row.created_at) }}</template></el-table-column>
+      <el-table-column v-bind="listColumns.action" label="操作" fixed="right"><template #default="{row}"><TableActions :actions="[
+          { label: '对比变更', type: 'primary', onClick: () => { current=row;visible=true } },
+        ]" /></template></el-table-column>
+      <template #empty><ListEmptyState :loading="loading" :error="error" :filtered="!!(query.resource_id || query.event_type)" title="暂无资源变更记录" @retry="loadData" @reset="resetFilters" /></template>
+    </el-table>
+    <template #footer><ListPagination :page="query.page" :page-size="query.page_size" :total="total" :disabled="loading || !!error" @page-change="changePage" @size-change="changePageSize" /></template>
+    <template #overlays><RecordDrawer v-model="visible" title="资源变更详情" :record="current" :fields="fields"><div class="change-comparison"><section v-for="item in [{key:'before_data',label:'变更前'},{key:'after_data',label:'变更后'}]" :key="item.key"><h3>{{ item.label }}</h3><pre>{{ current?.[item.key] == null ? '没有记录该侧快照' : JSON.stringify(current[item.key],null,2) }}</pre></section></div></RecordDrawer></template>
+  </ListWorkbench>
 </template>
-
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
-import { Refresh, Search } from '@element-plus/icons-vue'
+import { listColumns } from '@/components/common/listColumns'
+import TableActions from '@/components/common/TableActions.vue'
+import { onMounted,ref } from 'vue'
+import { Search } from '@element-plus/icons-vue'
+import ListWorkbench from '@/components/common/ListWorkbench.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+import RecordDrawer from '@/components/common/RecordDrawer.vue'
+import { useListQuery } from '@/composables/useListQuery'
+import { formatTime } from '@/utils/format'
 import * as api from '@/api/cloudResourceCenter'
-
-const loading = ref(false)
-const rows = ref([])
-const total = ref(0)
-const visible = ref(false)
-const current = ref(null)
-const query = reactive({ page: 1, page_size: 20, resource_id: undefined, event_type: '' })
-
-async function loadData() {
-  loading.value = true
-  try {
-    const page = await api.listHistory({
-      ...query,
-      resource_id: query.resource_id || undefined,
-      event_type: query.event_type || undefined,
-    })
-    rows.value = page?.items || []
-    total.value = page?.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
+const {query,rows,total,loading,error,observedAt,loadData,applyFilters,resetFilters,changePage,changePageSize}=useListQuery(api.listHistory,{resource_id:null,event_type:''},{routeKeys:['resource_id','event_type']})
+const visible=ref(false),current=ref(null)
+const fields=[{key:'resource_id',label:'资源 ID'},{key:'event_type',label:'事件类型'},{key:'operator_id',label:'操作人 ID'},{key:'created_at',label:'变更时间',time:true}]
 onMounted(loadData)
 </script>
-
 <style scoped>
-.cloud-page { display: flex; flex-direction: column; gap: 16px; }
-.page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.page-head h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 20px; }
-.page-head p { margin: 0; color: var(--text-tertiary); }
-.panel { border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 16px; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.filter { width: 180px; }
-.footer { display: flex; justify-content: flex-end; margin-top: 14px; }
-.json-view { max-height: 520px; overflow: auto; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-input); color: var(--text-secondary); font: 12px/1.55 var(--font-mono); }
+.change-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}.change-comparison section{min-width:0;border:1px solid var(--border-color);border-radius:var(--radius-sm);overflow:hidden}.change-comparison h3{margin:0;padding:12px;background:var(--surface-muted);font-size:13px;color:var(--text-primary)}.change-comparison pre{margin:0;padding:12px;background:var(--bg-input);min-height:150px;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 var(--font-mono);color:var(--text-secondary)}@media(max-width:600px){.change-comparison{grid-template-columns:minmax(0,1fr)}}
 </style>

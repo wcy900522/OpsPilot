@@ -1,19 +1,20 @@
 <template>
   <div class="login-page">
+    <LoginFlow />
     <div class="login-shell">
       <section class="login-insight">
         <div class="brand-lockup">
-          <span class="logo">OP</span>
+          <span class="logo">ICH</span>
           <div>
-            <h1>OpsPilot</h1>
-            <p>企业级多云资源与运维控制台</p>
+            <h1>InfraControlHub</h1>
+            <p>企业级云与 IT 基础设施统一运营平台</p>
           </div>
         </div>
 
         <div class="signal-grid">
           <div class="signal-item">
             <el-icon><Monitor /></el-icon>
-            <span>CMDB</span>
+            <span>资产管理</span>
             <strong>Unified</strong>
           </div>
           <div class="signal-item">
@@ -33,12 +34,13 @@
           <span>Assets</span>
           <span>Terminal</span>
           <span>RBAC</span>
+          <AppearanceButton />
         </div>
       </section>
 
       <section class="login-card">
         <div class="login-brand">
-          <span class="form-kicker">Secure Access</span>
+          <span class="form-kicker">InfraControlHub · ICH</span>
           <h2>登录控制台</h2>
           <p class="subtitle">使用平台账号进入运维工作区</p>
         </div>
@@ -47,27 +49,53 @@
           ref="formRef"
           :model="form"
           :rules="rules"
+          label-position="top"
+          @validate="setFieldError"
           size="large"
           @submit.prevent="onSubmit"
         >
-          <el-form-item prop="username">
+          <el-form-item prop="username" label="用户名" for="login-username">
             <el-input
+              id="login-username"
+              ref="usernameInput"
+              :aria-invalid="!!errors.username"
+              :aria-describedby="errors.username ? 'login-username-error' : undefined"
               v-model="form.username"
               placeholder="用户名"
               :prefix-icon="User"
               autocomplete="username"
             />
+            <template #error="{ error }"><span id="login-username-error" class="el-form-item__error">{{ error }}</span></template>
           </el-form-item>
-          <el-form-item prop="password">
+          <el-form-item prop="password" label="密码" for="login-password">
             <el-input
+              id="login-password"
+              ref="passwordInput"
+              :aria-invalid="!!errors.password"
+              :aria-describedby="errors.password ? 'login-password-error' : undefined"
               v-model="form.password"
               type="password"
               placeholder="密码"
               :prefix-icon="Lock"
               show-password
               autocomplete="current-password"
-              @keyup.enter="onSubmit"
             />
+            <template #error="{ error }"><span id="login-password-error" class="el-form-item__error">{{ error }}</span></template>
+          </el-form-item>
+          <el-form-item v-if="needsOtp" prop="otp" label="管理员动态验证码" for="login-otp">
+            <el-input
+              id="login-otp"
+              ref="otpInput"
+              :aria-invalid="!!errors.otp"
+              :aria-describedby="errors.otp ? 'login-otp-error' : undefined"
+              v-model="form.otp"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              placeholder="管理员动态验证码"
+              :prefix-icon="Lock"
+            />
+            <template #error="{ error }"><span id="login-otp-error" class="el-form-item__error">{{ error }}</span></template>
           </el-form-item>
           <el-form-item>
             <el-button
@@ -88,7 +116,9 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
+import AppearanceButton from '@/components/common/AppearanceButton.vue'
+import LoginFlow from '@/components/login/LoginFlow.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Connection, DataAnalysis, Lock, Monitor, User } from '@element-plus/icons-vue'
@@ -100,24 +130,51 @@ const auth = useAuthStore()
 
 const formRef = ref()
 const loading = ref(false)
-const form = reactive({ username: 'admin', password: '' })
+const needsOtp = ref(false)
+const usernameInput = ref(), passwordInput = ref(), otpInput = ref()
+const errors = reactive({ username: false, password: false, otp: false })
+const form = reactive({ username: '', password: '', otp: '' })
+function setFieldError(field, valid) { errors[field] = !valid }
+watch(() => form.username, () => {
+  needsOtp.value = false
+  errors.otp = false
+  form.otp = ''
+})
 
 const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  otp: [{ required: true, pattern: /^\d{6}$/, message: '请输入 6 位验证码', trigger: 'blur' }],
 }
 
 async function onSubmit() {
+  if (loading.value) return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    await nextTick()
+    const field = errors.username ? usernameInput : errors.password ? passwordInput : otpInput
+    field.value?.focus()
+    return
+  }
   loading.value = true
   try {
-    await auth.login({ username: form.username, password: form.password })
+    const credentials = { username: form.username, password: form.password }
+    if (needsOtp.value) credentials.otp = form.otp
+    await auth.login(credentials)
     ElMessage.success('登录成功')
     const redirect = route.query.redirect
     router.replace(typeof redirect === 'string' ? redirect : '/dashboard')
-  } catch {
-    // request.js already surfaced the error message.
+  } catch (error) {
+    const response = error.response?.data
+    if (response?.data?.reason === 'admin_mfa_required') {
+      const retry = needsOtp.value
+      needsOtp.value = true
+      form.otp = ''
+      await nextTick()
+      otpInput.value?.focus()
+      if (!retry) return
+    }
+    ElMessage.error(response?.message || '登录失败，请稍后重试')
   } finally {
     loading.value = false
   }
@@ -128,15 +185,13 @@ async function onSubmit() {
 .login-page {
   position: relative;
   isolation: isolate;
-  height: 100vh;
+  min-height: 100dvh;
+  padding: 64px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background:
-    radial-gradient(1000px 500px at 20% -10%, rgba(59, 130, 246, 0.12), transparent 60%),
-    radial-gradient(900px 500px at 90% 110%, rgba(34, 211, 238, 0.06), transparent 55%),
-    var(--bg-page);
+  background: var(--bg-page);
 }
 
 .login-shell {
@@ -146,24 +201,22 @@ async function onSubmit() {
   min-height: 560px;
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
+  background: var(--bg-container);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--glass-shadow);
-  animation: fade-up 0.6s var(--ease-out) both;
+  box-shadow: var(--shadow-md);
+  animation: fade-up var(--motion-slow) var(--ease-out) both;
 }
 
 .login-insight {
+  position: relative;
+  isolation: isolate;
   padding: 44px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background:
-    linear-gradient(150deg, rgba(59, 130, 246, 0.12), rgba(34, 211, 238, 0.04)),
-    rgba(255, 255, 255, 0.02);
+  background: var(--menu-bg);
   border-right: 1px solid var(--divider);
 }
 
@@ -182,10 +235,9 @@ async function onSubmit() {
   align-items: center;
   justify-content: center;
   background: var(--color-primary);
-  color: #fff;
-  font-size: 17px;
+  color: var(--color-on-primary);
+  font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.32);
 }
 
 .brand-lockup h1 {
@@ -219,8 +271,10 @@ async function onSubmit() {
   justify-content: space-between;
 }
 
+.signal-item:nth-child(2) { --signal: var(--data-accent); }
+.signal-item:nth-child(3) { --signal: var(--support-blue); }
 .signal-item .el-icon {
-  color: var(--color-primary-light);
+  color: var(--signal, var(--menu-indicator));
   font-size: 22px;
 }
 
@@ -238,11 +292,11 @@ async function onSubmit() {
 
 .insight-footer {
   display: flex;
+  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
-.insight-footer span {
+.insight-footer > span {
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.055);
@@ -270,7 +324,6 @@ async function onSubmit() {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .login-brand h2 {
@@ -297,7 +350,9 @@ async function onSubmit() {
   margin: 10px 0 0;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
+  .submit, :deep(.el-input__wrapper) { min-height: 44px; }
+
   .login-shell {
     width: min(440px, calc(100vw - 32px));
     grid-template-columns: 1fr;
@@ -305,11 +360,28 @@ async function onSubmit() {
   }
 
   .login-insight {
+    padding: 8px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .brand-lockup, .signal-grid {
     display: none;
   }
+
+  .insight-footer .appearance-button { margin-left: auto; }
 
   .login-card {
     padding: 36px 28px 26px;
   }
+}
+@media (max-width: 420px) {
+  .login-insight { padding-inline: 12px; }
+  .insight-footer { gap: 4px; }
+  .insight-footer > span { padding-inline: 5px; }
+}
+@media (max-width: 350px) {
+  .insight-footer > span { padding-inline: 3px; border: 0; background: transparent; }
+  .login-card { padding: 26px 20px 20px; }
 }
 </style>

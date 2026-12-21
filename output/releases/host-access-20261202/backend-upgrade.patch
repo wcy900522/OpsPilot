@@ -1,0 +1,1154 @@
+--- a/backend/.env.example
++++ b/backend/.env.example
+@@ -110,3 +110,9 @@
+ DASHBOARD_CACHE_TTL_SECONDS=30
+ # SSL probes: system (default) or cloudflare (public DNS over HTTPS for fake-IP networks)
+ SSL_CERTIFICATE_DNS_RESOLVER=system
++# Optional browser RDP via an existing Apache Guacamole gateway.
++# Map CMDB host IDs to Guacamole client identifiers (the part after /#/client/).
++# Guacamole must enforce its own per-user connection permissions. For embedding,
++# allow the gateway origin in the UI frame-src and the UI origin at the gateway.
++RDP_GATEWAY_BASE_URL=
++RDP_GATEWAY_CONNECTIONS={}
+--- /dev/null
++++ b/backend/alembic/versions/0012_shared_ssh_credentials.py
+@@ -0,0 +1,42 @@
++"""Share one encrypted SSH identity across explicit host bindings."""
++from alembic import op
++import sqlalchemy as sa
++
++revision = "0012_shared_ssh_credentials"
++down_revision = "0011_cloud_product_catalog"
++branch_labels = None
++depends_on = None
++
++
++def upgrade():
++    op.create_table(
++        "ops_shared_ssh_credentials",
++        sa.Column("id", sa.Integer(), primary_key=True),
++        sa.Column("owner_id", sa.Integer(), sa.ForeignKey("users.id", ondelete="SET NULL")),
++        sa.Column("name", sa.String(128), nullable=False),
++        sa.Column("username", sa.String(128), nullable=False),
++        sa.Column("auth_type", sa.String(32), nullable=False),
++        sa.Column("password_encrypted", sa.Text()),
++        sa.Column("private_key_encrypted", sa.Text()),
++        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
++        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
++        sa.UniqueConstraint("owner_id", "name", name="uq_ops_shared_ssh_owner_name"),
++    )
++    with op.batch_alter_table("ops_host_credentials") as batch:
++        batch.add_column(sa.Column("shared_ssh_id", sa.Integer()))
++        batch.create_foreign_key("fk_ops_host_shared_ssh", "ops_shared_ssh_credentials",
++                                 ["shared_ssh_id"], ["id"], ondelete="RESTRICT")
++        batch.create_index("ix_ops_host_credentials_shared_ssh_id", ["shared_ssh_id"])
++
++
++def downgrade():
++    # Preserve the original SSH behavior when a deployment is rolled back.
++    op.execute("""UPDATE ops_host_credentials SET
++        password_encrypted=(SELECT s.password_encrypted FROM ops_shared_ssh_credentials s WHERE s.id=shared_ssh_id),
++        private_key_encrypted=(SELECT s.private_key_encrypted FROM ops_shared_ssh_credentials s WHERE s.id=shared_ssh_id)
++        WHERE shared_ssh_id IS NOT NULL""")
++    with op.batch_alter_table("ops_host_credentials") as batch:
++        batch.drop_index("ix_ops_host_credentials_shared_ssh_id")
++        batch.drop_constraint("fk_ops_host_shared_ssh", type_="foreignkey")
++        batch.drop_column("shared_ssh_id")
++    op.drop_table("ops_shared_ssh_credentials")
+--- a/backend/app/api/file_manager.py
++++ b/backend/app/api/file_manager.py
+@@ -85,18 +85,18 @@
+     # Create SSH manager and SFTP service
+     encryption_service = CredentialEncryptionService()
+     if credential.auth_type == "password":
+-        password = encryption_service.decrypt(credential.password_encrypted)
++        password = encryption_service.decrypt(credential.secret_source.password_encrypted)
+         ssh_manager = SSHConnectionManager(
+             host=host,
+-            port=credential.ssh_port or credential.port or 22,
++            port=credential.resolve_ssh_port(),
+             username=credential.username,
+             password=password,
+         )
+     else:
+-        private_key = encryption_service.decrypt(credential.private_key_encrypted)
++        private_key = encryption_service.decrypt(credential.secret_source.private_key_encrypted)
+         ssh_manager = SSHConnectionManager(
+             host=host,
+-            port=credential.ssh_port or credential.port or 22,
++            port=credential.resolve_ssh_port(),
+             username=credential.username,
+             private_key=private_key,
+         )
+--- a/backend/app/api/operations.py
++++ b/backend/app/api/operations.py
+@@ -112,6 +112,7 @@
+         protocol=body.protocol,
+         domain=body.domain,
+         port=body.port,
++        winrm_https=body.winrm_https,
+         remark=body.remark,
+     )
+     stored = db.get(OpsHostCredential, credential.id)
+@@ -198,6 +199,7 @@
+         domain=body.domain,
+         port=body.port,
+         ssh_port=body.ssh_port,
++        winrm_https=body.winrm_https,
+         rdp_port=body.rdp_port,
+         password=body.password,
+         private_key=body.private_key,
+@@ -253,9 +255,13 @@
+     service: OperationsService = Depends(get_operations_service),
+     request: Request = None,
+ ):
++    credential = db.get(OpsHostCredential, credential_id)
+     _require_credential_access(db, user, credential_id, "admin")
++    if credential.protocol in {"rdp", "winrm"}:
++        if not RBACService.check_permission(db, user.id, "ops", "windows_manage"):
++            from app.core.exceptions import PermissionDeniedError
++            raise PermissionDeniedError("缺少 Windows 管理权限")
+     result = service.test_connection(credential_id)
+-    credential = db.get(OpsHostCredential, credential_id)
+     record_audit_change(
+         request,
+         entity="ops_host_credential_connection_test",
+--- a/backend/app/api/router.py
++++ b/backend/app/api/router.py
+@@ -16,6 +16,7 @@
+     cicd_and_release,
+     k8s_management,
+     operations,
++    shared_ssh,
+     server_management,
+     windows_management,
+     terminal,
+@@ -64,6 +65,7 @@
+ # Operations center routes
+ api_router.include_router(server_management.router)  # New unified server management
+ api_router.include_router(operations.router)
++api_router.include_router(shared_ssh.router)
+ api_router.include_router(windows_management.router)
+ api_router.include_router(terminal.router)
+ api_router.include_router(file_manager.router)
+--- a/backend/app/api/server_management.py
++++ b/backend/app/api/server_management.py
+@@ -355,6 +355,8 @@
+         protocol=body.protocol,
+         ssh_port=body.ssh_port,
+         rdp_port=body.rdp_port,
++        winrm_port=body.winrm_port,
++        winrm_https=body.winrm_https,
+         domain=body.domain,
+         remark=body.remark or "",
+     )
+@@ -408,9 +410,11 @@
+         auth_type=body.auth_type,
+         password=body.password,
+         private_key=body.private_key,
+-        protocol=body.protocol,
+-        ssh_port=body.ssh_port,
+-        rdp_port=body.rdp_port,
++        protocol=body.protocol if "protocol" in body.model_fields_set else None,
++        ssh_port=body.ssh_port if "ssh_port" in body.model_fields_set else None,
++        rdp_port=body.rdp_port if "rdp_port" in body.model_fields_set else None,
++        winrm_port=body.winrm_port,
++        winrm_https=body.winrm_https,
+         domain=body.domain,
+         remark=body.remark or "",
+     )
+--- /dev/null
++++ b/backend/app/api/shared_ssh.py
+@@ -0,0 +1,147 @@
++"""Reusable SSH identities, explicitly bound to inventory resources."""
++from typing import Literal
++
++from fastapi import APIRouter, Depends, Request
++from pydantic import BaseModel, Field, SecretStr, field_validator
++from sqlalchemy import select
++from sqlalchemy.exc import IntegrityError
++from sqlalchemy.orm import Session
++
++from app.api.deps import require_permission
++from app.core.audit_change import record_audit_change
++from app.core.exceptions import AppException
++from app.database.session import get_db
++from app.models.cloud_resource import CloudResource
++from app.models.operations import OpsHostCredential, OpsSharedSshCredential
++from app.models.user import User
++from app.schemas.common import ok
++from app.services.credential_encryption import CredentialEncryptionService
++from app.services.rbac_service import RBACService
++from app.services.server_resource_filter import server_resource_condition
++
++router = APIRouter(prefix="/ops/shared-ssh", tags=["共享 SSH 凭据"])
++manage = require_permission("ops", "credential_manage")
++
++
++class SecretInput(BaseModel):
++    secret: SecretStr = Field(min_length=1, max_length=65536)
++
++
++class ProfileInput(SecretInput):
++    name: str = Field(min_length=1, max_length=128)
++    username: str = Field(min_length=1, max_length=128)
++    auth_type: Literal["password", "private_key"]
++
++    @field_validator("name", "username")
++    @classmethod
++    def clean_name(cls, value):
++        if not value.strip():
++            raise ValueError("名称和用户名不能为空")
++        return value.strip()
++
++
++class BindInput(BaseModel):
++    resource_ids: list[int] = Field(min_length=1, max_length=100)
++    port: int = Field(default=22, ge=1, le=65535)
++
++
++def metadata(profile):
++    return {"id":profile.id, "name":profile.name, "username":profile.username, "auth_type":profile.auth_type}
++
++
++def visible_profiles(user):
++    query = select(OpsSharedSshCredential)
++    if user.role != "admin":
++        query = query.where(OpsSharedSshCredential.owner_id == user.id)
++    return query
++
++
++def locked_profile(db, user, profile_id):
++    profile = db.scalar(visible_profiles(user).where(OpsSharedSshCredential.id == profile_id).with_for_update())
++    if profile is None:
++        raise AppException("共享凭据不存在或不可管理", status_code=404)
++    return profile
++
++
++def set_secret(profile, secret):
++    value = secret.get_secret_value()
++    if profile.auth_type == "private_key":
++        from app.services.ssh_connection import load_private_key
++        try:
++            load_private_key(value)
++        except Exception:
++            raise AppException("无法解析 SSH 私钥", status_code=422) from None
++    encrypted = CredentialEncryptionService().encrypt(value)
++    if profile.auth_type == "password":
++        profile.password_encrypted = encrypted
++    else:
++        profile.private_key_encrypted = encrypted
++
++
++@router.get("")
++def profiles(db: Session = Depends(get_db), user: User = Depends(manage)):
++    return ok([metadata(p) for p in db.scalars(visible_profiles(user).order_by(OpsSharedSshCredential.id))])
++
++
++@router.post("")
++def create_profile(body: ProfileInput, request: Request, db: Session = Depends(get_db), user: User = Depends(manage)):
++    profile = OpsSharedSshCredential(owner_id=user.id, name=body.name, username=body.username, auth_type=body.auth_type)
++    set_secret(profile, body.secret)
++    db.add(profile)
++    try:
++        db.commit()
++    except IntegrityError:
++        db.rollback()
++        raise AppException("共享凭据名称已存在", status_code=409) from None
++    record_audit_change(request, entity="shared_ssh", entity_id=profile.id, before=None, after=metadata(profile))
++    return ok(metadata(profile))
++
++
++@router.put("/{profile_id}/secret")
++def rotate(profile_id: int, body: SecretInput, request: Request, db: Session = Depends(get_db), user: User = Depends(manage)):
++    profile = locked_profile(db, user, profile_id)
++    set_secret(profile, body.secret)
++    db.commit()
++    record_audit_change(request, entity="shared_ssh", entity_id=profile_id, before=None, after={"rotated": True})
++    return ok(metadata(profile))
++
++
++@router.post("/{profile_id}/bindings")
++def bind(profile_id: int, body: BindInput, request: Request, db: Session = Depends(get_db), user: User = Depends(manage)):
++    profile = locked_profile(db, user, profile_id)
++    ids = sorted(set(body.resource_ids))
++    for resource_id in ids:
++        RBACService.require_resource_access(db, user, resource_id, "admin")
++    targets = db.scalars(select(CloudResource.id).where(server_resource_condition(), CloudResource.id.in_(ids))).all()
++    if len(targets) != len(ids):
++        raise AppException("所选资源中包含不可用主机", status_code=400)
++    existing = {c.resource_id:c for c in db.scalars(select(OpsHostCredential).where(
++        OpsHostCredential.resource_id.in_(ids), OpsHostCredential.username == profile.username))}
++    if any(c.shared_ssh_id != profile_id for c in existing.values()):
++        raise AppException("部分主机已配置同名账号，未更改绑定", status_code=409)
++    for resource_id in ids:
++        credential = existing.get(resource_id)
++        if credential is None:
++            credential = OpsHostCredential(resource_id=resource_id, shared_ssh_id=profile_id,
++                                           username=profile.username, protocol="ssh", auth_type=profile.auth_type)
++            db.add(credential)
++        credential.port = credential.ssh_port = body.port
++    try:
++        db.commit()
++    except IntegrityError:
++        db.rollback()
++        raise AppException("绑定发生冲突，请刷新后重试", status_code=409) from None
++    record_audit_change(request, entity="shared_ssh_binding", entity_id=profile_id, before=None,
++                        after={"resource_ids":ids, "port":body.port})
++    return ok({"resource_ids":ids})
++
++
++@router.delete("/{profile_id}")
++def delete_profile(profile_id: int, request: Request, db: Session = Depends(get_db), user: User = Depends(manage)):
++    profile = locked_profile(db, user, profile_id)
++    if db.scalar(select(OpsHostCredential.id).where(OpsHostCredential.shared_ssh_id == profile.id).limit(1)):
++        raise AppException("请先从已绑定主机的凭据管理中移除该绑定", status_code=409)
++    db.delete(profile)
++    db.commit()
++    record_audit_change(request, entity="shared_ssh", entity_id=profile_id, before={"id":profile_id}, after=None)
++    return ok({"deleted":True})
+--- a/backend/app/api/terminal.py
++++ b/backend/app/api/terminal.py
+@@ -190,10 +190,10 @@
+     try:
+         # Decrypt credential
+         encryption_service = CredentialEncryptionService()
+-        ssh_port = credential.ssh_port or 22
++        ssh_port = credential.resolve_ssh_port()
+ 
+         if credential.auth_type == "password":
+-            password = encryption_service.decrypt(credential.password_encrypted)
++            password = encryption_service.decrypt(credential.secret_source.password_encrypted)
+             ssh_manager = SSHConnectionManager(
+                 host=host,
+                 host_candidates=host_candidates,
+@@ -202,7 +202,7 @@
+                 password=password,
+             )
+         else:
+-            private_key = encryption_service.decrypt(credential.private_key_encrypted)
++            private_key = encryption_service.decrypt(credential.secret_source.private_key_encrypted)
+             ssh_manager = SSHConnectionManager(
+                 host=host,
+                 host_candidates=host_candidates,
+--- a/backend/app/api/windows_management.py
++++ b/backend/app/api/windows_management.py
+@@ -2,6 +2,7 @@
+ from __future__ import annotations
+ 
+ from typing import Optional
++from urllib.parse import quote, urlsplit
+ 
+ from fastapi import APIRouter, Depends, Query, Request
+ from fastapi.responses import Response
+@@ -9,6 +10,7 @@
+ 
+ from app.api.deps import require_permission
+ from app.core.audit_change import record_audit_change
++from app.core.config import settings
+ from app.database.session import get_db
+ from app.models.user import User
+ from app.schemas.common import ApiResponse, ok
+@@ -311,7 +313,14 @@
+ ):
+     RBACService.require_resource_access(db, user, resource_id, "terminal")
+     data = service.get_rdp_connection(resource_id)
+-    return ok({k: v for k, v in data.items() if k != "rdp"})
++    info = {k: v for k, v in data.items() if k != "rdp"}
++    base = settings.rdp_gateway_base_url.rstrip("/")
++    target = settings.rdp_gateway_connections.get(resource_id)
++    url = urlsplit(base)
++    info["browser_url"] = None
++    if target and url.scheme == "https" and url.hostname and not (url.username or url.password or url.query or url.fragment):
++        info["browser_url"] = f"{base}/#/client/{quote(target, safe='')}"
++    return ok(info)
+ 
+ 
+ @router.get(
+@@ -330,5 +339,5 @@
+     return Response(
+         content=data["rdp"],
+         media_type="application/x-rdp",
+-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+-    )
++        headers={"Content-Disposition": f"attachment; filename=desktop.rdp; filename*=UTF-8''{quote(filename, safe='')}"},
++    )
+--- a/backend/app/core/config.py
++++ b/backend/app/core/config.py
+@@ -35,6 +35,8 @@
+     app_env: str = "production"
+     app_debug: bool = False
+     api_prefix: str = "/api"
++    rdp_gateway_base_url: str = ""
++    rdp_gateway_connections: dict[int, str] = {}
+     cors_origins: str = "*"
+     api_docs_enabled: bool = False
+     # API processes only. Scheduled work runs in the dedicated scheduler
+--- a/backend/app/models/operations.py
++++ b/backend/app/models/operations.py
+@@ -35,6 +35,19 @@
+     NORMAL = "normal"
+     HIGH = "high"
+     CRITICAL = "critical"
++
++
++class OpsSharedSshCredential(Base, TimestampMixin):
++    __tablename__ = "ops_shared_ssh_credentials"
++    __table_args__ = (UniqueConstraint("owner_id", "name", name="uq_ops_shared_ssh_owner_name"),)
++
++    id: Mapped[int] = mapped_column(primary_key=True)
++    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
++    name: Mapped[str] = mapped_column(String(128))
++    username: Mapped[str] = mapped_column(String(128))
++    auth_type: Mapped[str] = mapped_column(String(32))
++    password_encrypted: Mapped[str | None] = mapped_column(Text)
++    private_key_encrypted: Mapped[str | None] = mapped_column(Text)
+ 
+ 
+ class OpsHostCredential(Base, TimestampMixin):
+@@ -65,6 +78,25 @@
+     sessions: Mapped[list["OpsSession"]] = relationship(
+         back_populates="credential", cascade="all, delete-orphan"
+     )
++    shared_ssh_id: Mapped[int | None] = mapped_column(ForeignKey("ops_shared_ssh_credentials.id", ondelete="RESTRICT"), index=True)
++    shared_ssh: Mapped[OpsSharedSshCredential | None] = relationship()
++
++    @property
++    def secret_source(self):
++        return self.shared_ssh if self.shared_ssh_id is not None else self
++
++    def resolve_ssh_port(self, fallback: int = 22) -> int:
++        if self.protocol in ("ssh", None) and self.port:
++            return self.port
++        return self.ssh_port or fallback or 22
++
++    @property
++    def connection_port(self) -> int:
++        if self.protocol == "rdp":
++            return self.port or self.rdp_port or 3389
++        if self.protocol == "winrm":
++            return self.port or 5986
++        return self.resolve_ssh_port()
+ 
+     def __repr__(self) -> str:  # pragma: no cover - debug helper
+         return (
+--- a/backend/app/schemas/operations.py
++++ b/backend/app/schemas/operations.py
+@@ -23,7 +23,7 @@
+         default="ssh", description="Protocol: 'ssh' or 'winrm' or 'rdp'"
+     )
+     domain: Optional[str] = Field(None, description="Windows domain (for Windows authentication)")
+-    port: Optional[int] = Field(None, description="Custom port for the protocol")
++    port: Optional[int] = Field(None, ge=1, le=65535, description="Custom port for the protocol")
+     remark: Optional[str] = Field(None, description="Credential description/remarks")
+ 
+ 
+@@ -31,6 +31,7 @@
+     """Create credential request."""
+ 
+     resource_id: Optional[int] = Field(None, description="Target resource ID")
++    winrm_https: bool | None = None
+     password: Optional[str] = Field(
+         None, description="SSH password (plaintext, only in request)"
+     )
+@@ -43,6 +44,7 @@
+     """Update credential request."""
+ 
+     username: Optional[str] = None
++    winrm_https: bool | None = None
+     auth_type: Optional[str] = None
+     protocol: Optional[str] = None
+     domain: Optional[str] = None
+@@ -135,6 +137,9 @@
+     """Credential item in resource credentials list."""
+ 
+     id: int
++    shared_ssh_id: int | None = None
++    protocol: str = "ssh"
++    connection_port: int | None = None
+     username: str
+     auth_type: str
+     status: str
+@@ -171,8 +176,8 @@
+     """Base Windows management model."""
+ 
+     management_type: str = Field(default="winrm", description="winrm, rdp, wmi")
+-    winrm_port: Optional[int] = Field(default=5986, description="WinRM port")
+-    rdp_port: Optional[int] = Field(default=3389, description="RDP port")
++    winrm_port: Optional[int] = Field(default=5986, ge=1, le=65535, description="WinRM port")
++    rdp_port: Optional[int] = Field(default=3389, ge=1, le=65535, description="RDP port")
+     enable_encryption: bool = Field(default=True)
+     auth_method: str = Field(default="basic", description="basic, kerberos, certificate")
+     kerberos_realm: Optional[str] = None
+--- a/backend/app/schemas/server_management.py
++++ b/backend/app/schemas/server_management.py
+@@ -141,8 +141,10 @@
+     private_key: Optional[str] = Field(None, description="Private key (plaintext in request only)")
+     domain: Optional[str] = Field(None, description="Windows domain")
+     protocol: Optional[str] = Field(default="ssh", description="ssh, rdp, or winrm")
+-    ssh_port: Optional[int] = Field(default=22, description="SSH port")
+-    rdp_port: Optional[int] = Field(default=3389, description="RDP port")
++    ssh_port: Optional[int] = Field(default=22, ge=1, le=65535, description="SSH port")
++    rdp_port: Optional[int] = Field(default=3389, ge=1, le=65535, description="RDP port")
++    winrm_port: Optional[int] = Field(default=None, ge=1, le=65535)
++    winrm_https: bool | None = None
+     remark: Optional[str] = None
+ 
+ 
+--- a/backend/app/services/automation_service.py
++++ b/backend/app/services/automation_service.py
+@@ -702,15 +702,15 @@
+             manager = None
+             try:
+                 if credential.auth_type == "password":
+-                    password = encryption.decrypt(credential.password_encrypted)
++                    password = encryption.decrypt(credential.secret_source.password_encrypted)
+                     private_key = None
+                 else:
+                     password = None
+-                    private_key = encryption.decrypt(credential.private_key_encrypted)
++                    private_key = encryption.decrypt(credential.secret_source.private_key_encrypted)
+                 manager = SSHConnectionManager(
+                     host=hosts[0],
+                     host_candidates=hosts,
+-                    port=credential.ssh_port or credential.port or 22,
++                    port=credential.resolve_ssh_port(),
+                     username=credential.username,
+                     password=password,
+                     private_key=private_key,
+--- a/backend/app/services/credential_encryption.py
++++ b/backend/app/services/credential_encryption.py
+@@ -12,7 +12,7 @@
+ from sqlalchemy.orm import Session
+ 
+ from app.core.config import settings
+-from app.models.operations import OpsHostCredential
++from app.models.operations import OpsHostCredential, OpsSharedSshCredential
+ 
+ _DEVELOPMENT_ENVS = {"dev", "development", "local", "test", "testing", "ci"}
+ _LEGACY_SALT = b"opspilot_v3"
+@@ -129,8 +129,9 @@
+             credentials = db.execute(
+                 select(OpsHostCredential).order_by(OpsHostCredential.id).with_for_update()
+             ).scalars().all()
+-            staged: list[tuple[OpsHostCredential, str | None, str | None, list[str]]] = []
+-            for credential in credentials:
++            shared = db.scalars(select(OpsSharedSshCredential).order_by(OpsSharedSshCredential.id).with_for_update()).all()
++            staged = []
++            for credential in [*credentials, *shared]:
+                 password = self.decrypt(credential.password_encrypted) if credential.password_encrypted else None
+                 private_key = self.decrypt(credential.private_key_encrypted) if credential.private_key_encrypted else None
+                 fields: list[str] = []
+@@ -141,12 +142,17 @@
+                 staged.append((credential, password, private_key, fields))
+ 
+             changed: list[tuple[int, str]] = []
++            shared_changed: list[tuple[int, str]] = []
+             for credential, password, private_key, fields in staged:
+                 if password is not None:
+                     credential.password_encrypted = replacement.encrypt(password)
+                 if private_key is not None:
+                     credential.private_key_encrypted = replacement.encrypt(private_key)
+-                changed.extend((credential.id, field) for field in fields)
++                target = shared_changed if isinstance(credential, OpsSharedSshCredential) else changed
++                target.extend((credential.id, field) for field in fields)
+             db.flush()
+ 
+-        return {"ops_host_credentials": changed}
++        result = {"ops_host_credentials": changed}
++        if shared_changed:
++            result["ops_shared_ssh_credentials"] = shared_changed
++        return result
+--- a/backend/app/services/operations_service.py
++++ b/backend/app/services/operations_service.py
+@@ -51,6 +51,7 @@
+         domain: Optional[str] = None,
+         port: Optional[int] = None,
+         remark: Optional[str] = None,
++        winrm_https: bool | None = None,
+     ) -> HostCredentialResponse:
+         """Create a new host credential."""
+         # Validate auth_type
+@@ -116,7 +117,7 @@
+             self.db.rollback()
+             raise ConflictError("该服务器已存在同名凭据，请刷新后重试") from exc
+         self.db.refresh(credential)
+-        self._sync_windows_management_config(credential)
++        self._sync_windows_management_config(credential, winrm_https)
+ 
+         return HostCredentialResponse.from_orm(credential)
+ 
+@@ -183,6 +184,7 @@
+         port: Optional[int] = None,
+         ssh_port: Optional[int] = None,
+         rdp_port: Optional[int] = None,
++        winrm_https: bool | None = None,
+         password: Optional[str] = None,
+         private_key: Optional[str] = None,
+         remark: Optional[str] = None,
+@@ -192,6 +194,8 @@
+         if not credential:
+             raise AppException("Credential not found", status_code=404)
+ 
++        if credential.shared_ssh_id is not None:
++            raise AppException("共享凭据请在共享 SSH 凭据中轮换", status_code=409)
+         if username:
+             credential.username = username
+         if auth_type:
+@@ -235,11 +239,11 @@
+         credential.updated_at = datetime.utcnow()
+         self.db.commit()
+         self.db.refresh(credential)
+-        self._sync_windows_management_config(credential)
++        self._sync_windows_management_config(credential, winrm_https)
+ 
+         return HostCredentialResponse.from_orm(credential)
+ 
+-    def _sync_windows_management_config(self, credential: OpsHostCredential) -> None:
++    def _sync_windows_management_config(self, credential: OpsHostCredential, winrm_https: bool | None = None) -> None:
+         """Keep Windows management config aligned with WinRM/RDP credentials."""
+         if credential.protocol not in {"winrm", "rdp"}:
+             return
+@@ -259,7 +263,10 @@
+         management.management_type = credential.protocol
+         if credential.protocol == "winrm":
+             management.winrm_port = credential.port or 5986
+-            management.enable_encryption = management.winrm_port == 5986
++            if winrm_https is not None:
++                management.enable_encryption = winrm_https
++            elif management.enable_encryption is None:
++                management.enable_encryption = management.winrm_port != 5985
+         if credential.protocol == "rdp":
+             management.rdp_port = credential.rdp_port or credential.port or 3389
+         self.db.commit()
+@@ -278,6 +285,10 @@
+         if not credential:
+             raise AppException("Credential not found", status_code=404)
+ 
++        if credential.protocol in {"winrm", "rdp"}:
++            from app.services.windows_management_service import WindowsManagementService
++            return WindowsManagementService(self.db).test_connection(credential.resource_id, credential.id)
++
+         resource = self.db.get(CloudResource, credential.resource_id)
+         if not resource:
+             raise AppException("Resource not found", status_code=404)
+@@ -290,10 +301,10 @@
+         try:
+             # Decrypt credential
+             if credential.auth_type == "password":
+-                password = self.encryption.decrypt(credential.password_encrypted)
++                password = self.encryption.decrypt(credential.secret_source.password_encrypted)
+                 auth_kwargs = {"password": password}
+             else:
+-                private_key_str = self.encryption.decrypt(credential.private_key_encrypted)
++                private_key_str = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
+                 pkey = load_private_key(private_key_str)
+                 auth_kwargs = {"pkey": pkey}
+ 
+@@ -303,7 +314,7 @@
+             # Persist the host key on first success so a later terminal session
+             # can verify it, while a changed key still fails closed.
+             apply_tofu_host_key_policy(client, auto_add=True)
+-            port = credential.port or credential.ssh_port or 22
++            port = credential.resolve_ssh_port()
+             client.connect(
+                 host,
+                 port=port,
+--- a/backend/app/services/server_management_service.py
++++ b/backend/app/services/server_management_service.py
+@@ -339,6 +339,8 @@
+         rdp_port: int = 3389,
+         domain: Optional[str] = None,
+         remark: str = "",
++        winrm_port: int | None = None,
++        winrm_https: bool | None = None,
+     ) -> dict[str, Any]:
+         """Create a credential with support for custom SSH/RDP ports."""
+         resource = self.db.get(CloudResource, resource_id)
+@@ -362,6 +364,7 @@
+             protocol=protocol,
+             ssh_port=ssh_port,
+             rdp_port=rdp_port,
++            port=winrm_port if protocol == "winrm" else None,
+             domain=domain,
+             status="active",
+             remark=remark,
+@@ -369,6 +372,9 @@
+         self.db.add(credential)
+         self.db.commit()
+         self.db.refresh(credential)
++        if credential.protocol in {"rdp", "winrm"}:
++            from app.services.operations_service import OperationsService
++            OperationsService(self.db, self.encryption)._sync_windows_management_config(credential, winrm_https)
+ 
+         return {
+             "id": credential.id,
+@@ -417,18 +423,31 @@
+         rdp_port: int = 3389,
+         domain: Optional[str] = None,
+         remark: str = "",
++        winrm_port: int | None = None,
++        winrm_https: bool | None = None,
+     ) -> dict[str, Any]:
+         """Update a credential with support for custom ports."""
+         credential = self.db.get(OpsHostCredential, credential_id)
+         if not credential:
+             raise AppException("Credential not found", status_code=404)
+ 
++        if credential.shared_ssh_id is not None:
++            raise AppException("共享凭据请在共享 SSH 凭据中轮换", status_code=409)
+         credential.username = username
+         credential.auth_type = auth_type
+-        credential.protocol = protocol
+-        credential.ssh_port = ssh_port
+-        credential.rdp_port = rdp_port
++        if protocol is not None:
++            credential.protocol = protocol
++        if ssh_port is not None:
++            credential.ssh_port = ssh_port
++            if credential.protocol == "ssh":
++                credential.port = ssh_port
++        if rdp_port is not None:
++            credential.rdp_port = rdp_port
++            if credential.protocol == "rdp":
++                credential.port = rdp_port
+         credential.domain = domain
++        if winrm_port is not None and credential.protocol == "winrm":
++            credential.port = winrm_port
+         credential.remark = remark
+ 
+         if auth_type == "password" and password:
+@@ -439,6 +458,9 @@
+         self.db.commit()
+         self.db.refresh(credential)
+ 
++        if credential.protocol in {"rdp", "winrm"}:
++            from app.services.operations_service import OperationsService
++            OperationsService(self.db, self.encryption)._sync_windows_management_config(credential, winrm_https)
+         return self.get_credential(credential_id)
+ 
+     def delete_credential(self, credential_id: int) -> None:
+--- a/backend/app/services/ssh_terminal_service.py
++++ b/backend/app/services/ssh_terminal_service.py
+@@ -103,10 +103,10 @@
+         password = None
+         private_key = None
+ 
+-        if credential.password_encrypted:
+-            password = self.encryption.decrypt(credential.password_encrypted)
+-        elif credential.private_key_encrypted:
+-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
++        if credential.secret_source.password_encrypted:
++            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
++        elif credential.secret_source.private_key_encrypted:
++            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
+         else:
+             raise AppException("No valid credentials found", status_code=400)
+ 
+@@ -114,7 +114,7 @@
+         try:
+             client = ssh_pool.get_connection(
+                 host=host,
+-                port=credential.ssh_port or port or 22,
++                port=credential.resolve_ssh_port(port),
+                 username=credential.username,
+                 password=password,
+                 key=private_key,
+@@ -225,10 +225,10 @@
+         password = None
+         private_key = None
+ 
+-        if credential.password_encrypted:
+-            password = self.encryption.decrypt(credential.password_encrypted)
+-        elif credential.private_key_encrypted:
+-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
++        if credential.secret_source.password_encrypted:
++            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
++        elif credential.secret_source.private_key_encrypted:
++            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
+ 
+         try:
+             client = paramiko.SSHClient()
+@@ -236,9 +236,9 @@
+ 
+             if private_key:
+                 pkey = load_private_key(private_key)
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
+             else:
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
+ 
+             sftp = client.open_sftp()
+             entries = sftp.listdir_attr(path)
+@@ -288,10 +288,10 @@
+         password = None
+         private_key = None
+ 
+-        if credential.password_encrypted:
+-            password = self.encryption.decrypt(credential.password_encrypted)
+-        elif credential.private_key_encrypted:
+-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
++        if credential.secret_source.password_encrypted:
++            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
++        elif credential.secret_source.private_key_encrypted:
++            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
+ 
+         try:
+             client = paramiko.SSHClient()
+@@ -299,9 +299,9 @@
+ 
+             if private_key:
+                 pkey = load_private_key(private_key)
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
+             else:
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
+ 
+             sftp = client.open_sftp()
+             sftp.putfo(io.BytesIO(file_content), remote_path)
+@@ -338,10 +338,10 @@
+         password = None
+         private_key = None
+ 
+-        if credential.password_encrypted:
+-            password = self.encryption.decrypt(credential.password_encrypted)
+-        elif credential.private_key_encrypted:
+-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
++        if credential.secret_source.password_encrypted:
++            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
++        elif credential.secret_source.private_key_encrypted:
++            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
+ 
+         try:
+             client = paramiko.SSHClient()
+@@ -349,9 +349,9 @@
+ 
+             if private_key:
+                 pkey = load_private_key(private_key)
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
+             else:
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
+ 
+             sftp = client.open_sftp()
+             file_obj = io.BytesIO()
+@@ -391,10 +391,10 @@
+         password = None
+         private_key = None
+ 
+-        if credential.password_encrypted:
+-            password = self.encryption.decrypt(credential.password_encrypted)
+-        elif credential.private_key_encrypted:
+-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
++        if credential.secret_source.password_encrypted:
++            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
++        elif credential.secret_source.private_key_encrypted:
++            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
+ 
+         try:
+             client = paramiko.SSHClient()
+@@ -402,9 +402,9 @@
+ 
+             if private_key:
+                 pkey = load_private_key(private_key)
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
+             else:
+-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
++                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
+ 
+             sftp = client.open_sftp()
+             sftp.remove(remote_path)
+--- a/backend/app/services/windows_management_service.py
++++ b/backend/app/services/windows_management_service.py
+@@ -42,10 +42,13 @@
+             raise AppException("Windows management requires a password credential", status_code=400)
+         return credential.username, self.encryption.decrypt(credential.password_encrypted)
+ 
+-    def _management_for_resource(self, resource_id: int) -> OpsWindowsManagement:
+-        management = self.db.query(OpsWindowsManagement).filter(
++    def _management_for_resource(self, resource_id: int, credential_id: int | None = None) -> OpsWindowsManagement:
++        query = self.db.query(OpsWindowsManagement).filter(
+             OpsWindowsManagement.resource_id == resource_id
+-        ).first()
++        )
++        if credential_id is not None:
++            query = query.filter(OpsWindowsManagement.credential_id == credential_id)
++        management = query.order_by((OpsWindowsManagement.management_type == "winrm").desc(), OpsWindowsManagement.id).first()
+         if not management:
+             raise AppException("Windows management configuration not found", status_code=404)
+         return management
+@@ -57,7 +60,7 @@
+         except OSError as exc:
+             raise AppException(f"Connection failed to {host}:{port}: {exc}", status_code=502) from exc
+ 
+-    def _winrm_session(self, resource_id: int):
++    def _winrm_session(self, resource_id: int, management=None):
+         try:
+             import winrm
+         except ImportError as exc:
+@@ -66,7 +69,7 @@
+                 status_code=500,
+             ) from exc
+ 
+-        management = self._management_for_resource(resource_id)
++        management = management or self._management_for_resource(resource_id)
+         resource = self.db.get(CloudResource, resource_id)
+         if not resource:
+             raise AppException("Resource not found", status_code=404)
+@@ -78,7 +81,7 @@
+         host = self._resource_host(resource)
+         default_port = 5986 if management.enable_encryption else 5985
+         port = management.winrm_port or credential.port or default_port
+-        scheme = "https" if management.enable_encryption or port == 5986 else "http"
++        scheme = "https" if management.enable_encryption else "http"
+         endpoint = f"{scheme}://{host}:{port}/wsman"
+         transport = "ntlm" if management.auth_method in {"ntlm", "basic"} else management.auth_method
+         # Secure default: validate the server certificate on HTTPS. Relax only
+@@ -163,9 +166,9 @@
+ 
+         return WindowsManagementResponse.from_orm(management)
+ 
+-    def test_connection(self, resource_id: int) -> dict[str, Any]:
++    def test_connection(self, resource_id: int, credential_id: int | None = None) -> dict[str, Any]:
+         """Test Windows connection (WinRM/RDP)."""
+-        management = self._management_for_resource(resource_id)
++        management = self._management_for_resource(resource_id, credential_id)
+         resource = self.db.get(CloudResource, resource_id)
+         if not resource:
+             raise AppException("Resource not found", status_code=404)
+@@ -188,7 +191,7 @@
+             default_port = 5986 if management.enable_encryption else 5985
+             port = management.winrm_port or credential.port or default_port
+             self._tcp_check(host, port)
+-            session = self._winrm_session(resource_id)
++            session = self._winrm_session(resource_id, management)
+             response = session.run_cmd("cmd.exe", ["/c", "hostname"])
+             if response.status_code != 0:
+                 raise AppException(
+@@ -469,18 +472,27 @@
+ 
+     def get_rdp_connection(self, resource_id: int) -> dict[str, Any]:
+         """Return RDP connection metadata and .rdp file content."""
+-        management = self._management_for_resource(resource_id)
+-        resource = self.db.get(CloudResource, resource_id)
+-        if not resource:
+-            raise AppException("Resource not found", status_code=404)
+-        credential = self.db.get(OpsHostCredential, management.credential_id)
+-        if not credential:
+-            raise AppException("Credential not found", status_code=404)
++        resource = self.db.get(CloudResource, resource_id)
++        if not resource:
++            raise AppException("Resource not found", status_code=404)
++        if (resource.os_type or "").lower() != "windows":
++            raise AppException("所选主机不是 Windows", status_code=400)
++        pair = (self.db.query(OpsWindowsManagement, OpsHostCredential)
++                .join(OpsHostCredential, OpsHostCredential.id == OpsWindowsManagement.credential_id)
++                .filter(OpsWindowsManagement.resource_id == resource_id,
++                        OpsHostCredential.resource_id == resource_id, OpsHostCredential.status == "active")
++                .order_by((OpsWindowsManagement.management_type == "rdp").desc(), OpsWindowsManagement.id)
++                .first())
++        if not pair:
++            raise AppException("此主机尚未配置可用的 Windows 凭据", status_code=404)
++        management, credential = pair
+         host = self._resource_host(resource)
+         port = management.rdp_port or credential.rdp_port or credential.port or 3389
+         username = credential.username
+         if credential.domain:
+             username = f"{credential.domain}\\{username}"
++        if any(char in str(value) for value in (host, username) for char in "\r\n\x00"):
++            raise AppException("连接地址或用户名包含无效字符", status_code=400)
+         rdp_content = "\n".join(
+             [
+                 f"full address:s:{host}:{port}",
+--- /dev/null
++++ b/backend/tests/test_shared_ssh_handshake.py
+@@ -0,0 +1,72 @@
++"""Exercise the terminal's real SSH handshake against two loopback fixtures."""
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import ExitStack
++from io import StringIO
++import socket
++from threading import Event
++
++import paramiko
++from sqlalchemy import select
++
++from app.api.terminal import ws_manager
++from app.models.operations import OpsHostCredential
++from test_ops_resource_access import _resource, _user
++
++
++def test_one_private_key_connects_to_two_hosts(db, api_client, auth_header, tmp_path, monkeypatch):
++    user = _user(db, "admin")
++    api_client.headers.update(auth_header(user))
++    identity = paramiko.RSAKey.generate(2048)
++    key_text = StringIO()
++    identity.write_private_key(key_text)
++    profile = api_client.post("/api/ops/shared-ssh", json={
++        "name":"pair", "username":"fixture", "auth_type":"private_key", "secret":key_text.getvalue(),
++    })
++    assert profile.status_code == 200
++    profile_id = profile.json()["data"]["id"]
++    known_hosts = paramiko.HostKeys()
++    store = tmp_path / "known_hosts"
++    monkeypatch.setenv("SSH_KNOWN_HOSTS_FILE", str(store))
++
++    class PublicKeyOnly(paramiko.ServerInterface):
++        def check_auth_publickey(self, username, key):
++            if username == "fixture" and key == identity:
++                return paramiko.AUTH_SUCCESSFUL
++            return paramiko.AUTH_FAILED
++
++    def serve(listener, server_key, done):
++        client, _ = listener.accept()
++        with paramiko.Transport(client) as transport:
++            transport.add_server_key(server_key)
++            transport.start_server(server=PublicKeyOnly())
++            done.wait(12)
++
++    with ExitStack() as cleanup, ThreadPoolExecutor(max_workers=2) as threads:
++        for index in (1, 2):
++            resource = _resource(db, f"ssh-loopback-{index}")
++            resource.private_ip = "127.0.0.1"
++            db.commit()
++            listener = cleanup.enter_context(socket.socket())
++            listener.settimeout(12)
++            listener.bind(("127.0.0.1", 0))
++            listener.listen()
++            port = listener.getsockname()[1]
++            hostkey = paramiko.RSAKey.generate(2048)
++            known_hosts.add(f"[127.0.0.1]:{port}", hostkey.get_name(), hostkey)
++            known_hosts.save(str(store))
++            r = api_client.post(f"/api/ops/shared-ssh/{profile_id}/bindings",
++                                json={"resource_ids":[resource.id],"port":port})
++            assert r.status_code == 200
++            credential = db.scalar(select(OpsHostCredential).where(OpsHostCredential.resource_id == resource.id))
++            res = api_client.post("/api/ops/terminal/connect",params={"resource_id":resource.id,"credential_id":credential.id})
++            assert res.status_code == 200
++            session = ws_manager.sessions.pop(res.json()["data"]["session_id"])
++            done = Event()
++            server = threads.submit(serve, listener, hostkey, done)
++            try:
++                assert session.ssh_manager.connect()
++                assert session.ssh_manager.client.get_transport().is_authenticated()
++            finally:
++                done.set()
++                session.ssh_manager.disconnect()
++                server.result(timeout=15)
+--- /dev/null
++++ b/backend/tests/test_shared_ssh_rdp.py
+@@ -0,0 +1,110 @@
++from sqlalchemy import select
++
++from app.models.operations import OpsHostCredential, OpsWindowsManagement
++from app.models.permission import Permission
++from app.models.role import Role
++from app.services.credential_encryption import CredentialEncryptionService
++from test_ops_resource_access import _grant, _resource, _user
++
++
++def test_shared_credentials_bind_rotate_and_enforce_scope(db, api_client, auth_header):
++    manager = _user(db)
++    db.add(Role(name="Host manager", code=manager.role, permissions=[
++        Permission(name="Manage credentials", code="ops:credential_manage", resource="ops", action="credential_manage")]))
++    db.commit()
++    api_client.headers.update(auth_header(manager))
++    a, b = _resource(db, "a"), _resource(db, "b")
++    _grant(db, subject_type="user", subject_id=manager.id, resource_id=a.id, permission="admin")
++    base = "/api/ops/shared-ssh"
++    payload = {"name":"team", "username":"ops", "auth_type":"password", "secret":"fixture-one"}
++    profile = api_client.post(base, json=payload)
++    assert profile.status_code == 200
++    profile_id = profile.json()["data"]["id"]
++    assert "fixture-one" not in api_client.get(base).text
++    binding = {"resource_ids":[a.id,b.id], "port":2222}
++    path = f"{base}/{profile_id}"
++    assert api_client.post(path + "/bindings", json=binding).status_code == 403
++    assert not db.scalars(select(OpsHostCredential)).all()
++    _grant(db, subject_type="user", subject_id=manager.id, resource_id=b.id, permission="admin")
++    for _ in range(2):
++        assert api_client.post(path + "/bindings", json=binding).status_code == 200
++    rows = db.scalars(select(OpsHostCredential)).all()
++    assert len(rows) == 2
++    assert {row.resource_id for row in rows} == {a.id,b.id}
++    assert all(row.shared_ssh_id == profile_id and row.ssh_port == 2222 and row.password_encrypted is None for row in rows)
++    assert api_client.delete(path).status_code == 409
++    assert api_client.put(path + "/secret", json={"secret":"fixture-two"}).status_code == 200
++    db.expire_all()
++    cipher = CredentialEncryptionService()
++    assert all(cipher.decrypt(row.secret_source.password_encrypted) == "fixture-two" for row in rows)
++    assert len(cipher.rotate_key("new-fixture-master-key",db)["ops_shared_ssh_credentials"]) == 1
++
++
++def test_rdp_page_metadata_and_download_require_terminal_scope(db, api_client, auth_header, monkeypatch):
++    from app.core.config import settings
++
++    user = _user(db)
++    db.add(Role(name="Windows operator", code=user.role, permissions=[
++        Permission(name="Windows", code="ops:windows_manage", resource="ops", action="windows_manage")]))
++    resource = _resource(db,"windows")
++    resource.os_type = "windows"
++    resource.private_ip = "192.0.2.3"
++    resource.instance_name = "验收主机"
++    credential = OpsHostCredential(resource_id=resource.id, username="test",domain="corp",protocol="rdp")
++    db.add(credential)
++    db.flush()
++    db.add(OpsWindowsManagement(resource_id=resource.id, credential_id=credential.id, management_type="rdp",rdp_port=3391))
++    db.commit()
++    path = f"/api/windows/rdp/{resource.id}"
++    api_client.headers.update(auth_header(user))
++    assert api_client.get(path).status_code == api_client.get(path+"/file").status_code == 403
++    _grant(db,subject_type="user",subject_id=user.id,resource_id=resource.id,permission="terminal")
++    assert api_client.get(path).json()["data"]["browser_url"] is None
++    monkeypatch.setattr(settings,"rdp_gateway_base_url","https://gateway.example/guacamole/")
++    monkeypatch.setattr(settings,"rdp_gateway_connections",{resource.id:"client-id"})
++    assert api_client.get(path).json()["data"]["browser_url"] == "https://gateway.example/guacamole/#/client/client-id"
++    file = api_client.get(path+"/file")
++    assert file.status_code == 200
++    assert "full address:s:192.0.2.3:3391" in file.text
++    assert "username:s:corp\\test" in file.text
++    assert "prompt for credentials:i:1" in file.text
++    assert "filename*=UTF-8''" in file.headers["content-disposition"]
++
++
++def test_custom_winrm_transport_and_protocol_specific_probe(db, api_client, auth_header, monkeypatch):
++    from types import SimpleNamespace
++    import sys
++    from app.services.windows_management_service import WindowsManagementService
++
++    user = _user(db, "admin")
++    resource = _resource(db, "windows-ports")
++    resource.os_type = "windows"
++    resource.private_ip = "192.0.2.17"
++    db.commit()
++    api_client.headers.update(auth_header(user))
++    def create(protocol, port):
++        r = api_client.post("/api/ops/credentials", json={
++            "resource_id":resource.id, "username":protocol, "password":"fixture-only", "auth_type":"password",
++            "protocol":protocol, "port":port, "winrm_https":True})
++        assert r.status_code == 200
++        return r.json()["data"]["id"]
++    rdp = create("rdp",13389)
++    win = create("winrm",15986)
++    seen = []
++    monkeypatch.setattr(WindowsManagementService,"_tcp_check",lambda self,host,port:seen.append(port))
++    def session(url,**kwargs):
++        seen.append(url)
++        return SimpleNamespace(run_cmd=lambda *_:SimpleNamespace(status_code=0,std_out=b"fixture"))
++    monkeypatch.setitem(sys.modules,"winrm",SimpleNamespace(Session=session))
++    def probe(i):
++        r=api_client.post(f"/api/ops/credentials/{i}/test-connection")
++        assert r.status_code == 200 and r.json()["data"]["success"]
++    probe(rdp)
++    probe(win)
++    assert seen == [13389,15986,"https://192.0.2.17:15986/wsman"]
++    assert api_client.put(f"/api/ops/credentials/{rdp}", json={"port":23389}).status_code==200
++    assert "192.0.2.17:23389" in api_client.get(f"/api/windows/rdp/{resource.id}/file").text
++    assert api_client.put(f"/api/ops/credentials/{win}", json={"port":25985,"winrm_https":False}).status_code==200
++    probe(win)
++    assert seen[-1]=="http://192.0.2.17:25985/wsman"
++    assert api_client.put(f"/api/ops/credentials/{win}",json={"port":65536}).status_code==422

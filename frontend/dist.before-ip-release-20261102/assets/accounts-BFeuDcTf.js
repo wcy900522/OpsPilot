@@ -1,0 +1,1 @@
+import{s as c}from"./index-q6sG5oZo.js";const n=()=>c.get("/accounts"),e=t=>c.post("/accounts",t),a=(t,s)=>c.put(`/accounts/${t}`,s),u=t=>c.delete(`/accounts/${t}`),p=t=>c.post(`/accounts/${t}/test`),r=t=>c.post(`/accounts/${t}/sync`);export{e as c,u as d,n as l,r as s,p as t,a as u};

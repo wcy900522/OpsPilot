@@ -1,0 +1,35 @@
+{
+  "analyzed": true,
+  "zeroKpiWithNoLines": true,
+  "analysisRequests": [
+    {
+      "view": "overview",
+      "filters": [],
+      "bracketed": [],
+      "start": "2025-12-01",
+      "end": "2026-11-30",
+      "total": 0
+    },
+    {
+      "view": "analysis",
+      "filters": [],
+      "bracketed": [],
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "total": 200
+    },
+    {
+      "view": "analysis",
+      "filters": [],
+      "bracketed": [
+        "aliyun"
+      ],
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "total": 200
+    }
+  ],
+  "carriedFilters": "",
+  "detailUrl": "/api/finops/business-systems/7/costs?billing_cycle=2026-11",
+  "errors": []
+}

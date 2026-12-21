@@ -1,0 +1,79 @@
+/* Element Plus uses its light palette for status tags, alerts and messages. */
+:root {
+  --el-color-success-light-8: color-mix(in srgb, var(--color-success) 24%, var(--bg-container));
+  --el-color-success-light-9: color-mix(in srgb, var(--color-success) 10%, var(--bg-container));
+  --el-color-warning-light-8: color-mix(in srgb, var(--color-warning) 24%, var(--bg-container));
+  --el-color-warning-light-9: color-mix(in srgb, var(--color-warning) 10%, var(--bg-container));
+  --el-color-danger-light-8: color-mix(in srgb, var(--color-danger) 24%, var(--bg-container));
+  --el-color-danger-light-9: color-mix(in srgb, var(--color-danger) 10%, var(--bg-container));
+  --el-color-info-light-8: color-mix(in srgb, var(--color-info) 24%, var(--bg-container));
+  --el-color-info-light-9: color-mix(in srgb, var(--color-info) 10%, var(--bg-container));
+  --el-color-error-light-8: var(--el-color-danger-light-8);
+  --el-color-error-light-9: var(--el-color-danger-light-9);
+}
+
+.el-tag.el-tag--dark {
+  --ops-tag-tone: var(--text-secondary);
+  --el-tag-bg-color: color-mix(in srgb, var(--ops-tag-tone) 20%, var(--bg-container));
+  --el-tag-border-color: color-mix(in srgb, var(--ops-tag-tone) 32%, var(--bg-container));
+  --el-tag-text-color: var(--ops-tag-tone);
+}
+
+.el-tag--dark.el-tag--primary { --ops-tag-tone: var(--color-primary-light); }
+.el-tag--dark.el-tag--success { --ops-tag-tone: var(--color-success); }
+.el-tag--dark.el-tag--warning { --ops-tag-tone: var(--color-warning); }
+.el-tag--dark:is(.el-tag--danger, .el-tag--error) { --ops-tag-tone: var(--color-danger); }
+
+/* Bright status fills need dark text. Text and link actions keep their tone. */
+.el-button--danger { --action-tone: var(--color-danger); }
+.el-button--success { --action-tone: var(--color-success); }
+.el-button--warning { --action-tone: var(--color-warning); }
+.el-button--info { --action-tone: var(--color-info); }
+
+.el-button:is(.el-button--danger,.el-button--success,.el-button--warning,.el-button--info):not(.is-disabled) {
+  --el-button-hover-link-text-color: color-mix(in srgb, var(--action-tone) 78%, var(--action-mix));
+  --el-button-active-color: var(--action-tone);
+}
+
+.el-button:is(.el-button--danger,.el-button--success,.el-button--warning,.el-button--info):not(.is-link,.is-text,.is-disabled) {
+  --el-button-hover-text-color: var(--color-on-primary);
+  --el-button-hover-bg-color: color-mix(in srgb, var(--action-tone) 82%, var(--action-mix));
+  --el-button-hover-border-color: var(--el-button-hover-bg-color);
+  --el-button-active-text-color: var(--color-on-primary);
+  --el-button-active-bg-color: var(--action-tone);
+  --el-button-active-border-color: var(--action-tone);
+}
+
+.el-button:is(.el-button--danger,.el-button--success,.el-button--warning,.el-button--info):not(.is-link,.is-text,.is-disabled,.is-plain) {
+  --el-button-text-color: var(--color-on-primary);
+}
+
+.el-button.is-disabled:not(.is-link,.is-text) {
+  --el-button-disabled-bg-color: var(--el-disabled-bg-color);
+  --el-button-disabled-border-color: var(--el-disabled-border-color);
+  --el-button-disabled-text-color: var(--el-disabled-text-color);
+}
+
+.el-radio-button.is-active .el-radio-button__inner,
+.el-pagination.is-background .el-pager li.is-active,
+.el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+  color: var(--color-on-primary);
+}
+.el-checkbox__input.is-checked .el-checkbox__inner::after { border-color: var(--color-on-primary); }
+.el-checkbox__inner, .el-radio__inner { border-color: var(--border-control); }
+.el-button--primary.is-plain:not(.is-disabled,.is-link,.is-text) { --el-button-text-color: var(--color-primary-light); }
+.el-select__wrapper.is-focused { box-shadow: var(--focus-ring); }
+:root[data-theme="light"] .el-tag { --el-tag-text-color: var(--text-on-page-muted); }
+:root[data-theme="light"] .el-tag:is(.el-tag--danger,.el-tag--error) { --el-tag-text-color: var(--color-danger); }
+:root[data-theme="light"] .el-tag--success { --el-tag-text-color: var(--color-success); }
+:root[data-theme="light"] .el-tag--warning { --el-tag-text-color: var(--color-warning); }
+:root[data-theme="light"] .el-tag--primary { --el-tag-text-color: var(--color-primary-light); }
+:root[data-theme="light"] .el-tag.el-tag--dark { --el-tag-bg-color: color-mix(in srgb, var(--ops-tag-tone) 8%, white); }
+:root[data-theme="light"] :is(.content,.el-dialog,.el-drawer,.el-table,.el-popover) {
+  --text-secondary: var(--text-on-page-muted);
+  --txt: var(--text-on-page-muted);
+}
+:root[data-theme="light"] .el-table {
+  --el-table-text-color: var(--text-primary);
+  --el-table-header-text-color: var(--text-on-page-muted);
+}

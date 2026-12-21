@@ -57,11 +57,14 @@ class HelmRunner:
         chart = (chart or "").strip()
         if not chart or chart.startswith("-") or any(ord(char) < 32 for char in chart):
             raise AppException("Helm Chart引用不合法", status_code=422)
-        parsed = urlsplit(chart) if "://" in chart else None
+        try:
+            parsed = urlsplit(chart) if "://" in chart else None
+        except ValueError as exc:
+            raise AppException("Helm Chart引用不合法", status_code=422) from exc
         if parsed and (parsed.username or parsed.password):
             raise AppException("Chart URL禁止包含内嵌凭据", status_code=422)
-        if parsed and parsed.scheme not in {"https", "http", "oci"}:
-            raise AppException("Helm Chart URL仅支持HTTP(S)或OCI", status_code=422)
+        if parsed and parsed.scheme not in {"https", "oci"}:
+            raise AppException("Helm Chart URL仅支持HTTPS或OCI", status_code=422)
         if not parsed:
             # A chart may be a repository name (repo/chart) or a chart name
             # used with --repo. Backend-local paths are forbidden because they
@@ -71,12 +74,43 @@ class HelmRunner:
         return chart
 
     @staticmethod
-    def _validate_repository(repository_url: str | None) -> str | None:
+    def _remote_origin(url: str, *, allow_path: bool) -> str:
+        if any(ord(char) <= 32 or ord(char) == 127 for char in url):
+            raise AppException("Chart来源URL不合法", status_code=422)
+        try:
+            parsed = urlsplit(url)
+            port = parsed.port
+            host = parsed.hostname
+        except ValueError as exc:
+            raise AppException("Chart来源URL不合法", status_code=422) from exc
+        if (
+            parsed.scheme not in {"https", "oci"} or not host
+            or parsed.username or parsed.password or parsed.query or parsed.fragment
+            or port == 0 or (not allow_path and parsed.path not in {"", "/"})
+        ):
+            raise AppException("Chart来源必须是无凭据的HTTPS或OCI地址", status_code=422)
+        return f"{parsed.scheme}://{host.lower().rstrip('.')}:{port or 443}"
+
+    @classmethod
+    def _authorize_remote_source(cls, url: str) -> None:
+        approved = {
+            cls._remote_origin(value, allow_path=False)
+            for value in settings.helm_allowed_repository_origins.split(",") if value.strip()
+        }
+        if cls._remote_origin(url, allow_path=True) not in approved:
+            raise AppException("Chart来源未列入受控仓库", status_code=403)
+
+    @classmethod
+    def _validate_repository(cls, repository_url: str | None) -> str | None:
         if not repository_url:
             return None
-        parsed = urlsplit(repository_url.strip())
-        if parsed.scheme not in {"https", "http"} or not parsed.netloc or parsed.username or parsed.password:
+        try:
+            parsed = urlsplit(repository_url.strip())
+        except ValueError as exc:
+            raise AppException("Chart仓库URL不合法", status_code=422) from exc
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
             raise AppException("Chart仓库URL不合法或包含内嵌凭据", status_code=422)
+        cls._authorize_remote_source(repository_url)
         return repository_url.strip()
 
     @staticmethod
@@ -157,7 +191,9 @@ class HelmRunner:
                 "HELM_DATA_HOME": str(root / "data"),
                 "HELM_PLUGINS": str(root / "plugins"),
             }
-            for name in ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE"):
+            # A privileged Helm subprocess must not inherit an ambient proxy
+            # that can route approved hostnames through an unexpected network.
+            for name in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE"):
                 if os.environ.get(name):
                     env[name] = os.environ[name]
             process = await asyncio.create_subprocess_exec(
@@ -232,7 +268,10 @@ class HelmRunner:
 
     @classmethod
     async def install(cls, cluster: K8sCluster, body) -> None:
-        args = ["install", body.release_name, cls._validate_chart(body.chart), "--namespace", body.namespace, "--timeout", f"{body.timeout_seconds}s"]
+        chart = cls._validate_chart(body.chart)
+        if "://" in chart:
+            cls._authorize_remote_source(chart)
+        args = ["install", body.release_name, chart, "--namespace", body.namespace, "--timeout", f"{body.timeout_seconds}s"]
         if body.version: args.extend(["--version", body.version])
         repository = cls._validate_repository(body.repository_url)
         if repository: args.extend(["--repo", repository])
@@ -245,7 +284,10 @@ class HelmRunner:
 
     @classmethod
     async def upgrade(cls, cluster: K8sCluster, namespace: str, release: str, body) -> None:
-        args = ["upgrade", release, cls._validate_chart(body.chart), "--namespace", namespace, "--timeout", f"{body.timeout_seconds}s"]
+        chart = cls._validate_chart(body.chart)
+        if "://" in chart:
+            cls._authorize_remote_source(chart)
+        args = ["upgrade", release, chart, "--namespace", namespace, "--timeout", f"{body.timeout_seconds}s"]
         if body.version: args.extend(["--version", body.version])
         repository = cls._validate_repository(body.repository_url)
         if repository: args.extend(["--repo", repository])

@@ -3,26 +3,13 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import select
 
-import app.models  # noqa: F401
 from app.core.exceptions import AppException
-from app.database.base import Base
 from app.models.automation import AutomationJob, AutomationSchedule, AutomationScript
 from app.models.user import User
 from app.schemas.automation import ScheduleCreate, ScheduleUpdate
 from app.services.automation_service import AutomationService
-
-
-@pytest.fixture
-def db():
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    yield session
-    session.close()
-
 
 @pytest.fixture
 def seeded(db):
@@ -146,6 +133,30 @@ def test_due_schedule_advances_before_dispatch_and_marks_trigger_type(db, seeded
     if next_run_at.tzinfo is None:
         next_run_at = next_run_at.replace(tzinfo=timezone.utc)
     assert next_run_at > datetime.now(timezone.utc)
+
+
+def test_due_schedule_with_corrupt_cron_is_disabled(db, seeded, monkeypatch):
+    row = AutomationSchedule(
+        name="legacy-invalid-cron",
+        job_id=seeded.job.id,
+        cron_expr="invalid cron",
+        timezone="Asia/Shanghai",
+        enabled=True,
+        next_run_at=datetime.now(timezone.utc) - timedelta(minutes=1),
+        created_by=seeded.user.id,
+    )
+    db.add(row)
+    db.commit()
+    monkeypatch.setattr(
+        AutomationService,
+        "execute",
+        staticmethod(lambda *args, **kwargs: pytest.fail("invalid schedule executed")),
+    )
+
+    assert AutomationService.process_due_schedules(db) == {"due": 1, "executed": 0, "failed": 1}
+    db.refresh(row)
+    assert row.enabled is False
+    assert row.next_run_at is None
 
 
 def test_list_and_soft_delete_schedule(db, seeded):

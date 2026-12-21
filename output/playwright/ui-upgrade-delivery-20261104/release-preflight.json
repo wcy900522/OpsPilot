@@ -1,0 +1,25 @@
+{
+  "previous_release": "ui-20261103-182321-phase2",
+  "live_index_matches": true,
+  "api_ready": true,
+  "services": {
+    "nginx": {
+      "MainPID": "1075",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "infracontrolhub-api": {
+      "MainPID": "2668",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "infracontrolhub-scheduler": {
+      "MainPID": "2669",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "verified_at": "2026-11-18T07:23:23.948459+00:00",
+  "revision": "0010_ssl_certificates",
+  "services": {
+    "cloud_sync": {
+      "status": "degraded",
+      "freshness": "fresh",
+      "observed_at": "2026-11-18T07:23:06.106280+00:00",
+      "checks": {
+        "coverage": "degraded"
+      }
+    },
+    "monitoring": {
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-18T07:23:06.106280+00:00",
+      "checks": {}
+    },
+    "kubernetes": {
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-18T07:23:06.106280+00:00",
+      "checks": {}
+    },
+    "delivery": {
+      "status": "unavailable",
+      "freshness": "fresh",
+      "observed_at": "2026-11-18T07:23:06.106280+00:00",
+      "checks": {}
+    },
+    "automation": {
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-18T07:23:06.106280+00:00",
+      "checks": {
+        "worker": "healthy",
+        "plans": "unconfigured",
+        "execution": "healthy"
+      }
+    },
+    "finops": {
+      "status": "unconfigured",
+      "freshness": "fresh",
+      "observed_at": "2026-11-18T07:23:06.106280+00:00",
+      "checks": {
+        "actor": "unconfigured",
+        "dispatch": "blocked",
+        "notifications": "unconfigured"
+      }
+    }
+  }
+}

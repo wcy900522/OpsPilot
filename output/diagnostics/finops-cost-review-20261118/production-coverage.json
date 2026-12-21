@@ -1,0 +1,371 @@
+{
+  "observed_at": "2026-11-18T09:58:17.652053+00:00",
+  "cycle": "2026-11",
+  "dedicated_actor_configured": false,
+  "accounts": [
+    {
+      "cloud_type": "aliyun",
+      "accounts": 1
+    },
+    {
+      "cloud_type": "baidu",
+      "accounts": 1
+    },
+    {
+      "cloud_type": "huawei",
+      "accounts": 1
+    },
+    {
+      "cloud_type": "jdcloud",
+      "accounts": 1
+    },
+    {
+      "cloud_type": "tencent",
+      "accounts": 1
+    },
+    {
+      "cloud_type": "volcengine",
+      "accounts": 1
+    }
+  ],
+  "line_items_by_cycle": [
+    {
+      "billing_cycle": "2026-09",
+      "cloud_type": "aliyun",
+      "currency": "CNY",
+      "accounts": 1,
+      "lines": 3,
+      "dated": 0,
+      "matched": 0,
+      "standard_amount": "123.000004330600",
+      "latest_bill_day": null,
+      "latest_sync": "2026-09-16T02:15:05.990894+00:00"
+    },
+    {
+      "billing_cycle": "2026-08",
+      "cloud_type": "aliyun",
+      "currency": "CNY",
+      "accounts": 1,
+      "lines": 1,
+      "dated": 0,
+      "matched": 0,
+      "standard_amount": "0.000008578600",
+      "latest_bill_day": null,
+      "latest_sync": "2026-08-31T02:15:04.292691+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "aliyun",
+      "currency": "CNY",
+      "accounts": 1,
+      "lines": 1,
+      "dated": 0,
+      "matched": 0,
+      "standard_amount": "0.000008578600",
+      "latest_bill_day": null,
+      "latest_sync": "2026-07-31T02:15:10.990507+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "baidu",
+      "currency": "CNY",
+      "accounts": 1,
+      "lines": 3,
+      "dated": 3,
+      "matched": 3,
+      "standard_amount": "59.040000000000",
+      "latest_bill_day": "2026-07-17",
+      "latest_sync": "2026-07-31T02:15:12.732345+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "jdcloud",
+      "currency": "CNY",
+      "accounts": 1,
+      "lines": 1,
+      "dated": 1,
+      "matched": 1,
+      "standard_amount": "68.000000000000",
+      "latest_bill_day": "2026-07-16",
+      "latest_sync": "2026-07-31T02:15:10.560144+00:00"
+    }
+  ],
+  "product_facts_by_cycle": [
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "aliyun",
+      "currency": "CNY",
+      "accounts": 1,
+      "products": 5,
+      "standard_amount": "0E-12",
+      "latest_sync": "2026-07-16T06:34:03.694777+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "baidu",
+      "currency": "CNY",
+      "accounts": 1,
+      "products": 1,
+      "standard_amount": "0E-12",
+      "latest_sync": "2026-07-16T06:38:14.198006+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "huawei",
+      "currency": "CNY",
+      "accounts": 1,
+      "products": 1,
+      "standard_amount": "0E-12",
+      "latest_sync": "2026-07-16T06:38:14.198006+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "jdcloud",
+      "currency": "CNY",
+      "accounts": 1,
+      "products": 1,
+      "standard_amount": "0E-12",
+      "latest_sync": "2026-07-16T06:38:14.198006+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "tencent",
+      "currency": "CNY",
+      "accounts": 1,
+      "products": 1,
+      "standard_amount": "0E-12",
+      "latest_sync": "2026-07-16T06:38:14.198006+00:00"
+    },
+    {
+      "billing_cycle": "2026-07",
+      "cloud_type": "volcengine",
+      "currency": "CNY",
+      "accounts": 1,
+      "products": 1,
+      "standard_amount": "0E-12",
+      "latest_sync": "2026-07-16T06:38:14.198006+00:00"
+    }
+  ],
+  "latest_snapshots": [
+    {
+      "cloud_type": "aliyun",
+      "billing_cycle": "2026-09",
+      "status": "success",
+      "item_count": 3,
+      "currency": "CNY",
+      "created_at": "2026-09-16T02:15:05.991643+00:00",
+      "has_error": false
+    },
+    {
+      "cloud_type": "tencent",
+      "billing_cycle": "2026-09",
+      "status": "success",
+      "item_count": 0,
+      "currency": "CNY",
+      "created_at": "2026-09-16T02:15:06.772875+00:00",
+      "has_error": false
+    },
+    {
+      "cloud_type": "volcengine",
+      "billing_cycle": "2026-09",
+      "status": "success",
+      "item_count": 0,
+      "currency": "CNY",
+      "created_at": "2026-09-16T02:15:08.246084+00:00",
+      "has_error": false
+    },
+    {
+      "cloud_type": "huawei",
+      "billing_cycle": "2026-09",
+      "status": "success",
+      "item_count": 0,
+      "currency": "CNY",
+      "created_at": "2026-09-16T02:15:08.796130+00:00",
+      "has_error": false
+    },
+    {
+      "cloud_type": "baidu",
+      "billing_cycle": "2026-09",
+      "status": "success",
+      "item_count": 0,
+      "currency": "CNY",
+      "created_at": "2026-09-16T02:15:07.471513+00:00",
+      "has_error": false
+    },
+    {
+      "cloud_type": "jdcloud",
+      "billing_cycle": "2026-09",
+      "status": "success",
+      "item_count": 0,
+      "currency": "CNY",
+      "created_at": "2026-09-16T02:15:05.694617+00:00",
+      "has_error": false
+    }
+  ],
+  "recent_task_statuses": [],
+  "ownership": {
+    "active_systems": 0,
+    "active_apps": 3,
+    "apps_linked_to_business": 0,
+    "confirmed_open_bindings": 48,
+    "active_allocation_rules": 0,
+    "allocation_runs_in_cycle": 0,
+    "budgets_in_cycle": 0
+  },
+  "health": [
+    {
+      "service_key": "finops",
+      "status": "unconfigured",
+      "observed_at": "2026-11-18T09:58:07.310665+00:00"
+    },
+    {
+      "service_key": "finops_daily_dispatch",
+      "status": "skipped",
+      "observed_at": "2026-11-18T02:15:00.000823+00:00"
+    }
+  ],
+  "monthly_cny_breakdown": {
+    "total": 0.0,
+    "resource_billed": 0.0,
+    "product_billed": 0.0,
+    "business_allocated": 0.0,
+    "platform": 0.0,
+    "unallocated": 0.0,
+    "currency": "CNY"
+  },
+  "current_period_cny_analysis": {
+    "total": 0.0,
+    "data_quality": {
+      "source_line_count": 0,
+      "included_line_count": 0,
+      "undated_line_count": 0,
+      "missing_basis_line_count": 0,
+      "fallback_basis_line_count": 0,
+      "latest_billing_date": null,
+      "daily_available": false
+    },
+    "by_cloud": []
+  },
+  "provider_cny_matrix": [
+    {
+      "cloud_type": "aliyun",
+      "currency": "CNY",
+      "day": {
+        "amount": 0.0,
+        "available": false
+      },
+      "month": {
+        "amount": 0.0,
+        "available": false
+      },
+      "year": {
+        "amount": 123.0,
+        "available": true
+      },
+      "line_count": 5,
+      "latest_billing_date": null,
+      "completeness": 0.0,
+      "status": "partial"
+    },
+    {
+      "cloud_type": "baidu",
+      "currency": "CNY",
+      "day": {
+        "amount": 0.0,
+        "available": true
+      },
+      "month": {
+        "amount": 0.0,
+        "available": false
+      },
+      "year": {
+        "amount": 59.04,
+        "available": true
+      },
+      "line_count": 3,
+      "latest_billing_date": "2026-07-17",
+      "completeness": 100.0,
+      "status": "complete"
+    },
+    {
+      "cloud_type": "huawei",
+      "currency": "CNY",
+      "day": {
+        "amount": 0.0,
+        "available": false
+      },
+      "month": {
+        "amount": 0.0,
+        "available": false
+      },
+      "year": {
+        "amount": 0.0,
+        "available": false
+      },
+      "line_count": 0,
+      "latest_billing_date": null,
+      "completeness": null,
+      "status": "not_synced"
+    },
+    {
+      "cloud_type": "jdcloud",
+      "currency": "CNY",
+      "day": {
+        "amount": 0.0,
+        "available": true
+      },
+      "month": {
+        "amount": 0.0,
+        "available": false
+      },
+      "year": {
+        "amount": 68.0,
+        "available": true
+      },
+      "line_count": 1,
+      "latest_billing_date": "2026-07-16",
+      "completeness": 100.0,
+      "status": "complete"
+    },
+    {
+      "cloud_type": "tencent",
+      "currency": "CNY",
+      "day": {
+        "amount": 0.0,
+        "available": false
+      },
+      "month": {
+        "amount": 0.0,
+        "available": false
+      },
+      "year": {
+        "amount": 0.0,
+        "available": false
+      },
+      "line_count": 0,
+      "latest_billing_date": null,
+      "completeness": null,
+      "status": "not_synced"
+    },
+    {
+      "cloud_type": "volcengine",
+      "currency": "CNY",
+      "day": {
+        "amount": 0.0,
+        "available": false
+      },
+      "month": {
+        "amount": 0.0,
+        "available": false
+      },
+      "year": {
+        "amount": 0.0,
+        "available": false
+      },
+      "line_count": 0,
+      "latest_billing_date": null,
+      "completeness": null,
+      "status": "not_synced"
+    }
+  ]
+}

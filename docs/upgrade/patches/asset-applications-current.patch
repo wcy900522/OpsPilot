@@ -1,0 +1,233 @@
+diff --git a/backend/app/api/resources.py b/backend/app/api/resources.py
+index 1c20b86..557a800 100644
+--- a/backend/app/api/resources.py
++++ b/backend/app/api/resources.py
+@@ -12,13 +12,16 @@ from app.core.audit_change import record_audit_change
+ from app.database.session import get_db
+ from app.models.cloud_resource import CloudResource
+ from app.models.cloud_account import CloudAccount
++from app.models.application import Application
++from app.models.finops import ApplicationResourceBinding
+ from app.models.enums import CloudType, ResourceStatus, ResourceType, SyncTrigger
+ from app.models.user import User
+-from app.schemas.cloud_resource import CloudResourceDetail, CloudResourceListItem
++from app.schemas.cloud_resource import CloudResourceDetail, CloudResourceListItem, ResourceApplicationReference
+ from app.schemas.common import ApiResponse, Page, ok
+ from app.services import sync_service
+ from app.services.cloud_resource_center_service import CloudResourceCenterService
+ from app.services.rbac_service import RBACService
++from app.services.finops_service import FinOpsService
+ from app.utils.regions import region_label
+ 
+ router = APIRouter(prefix="/resources", tags=["资产中心 Resources"])
+@@ -150,6 +153,34 @@ def get_resource(
+     return ok(CloudResourceCenterService.get_resource(db, resource_id))
+ 
+ 
++@router.get(
++    "/{resource_id}/applications",
++    response_model=ApiResponse[Page[ResourceApplicationReference]],
++    dependencies=[Depends(require_permission("app", "read"))],
++    summary="资产已确认的可见应用归属",
++)
++def resource_applications(
++    resource_id: int,
++    page: int = Query(1, ge=1),
++    page_size: int = Query(20, ge=1, le=200),
++    db: Session = Depends(get_db),
++    user: User = Depends(require_permission("cloud_resource", "view")),
++):
++    RBACService.require_resource_access(db, user, resource_id, "view")
++    _, visible = FinOpsService.data_scope(db, user_id=user.id, role=user.role)
++    bindings = select(ApplicationResourceBinding.application_id).where(
++        ApplicationResourceBinding.cloud_resource_id == resource_id,
++        ApplicationResourceBinding.confidence == "confirmed",
++        ApplicationResourceBinding.valid_to.is_(None),
++    )
++    stmt = select(Application.id, Application.name, Application.code).where(Application.id.in_(bindings))
++    if visible is not None:
++        stmt = stmt.where(Application.id.in_(visible))
++    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
++    rows = db.execute(stmt.order_by(Application.id).offset((page - 1) * page_size).limit(page_size)).mappings()
++    return ok(Page.create([ResourceApplicationReference(**row) for row in rows], total, page, page_size))
++
++
+ @router.post(
+     "/{resource_id}/refresh",
+     response_model=ApiResponse[Dict[str, Any]],
+diff --git a/backend/app/schemas/cloud_resource.py b/backend/app/schemas/cloud_resource.py
+index 4eeafbc..da50c02 100644
+--- a/backend/app/schemas/cloud_resource.py
++++ b/backend/app/schemas/cloud_resource.py
+@@ -9,6 +9,12 @@ from pydantic import BaseModel, ConfigDict, field_validator
+ from app.core.secret_redaction import redact_secret_fields
+ 
+ 
++class ResourceApplicationReference(BaseModel):
++    id: int
++    name: str
++    code: str
++
++
+ class CloudResourceBase(BaseModel):
+     model_config = ConfigDict(from_attributes=True)
+ 
+diff --git a/backend/tests/test_application_service.py b/backend/tests/test_application_service.py
+index 9c24455..71d3d83 100644
+--- a/backend/tests/test_application_service.py
++++ b/backend/tests/test_application_service.py
+@@ -97,6 +97,41 @@ def k8s_deployment(db):
+     return deployment
+ 
+ 
++def test_reverse_asset_application_scope(db, user, cloud_resource):
++    from app.api.resources import resource_applications
++    from app.models.application import Application
++
++    user.role = 'viewer'
++    other = User(username='other-owner', password_hash='unused', is_active=True)
++    db.add(other)
++    db.flush()
++    for name, owner, confidence, end in [
++        ('alpha', user, 'confirmed', None), ('beta', user, 'confirmed', None),
++        ('candidate', user, 'pending', None), ('closed', user, 'confirmed', '2025-01-01'),
++        ('private', other, 'confirmed', None),
++    ]:
++        app = Application(name=name, code=name, owner_id=owner.id)
++        db.add(app)
++        db.flush()
++        for _ in range(2 if name == 'alpha' else 1):
++            db.add(ApplicationResourceBinding(application_id=app.id, cloud_resource_id=cloud_resource.id,
++                                              confidence=confidence, valid_to=end))
++    db.flush()
++
++    def read(page):
++        return resource_applications(cloud_resource.id, page, 1, db, user).data
++
++    with pytest.raises(AppException) as denied:
++        read(1)
++    assert denied.value.status_code == 403
++    db.add(OpsResourceGrant(subject_type='user', subject_id=user.id, resource_id=cloud_resource.id,
++                            permission='view', status='active'))
++    db.flush()
++    assert read(1).total == 2
++    assert [read(page).items[0].name for page in (1, 2)] == ['alpha', 'beta']
++    assert read(3).items == []
++
++
+ @pytest.fixture
+ def k8s_service_and_ingress(db):
+     cluster = K8sCluster(
+diff --git a/frontend/src/api/resources.js b/frontend/src/api/resources.js
+index 078a6e9..e4bada9 100644
+--- a/frontend/src/api/resources.js
++++ b/frontend/src/api/resources.js
+@@ -4,6 +4,7 @@ export const fetchFilters = () => request.get('/resources/filters')
+ // CMDB and Cloud Resource Center share one canonical inventory endpoint.
+ export const listResources = (params) => request.get('/cloud-resource-center/resources', { params })
+ export const getResource = (id) => request.get(`/cloud-resource-center/resources/${id}`)
++export const getResourceApplications = (id, params) => request.get(`/resources/${id}/applications`, { params })
+ export const refreshResource = (id) => request.post(`/resources/${id}/refresh`)
+ 
+ export const fetchTypeCatalog = (params) => request.get('/resources/type-catalog', { params })
+diff --git a/frontend/src/components/applications/AssetApplications.vue b/frontend/src/components/applications/AssetApplications.vue
+new file mode 100644
+index 0000000..9c74d92
+--- /dev/null
++++ b/frontend/src/components/applications/AssetApplications.vue
+@@ -0,0 +1,35 @@
++<template>
++  <p v-if="!allowed">当前账号无权查看应用。</p>
++  <p v-else-if="loading" role="status">正在读取应用归属…</p>
++  <div v-else-if="error" role="alert">{{ error }} <el-button link @click="loadData">重试</el-button></div>
++  <template v-else>
++    <ul v-if="rows.length" class="application-links">
++      <li v-for="app in rows" :key="app.id">
++        <router-link :to="{ name: 'Environments', query: { app_id: app.id } }">{{ app.name }} · {{ app.code }}</router-link>
++      </li>
++    </ul>
++    <p v-else>当前权限范围内没有已确认的应用绑定。</p>
++    <ListPagination v-if="total > query.page_size" :page="query.page" :page-size="query.page_size" :total="total" :show-sizes="false" @page-change="changePage" />
++  </template>
++</template>
++
++<script setup>
++import { computed, watch } from 'vue'
++import { useListQuery } from '@/composables/useListQuery'
++import { usePermission } from '@/composables/usePermission'
++import { getResourceApplications } from '@/api/resources'
++import ListPagination from '@/components/common/ListPagination.vue'
++
++const props = defineProps({ resourceId: { type: Number, required: true } })
++const { can } = usePermission()
++const allowed = computed(() => can('app:read') && can('cloud_resource:view'))
++const { query, rows, total, loading, error, loadData, changePage } = useListQuery(
++  params => allowed.value ? getResourceApplications(props.resourceId, params) : { items: [], total: 0 },
++)
++watch([() => props.resourceId, allowed], () => changePage(1), { immediate: true })
++</script>
++
++<style scoped>
++.application-links { display: grid; gap: 8px; padding-inline-start: 20px; overflow-wrap: anywhere; }
++.application-links a { color: var(--color-primary-light); text-underline-offset: 3px; }
++</style>
+diff --git a/frontend/src/views/cmdb/Assets.vue b/frontend/src/views/cmdb/Assets.vue
+index 6db7f4b..b68f783 100644
+--- a/frontend/src/views/cmdb/Assets.vue
++++ b/frontend/src/views/cmdb/Assets.vue
+@@ -205,6 +205,9 @@
+                 <el-descriptions-item label="同步时间">{{ formatTime(detail.sync_time) }}</el-descriptions-item>
+               </el-descriptions>
+             </el-tab-pane>
++            <el-tab-pane label="所属应用" name="applications">
++              <AssetApplications v-if="detailTab === 'applications'" :key="detail.id" :resource-id="detail.id" />
++            </el-tab-pane>
+             <el-tab-pane label="库存与漂移" name="quality">
+               <router-link :to="{name:'CloudHistory',query:{resource_id:detail.id}}">查看该资产的变更历史</router-link>
+               <el-descriptions :column="1" border class="detail-desc">
+@@ -253,6 +256,7 @@ import ListFilterBar from '@/components/common/ListFilterBar.vue'
+ import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+ import { useRoute, useRouter } from 'vue-router'
+ import RecordIdentifier from '@/components/common/RecordIdentifier.vue'
++import AssetApplications from '@/components/applications/AssetApplications.vue'
+ import { ElMessage } from 'element-plus'
+ import { Refresh, RefreshLeft, Search, View } from '@element-plus/icons-vue'
+ import TableActions from '@/components/common/TableActions.vue'
+diff --git a/frontend/tests/components/asset-applications.cjs b/frontend/tests/components/asset-applications.cjs
+new file mode 100644
+index 0000000..4194b92
+--- /dev/null
++++ b/frontend/tests/components/asset-applications.cjs
+@@ -0,0 +1,32 @@
++const assert = require('node:assert/strict')
++const fs = require('node:fs')
++const vue = require('vue')
++const { transformSync } = require('esbuild')
++const { compile } = require('./dashboard-partitions.cjs')
++
++async function main() {
++  const granted = vue.ref(false), props = vue.reactive({resourceId: 9}), pending = []
++  const runtime = {...vue, onBeforeUnmount: vue.onScopeDispose}
++  const list = {exports: {}}
++  new Function('module','exports','require', transformSync(fs.readFileSync('src/composables/useListQuery.js','utf8'), {format:'cjs'}).code)(list, list.exports, () => runtime)
++  const component = compile('src/components/applications/AssetApplications.vue', {
++    vue: runtime, '@/composables/useListQuery': list.exports,
++    '@/composables/usePermission': {usePermission: () => ({can: () => granted.value})},
++    '@/api/resources': {getResourceApplications: (id, params) => new Promise((resolve, reject) => pending.push({id, params, resolve, reject}))},
++  })
++  const scope = vue.effectScope(), flush = () => new Promise(setImmediate)
++  try {
++    const s = scope.run(() => component.setup(props, {expose(){}}))
++    await flush(); assert.equal(pending.length, 0)
++    granted.value = true; await flush(); props.resourceId = 10; await flush()
++    assert.deepEqual(pending.map(x => x.id), [9, 10]); assert.equal(s.loading.value, true)
++    pending[1].resolve({items:[{id:2}],total:21}); await flush()
++    pending[0].resolve({items:[{id:1}],total:1}); await flush(); assert.equal(s.rows.value[0].id, 2)
++    s.changePage(2); assert.equal(pending[2].params.page, 2)
++    pending[2].reject({response:{status:403}}); await flush(); assert.match(s.error.value, /无权/)
++    s.loadData(); granted.value = false; await flush(); pending[3].resolve({items:[{id:3}],total:1})
++    await flush(); assert.deepEqual(s.rows.value, []); assert.equal(s.total.value, 0)
++    console.log('asset ownership: scoped reads, paging, revocation, retry and stale results passed')
++  } finally { scope.stop() }
++}
++main().catch(e => {console.error(e); process.exitCode = 1})

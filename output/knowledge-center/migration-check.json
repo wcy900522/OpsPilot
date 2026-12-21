@@ -1,0 +1,6 @@
+{
+  "migration_head": "0014_knowledge_governance_search",
+  "knowledge_tables": 16,
+  "immutable_trigger": 1,
+  "trigram_index": 1
+}

@@ -1,0 +1,23 @@
+/* Knowledge content inherits platform tokens. A light host theme can opt in
+   through data-theme without changing other platform modules. */
+[data-theme="light"] .kc-page,[data-theme="light"] .knowledge-page {
+ color-scheme: light;
+ --text-primary:#172c3d;--text-secondary:#425b70;--text-tertiary:#61788b;
+ --txt-strong:var(--text-primary);--txt:var(--text-secondary);--txt-muted:var(--text-tertiary);
+ --bg-page:#f4f7fa;--bg-page-muted:#f0f4f8;--bg-container:#fff;--bg-container-strong:#edf3f7;--bg-elevated:#e9f1f7;--bg-input:#fff;--bg-overlay:#fff;
+ --border-color:#c9d6e0;--border-light:#a9bdcd;--divider:#dbe4eb;
+ --surface-muted:rgba(37,87,121,.035);--surface-highlight:rgba(37,87,121,.055);
+ --color-primary:#087da9;--color-primary-light:#08688c;--color-primary-soft:#e3f1f8;--color-success:#12744e;--color-danger:#a42943;--color-warning:#8a5b0e;
+ --el-text-color-primary:var(--text-primary);--el-text-color-regular:var(--text-secondary);--el-text-color-secondary:var(--text-tertiary);--el-bg-color:var(--bg-container);--el-fill-color-blank:var(--bg-container);--el-fill-color-light:var(--bg-container-strong);--el-border-color:var(--border-color);--el-border-color-light:var(--divider);
+ background:var(--bg-page);
+}
+[data-theme="light"] .knowledge-page {
+ --color-primary:var(--color-primary-light);
+ --color-on-primary:var(--bg-container);
+ --el-text-color-placeholder:var(--text-secondary);
+}
+[data-theme="light"] .kc-page:not(.kc-workspace) {
+ padding:18px;border-radius:6px;
+}
+.kc-page button:focus-visible,.knowledge-page button:focus-visible,.kc-page a:focus-visible,.knowledge-page a:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.kc-page *,.knowledge-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

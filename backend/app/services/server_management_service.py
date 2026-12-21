@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional
 
-from sqlalchemy import and_, desc, func, or_, select
+from sqlalchemy import and_, case, desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
@@ -15,6 +15,7 @@ from app.schemas.server_management import (
     ServerListResponse,
     SessionResponse,
     SessionListResponse,
+    CommandAuditResponse,
     CommandAuditListResponse,
     ServerStatistics,
 )
@@ -49,9 +50,14 @@ class ServerManagementService:
         environment: Optional[str] = None,
         sort_by: str = "sync_time",
         order: str = "desc",
+        resource_ids: set[int] | None = None,
     ) -> ServerListResponse:
         """List servers with unified interface."""
         query = select(CloudResource).where(server_resource_condition())
+        if resource_ids is not None:
+            if not resource_ids:
+                return ServerListResponse(items=[], total=0, page=page, page_size=page_size)
+            query = query.where(CloudResource.id.in_(resource_ids))
 
         # Apply filters
         if keyword:
@@ -179,11 +185,17 @@ class ServerManagementService:
         session_type: Optional[str] = None,
         status: str = "online",
         limit: int = 20,
+        resource_ids: set[int] | None = None,
     ) -> SessionListResponse:
         """List active sessions."""
         query = select(OpsSessionUnified).where(
             OpsSessionUnified.status == status
         )
+
+        if resource_ids is not None:
+            if not resource_ids:
+                return SessionListResponse(items=[], total=0, active_count=0)
+            query = query.where(OpsSessionUnified.resource_id.in_(resource_ids))
 
         if session_type:
             query = query.where(OpsSessionUnified.session_type == session_type)
@@ -191,9 +203,12 @@ class ServerManagementService:
         query = query.order_by(desc(OpsSessionUnified.started_at)).limit(limit)
 
         sessions = self.db.execute(query).scalars().all()
-        active_count = self.db.query(OpsSessionUnified).filter(
+        active_query = select(func.count(OpsSessionUnified.id)).where(
             OpsSessionUnified.status == "online"
-        ).count()
+        )
+        if resource_ids is not None:
+            active_query = active_query.where(OpsSessionUnified.resource_id.in_(resource_ids))
+        active_count = self.db.scalar(active_query) or 0
 
         return SessionListResponse(
             items=[SessionResponse.from_orm(s) for s in sessions],
@@ -237,9 +252,15 @@ class ServerManagementService:
         risk_level: Optional[str] = None,
         limit: int = 20,
         offset: int = 0,
+        resource_ids: set[int] | None = None,
     ) -> CommandAuditListResponse:
         """List command audit logs."""
         query = select(OpsCommandAuditUnified)
+
+        if resource_ids is not None:
+            if not resource_ids:
+                return CommandAuditListResponse(items=[], total=0, page=1, page_size=limit, risk_summary={})
+            query = query.where(OpsCommandAuditUnified.resource_id.in_(resource_ids))
 
         if resource_id:
             query = query.where(OpsCommandAuditUnified.resource_id == resource_id)
@@ -248,17 +269,23 @@ class ServerManagementService:
         if risk_level:
             query = query.where(OpsCommandAuditUnified.risk_level == risk_level)
 
-        # Get summary
-        risk_summary = {}
-        for level in ["low", "normal", "high", "critical"]:
-            count = self.db.query(OpsCommandAuditUnified).filter(
-                OpsCommandAuditUnified.risk_level == level,
-                *[c for c in [
-                    resource_id and OpsCommandAuditUnified.resource_id == resource_id,
-                ] if c is not False]
-            ).count()
-            if count > 0:
-                risk_summary[level] = count
+        # Aggregate all risk levels in one query instead of issuing a COUNT for
+        # every level. Keep the historical summary scope (resource only).
+        summary_query = select(
+            OpsCommandAuditUnified.risk_level,
+            func.count(OpsCommandAuditUnified.id),
+        )
+        if resource_ids is not None:
+            summary_query = summary_query.where(OpsCommandAuditUnified.resource_id.in_(resource_ids))
+        if resource_id:
+            summary_query = summary_query.where(OpsCommandAuditUnified.resource_id == resource_id)
+        risk_summary = {
+            risk_level: count
+            for risk_level, count in self.db.execute(
+                summary_query.group_by(OpsCommandAuditUnified.risk_level)
+            ).all()
+            if count > 0
+        }
 
         query = query.order_by(desc(OpsCommandAuditUnified.created_at)).limit(limit).offset(offset)
         audits = self.db.execute(query).scalars().all()
@@ -312,6 +339,8 @@ class ServerManagementService:
         rdp_port: int = 3389,
         domain: Optional[str] = None,
         remark: str = "",
+        winrm_port: int | None = None,
+        winrm_https: bool | None = None,
     ) -> dict[str, Any]:
         """Create a credential with support for custom SSH/RDP ports."""
         resource = self.db.get(CloudResource, resource_id)
@@ -335,6 +364,7 @@ class ServerManagementService:
             protocol=protocol,
             ssh_port=ssh_port,
             rdp_port=rdp_port,
+            port=winrm_port if protocol == "winrm" else None,
             domain=domain,
             status="active",
             remark=remark,
@@ -342,6 +372,9 @@ class ServerManagementService:
         self.db.add(credential)
         self.db.commit()
         self.db.refresh(credential)
+        if credential.protocol in {"rdp", "winrm"}:
+            from app.services.operations_service import OperationsService
+            OperationsService(self.db, self.encryption)._sync_windows_management_config(credential, winrm_https)
 
         return {
             "id": credential.id,
@@ -390,18 +423,31 @@ class ServerManagementService:
         rdp_port: int = 3389,
         domain: Optional[str] = None,
         remark: str = "",
+        winrm_port: int | None = None,
+        winrm_https: bool | None = None,
     ) -> dict[str, Any]:
         """Update a credential with support for custom ports."""
         credential = self.db.get(OpsHostCredential, credential_id)
         if not credential:
             raise AppException("Credential not found", status_code=404)
 
+        if credential.shared_ssh_id is not None:
+            raise AppException("共享凭据请在共享 SSH 凭据中轮换", status_code=409)
         credential.username = username
         credential.auth_type = auth_type
-        credential.protocol = protocol
-        credential.ssh_port = ssh_port
-        credential.rdp_port = rdp_port
+        if protocol is not None:
+            credential.protocol = protocol
+        if ssh_port is not None:
+            credential.ssh_port = ssh_port
+            if credential.protocol == "ssh":
+                credential.port = ssh_port
+        if rdp_port is not None:
+            credential.rdp_port = rdp_port
+            if credential.protocol == "rdp":
+                credential.port = rdp_port
         credential.domain = domain
+        if winrm_port is not None and credential.protocol == "winrm":
+            credential.port = winrm_port
         credential.remark = remark
 
         if auth_type == "password" and password:
@@ -412,6 +458,9 @@ class ServerManagementService:
         self.db.commit()
         self.db.refresh(credential)
 
+        if credential.protocol in {"rdp", "winrm"}:
+            from app.services.operations_service import OperationsService
+            OperationsService(self.db, self.encryption)._sync_windows_management_config(credential, winrm_https)
         return self.get_credential(credential_id)
 
     def delete_credential(self, credential_id: int) -> None:
@@ -427,48 +476,76 @@ class ServerManagementService:
     # Statistics
     # ========================================================================
 
-    def get_statistics(self) -> ServerStatistics:
-        """Get server management statistics."""
-        base = self.db.query(CloudResource).filter(server_resource_condition())
-        total = base.count()
-        linux = self.db.query(CloudResource).filter(
-            server_resource_condition(),
-            or_(
-                CloudResource.os_type.is_(None),
-                CloudResource.os_type == "",
-                func.lower(CloudResource.os_type) == "linux",
-            ),
-        ).count()
-        windows = self.db.query(CloudResource).filter(
-            server_resource_condition(),
-            func.lower(CloudResource.os_type) == "windows",
-        ).count()
-        online = self.db.query(CloudResource).filter(
-            server_resource_condition(),
-            running_status_condition(),
-        ).count()
-        offline = total - online
-        active_sessions = self.db.query(OpsSessionUnified).filter(
-            OpsSessionUnified.status == "online"
-        ).count()
-        ssh_sessions = self.db.query(OpsSessionUnified).filter(
-            OpsSessionUnified.session_type == "ssh",
-            OpsSessionUnified.status == "online",
-        ).count()
-        rdp_sessions = self.db.query(OpsSessionUnified).filter(
-            OpsSessionUnified.session_type == "rdp",
-            OpsSessionUnified.status == "online",
-        ).count()
-        critical_commands = self.db.query(OpsCommandAuditUnified).filter(
-            OpsCommandAuditUnified.risk_level == "critical"
-        ).count()
+    def get_statistics(
+        self,
+        *,
+        resource_ids: set[int] | None = None,
+        session_resource_ids: set[int] | None = None,
+        audit_resource_ids: set[int] | None = None,
+    ) -> ServerStatistics:
+        """Get scoped server statistics with bounded aggregate queries."""
+        if resource_ids is None:
+            resource_conditions = [server_resource_condition()]
+        elif resource_ids:
+            resource_conditions = [server_resource_condition(), CloudResource.id.in_(resource_ids)]
+        else:
+            resource_conditions = None
+
+        if resource_conditions is None:
+            total = linux = windows = online = 0
+        else:
+            resource_totals = self.db.execute(select(
+                func.count(CloudResource.id),
+                func.coalesce(func.sum(case((or_(
+                    CloudResource.os_type.is_(None),
+                    CloudResource.os_type == "",
+                    func.lower(CloudResource.os_type) == "linux",
+                ), 1), else_=0)), 0),
+                func.coalesce(func.sum(case((func.lower(CloudResource.os_type) == "windows", 1), else_=0)), 0),
+                func.coalesce(func.sum(case((running_status_condition(), 1), else_=0)), 0),
+            ).where(*resource_conditions)).one()
+            total, linux, windows, online = (int(value or 0) for value in resource_totals)
+
+        if session_resource_ids is None:
+            session_conditions = [OpsSessionUnified.status == "online"]
+        elif session_resource_ids:
+            session_conditions = [
+                OpsSessionUnified.status == "online",
+                OpsSessionUnified.resource_id.in_(session_resource_ids),
+            ]
+        else:
+            session_conditions = None
+
+        if session_conditions is None:
+            active_sessions = ssh_sessions = rdp_sessions = 0
+        else:
+            session_totals = self.db.execute(select(
+                func.count(OpsSessionUnified.id),
+                func.coalesce(func.sum(case((OpsSessionUnified.session_type == "ssh", 1), else_=0)), 0),
+                func.coalesce(func.sum(case((OpsSessionUnified.session_type == "rdp", 1), else_=0)), 0),
+            ).where(*session_conditions)).one()
+            active_sessions, ssh_sessions, rdp_sessions = (int(value or 0) for value in session_totals)
+
+        if audit_resource_ids is None:
+            audit_conditions = [OpsCommandAuditUnified.risk_level == "critical"]
+        elif audit_resource_ids:
+            audit_conditions = [
+                OpsCommandAuditUnified.risk_level == "critical",
+                OpsCommandAuditUnified.resource_id.in_(audit_resource_ids),
+            ]
+        else:
+            audit_conditions = None
+        critical_commands = (
+            int(self.db.scalar(select(func.count(OpsCommandAuditUnified.id)).where(*audit_conditions)) or 0)
+            if audit_conditions is not None else 0
+        )
 
         return ServerStatistics(
             total_servers=total,
             linux_servers=linux,
             windows_servers=windows,
             online_servers=online,
-            offline_servers=offline,
+            offline_servers=total - online,
             active_sessions=active_sessions,
             ssh_sessions=ssh_sessions,
             rdp_sessions=rdp_sessions,

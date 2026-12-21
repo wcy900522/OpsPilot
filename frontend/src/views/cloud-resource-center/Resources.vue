@@ -1,67 +1,61 @@
 <template>
-  <div class="cloud-page">
-    <div class="page-head">
-      <div>
-        <h2>{{ title }}</h2>
-        <p>资源来自 CMDB 云同步结果，生命周期操作通过云厂商 OpenAPI 执行并写入审计。</p>
-      </div>
-      <div class="head-actions">
-        <el-button :icon="Search" @click="scanDrift">漂移检查</el-button>
-        <el-button :icon="Refresh" type="primary" @click="refreshView">刷新</el-button>
-      </div>
-    </div>
-
-    <section class="panel">
-      <div class="toolbar">
-        <el-input v-model="query.keyword" clearable placeholder="搜索名称 / 实例ID / IP" class="search" @keyup.enter="loadData" />
-        <el-select v-model="query.cloud_type" clearable placeholder="云厂商" class="filter">
+  <ListWorkbench :title="title" description="仅展示运行中和可用的云资源，按类型定位实例并追踪配置漂移。" :icon="String(route.meta.icon || 'Cloudy')" :total="total" :count="rows.length" :loading="loading" :error="error" :observed-at="observedAt" note="当前范围：运行中 / 可用。生命周期操作提交后，可在异步任务中心追踪结果。" @refresh="refreshView">
+    <template #actions><el-button :icon="Grid" @click="catalogVisible = true">资源类型目录</el-button><el-button :icon="Search" :loading="driftLoading" @click="scanDrift">漂移检查</el-button></template>
+    <template #filters>
+      <el-alert v-if="filterError" :title="filterError" type="warning" :closable="false" show-icon class="filter-error" />
+        <el-input v-model="query.keyword" aria-label="搜索云资源" clearable placeholder="搜索名称 / 实例ID / IP" class="list-filter-search" @keyup.enter="applyFilters" />
+        <el-select v-model="query.cloud_type" aria-label="云资源厂商" clearable placeholder="云厂商" class="filter">
           <el-option v-for="cloud in cloudTypes" :key="cloud.value" :label="cloud.label" :value="cloud.value" />
         </el-select>
-        <el-select v-if="!fixedType" v-model="query.resource_type" clearable placeholder="资源类型" class="filter">
+        <el-select v-if="!fixedType" v-model="query.resource_type" aria-label="云资源类型" filterable clearable placeholder="资源类型" class="filter">
           <el-option v-for="type in resourceTypes" :key="type.value" :label="type.label" :value="type.value" />
         </el-select>
-        <el-input v-model="query.region" clearable placeholder="Region" class="filter" @keyup.enter="loadData" />
-        <el-input v-model="query.status" clearable placeholder="状态" class="filter" @keyup.enter="loadData" />
-        <el-select v-model="query.drift_status" clearable placeholder="漂移事实" class="filter">
+        <el-input v-model="query.region" aria-label="云资源地域" clearable placeholder="Region" class="filter" @keyup.enter="applyFilters" />
+        <el-select v-model="query.status" aria-label="云资源状态" clearable placeholder="运行中 / 可用" class="filter">
+          <el-option label="运行中" value="Running" />
+          <el-option label="可用" value="Available" />
+        </el-select>
+        <el-select v-model="query.drift_status" aria-label="资源漂移状态" clearable placeholder="漂移事实" class="filter">
           <el-option label="配置一致" value="matched" />
           <el-option label="存在漂移" value="drifted" />
           <el-option label="探测不可用" value="unavailable" />
         </el-select>
-        <el-button :icon="Search" @click="loadData">查询</el-button>
-      </div>
+        <div class="list-filter-actions"><el-button @click="resetFilters">重置</el-button><el-button type="primary" :icon="Search" @click="applyFilters">查询</el-button></div>
+    </template>
 
-      <el-table
+      <el-table class="list-data-table" scrollbar-always-on
         v-loading="loading"
         :data="rows"
-        height="560"
-        empty-text="暂无真实云资源数据，请先在 CMDB 云账号完成同步"
+        :max-height="560"
+        row-key="id"
+        empty-text="当前范围内暂无运行中或可用的资源"
         @selection-change="selected = $event"
       >
-        <el-table-column type="selection" width="44" />
-        <el-table-column prop="instance_name" label="名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="instance_id" label="实例ID" width="160" show-overflow-tooltip />
-        <el-table-column prop="cloud_type" label="云厂商" width="110" />
-        <el-table-column prop="resource_type" label="类型" width="110" />
-        <el-table-column prop="region" label="Region" width="110" />
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-if="canBatch" type="selection" width="44" />
+        <el-table-column v-bind="listColumns.name" class-name="list-pinned-identity" label-class-name="list-pinned-identity" prop="instance_name" label="名称"><template #default="{row}"><el-button link type="primary" @click="openDetail(row)">{{ row.instance_name || row.instance_id || `资源 #${row.id}` }}</el-button></template></el-table-column>
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
-            <el-tag :type="statusType(row.status)">{{ row.status || 'Unknown' }}</el-tag>
+            <StatusTag :status="row.status" />
           </template>
         </el-table-column>
+        <el-table-column v-bind="listColumns.key" prop="instance_id" label="实例ID" />
+        <el-table-column prop="cloud_type" label="云厂商" width="110" />
+        <el-table-column prop="resource_type" label="类型" min-width="160" show-overflow-tooltip><template #default="{ row }">{{ typeLabel(row.resource_type) }}</template></el-table-column>
+        <el-table-column v-bind="listColumns.location" prop="region" label="Region" />
         <el-table-column prop="drift_status" label="漂移事实" width="120">
           <template #default="{ row }">
             <el-tag v-if="row.drift_status" :type="driftType(row.drift_status)">{{ driftLabel(row.drift_status) }}</el-tag>
             <span v-else class="muted">未检查</span>
           </template>
         </el-table-column>
-        <el-table-column :label="secondaryColumn.label" width="140" show-overflow-tooltip>
+        <el-table-column v-bind="listColumns.location" :label="secondaryColumn.label">
           <template #default="{ row }">{{ secondaryValue(row) }}</template>
         </el-table-column>
-        <el-table-column :label="extraColumn.label" width="140" show-overflow-tooltip>
+        <el-table-column v-bind="listColumns.location" :label="extraColumn.label">
           <template #default="{ row }">{{ extraValue(row) }}</template>
         </el-table-column>
-        <el-table-column prop="sync_time" label="同步时间" width="170" />
-        <el-table-column label="操作" width="130" fixed="right">
+        <el-table-column v-bind="listColumns.date" prop="sync_time" label="同步时间" />
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
             <ResourceActionDropdown
               :resource="row"
@@ -76,30 +70,24 @@
             />
           </template>
         </el-table-column>
+        <template #empty><ListEmptyState :loading="loading" :error="error" :filtered="hasFilters" title="当前范围内暂无运行中或可用的资源" description="资源同步后，状态为运行中或可用的资源会显示在这里。" @retry="loadData" @reset="resetFilters" /></template>
       </el-table>
-
-      <div class="footer">
-        <div class="batch-actions">
-          <el-button :disabled="!selected.length" @click="runBatch('start')">批量启动</el-button>
-          <el-button :disabled="!selected.length" @click="runBatch('stop')">批量停止</el-button>
-          <el-button :disabled="!selected.length" @click="runBatch('restart')">批量重启</el-button>
+      <template #footer>
+        <div v-if="canBatch" class="batch-actions">
+          <el-button :disabled="!selected.length || loading || !!error" @click="runBatch('start')">批量启动</el-button>
+          <el-button :disabled="!selected.length || loading || !!error" @click="runBatch('stop')">批量停止</el-button>
+          <el-button :disabled="!selected.length || loading || !!error" @click="runBatch('restart')">批量重启</el-button>
         </div>
-        <el-pagination
-          v-model:current-page="query.page"
-          v-model:page-size="query.page_size"
-          background
-          layout="total, sizes, prev, pager, next"
-          :total="total"
-          @current-change="loadData"
-          @size-change="loadData"
-        />
-      </div>
-    </section>
-
-    <el-drawer v-model="detailVisible" size="50%" title="资源详情">
-      <el-descriptions v-if="detail" :column="2" border>
+        <ListPagination :page="query.page" :page-size="query.page_size" :total="total" :disabled="loading || !!error" @page-change="changePage" @size-change="changePageSize" />
+      </template>
+    <template #overlays>
+    <el-drawer v-model="detailVisible" size="min(760px, 100vw)" title="资源详情">
+      <el-alert v-if="detailError" :title="detailError" type="warning" :closable="false" show-icon />
+      <el-skeleton v-if="detailLoading" :rows="6" animated />
+      <el-descriptions v-if="detail && !detailLoading" :column="1" border>
+        <el-descriptions-item label="资产档案"><AssetReference :resource-id="detail.id" /></el-descriptions-item>
         <el-descriptions-item label="名称">{{ detail.instance_name || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="实例ID">{{ detail.instance_id }}</el-descriptions-item>
+        <el-descriptions-item label="实例 ID"><RecordIdentifier :value="detail.instance_id" label="实例 ID" /></el-descriptions-item>
         <el-descriptions-item label="云厂商">{{ detail.cloud_type }}</el-descriptions-item>
         <el-descriptions-item label="类型">{{ detail.resource_type }}</el-descriptions-item>
         <el-descriptions-item label="Region">{{ detail.region || '-' }}</el-descriptions-item>
@@ -107,10 +95,11 @@
         <el-descriptions-item label="内网IP">{{ detail.private_ip || '-' }}</el-descriptions-item>
         <el-descriptions-item label="公网IP">{{ detail.public_ip || '-' }}</el-descriptions-item>
       </el-descriptions>
-      <pre class="json-view">{{ JSON.stringify(detail?.raw_data || {}, null, 2) }}</pre>
+      <details v-if="detail && !detailLoading" class="raw-details"><summary>查看原始资源数据</summary><pre class="json-view">{{ JSON.stringify(detail.raw_data || {}, null, 2) }}</pre></details>
     </el-drawer>
 
-    <el-drawer v-model="driftVisible" size="52%" title="资源漂移检查">
+    <el-drawer v-model="driftVisible" size="min(860px, 100vw)" title="资源漂移检查">
+      <el-alert v-if="driftError" :title="driftError" type="warning" :closable="false" show-icon />
       <div class="drift-summary" v-if="drift">
         <el-tag type="info">扫描 {{ drift.scanned }}</el-tag>
         <el-tag type="danger">漂移 {{ drift.drifted }}</el-tag>
@@ -118,9 +107,9 @@
         <el-tag type="warning">不可用 {{ drift.unavailable || 0 }}</el-tag>
         <span class="drift-observed">观测时间 {{ drift.observed_at || '-' }}</span>
       </div>
-      <el-table :data="drift?.items || []" empty-text="暂无漂移结果">
+      <el-table v-loading="driftLoading" :data="drift?.items || []" :empty-text="driftError ? '漂移结果暂不可用' : '暂无漂移结果'">
         <el-table-column prop="instance_id" label="实例ID" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="resource_type" label="类型" width="110" />
+        <el-table-column prop="resource_type" label="类型" min-width="160" show-overflow-tooltip><template #default="{ row }">{{ typeLabel(row.resource_type) }}</template></el-table-column>
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="driftType(row.status)">{{ driftLabel(row.status) }}</el-tag>
@@ -134,30 +123,54 @@
         </el-table-column>
       </el-table>
     </el-drawer>
-  </div>
+    </template>
+    <ResourceTypeCatalog v-model="catalogVisible" :cloud-types="cloudTypes" :initial-cloud="query.cloud_type" @select="selectCatalogType" />
+  </ListWorkbench>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { listColumns } from '@/components/common/listColumns'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Search } from '@element-plus/icons-vue'
+import { Search, Grid } from '@element-plus/icons-vue'
 import * as api from '@/api/cloudResourceCenter'
+import ResourceTypeCatalog from '@/components/cloud/ResourceTypeCatalog.vue'
 import { fetchFilters } from '@/api/resources'
 import ResourceActionDropdown from '@/components/ResourceActionDropdown.vue'
+import ListWorkbench from '@/components/common/ListWorkbench.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+import RecordIdentifier from '@/components/common/RecordIdentifier.vue'
+import AssetReference from '@/components/common/AssetReference.vue'
+import StatusTag from '@/components/common/StatusTag.vue'
+import { useListQuery } from '@/composables/useListQuery'
+import { usePermission } from '@/composables/usePermission'
+
+const { can } = usePermission()
+const canBatch = computed(() => can('cloud_resource:batch'))
 
 const route = useRoute()
 const router = useRouter()
-const loading = ref(false)
-const rows = ref([])
-const total = ref(0)
 const selected = ref([])
 const detail = ref(null)
 const detailVisible = ref(false)
+const detailLoading = ref(false)
+const detailError = ref('')
+let detailVersion = 0
 const drift = ref(null)
 const driftVisible = ref(false)
+const driftLoading = ref(false)
+const driftError = ref('')
+const filterError = ref('')
 const cloudTypes = ref([])
 const resourceTypes = ref([])
+const catalogVisible = ref(false)
+const typeLabel = code => resourceTypes.value.find(item => item.value === code)?.label || code
+function selectCatalogType(item) {
+  catalogVisible.value = false
+  router.push({path:'/cloud-resource-center/resources',query:{cloud_type:item.cloud_type,account_id:item.account_id,resource_type:item.resource_type}})
+}
 
 const title = computed(() => route.meta.title || '云资源')
 const fixedType = computed(() => route.meta.resourceType || '')
@@ -175,25 +188,21 @@ const extraColumn = computed(() => {
   return { label: '公网IP' }
 })
 
-const query = reactive({
+const { query, rows, total, loading, error, observedAt, loadData, applyFilters, resetFilters, changePage, changePageSize } = useListQuery(
+  params => api.listResources({ ...params, operational_only: true, resource_type: fixedType.value || params.resource_type }), {
   page: 1,
   page_size: 20,
   keyword: '',
   cloud_type: '',
   resource_type: '',
+  account_id: '',
   region: '',
   status: '',
   inventory_state: 'active',
   drift_status: '',
 })
-
-function statusType(status) {
-  const value = String(status || '').toLowerCase()
-  if (value.includes('run') || value.includes('available')) return 'success'
-  if (value.includes('stop')) return 'info'
-  if (value.includes('error') || value.includes('fail')) return 'danger'
-  return 'warning'
-}
+const hasFilters = computed(() => !!(query.keyword || query.cloud_type || query.region || query.status || query.drift_status || (!fixedType.value && query.resource_type)))
+watch(rows, () => { selected.value = [] })
 
 function driftType(status) {
   if (status === 'drifted') return 'danger'
@@ -203,19 +212,6 @@ function driftType(status) {
 
 function driftLabel(status) {
   return { drifted: '存在漂移', matched: '配置一致', unavailable: '探测不可用' }[status] || status
-}
-
-function buildQuery() {
-  return {
-    ...query,
-    resource_type: fixedType.value || query.resource_type || undefined,
-    keyword: query.keyword || undefined,
-    cloud_type: query.cloud_type || undefined,
-    region: query.region || undefined,
-    status: query.status || undefined,
-    inventory_state: query.inventory_state || undefined,
-    drift_status: query.drift_status || undefined,
-  }
 }
 
 function secondaryValue(row) {
@@ -243,24 +239,16 @@ function extraValue(row) {
   return row.public_ip || '-'
 }
 
-async function loadData() {
-  loading.value = true
-  try {
-    const page = await api.listResources(buildQuery())
-    rows.value = page?.items || []
-    total.value = page?.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
 async function loadCloudTypes() {
+  filterError.value = ''
   try {
     const filters = await fetchFilters()
     cloudTypes.value = filters?.cloud_types || []
     resourceTypes.value = filters?.resource_types || []
   } catch {
     cloudTypes.value = []
+    resourceTypes.value = []
+    filterError.value = '云厂商与类型选项读取失败，可刷新后重试。'
   }
 }
 
@@ -269,18 +257,25 @@ async function refreshView() {
 }
 
 async function openDetail(row) {
-  detail.value = await api.getResource(row.id)
+  const version = ++detailVersion
+  detail.value = null
+  detailError.value = ''
+  detailLoading.value = true
   detailVisible.value = true
+  try { const result = await api.getResource(row.id); if(version === detailVersion) detail.value = result }
+  catch { if(version === detailVersion) detailError.value = '资源详情读取失败，请关闭后重试。' }
+  finally { if(version === detailVersion) detailLoading.value = false }
 }
 
 async function scanDrift() {
-  drift.value = await api.listDrift({
-    page: 1,
-    page_size: 100,
-    cloud_type: query.cloud_type || undefined,
-    resource_type: fixedType.value || undefined,
-  })
+  if(driftLoading.value)return
+  driftLoading.value = true
+  driftError.value = ''
+  drift.value = null
   driftVisible.value = true
+  try { drift.value = await api.listDrift({ page:1, page_size:100, cloud_type:query.cloud_type || undefined, resource_type:fixedType.value || undefined }) }
+  catch { driftError.value = '漂移检查读取失败，当前配置是否一致尚不能判断。' }
+  finally { driftLoading.value = false }
 }
 
 async function reconcile(row) {
@@ -330,10 +325,12 @@ async function runBatch(action) {
 function applyRouteQuery() {
   query.keyword = String(route.query.keyword || '')
   query.cloud_type = String(route.query.cloud_type || '')
+  query.account_id = String(route.query.account_id || '')
   query.resource_type = fixedType.value || String(route.query.resource_type || '')
   query.region = String(route.query.region || '')
-  query.status = String(route.query.status || '')
-  query.inventory_state = String(route.query.inventory_state || 'active')
+  const requestedStatus = String(route.query.status || '').toLowerCase()
+  query.status = { running: 'Running', available: 'Available' }[requestedStatus] || ''
+  query.inventory_state = 'active'
   query.drift_status = String(route.query.drift_status || '')
   query.page = Number(route.query.page || 1)
 }
@@ -351,20 +348,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.cloud-page { display: flex; flex-direction: column; gap: 16px; }
-.page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.head-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
-.page-head { padding-bottom: 14px; border-bottom: 1px solid var(--divider); }
-.page-head h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 20px; }
-.page-head p { margin: 0; color: var(--text-tertiary); font-size: 12px; }
-.panel { border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-container); padding: 16px; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.search { width: 280px; }
-.filter { width: 160px; }
-.footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
-.batch-actions { display: flex; gap: 8px; }
-.json-view { margin-top: 16px; max-height: 420px; overflow: auto; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-input); color: var(--text-secondary); font: 12px/1.55 var(--font-mono); }
-.drift-summary { display: flex; gap: 10px; margin-bottom: 14px; }
-.drift-observed, .muted { color: var(--text-tertiary); font-size: 12px; }
-code { color: var(--color-primary-light); white-space: nowrap; }
+.json-view{margin-top:12px;max-height:55dvh;overflow:auto;padding:14px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-secondary);font:12px/1.7 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.drift-summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.drift-observed,.muted{color:var(--text-tertiary);font-size:12px}.raw-details{margin-top:20px}.raw-details summary{color:var(--color-primary-light);cursor:pointer;font-size:13px}.filter-error{flex-basis:100%}code{color:var(--color-primary-light);white-space:nowrap}
 </style>

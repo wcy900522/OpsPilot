@@ -1,0 +1,106 @@
+{
+  "hash": "9f8215d9",
+  "configHash": "c72c439e",
+  "lockfileHash": "4706ecd9",
+  "browserHash": "4dbf369d",
+  "optimized": {
+    "vue": {
+      "src": "../../../../../frontend/node_modules/vue/dist/vue.runtime.esm-bundler.js",
+      "file": "vue.js",
+      "fileHash": "5261b152",
+      "needsInterop": false
+    },
+    "pinia": {
+      "src": "../../../../../frontend/node_modules/pinia/dist/pinia.mjs",
+      "file": "pinia.js",
+      "fileHash": "0f652d48",
+      "needsInterop": false
+    },
+    "vue-router": {
+      "src": "../../../../../frontend/node_modules/vue-router/dist/vue-router.mjs",
+      "file": "vue-router.js",
+      "fileHash": "5c78bf1c",
+      "needsInterop": false
+    },
+    "element-plus": {
+      "src": "../../../../../frontend/node_modules/element-plus/es/index.mjs",
+      "file": "element-plus.js",
+      "fileHash": "0c5bfe03",
+      "needsInterop": false
+    },
+    "@element-plus/icons-vue": {
+      "src": "../../../../../frontend/node_modules/@element-plus/icons-vue/dist/index.js",
+      "file": "@element-plus_icons-vue.js",
+      "fileHash": "18a792f6",
+      "needsInterop": false
+    },
+    "echarts": {
+      "src": "../../../../../frontend/node_modules/echarts/index.js",
+      "file": "echarts.js",
+      "fileHash": "fbc5764a",
+      "needsInterop": false
+    },
+    "vditor": {
+      "src": "../../../../../frontend/node_modules/vditor/dist/index.js",
+      "file": "vditor.js",
+      "fileHash": "2876f840",
+      "needsInterop": true
+    },
+    "axios": {
+      "src": "../../../../../frontend/node_modules/axios/index.js",
+      "file": "axios.js",
+      "fileHash": "f41be157",
+      "needsInterop": false
+    },
+    "markdown-it": {
+      "src": "../../../../../frontend/node_modules/markdown-it/dist/markdown-it.mjs",
+      "file": "markdown-it.js",
+      "fileHash": "48be6d23",
+      "needsInterop": false
+    },
+    "dompurify": {
+      "src": "../../../../../frontend/node_modules/dompurify/dist/purify.es.mjs",
+      "file": "dompurify.js",
+      "fileHash": "38257bfa",
+      "needsInterop": false
+    },
+    "highlight.js/lib/common": {
+      "src": "../../../../../frontend/node_modules/highlight.js/es/common.js",
+      "file": "highlight__js_lib_common.js",
+      "fileHash": "ff319ef2",
+      "needsInterop": false
+    },
+    "element-plus/es/locale/lang/zh-cn": {
+      "src": "../../../../../frontend/node_modules/element-plus/es/locale/lang/zh-cn.mjs",
+      "file": "element-plus_es_locale_lang_zh-cn.js",
+      "fileHash": "48ab4c64",
+      "needsInterop": false
+    },
+    "xterm": {
+      "src": "../../../../../frontend/node_modules/xterm/lib/xterm.js",
+      "file": "xterm.js",
+      "fileHash": "71625ba7",
+      "needsInterop": true
+    },
+    "xterm-addon-fit": {
+      "src": "../../../../../frontend/node_modules/xterm-addon-fit/lib/xterm-addon-fit.js",
+      "file": "xterm-addon-fit.js",
+      "fileHash": "8d2eb4e4",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "chunk-KHDXEMT3": {
+      "file": "chunk-KHDXEMT3.js"
+    },
+    "chunk-DSA5U7P3": {
+      "file": "chunk-DSA5U7P3.js"
+    },
+    "chunk-L36VC25T": {
+      "file": "chunk-L36VC25T.js"
+    },
+    "chunk-DC5AMYBS": {
+      "file": "chunk-DC5AMYBS.js"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "backend/app/tasks/scheduler.py": "/work/my_cmdb/backups/site-review-completion-20261117/source-before/backend/app/tasks/scheduler.py",
+  "backend/app/services/finops_schedule_service.py": "/work/my_cmdb/backups/site-review-completion-20261117/source-before/backend/app/services/finops_schedule_service.py",
+  "backend/app/api/deps.py": "/work/my_cmdb/backups/public-access-hardening-20261123/source-before/backend/app/api/deps.py",
+  "backend/app/schemas/cloud_resource_center.py": "/work/my_cmdb/backups/domain-dns-workbench-20261118/source-after/backend/app/schemas/cloud_resource_center.py",
+  "backend/app/services/providers/inventory_api.py": "/work/my_cmdb/backups/domain-dns-workbench-20261118/source-after/backend/app/services/providers/inventory_api.py"
+}

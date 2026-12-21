@@ -29,7 +29,7 @@ class CloudAccount(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     cloud_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
 
-    # AES-encrypted at rest (see app.core.crypto)
+    # Versioned AES-GCM ciphertext (see app.core.cloud_credentials).
     access_key: Mapped[str] = mapped_column(Text, nullable=False)
     secret_key: Mapped[str] = mapped_column(Text, nullable=False)
     # Vendor-specific non-secret context (for example Huawei project ID).

@@ -1,0 +1,27 @@
+{
+  "report": [
+    {
+      "path": "/applications",
+      "width": 1440,
+      "modeSelectorAbsent": true
+    },
+    {
+      "path": "/dashboard",
+      "width": 1440,
+      "modeSelectorAbsent": true
+    },
+    {
+      "path": "/applications",
+      "width": 390,
+      "modeSelectorAbsent": true
+    },
+    {
+      "path": "/dashboard",
+      "width": 390,
+      "modeSelectorAbsent": true
+    }
+  ],
+  "guestRedirect": true,
+  "reducedMotion": true,
+  "errors": []
+}

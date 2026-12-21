@@ -1,0 +1,34 @@
+{
+  "release_id": "ui-20261106-sidebar",
+  "previous_ui_release": "cloud-sync-20261106",
+  "previous_release_id": "cloud-sync-20261106",
+  "published_at": "2026-11-06T09:30:10.663768+00:00",
+  "public_url": "http://129.211.221.190",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/ui-20261106-sidebar",
+  "before_index_sha256": "d1bab3404c758805d9ccdecc8f30154fd773613629d773c9fbf51884c2abdb43",
+  "released_index_sha256": "e0ebe3e6d63cbdd49ca24dc36b0ba46580deca27b5af16a6a8816f1246f34153",
+  "old_assets_retained": true,
+  "backend_services_restarted": false,
+  "database_schema_changed": false,
+  "nginx_config_changed": false,
+  "changed_frontend_sources": [
+    "src/layouts/DefaultLayout.vue"
+  ],
+  "stage_validation": {
+    "browser_checks": 46,
+    "evidence": "output/playwright/sidebar-20261106"
+  },
+  "deployment_complete": true,
+  "verification": {
+    "http_checks": 8,
+    "static_assets_verified": 277,
+    "api_ready": true,
+    "browser_checks": 10,
+    "page_errors": [],
+    "resource_failures": [],
+    "authenticated_business_flows_tested": false
+  },
+  "completion_document": "docs/product/ui-dashboard/SIDEBAR_REFINEMENT_2026_11_06.md",
+  "rollback_script": "output/releases/ui-20261106-sidebar/rollback.py"
+}

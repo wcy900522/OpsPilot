@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "name": "baseline captured",
+      "pass": true
+    }
+  ],
+  "measurements": {
+    "height": 44,
+    "font": "14px",
+    "padding": "60px",
+    "menuScroll": 2295
+  }
+}

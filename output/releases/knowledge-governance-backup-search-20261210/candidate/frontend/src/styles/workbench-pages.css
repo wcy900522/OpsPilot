@@ -1,0 +1,77 @@
+/* Shared structural rules for audited pages; specialised canvases and terminals
+   retain their business layout and their own animation policies. */
+.ui-workbench { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.ui-workbench > .page-header { margin-bottom: 0; }
+.ui-workbench > .query-feedback { flex: 0 0 auto; }
+.ui-workbench :is(.head,.page-head,.card-header,.panel-header,.table-header,.drawer-actions,.form-actions,.actions) { flex-wrap: wrap; min-width: 0; }
+.ui-workbench :is(.panel,.table-panel,.search-panel,.filter-panel,.el-card,.el-col,.chart-grid>* ,.rank-grid>*) { min-width: 0; }
+.ui-workbench :is(.search-panel,.filter-row,.filters,.filter-bar) { gap: 10px; }
+.ui-workbench :is(.search-panel,.filter-row,.filters,.filter-bar) :is(.el-select,.el-input,.el-date-editor,.el-input-number) { max-width: 100%; }
+.ui-workbench :is(.panel,.table-panel) { border-radius: var(--radius-card); }
+.ui-workbench :is(.metric-value,.summary-value,.stat-value,.tile strong) { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ui-workbench :is(.drawer-metrics,.detail-meta,.detail-title,.detail-header) { min-width: 0; flex-wrap: wrap; }
+.ui-workbench :is(pre,.detail-content,.json-view) { max-width: 100%; overflow: auto; }
+.ui-workbench .el-descriptions__body { max-width: 100%; overflow: auto; }
+.ui-workbench .el-descriptions__content { overflow-wrap: anywhere; }
+.ui-workbench .el-table { max-width: 100%; }
+.ui-workbench .pager { min-width: 0; }
+.ui-workbench .el-form-item__content { min-width: 0; }
+.ui-workbench .el-form-item__content > :is(.el-select,.el-input,.el-input-number) { max-width: 100%; }
+.el-dialog { max-width: calc(100vw - 32px); }
+.el-drawer { max-width: 100vw; }
+@media(max-width:980px) {
+  .ui-workbench :is(.search-panel,.filter-bar,.filters) { flex-wrap: wrap; }
+  .ui-workbench .filter-row > .el-col { min-width: min(100%, 180px); }
+}
+@media(max-width:760px) {
+  .ui-workbench :is(.search-panel,.filter-bar,.filters) { grid-template-columns: minmax(0,1fr) !important; }
+  .ui-workbench :is(.search-panel,.filter-row,.filter-bar,.filters) :is(.el-select,.el-input,.el-input-number,.el-date-editor) { width: 100% !important; }
+  .ui-workbench .filter-row > .el-col { flex: 0 0 100%; max-width: 100%; margin-bottom: 8px; }
+  .ui-workbench :is(.chart-grid,.rank-grid,.statistics-grid,.metrics-grid) { grid-template-columns: minmax(0,1fr) !important; }
+  .ui-workbench :is(.metric-grid,.summary-grid) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .ui-workbench :is(.head,.page-head,.panel-header,.table-header,.card-header) { gap: 10px; }
+  .ui-workbench .el-pagination { flex-wrap: wrap; }
+  .el-drawer.rtl,.el-drawer.ltr { width: 100% !important; }
+}
+@media(max-width:480px) {
+  .ui-workbench .el-row:not(.filter-row) { row-gap: 12px; }
+  .ui-workbench .el-form .el-col { flex-basis: 100%; max-width: 100%; }
+}
+
+/* Keep form actions in view when the dialog is taller than the viewport. */
+@media (max-width: 640px), (max-height: 720px) {
+  .el-dialog:not(.is-fullscreen):has(> .el-dialog__body .el-form) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 24px);
+    margin: 12px auto;
+  }
+  .el-dialog:has(> .el-dialog__body .el-form) > :is(.el-dialog__header, .el-dialog__footer) { flex-shrink: 0; }
+  .el-dialog:not(.is-fullscreen):has(> .el-dialog__body .el-form) > .el-dialog__body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .el-dialog .el-form:not(.el-form--inline, .el-form--label-top) .el-form-item { flex-direction: column; }
+  .el-dialog .el-form:not(.el-form--inline, .el-form--label-top) .el-form-item__label {
+    justify-content: flex-start;
+    width: auto !important;
+    height: auto;
+    padding: 0 0 6px;
+    line-height: 1.4;
+  }
+  .el-dialog .el-form:not(.el-form--inline, .el-form--label-top) :is(.el-form-item__label-wrap, .el-form-item__content) {
+    margin-left: 0 !important;
+    min-width: 0;
+  }
+  .el-dialog .el-form-item__content > :is(.el-input, .el-select, .el-input-number, .el-date-editor, .el-textarea) { max-width: 100%; }
+  .el-dialog:has(> .el-dialog__body .el-form) > .el-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .el-dialog__footer > .el-button + .el-button { margin-left: 0; }
+}

@@ -4,7 +4,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
+
+from app.utils.name_matching import normalize_application_tags
 
 ApplicationStatus = Literal["active", "inactive", "archived"]
 EnvironmentType = Literal["dev", "test", "uat", "pre", "prod", "dr", "custom"]
@@ -47,6 +49,11 @@ class ApplicationBase(BaseModel):
     def strip_text(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
 
+    @field_validator("tags", mode="before")
+    @classmethod
+    def validate_tags(cls, value: Any) -> Any:
+        return normalize_application_tags(value)
+
 
 class ApplicationCreate(ApplicationBase):
     pass
@@ -74,6 +81,11 @@ class ApplicationUpdate(BaseModel):
     @classmethod
     def strip_text(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def validate_tags(cls, value: Any) -> Any:
+        return normalize_application_tags(value)
 
 
 class ApplicationItem(BaseModel):
@@ -361,7 +373,8 @@ class ApplicationResourceHealthItem(BaseModel):
 class ApplicationMonitoringIntegrationCreate(BaseModel):
     provider_type: MonitoringProviderType
     name: str = Field(..., min_length=1, max_length=128)
-    base_url: HttpUrl
+    base_url: Optional[HttpUrl] = None
+    datasource_id: Optional[int] = Field(None, ge=1)
     api_token: Optional[str] = Field(None, max_length=4096)
     status: MonitoringStatus = "unknown"
     config: Optional[dict[str, Any]] = None
@@ -372,7 +385,17 @@ class ApplicationMonitoringIntegrationCreate(BaseModel):
         return value.strip() if isinstance(value, str) else value
 
 
+    @model_validator(mode="after")
+    def connection_required(self):
+        if not self.datasource_id and not self.base_url:
+            raise ValueError("请选择共享数据源或填写连接地址")
+        if self.datasource_id and (self.base_url or self.api_token):
+            raise ValueError("共享数据源不接受独立连接凭据")
+        return self
+
+
 class ApplicationMonitoringIntegrationUpdate(BaseModel):
+    datasource_id: Optional[int] = Field(None, ge=1)
     provider_type: Optional[MonitoringProviderType] = None
     name: Optional[str] = Field(None, min_length=1, max_length=128)
     base_url: Optional[HttpUrl] = None
@@ -394,10 +417,12 @@ class ApplicationMonitoringIntegrationItem(BaseModel):
     application_id: int
     provider_type: str
     name: str
-    base_url: str
+    datasource_id: Optional[int] = None
+    base_url_configured: bool
+    api_token_configured: bool
+    config_configured: bool
     status: str
-    config: Optional[dict[str, Any]] = None
-    last_error: Optional[str] = None
+    connection_failed: bool = False
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 

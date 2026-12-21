@@ -1,0 +1,305 @@
+[
+  {
+    "name": "kubernetes/Clusters.vue",
+    "readers": [
+      "loadClusters"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "template"
+  },
+  {
+    "name": "kubernetes/KubernetesAccessGrants.vue",
+    "readers": [
+      "loadSubjects",
+      "loadGrants",
+      "loadNamespaces"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "kubernetes/KubernetesArgoCD.vue",
+    "readers": [
+      "loadServers",
+      "loadActiveTab",
+      "loadApplications"
+    ],
+    "tables": 6,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "PageHeader"
+  },
+  {
+    "name": "kubernetes/KubernetesDiscovery.vue",
+    "readers": [
+      "loadRuns",
+      "loadChanges"
+    ],
+    "tables": 3,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "kubernetes/KubernetesExecAudit.vue",
+    "readers": [
+      "load"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "PageHeader"
+  },
+  {
+    "name": "kubernetes/KubernetesHelm.vue",
+    "readers": [
+      "loadNamespaces",
+      "load",
+      "loadOperations",
+      "loadHistory",
+      "loadDetailTab"
+    ],
+    "tables": 3,
+    "pagination": 0,
+    "statusColumns": 2,
+    "header": "PageHeader"
+  },
+  {
+    "name": "kubernetes/KubernetesResourceExplorer.vue",
+    "readers": [
+      "loadClusters",
+      "loadNamespaces",
+      "loadEvents",
+      "loadRelated",
+      "loadSecretContent",
+      "loadLogs",
+      "loadExportHistory"
+    ],
+    "tables": 6,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "PageHeader"
+  },
+  {
+    "name": "monitoring/AlertRules.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Alerts.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 1,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Dashboards.vue",
+    "readers": [
+      "loadDashboards"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Objects.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Settings.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Sla.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Targets.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 1,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "operations/CommandAudit.vue",
+    "readers": [
+      "loadLogs",
+      "loadStatistics",
+      "fetchAllLogsForExport"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/FileManager.vue",
+    "readers": [
+      "loadResourceOptions",
+      "loadFiles"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/LoginAudit.vue",
+    "readers": [
+      "loadLogs",
+      "loadStatistics",
+      "fetchAllLogsForExport"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/PermissionGrant.vue",
+    "readers": [
+      "loadData",
+      "loadResources"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/ServerManagement.vue",
+    "readers": [
+      "loadData",
+      "loadStatistics"
+    ],
+    "tables": 4,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/ServerResources.vue",
+    "readers": [
+      "loadData",
+      "loadWindowsServices"
+    ],
+    "tables": 3,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/SessionManagement.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/SessionReplay.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/SshTerminal.vue",
+    "readers": [
+      "loadResourceOptions"
+    ],
+    "tables": 0,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/Statistics.vue",
+    "readers": [
+      "loadDashboard",
+      "loadLoginTrend",
+      "loadCommandTrend",
+      "loadTopActiveUsers",
+      "loadTopAccessedResources",
+      "loadTopRiskyCommands",
+      "loadStatistics"
+    ],
+    "tables": 3,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/WindowsCommandAudit.vue",
+    "readers": [
+      "loadWindowsResources",
+      "loadAuditLogs"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/WindowsFileAudit.vue",
+    "readers": [
+      "loadWindowsResources",
+      "loadAuditLogs"
+    ],
+    "tables": 1,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  },
+  {
+    "name": "operations/WindowsServiceManagement.vue",
+    "readers": [
+      "loadWindowsResources",
+      "loadServices",
+      "loadAuditLogs"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "el-page-header"
+  }
+]

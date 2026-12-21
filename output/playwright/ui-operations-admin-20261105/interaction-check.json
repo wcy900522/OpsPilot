@@ -1,0 +1,145 @@
+{
+  "checks": [
+    {
+      "name": "脚本列表分页读取第二页",
+      "pass": true
+    },
+    {
+      "name": "空脚本表单不提交",
+      "pass": true
+    },
+    {
+      "name": "非法执行目标不提交",
+      "pass": true
+    },
+    {
+      "name": "脚本提交中按钮禁用",
+      "pass": true
+    },
+    {
+      "name": "脚本提交中不能取消",
+      "pass": true
+    },
+    {
+      "name": "脚本写入只提交一次",
+      "pass": true
+    },
+    {
+      "name": "脚本选项失败不隐藏作业列表",
+      "pass": true
+    },
+    {
+      "name": "选项失败时禁止保存作业",
+      "pass": true
+    },
+    {
+      "name": "选项失败可在表单重试",
+      "pass": true
+    },
+    {
+      "name": "模板数组配置不提交",
+      "pass": true
+    },
+    {
+      "name": "自动化拒绝原因不能为空",
+      "pass": true
+    },
+    {
+      "name": "自动化拒绝原因正确提交",
+      "pass": true
+    },
+    {
+      "name": "审批提交中禁止重复批准",
+      "pass": true
+    },
+    {
+      "name": "自动化审批只提交一次",
+      "pass": true
+    },
+    {
+      "name": "取消自动化批准不提交",
+      "pass": true
+    },
+    {
+      "name": "日志查询前明确等待检索",
+      "pass": true
+    },
+    {
+      "name": "日志检索展示真实返回记录",
+      "pass": true
+    },
+    {
+      "name": "日志抽屉包含完整内容",
+      "pass": true
+    },
+    {
+      "name": "查询失败清除旧日志",
+      "pass": true
+    },
+    {
+      "name": "查询失败不显示零结果",
+      "pass": true
+    },
+    {
+      "name": "日志查询失败后可恢复",
+      "pass": true
+    },
+    {
+      "name": "选项失败不掩盖成功日志结果",
+      "pass": true
+    },
+    {
+      "name": "日志源选项失败保留主列表",
+      "pass": true
+    },
+    {
+      "name": "日志源选项失败阻止保存",
+      "pass": true
+    },
+    {
+      "name": "权限清单失败保留角色列表",
+      "pass": true
+    },
+    {
+      "name": "权限清单失败禁止覆盖授权",
+      "pass": true
+    },
+    {
+      "name": "用户表单保留必填校验",
+      "pass": true
+    },
+    {
+      "name": "快速切换执行记录不显示旧日志",
+      "pass": true
+    },
+    {
+      "name": "/automation/scripts 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "/automation/jobs 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "/system/users 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "/system/roles 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "交互没有页面脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

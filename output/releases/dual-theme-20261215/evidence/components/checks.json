@@ -1,0 +1,695 @@
+{
+  "mode": "components",
+  "errors": [],
+  "api": [],
+  "screens": [
+    {
+      "name": "standard",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          900,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          1216,
+          844,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          608,
+          48,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          309,
+          1216,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "preferences",
+      "theme": "light",
+      "width": 1440,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          900,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          1216,
+          844,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          540,
+          135,
+          360,
+          242,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          608,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          286.5,
+          1216,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 6.916973995632248,
+        ".el-table td": 15.556939961116552,
+        ".el-button--danger": 7.509643337244309,
+        ".el-tag": 6.18410799990285,
+        ".theme-control label:has(:checked)": 5.911658364585401
+      }
+    },
+    {
+      "name": "compact",
+      "theme": "light",
+      "width": 1440,
+      "overflow": 0,
+      "vars": [
+        "#f1f5f9",
+        "#17243a",
+        "#fff",
+        "#2563eb",
+        "#10b981",
+        "#e2e8f0",
+        "#17243a",
+        "#64748b",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          64,
+          900,
+          0
+        ],
+        [
+          ".content",
+          64,
+          56,
+          1376,
+          844,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          64,
+          165,
+          688,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          64,
+          286.5,
+          1376,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 6.916973995632248,
+        ".el-table td": 15.556939961116552,
+        ".el-button--danger": 7.509643337244309,
+        ".el-tag": 6.18410799990285
+      }
+    },
+    {
+      "name": "layout-1440",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          900,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          1216,
+          844,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          608,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          286.5,
+          1216,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "layout-1280",
+      "theme": "dark",
+      "width": 1280,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          800,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          1056,
+          744,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          528,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          286.5,
+          1056,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "layout-1366",
+      "theme": "dark",
+      "width": 1366,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          768,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          1142,
+          712,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          571,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          286.5,
+          1142,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "layout-1920",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          1080,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          1696,
+          1024,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          848,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          286.5,
+          1696,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "layout-1024",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          224,
+          768,
+          0
+        ],
+        [
+          ".content",
+          224,
+          56,
+          800,
+          712,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          224,
+          165,
+          400,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          224,
+          286.5,
+          800,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "layout-390",
+      "theme": "dark",
+      "width": 390,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          64,
+          844,
+          0
+        ],
+        [
+          ".content",
+          64,
+          56,
+          326,
+          788,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          64,
+          165,
+          163,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          64,
+          286.5,
+          326,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    },
+    {
+      "name": "layout-320",
+      "theme": "dark",
+      "width": 320,
+      "overflow": 0,
+      "vars": [
+        "#0b1120",
+        "#111827",
+        "#151e2e",
+        "#818cf8",
+        "#2dd4bf",
+        "#293449",
+        "#f1f5f9",
+        "#94a3b8",
+        "#60a5fa"
+      ],
+      "fields": [
+        [
+          ".sidebar",
+          0,
+          0,
+          64,
+          640,
+          0
+        ],
+        [
+          ".content",
+          64,
+          56,
+          256,
+          584,
+          0
+        ],
+        [
+          ".appearance-dialog",
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          ".el-table td",
+          64,
+          165,
+          128,
+          40.5,
+          0
+        ],
+        [
+          ".base-chart",
+          64,
+          286.5,
+          256,
+          240,
+          0
+        ]
+      ],
+      "ratios": {
+        ".el-table th": 5.786619340908751,
+        ".el-table td": 15.249258860624506,
+        ".el-button--danger": 9.466819990948641,
+        ".el-tag": 8.73799732455091
+      }
+    }
+  ],
+  "checks": [
+    "collapse grows content",
+    "compact shortens rows",
+    {
+      "color": "#60a5fa",
+      "selected": false,
+      "zoom": 10,
+      "count": 1,
+      "canvas": true
+    },
+    "chart state 0",
+    {
+      "color": "#2563eb",
+      "selected": false,
+      "zoom": 10,
+      "count": 1,
+      "canvas": true
+    },
+    "chart state 1",
+    {
+      "color": "#60a5fa",
+      "selected": false,
+      "zoom": 10,
+      "count": 1,
+      "canvas": true
+    },
+    "chart state 2",
+    {
+      "color": "#2563eb",
+      "selected": false,
+      "zoom": 10,
+      "count": 1,
+      "canvas": true
+    },
+    "chart state 3",
+    {
+      "color": "#60a5fa",
+      "selected": false,
+      "zoom": 10,
+      "count": 1,
+      "canvas": true
+    },
+    "chart state 4",
+    "draft retained"
+  ]
+}

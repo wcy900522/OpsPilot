@@ -1,0 +1,8 @@
+{
+  "changed_sources": [
+    "src/components/kubernetes/ClusterSpace.vue",
+    "src/views/kubernetes/KubernetesOverview.vue"
+  ],
+  "resource_queries_unchanged": true,
+  "new_dependencies": false
+}

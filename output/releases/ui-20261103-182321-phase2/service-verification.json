@@ -1,0 +1,26 @@
+{
+  "services": {
+    "nginx": {
+      "MainPID": "1062",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "infracontrolhub-api": {
+      "MainPID": "22451",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "infracontrolhub-scheduler": {
+      "MainPID": "22452",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    }
+  },
+  "scheduler_heartbeat_age_seconds": 4.08,
+  "scheduler_heartbeat_healthy": true,
+  "backend_restarted_for_release": false,
+  "database_schema_changed": false
+}

@@ -8,9 +8,9 @@
       <el-button :icon="Plus" type="primary" @click="openDialog()">新增渠道</el-button>
     </div>
 
-    <section class="panel">
-      <el-table v-loading="loading" :data="rows" empty-text="暂无通知渠道">
-        <el-table-column prop="name" label="名称" min-width="180" />
+    <DataTableCard>
+      <el-table class="list-data-table" v-loading="loading" :data="rows" empty-text="暂无通知渠道">
+        <el-table-column v-bind="listColumns.name" prop="name" label="名称" />
         <el-table-column prop="channel_type" label="类型" width="110" />
         <el-table-column label="配置" min-width="160">
           <template #default="{ row }">
@@ -22,9 +22,9 @@
         </el-table-column>
         <el-table-column prop="last_test_at" label="最近测试" width="170" />
         <el-table-column prop="last_error" label="错误" width="160" show-overflow-tooltip />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="[
+            <TableActions :actions="[
               { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openDialog(row) },
               { label: '测试', icon: MagicStick, onClick: () => test(row) },
               { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => remove(row) },
@@ -32,7 +32,7 @@
           </template>
         </el-table-column>
       </el-table>
-    </section>
+    </DataTableCard>
 
     <el-dialog v-model="visible" :title="form.id ? '编辑渠道' : '新增渠道'" width="720px">
       <el-form label-width="110px">
@@ -63,6 +63,8 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { Plus, Edit, Delete, MagicStick } from '@element-plus/icons-vue'
@@ -116,7 +118,7 @@ async function save() {
 }
 
 async function test(row) {
-  await api.testNotification(row.id, { message: 'OpsPilot monitoring notification channel test.' })
+  await api.testNotification(row.id, { message: 'InfraControlHub monitoring notification channel test.' })
   ElMessage.success('通知测试已发送')
   loadData()
 }
@@ -136,7 +138,6 @@ onMounted(loadData)
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .page-head h2 { margin: 0; font-size: 22px; }
 .page-head p { margin: 6px 0 0; color: var(--text-tertiary); }
-.panel { padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
 code { color: var(--color-primary-light); white-space: nowrap; }
 :deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 </style>

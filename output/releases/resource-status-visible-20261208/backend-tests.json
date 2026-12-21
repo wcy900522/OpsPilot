@@ -1,0 +1,11 @@
+{
+  "passed": 8,
+  "failed": 0,
+  "deselected": 80,
+  "scope": [
+    "test_resource_operational_view.py",
+    "existing resource access and overview regressions"
+  ],
+  "database": "isolated SQLite",
+  "production_writes": false
+}

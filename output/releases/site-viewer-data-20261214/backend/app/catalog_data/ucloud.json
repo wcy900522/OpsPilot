@@ -1,0 +1,892 @@
+{
+  "provider": "ucloud",
+  "version": "2026-11-19.r1",
+  "sources": [
+    {
+      "key": "ucl",
+      "url": "https://m.ucloud.cn/mobile/product/menu.html",
+      "role": "product_listing",
+      "sha256": "c7ffcd7d22d8713fe2c0b2a95049894d2664cace1b5d19dc23431d5ae83c9f5f",
+      "fetched_at": "2026-11-19T09:51:25.381133+00:00"
+    }
+  ],
+  "fetched_at": "2026-11-19T09:51:25.381133+00:00",
+  "products": [
+    {
+      "product_code": "bms",
+      "name": "裸金属云主机 UPHost",
+      "category": "compute",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/bms.html"
+    },
+    {
+      "product_code": "cloudwatch",
+      "name": "云监控 CloudWatch",
+      "category": "observability",
+      "source_category": "监控与运维",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloud.cn/site/product/cloudwatch.html"
+    },
+    {
+      "product_code": "gpu",
+      "name": "GPU云主机 UHost",
+      "category": "compute",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/gpu.html"
+    },
+    {
+      "product_code": "gpuzone",
+      "name": "GPU裸金属云主机 UPHost",
+      "category": "compute",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/gpuzone.html"
+    },
+    {
+      "product_code": "inquire",
+      "name": "域名服务 UDNR",
+      "category": "domain_web",
+      "source_category": "企业应用",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/udnr/inquire.html",
+      "resource_types": [
+        {
+          "adapter_status": "not_integrated",
+          "api_service": null,
+          "cmdb_type": "DOMAIN",
+          "list_action": null,
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "ipsecvpn",
+      "name": "VPN网关 IPSecVPN",
+      "category": "network",
+      "source_category": "混合组网",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ipsecvpn.html"
+    },
+    {
+      "product_code": "isms",
+      "name": "视频短信 ISMS",
+      "category": "media",
+      "source_category": "云通信",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/isms.html"
+    },
+    {
+      "product_code": "nta",
+      "name": "网络流量分析 NTA",
+      "category": "network",
+      "source_category": "监控与运维",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloud.cn/site/product/nta.html"
+    },
+    {
+      "product_code": "pathx",
+      "name": "全球动态加速 PathX",
+      "category": "cdn_edge",
+      "source_category": "网络加速",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/pathx.html"
+    },
+    {
+      "product_code": "picpik",
+      "name": "AI图像处理平台 PICPIK.AI",
+      "category": "ai",
+      "source_category": "通用人工智能",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/picpik.html"
+    },
+    {
+      "product_code": "playground",
+      "name": "模型服务平台 UModelVerse",
+      "category": "ai",
+      "source_category": "通用人工智能",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://astraflow.ucloud.cn/modelverse/playground"
+    },
+    {
+      "product_code": "privatelink",
+      "name": "私有连接 PrivateLink",
+      "category": "network",
+      "source_category": "云上网络",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloud.cn/site/product/privatelink.html"
+    },
+    {
+      "product_code": "product-aio",
+      "name": "超融合一体机 Utrion",
+      "category": "enterprise_other",
+      "source_category": "私有云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloudstack.com/product-aio"
+    },
+    {
+      "product_code": "product-distributed",
+      "name": "统一存储 UCloudStor",
+      "category": "storage",
+      "source_category": "私有云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloudstack.com/product-distributed"
+    },
+    {
+      "product_code": "product-pro",
+      "name": "私有云 UCloudStack",
+      "category": "enterprise_other",
+      "source_category": "私有云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloudstack.com/product-pro"
+    },
+    {
+      "product_code": "product-usdp-smart",
+      "name": "智能大数据平台专业版 USDP",
+      "category": "big_data",
+      "source_category": "私有云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloudstack.com/product-usdp-smart"
+    },
+    {
+      "product_code": "product-xcy",
+      "name": "信创云 UXC",
+      "category": "enterprise_other",
+      "source_category": "私有云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloudstack.com/product-xcy"
+    },
+    {
+      "product_code": "safeshouse",
+      "name": "安全屋 SafeHouse",
+      "category": "security",
+      "source_category": "安全合规",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/safeshouse.html"
+    },
+    {
+      "product_code": "tidb",
+      "name": "分布式NewSQL数据库 TiDB",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/tidb.html"
+    },
+    {
+      "product_code": "trafficpackage",
+      "name": "共享流量包 UTP",
+      "category": "network",
+      "source_category": "接入网",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/trafficpackage.html"
+    },
+    {
+      "product_code": "uaaa",
+      "name": "应用仓库加速 UAAA",
+      "category": "cdn_edge",
+      "source_category": "网络加速",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uaaa.html"
+    },
+    {
+      "product_code": "ucdn",
+      "name": "云分发 UCDN",
+      "category": "cdn_edge",
+      "source_category": "云分发",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ucdn.html"
+    },
+    {
+      "product_code": "uclickhouse",
+      "name": "数据仓库 UDW Clickhouse",
+      "category": "database",
+      "source_category": "数据仓库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uclickhouse.html"
+    },
+    {
+      "product_code": "ucmp",
+      "name": "多云管理平台 UCMP",
+      "category": "enterprise_other",
+      "source_category": "混合云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ucmp.html"
+    },
+    {
+      "product_code": "udataark",
+      "name": "数据方舟 UDataArk",
+      "category": "storage",
+      "source_category": "存储",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udataark.html"
+    },
+    {
+      "product_code": "udb",
+      "name": "云数据库 UDB MySQL",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloud.cn/site/product/udb.html",
+      "api_url": "https://docs.ucloud.cn/api/udb-api/describe_udb_instance",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDB",
+          "api_url": "https://docs.ucloud.cn/api/udb-api/describe_udb_instance",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "DescribeUDBInstance",
+          "name": "数据库实例",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "udb4mongodb",
+      "name": "云数据库 UDB MongoDB",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udb4mongodb.html"
+    },
+    {
+      "product_code": "udb4pgsql",
+      "name": "云数据库 UDB PostgreSQL",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloud.cn/site/product/udb4pgsql.html"
+    },
+    {
+      "product_code": "udb4sqlserver",
+      "name": "云数据库 UDB SQL Server",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udb4sqlserver.html"
+    },
+    {
+      "product_code": "udbaudit",
+      "name": "数据安全解决方案 UDSS",
+      "category": "security",
+      "source_category": "安全合规",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udbaudit.html"
+    },
+    {
+      "product_code": "udbcp",
+      "name": "等保咨询 UDBCP",
+      "category": "security",
+      "source_category": "安全合规",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udbcp.html"
+    },
+    {
+      "product_code": "uddos",
+      "name": "DDoS攻击防护 UDDoS",
+      "category": "security",
+      "source_category": "安全防护",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uddos.html"
+    },
+    {
+      "product_code": "udhost",
+      "name": "私有专区 UDSet",
+      "category": "compute",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udhost.html"
+    },
+    {
+      "product_code": "udisk",
+      "name": "云硬盘 UDisk",
+      "category": "storage",
+      "source_category": "存储",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udisk.html",
+      "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDisk",
+          "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "DescribeUDisk",
+          "name": "云盘",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "udns",
+      "name": "云解析 UDNS",
+      "category": "domain_web",
+      "source_category": "云上网络",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udns.html",
+      "api_url": "https://docs.ucloud.cn/api/udns-api/describe_udns_zone",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDNS",
+          "api_url": "https://docs.ucloud.cn/api/udns-api/describe_udns_zone",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "DescribeUDNSZone",
+          "name": "托管域",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "dns",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "udpn",
+      "name": "高速通道 UDPN",
+      "category": "network",
+      "source_category": "混合组网",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udpn.html"
+    },
+    {
+      "product_code": "udts",
+      "name": "数据传输服务 UDTS",
+      "category": "enterprise_other",
+      "source_category": "多云与迁移",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/udts.html"
+    },
+    {
+      "product_code": "uedn",
+      "name": "边缘计算虚拟机 UEC-VM",
+      "category": "cdn_edge",
+      "source_category": "边缘计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uedn.html"
+    },
+    {
+      "product_code": "ues",
+      "name": "云搜索服务 CSS",
+      "category": "big_data",
+      "source_category": "大数据与中间件",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ues.html"
+    },
+    {
+      "product_code": "uewaf",
+      "name": "WEB应用防火墙 UWAF",
+      "category": "security",
+      "source_category": "安全防护",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uewaf.html"
+    },
+    {
+      "product_code": "ufile",
+      "name": "对象存储 US3",
+      "category": "storage",
+      "source_category": "存储",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ufile.html",
+      "api_url": "https://docs.ucloud.cn/api/ufile-api/describe_bucket",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UFile",
+          "api_url": "https://docs.ucloud.cn/api/ufile-api/describe_bucket",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "DescribeBucket",
+          "name": "存储桶",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "oss",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ufs",
+      "name": "文件存储 UFS",
+      "category": "storage",
+      "source_category": "存储",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ufs.html"
+    },
+    {
+      "product_code": "ugn",
+      "name": "云联网 UGN",
+      "category": "network",
+      "source_category": "混合组网",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ugn.html"
+    },
+    {
+      "product_code": "uhadoop",
+      "name": "托管Hadoop集群 UHadoop",
+      "category": "big_data",
+      "source_category": "大数据与中间件",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uhadoop.html"
+    },
+    {
+      "product_code": "uhas",
+      "name": "堡垒机 UAuditHost",
+      "category": "security",
+      "source_category": "安全合规",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uhas.html"
+    },
+    {
+      "product_code": "uhids",
+      "name": "主机入侵检测 UHIDS",
+      "category": "security",
+      "source_category": "安全防护",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uhids.html"
+    },
+    {
+      "product_code": "uhost",
+      "name": "云主机 UHost",
+      "category": "compute",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uhost.html",
+      "api_url": "https://docs.ucloud.cn/api/uhost-api/describe_uhost_instance",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UHost",
+          "api_url": "https://docs.ucloud.cn/api/uhost-api/describe_uhost_instance",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeUHostInstance",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "UHostId",
+            "instance_name": "Name",
+            "region": "请求 Region"
+          },
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UHost",
+          "api_url": "https://docs.ucloud.cn/api/uhost-api/describe_image",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "DescribeImage",
+          "name": "镜像",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "uhybrid",
+      "name": "混合云 UHybrid",
+      "category": "enterprise_other",
+      "source_category": "混合云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uhybrid.html"
+    },
+    {
+      "product_code": "uk8s",
+      "name": "容器云 UK8S",
+      "category": "container",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uk8s.html",
+      "api_url": "https://docs.ucloud.cn/api/uk8s-api/list_uk8s_cluster_v2",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UK8S",
+          "api_url": "https://docs.ucloud.cn/api/uk8s-api/list_uk8s_cluster_v2",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListUK8SClusterV2",
+          "name": "托管集群",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ukafka",
+      "name": "Kafka消息队列 UKafka",
+      "category": "middleware",
+      "source_category": "大数据与中间件",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ukafka.html"
+    },
+    {
+      "product_code": "ulb",
+      "name": "负载均衡 ULB",
+      "category": "network",
+      "source_category": "云上网络",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ulb.html",
+      "api_url": "https://docs.ucloud.cn/api/ulb-api/describe_ulb",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "ULB",
+          "api_url": "https://docs.ucloud.cn/api/ulb-api/describe_ulb",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeULB",
+          "name": "负载均衡实例",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ulhost",
+      "name": "轻量应用云主机 ULightHost",
+      "category": "compute",
+      "source_category": "计算",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ulhost.html"
+    },
+    {
+      "product_code": "ulive",
+      "name": "云直播 ULive",
+      "category": "media",
+      "source_category": "视频服务",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ulive.html"
+    },
+    {
+      "product_code": "umem",
+      "name": "云内存 UMem Redis",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/umem.html",
+      "api_url": "https://docs.ucloud.cn/api/umem-api/describe_umem",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UMem",
+          "api_url": "https://docs.ucloud.cn/api/umem-api/describe_umem",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "DescribeUMem",
+          "name": "Redis 实例",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "umem_memcache",
+      "name": "云内存 UMem Memcache",
+      "category": "database",
+      "source_category": "数据库",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/umem_memcache.html"
+    },
+    {
+      "product_code": "undt",
+      "name": "网络拨测 UNDT",
+      "category": "network",
+      "source_category": "监控与运维",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/undt.html"
+    },
+    {
+      "product_code": "unet",
+      "name": "外网弹性IP EIP",
+      "category": "network",
+      "source_category": "接入网",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/unet.html",
+      "api_url": "https://docs.ucloud.cn/api/unet-api/describe_eip",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UNet",
+          "api_url": "https://docs.ucloud.cn/api/unet-api/describe_eip",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeEIP",
+          "name": "弹性公网 IP",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "upfs",
+      "name": "文件存储 UPFS",
+      "category": "storage",
+      "source_category": "存储",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://www.ucloud.cn/site/product/upfs.html"
+    },
+    {
+      "product_code": "uskym",
+      "name": "天镜·智能告警 SkyM Alert",
+      "category": "enterprise_other",
+      "source_category": "混合云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uskym.html"
+    },
+    {
+      "product_code": "uslk",
+      "name": "短链工具 USLK",
+      "category": "enterprise_other",
+      "source_category": "云通信",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/USLK.html"
+    },
+    {
+      "product_code": "usms",
+      "name": "短信服务 USMS",
+      "category": "enterprise_other",
+      "source_category": "云通信",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/usms.html"
+    },
+    {
+      "product_code": "usnap",
+      "name": "磁盘快照服务 USnap",
+      "category": "storage",
+      "source_category": "存储",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/usnap.html",
+      "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk_snapshot",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDisk",
+          "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk_snapshot",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "DescribeUDiskSnapshot",
+          "name": "快照",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ussl",
+      "name": "SSL证书管理 USSL",
+      "category": "enterprise_other",
+      "source_category": "企业应用",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/ussl.html"
+    },
+    {
+      "product_code": "uvms",
+      "name": "语音消息服务 UVMS",
+      "category": "middleware",
+      "source_category": "云通信",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uvms.html"
+    },
+    {
+      "product_code": "uvpc",
+      "name": "私有网络 UVPC",
+      "category": "network",
+      "source_category": "云上网络",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uvpc.html",
+      "api_url": "https://docs.ucloud.cn/api/vpc-api/describe_vpc",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://docs.ucloud.cn/api/vpc-api/describe_vpc",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVPC",
+          "name": "私有网络",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://docs.ucloud.cn/api/vpc-api/describe_subnet",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "DescribeSubnet",
+          "name": "子网",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "uwan",
+      "name": "智联 UWAN",
+      "category": "network",
+      "source_category": "混合组网",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/UWAN.html"
+    },
+    {
+      "product_code": "uxzone",
+      "name": "金翼专区 UXZONE",
+      "category": "enterprise_other",
+      "source_category": "混合云",
+      "source_keys": [
+        "ucl"
+      ],
+      "product_url": "https://m.ucloud.cn/mobile/product/uxzone.html"
+    }
+  ]
+}

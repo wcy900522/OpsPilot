@@ -1,0 +1,660 @@
+{
+  "checks": [
+    {
+      "name": "/finops/cost-analysis 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/finops/cost-analysis 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/finops/cost-analysis 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/finops/cost-analysis 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/finops/cost-analysis 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/finops/cost-analysis empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/finops/business-costs 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/finops/business-costs 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/finops/business-costs 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/finops/business-costs 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/finops/business-costs empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/finops/billing 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/finops/billing 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/finops/billing 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/finops/billing 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/finops/billing empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/finops/efficiency 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/finops/efficiency 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/finops/efficiency 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/finops/efficiency 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/finops/efficiency empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/finops/optimization 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/finops/optimization 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/finops/optimization 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/finops/optimization 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/finops/optimization empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/finops/governance 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/finops/governance 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/finops/governance 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/finops/governance 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/finops/governance empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/finops/cost-analysis",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/finops/business-costs",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/finops/business-costs",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/finops/business-costs",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/finops/business-costs",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/finops/business-costs",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/finops/billing",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/finops/billing",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/finops/billing",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/finops/efficiency",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/finops/efficiency",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/finops/efficiency",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/finops/efficiency",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/finops/efficiency",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/finops/optimization",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/finops/optimization",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/finops/optimization",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/finops/optimization",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/finops/optimization",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/finops/governance",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/finops/governance",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/finops/governance",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/finops/governance",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/finops/governance",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 6
+}

@@ -2,12 +2,9 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import select
 
-import app.models  # noqa: F401
 from app.core.exceptions import PermissionDeniedError
-from app.database.base import Base
 from app.models.k8s import K8sCluster
 from app.models.kubernetes_access import KubernetesAccessGrant
 from app.models.kubernetes_exec import KubernetesExecSession
@@ -15,16 +12,6 @@ from app.models.role import Role
 from app.models.user import User
 from app.services.kubernetes_access_service import KubernetesAccessService
 from app.schemas.kubernetes_access import KubernetesAccessGrantCreate
-
-
-@pytest.fixture
-def db():
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    yield session
-    session.close()
-
 
 @pytest.fixture
 def seeded(db):

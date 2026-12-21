@@ -1,0 +1,355 @@
+{
+  "samples": {
+    "配置一致": {
+      "background": [
+        24,
+        44,
+        50
+      ],
+      "foreground": [
+        115,
+        223,
+        178
+      ],
+      "luminance": 0.022258436473452606,
+      "contrast": 8.944913011667378
+    },
+    "存在漂移": {
+      "background": [
+        38,
+        37,
+        50
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.019654940963133125,
+      "contrast": 7.515584574656325
+    },
+    "探测不可用": {
+      "background": [
+        37,
+        42,
+        45
+      ],
+      "foreground": [
+        243,
+        200,
+        123
+      ],
+      "luminance": 0.022387050510686252,
+      "contrast": 9.227244316250719
+    },
+    "自动化提示": {
+      "background": [
+        29,
+        40,
+        52
+      ],
+      "foreground": [
+        165,
+        181,
+        200
+      ],
+      "luminance": 0.020267277697184907,
+      "contrast": 7.146599694153767
+    },
+    "Kubernetes Helm 状态": {
+      "background": [
+        60,
+        59,
+        53
+      ],
+      "foreground": [
+        150,
+        169,
+        191
+      ],
+      "luminance": 0.0434562949109585,
+      "contrast": 4.66758846782006
+    },
+    "tag-success-light": {
+      "background": [
+        24,
+        44,
+        50
+      ],
+      "foreground": [
+        115,
+        223,
+        178
+      ],
+      "luminance": 0.022258436473452606,
+      "contrast": 8.944913011667378
+    },
+    "tag-success-dark": {
+      "background": [
+        34,
+        64,
+        64
+      ],
+      "foreground": [
+        115,
+        223,
+        178
+      ],
+      "luminance": 0.04377038349322899,
+      "contrast": 6.892852567471885
+    },
+    "alert-success": {
+      "background": [
+        24,
+        44,
+        50
+      ],
+      "foreground": [
+        115,
+        223,
+        178
+      ],
+      "luminance": 0.022258436473452606,
+      "contrast": 8.944913011667378
+    },
+    "tag-warning-light": {
+      "background": [
+        37,
+        42,
+        45
+      ],
+      "foreground": [
+        243,
+        200,
+        123
+      ],
+      "luminance": 0.022387050510686252,
+      "contrast": 9.227244316250719
+    },
+    "tag-warning-dark": {
+      "background": [
+        60,
+        59,
+        53
+      ],
+      "foreground": [
+        243,
+        200,
+        123
+      ],
+      "luminance": 0.0434562949109585,
+      "contrast": 7.147009209291507
+    },
+    "alert-warning": {
+      "background": [
+        37,
+        42,
+        45
+      ],
+      "foreground": [
+        243,
+        200,
+        123
+      ],
+      "luminance": 0.022387050510686252,
+      "contrast": 9.227244316250719
+    },
+    "tag-danger-light": {
+      "background": [
+        38,
+        37,
+        50
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.019654940963133125,
+      "contrast": 7.515584574656325
+    },
+    "tag-danger-dark": {
+      "background": [
+        62,
+        50,
+        63
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.036642186748508526,
+      "contrast": 6.042063566223781
+    },
+    "tag-error-light": {
+      "background": [
+        38,
+        37,
+        50
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.019654940963133125,
+      "contrast": 7.515584574656325
+    },
+    "tag-error-dark": {
+      "background": [
+        62,
+        50,
+        63
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.036642186748508526,
+      "contrast": 6.042063566223781
+    },
+    "alert-error": {
+      "background": [
+        38,
+        37,
+        50
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.019654940963133125,
+      "contrast": 7.515584574656325
+    },
+    "tag-info-light": {
+      "background": [
+        29,
+        40,
+        52
+      ],
+      "foreground": [
+        165,
+        181,
+        200
+      ],
+      "luminance": 0.020267277697184907,
+      "contrast": 7.146599694153767
+    },
+    "tag-info-dark": {
+      "background": [
+        44,
+        55,
+        69
+      ],
+      "foreground": [
+        165,
+        181,
+        200
+      ],
+      "luminance": 0.03697520431713614,
+      "contrast": 5.773738725219411
+    },
+    "alert-info": {
+      "background": [
+        29,
+        40,
+        52
+      ],
+      "foreground": [
+        165,
+        181,
+        200
+      ],
+      "luminance": 0.020267277697184907,
+      "contrast": 7.146599694153767
+    },
+    "tag-primary-light": {
+      "background": [
+        17,
+        41,
+        58
+      ],
+      "foreground": [
+        54,
+        183,
+        232
+      ],
+      "luminance": 0.02010535251035861,
+      "contrast": 6.487013614785743
+    },
+    "tag-primary-dark": {
+      "background": [
+        31,
+        60,
+        79
+      ],
+      "foreground": [
+        101,
+        206,
+        250
+      ],
+      "luminance": 0.040875368086823384,
+      "contrast": 6.471659338200567
+    },
+    "message-success": {
+      "background": [
+        24,
+        44,
+        50
+      ],
+      "foreground": [
+        115,
+        223,
+        178
+      ],
+      "luminance": 0.022258436473452606,
+      "contrast": 8.944913011667378
+    },
+    "message-warning": {
+      "background": [
+        37,
+        42,
+        45
+      ],
+      "foreground": [
+        243,
+        200,
+        123
+      ],
+      "luminance": 0.022387050510686252,
+      "contrast": 9.227244316250719
+    },
+    "message-error": {
+      "background": [
+        38,
+        37,
+        50
+      ],
+      "foreground": [
+        255,
+        154,
+        172
+      ],
+      "luminance": 0.019654940963133125,
+      "contrast": 7.515584574656325
+    },
+    "message-info": {
+      "background": [
+        29,
+        40,
+        52
+      ],
+      "foreground": [
+        165,
+        181,
+        200
+      ],
+      "luminance": 0.020267277697184907,
+      "contrast": 7.146599694153767
+    }
+  },
+  "errors": []
+}

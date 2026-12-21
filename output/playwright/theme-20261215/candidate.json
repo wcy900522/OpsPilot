@@ -1,0 +1,277 @@
+{
+  "report": {
+    "loginOverflow": 0,
+    "assetsOverflow": 0,
+    "assets": {
+      "button": [
+        "#071b30",
+        "#65b6ff",
+        8.02
+      ],
+      "placeholder": [
+        "#8e9bae",
+        "#12161c",
+        6.44
+      ],
+      "active": [
+        "#90ccff",
+        "#1d2b39",
+        8.42
+      ],
+      "description": [
+        "#9aa7b9",
+        "#0e1014",
+        7.8
+      ],
+      "normal": [
+        "#eef1f6",
+        "#191d24",
+        14.93
+      ],
+      "success": [
+        "#5ed9ab",
+        "#1a312b",
+        7.9
+      ],
+      "danger": [
+        "#ff8b91",
+        "#332128",
+        6.73
+      ],
+      "warning": [
+        "#fac16c",
+        "#342c21",
+        8.45
+      ],
+      "stripe": [
+        "#eef1f6",
+        "#1f232a",
+        13.92
+      ],
+      "fixed": [
+        "#eef1f6",
+        "#1f232a",
+        13.92
+      ]
+    },
+    "buttons": {
+      "probe-primary-solid": [
+        "#071b30",
+        "#65b6ff",
+        8.02
+      ],
+      "probe-primary-plain": [
+        "#65b6ff",
+        "#212c3a",
+        6.52
+      ],
+      "probe-primary-link": [
+        "#90ccff",
+        "#191d24",
+        9.87
+      ],
+      "probe-primary-disabled": [
+        "#727e90",
+        "#1f232b",
+        3.83
+      ],
+      "probe-danger-solid": [
+        "#071b30",
+        "#ff8b91",
+        7.74
+      ],
+      "probe-danger-plain": [
+        "#ff8b91",
+        "#30282f",
+        6.36
+      ],
+      "probe-danger-link": [
+        "#ff8b91",
+        "#191d24",
+        7.53
+      ],
+      "probe-danger-disabled": [
+        "#727e90",
+        "#1f232b",
+        3.83
+      ],
+      "probe-warning-solid": [
+        "#071b30",
+        "#fac16c",
+        10.68
+      ],
+      "probe-warning-plain": [
+        "#fac16c",
+        "#302d2b",
+        8.4
+      ],
+      "probe-warning-link": [
+        "#fac16c",
+        "#191d24",
+        10.39
+      ],
+      "probe-warning-disabled": [
+        "#727e90",
+        "#1f232b",
+        3.83
+      ],
+      "probe-success-solid": [
+        "#071b30",
+        "#5ed9ab",
+        9.92
+      ],
+      "probe-success-plain": [
+        "#5ed9ab",
+        "#203032",
+        7.83
+      ],
+      "probe-success-link": [
+        "#5ed9ab",
+        "#191d24",
+        9.65
+      ],
+      "probe-success-disabled": [
+        "#727e90",
+        "#1f232b",
+        3.83
+      ],
+      "probe-info-solid": [
+        "#071b30",
+        "#bcc5d2",
+        9.98
+      ],
+      "probe-info-plain": [
+        "#bcc5d2",
+        "#292e35",
+        7.85
+      ],
+      "probe-info-link": [
+        "#bcc5d2",
+        "#191d24",
+        9.7
+      ],
+      "probe-info-disabled": [
+        "#727e90",
+        "#1f232b",
+        3.83
+      ]
+    },
+    "dangerHover": {
+      "danger": [
+        "#071b30",
+        "#ffa0a5",
+        8.96
+      ]
+    },
+    "hover": {
+      "stripe": [
+        "#eef1f6",
+        "#212c3a",
+        12.48
+      ],
+      "fixed": [
+        "#eef1f6",
+        "#212c3a",
+        12.48
+      ]
+    },
+    "dropdown": {
+      "option": [
+        "#bcc5d2",
+        "#21262f",
+        8.72
+      ]
+    },
+    "drawerOverflow": 0,
+    "drawer": {
+      "title": [
+        "#eef1f6",
+        "#21252e",
+        13.55
+      ],
+      "label": [
+        "#bcc5d2",
+        "#21252e",
+        8.81
+      ],
+      "value": [
+        "#eef1f6",
+        "#21252e",
+        13.55
+      ]
+    },
+    "searchOverflow": 0,
+    "assets-collapsedOverflow": 0,
+    "assets-1280Overflow": 0,
+    "assets-1920Overflow": 0,
+    "assets-390Overflow": 0,
+    "dashboardOverflow": 0,
+    "dashboard": {
+      "title": [
+        "#eef1f6",
+        "#0e1014",
+        16.82
+      ],
+      "meta": [
+        "#9aa7b9",
+        "#191d24",
+        6.92
+      ],
+      "heading": [
+        "#eef1f6",
+        "#191d24",
+        14.93
+      ]
+    },
+    "chart": 9156,
+    "dashboard-390Overflow": 0,
+    "monitoringOverflow": 0,
+    "monitoring-390Overflow": 0,
+    "finopsOverflow": 0,
+    "finops": {
+      "amount": [
+        "#eef1f6",
+        "#191d24",
+        14.93
+      ],
+      "hint": [
+        "#9aa7b9",
+        "#191d24",
+        6.92
+      ],
+      "copy": [
+        "#bcc5d2",
+        "#191d24",
+        9.7
+      ]
+    },
+    "finops-390Overflow": 0,
+    "readerOverflow": 0,
+    "reader": {
+      "body": [
+        "#eef1f6",
+        "#0e1014",
+        16.82
+      ],
+      "heading": [
+        "#eef1f6",
+        "#0e1014",
+        16.82
+      ]
+    },
+    "light": {
+      "body": [
+        "#172c3d",
+        "#f4f7fa",
+        13.34
+      ],
+      "heading": [
+        "#172c3d",
+        "#f4f7fa",
+        13.34
+      ]
+    },
+    "reader-390Overflow": 0
+  },
+  "errors": []
+}

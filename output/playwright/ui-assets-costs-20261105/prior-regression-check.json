@@ -1,0 +1,259 @@
+{
+  "checks": [
+    {
+      "name": "/cmdb/resources 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/resources 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/resources 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/resources 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/ecs 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/ecs 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/rds 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/rds 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/redis 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/redis 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/oss 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/oss 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/lb 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/lb 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/vpc 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/vpc 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/eip 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/eip 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/dns 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/dns 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/kubernetes 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/kubernetes 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/security-groups 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/security-groups 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/disks 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/disks 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/snapshots 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/snapshots 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/images 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/images 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/tags 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/tags 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/operations 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/operations 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/tasks 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/tasks 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/providers 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/providers 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/history 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/history 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/events 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/events 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/applications/environments 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/applications/environments 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/finops/overview 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/finops/overview 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/overview 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/overview 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/notifications 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/notifications 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/change-password 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/change-password 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/dashboard 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/dashboard 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/applications 1440px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "/applications 390px 既有入口无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "既有入口无页面脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "routes": 31,
+  "scenario": "simulated API failure; layout and runtime smoke only"
+}

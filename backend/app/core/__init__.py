@@ -1,1 +1,1 @@
-"""OpsPilot application core package."""
+"""InfraControlHub application core package."""

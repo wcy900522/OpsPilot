@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Type
 from sqlalchemy import select
 from sqlalchemy.orm import object_session
 
-from app.core.crypto import decrypt
+from app.core.cloud_credentials import read_cloud_credential
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource_center import CloudProviderRegistry
 from app.models.enums import CloudType
@@ -85,8 +85,8 @@ def provider_from_account(
     provider_config.update(getattr(account, "provider_config", None) or {})
     return build_provider(
         account.cloud_type,
-        decrypt(account.access_key) or "",
-        decrypt(account.secret_key) or "",
+        read_cloud_credential(account.access_key, account.id, account.cloud_type, "access_key"),
+        read_cloud_credential(account.secret_key, account.id, account.cloud_type, "secret_key"),
         # Account inventory is always discovered across the provider's live
         # region catalogue. ``regions`` is reserved for explicit lifecycle
         # operations against one already-known resource.

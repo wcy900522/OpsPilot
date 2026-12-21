@@ -1,0 +1,908 @@
+{
+  "observed": [
+    {
+      "label": "域名解析",
+      "viewport": 1440,
+      "height": 900,
+      "formLeft": 864,
+      "formWidth": 552,
+      "formBottom": 371,
+      "footerTop": 395,
+      "footerBottom": 458,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "主机记录",
+          "labelTop": 125,
+          "fieldTop": 155,
+          "fieldLeft": 864,
+          "fieldWidth": 357.328125,
+          "controlWidth": 357.328125
+        },
+        {
+          "name": "记录类型",
+          "labelTop": 125,
+          "fieldTop": 155,
+          "fieldLeft": 1237.328125,
+          "fieldWidth": 178.671875,
+          "controlWidth": 178.671875
+        },
+        {
+          "name": "解析值",
+          "labelTop": 207,
+          "fieldTop": 237,
+          "fieldLeft": 864,
+          "fieldWidth": 552,
+          "controlWidth": 552
+        },
+        {
+          "name": "TTL（秒）",
+          "labelTop": 289,
+          "fieldTop": 319,
+          "fieldLeft": 864,
+          "fieldWidth": 268,
+          "controlWidth": 268
+        },
+        {
+          "name": "线路",
+          "labelTop": 289,
+          "fieldTop": 319,
+          "fieldLeft": 1148,
+          "fieldWidth": 268,
+          "controlWidth": 268
+        }
+      ]
+    },
+    {
+      "label": "域名解析",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 24,
+      "formWidth": 342,
+      "formBottom": 533,
+      "footerTop": 697,
+      "footerBottom": 760,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "主机记录",
+          "labelTop": 125,
+          "fieldTop": 155,
+          "fieldLeft": 24,
+          "fieldWidth": 342,
+          "controlWidth": 342
+        },
+        {
+          "name": "记录类型",
+          "labelTop": 207,
+          "fieldTop": 237,
+          "fieldLeft": 24,
+          "fieldWidth": 342,
+          "controlWidth": 342
+        },
+        {
+          "name": "解析值",
+          "labelTop": 287,
+          "fieldTop": 317,
+          "fieldLeft": 24,
+          "fieldWidth": 342,
+          "controlWidth": 342
+        },
+        {
+          "name": "TTL（秒）",
+          "labelTop": 369,
+          "fieldTop": 399,
+          "fieldLeft": 24,
+          "fieldWidth": 342,
+          "controlWidth": 342
+        },
+        {
+          "name": "线路",
+          "labelTop": 451,
+          "fieldTop": 481,
+          "fieldLeft": 24,
+          "fieldWidth": 342,
+          "controlWidth": 342
+        }
+      ]
+    },
+    {
+      "label": "CMDB 云账号",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 430.90863037109375,
+      "footerTop": 448.90863037109375,
+      "footerBottom": 496.90863037109375,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "名称",
+          "labelTop": 56.92425537109375,
+          "fieldTop": 79.72113037109375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "云厂商",
+          "labelTop": 131.72113037109375,
+          "fieldTop": 154.51800537109375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "AccessKey ID",
+          "labelTop": 204.51800537109375,
+          "fieldTop": 227.31488037109375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "AccessKey Secret",
+          "labelTop": 279.31488037109375,
+          "fieldTop": 302.11175537109375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "备注",
+          "labelTop": 354.11175537109375,
+          "fieldTop": 376.90863037109375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "业务系统",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 650.634578704834,
+      "footerTop": 665.2595825195312,
+      "footerBottom": 713.2595825195312,
+      "bodyOverflow": "auto",
+      "bodyScroll": 3,
+      "fields": [
+        {
+          "name": "名称",
+          "labelTop": 52.259578704833984,
+          "fieldTop": 75.05645751953125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "编码",
+          "labelTop": 127.05645751953125,
+          "fieldTop": 149.85333251953125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "部门",
+          "labelTop": 201.85333251953125,
+          "fieldTop": 224.65020751953125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "业务线",
+          "labelTop": 276.65020751953125,
+          "fieldTop": 299.44708251953125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "成本中心",
+          "labelTop": 351.44708251953125,
+          "fieldTop": 374.24395751953125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "负责人",
+          "labelTop": 426.24395751953125,
+          "fieldTop": 449.04083251953125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "重要级别",
+          "labelTop": 501.04083251953125,
+          "fieldTop": 523.8377075195312,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "说明",
+          "labelTop": 573.8377075195312,
+          "fieldTop": 596.6345825195312,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "自动化作业",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 817.7302703857422,
+      "footerTop": 672.3709106445312,
+      "footerBottom": 720.3709106445312,
+      "bodyOverflow": "auto",
+      "bodyScroll": 163,
+      "fields": [
+        {
+          "name": "名称",
+          "labelTop": 83.37089538574219,
+          "fieldTop": 106.16777038574219,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "脚本",
+          "labelTop": 158.1677703857422,
+          "fieldTop": 180.9646453857422,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "目标主机",
+          "labelTop": 232.9646453857422,
+          "fieldTop": 255.7615203857422,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "策略",
+          "labelTop": 330.9490051269531,
+          "fieldTop": 353.7458801269531,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "超时（秒）",
+          "labelTop": 403.7458801269531,
+          "fieldTop": 426.5427551269531,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 150
+        },
+        {
+          "name": "重试次数",
+          "labelTop": 478.5427551269531,
+          "fieldTop": 501.3396301269531,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 150
+        },
+        {
+          "name": "参数 JSON",
+          "labelTop": 553.3396606445312,
+          "fieldTop": 576.1365356445312,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "状态",
+          "labelTop": 690.1365356445312,
+          "fieldTop": 712.9334106445312,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "需要审批",
+          "labelTop": 762.9334106445312,
+          "fieldTop": 785.7302856445312,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "证书监控",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 873.03759765625,
+      "footerTop": 665.25634765625,
+      "footerBottom": 713.25634765625,
+      "bodyOverflow": "auto",
+      "bodyScroll": 208,
+      "fields": [
+        {
+          "name": "域名",
+          "labelTop": 52.25634765625,
+          "fieldTop": 82.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "TLS 端口",
+          "labelTop": 134.25634765625,
+          "fieldTop": 164.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "名称",
+          "labelTop": 216.25634765625,
+          "fieldTop": 246.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "负责人",
+          "labelTop": 298.25634765625,
+          "fieldTop": 328.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "提前提醒（天）",
+          "labelTop": 380.25634765625,
+          "fieldTop": 410.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "紧急阈值（天）",
+          "labelTop": 462.25634765625,
+          "fieldTop": 492.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "检测间隔（小时）",
+          "labelTop": 544.25634765625,
+          "fieldTop": 574.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "启用监控",
+          "labelTop": 626.25634765625,
+          "fieldTop": 656.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        },
+        {
+          "name": "备注",
+          "labelTop": 706.25634765625,
+          "fieldTop": 736.25634765625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "通知渠道",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 555.3508224487305,
+      "footerTop": 573.350830078125,
+      "footerBottom": 621.350830078125,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "名称",
+          "labelTop": 59.36644744873047,
+          "fieldTop": 82.16332244873047,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "类型",
+          "labelTop": 134.16331481933594,
+          "fieldTop": 156.96018981933594,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "配置JSON",
+          "labelTop": 206.96018981933594,
+          "fieldTop": 229.75706481933594,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "FinOps预警",
+          "labelTop": 427.757080078125,
+          "fieldTop": 450.553955078125,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        },
+        {
+          "name": "启用",
+          "labelTop": 500.553955078125,
+          "fieldTop": 523.350830078125,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "日志源",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 644.9472122192383,
+      "footerTop": 662.9472045898438,
+      "footerBottom": 710.9472045898438,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "名称",
+          "labelTop": 83.36908721923828,
+          "fieldTop": 106.16596221923828,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "类型",
+          "labelTop": 158.16595458984375,
+          "fieldTop": 180.96282958984375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "Provider",
+          "labelTop": 230.96282958984375,
+          "fieldTop": 253.75970458984375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "采集方式",
+          "labelTop": 305.75970458984375,
+          "fieldTop": 328.55657958984375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "路径模式",
+          "labelTop": 378.55657958984375,
+          "fieldTop": 401.35345458984375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "查询模板",
+          "labelTop": 453.35345458984375,
+          "fieldTop": 476.15032958984375,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "启用",
+          "labelTop": 590.1503295898438,
+          "fieldTop": 612.9472045898438,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "CI 平台",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 526.7026214599609,
+      "footerTop": 544.70263671875,
+      "footerBottom": 592.70263671875,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "平台名称",
+          "labelTop": 56.92137145996094,
+          "fieldTop": 79.71824645996094,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "平台类型",
+          "labelTop": 131.71824645996094,
+          "fieldTop": 154.51512145996094,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "基础URL",
+          "labelTop": 204.51512145996094,
+          "fieldTop": 227.31199645996094,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "API Token",
+          "labelTop": 279.3119812011719,
+          "fieldTop": 302.1088562011719,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "Webhook密钥",
+          "labelTop": 354.1088562011719,
+          "fieldTop": 376.9057312011719,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "备注",
+          "labelTop": 428.9057312011719,
+          "fieldTop": 451.7026062011719,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "FinOps 预算",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 402.7559356689453,
+      "footerTop": 420.75592041015625,
+      "footerBottom": 468.75592041015625,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "账期",
+          "labelTop": 50.77156066894531,
+          "fieldTop": 73.56843566894531,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 220
+        },
+        {
+          "name": "范围",
+          "labelTop": 123.56843566894531,
+          "fieldTop": 146.3653106689453,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "预算对象",
+          "labelTop": 196.3653106689453,
+          "fieldTop": 219.1621856689453,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "预算金额",
+          "labelTop": 271.16217041015625,
+          "fieldTop": 293.95904541015625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 150
+        },
+        {
+          "name": "预警阈值",
+          "labelTop": 345.95904541015625,
+          "fieldTop": 368.75592041015625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 150
+        }
+      ]
+    },
+    {
+      "label": "用户管理",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 481.0348129272461,
+      "footerTop": 499.0348205566406,
+      "footerBottom": 547.0347900390625,
+      "bodyOverflow": "auto",
+      "bodyScroll": 0,
+      "fields": [
+        {
+          "name": "用户名",
+          "labelTop": 52.253562927246094,
+          "fieldTop": 75.0504379272461,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "姓名",
+          "labelTop": 127.0504379272461,
+          "fieldTop": 149.84732055664062,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "邮箱",
+          "labelTop": 201.84732055664062,
+          "fieldTop": 224.64419555664062,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "角色",
+          "labelTop": 276.6441955566406,
+          "fieldTop": 299.4410705566406,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "密码",
+          "labelTop": 349.4410705566406,
+          "fieldTop": 372.2379455566406,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "确认密码",
+          "labelTop": 424.2379455566406,
+          "fieldTop": 447.0348205566406,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "Kubernetes 集群",
+      "viewport": 390,
+      "height": 760,
+      "formLeft": 29,
+      "formWidth": 332,
+      "formBottom": 1247.5644989013672,
+      "footerTop": 682.0020141601562,
+      "footerBottom": 730.0020141601562,
+      "bodyOverflow": "auto",
+      "bodyScroll": 584,
+      "fields": [
+        {
+          "name": "集群名称",
+          "labelTop": 69.00199890136719,
+          "fieldTop": 91.79887390136719,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "集群类型",
+          "labelTop": 143.7988739013672,
+          "fieldTop": 166.5957489013672,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "API Server",
+          "labelTop": 216.5957489013672,
+          "fieldTop": 239.3926239013672,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "认证方式",
+          "labelTop": 291.39263916015625,
+          "fieldTop": 314.18951416015625,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        },
+        {
+          "name": "访问Token",
+          "labelTop": 364.18951416015625,
+          "fieldTop": 386.98638916015625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "证书",
+          "labelTop": 438.98638916015625,
+          "fieldTop": 461.78326416015625,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "校验 TLS",
+          "labelTop": 575.7832641601562,
+          "fieldTop": 598.5801391601562,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        },
+        {
+          "name": "自动发现",
+          "labelTop": 679.5801391601562,
+          "fieldTop": 702.3770141601562,
+          "fieldLeft": 29,
+          "fieldWidth": 332
+        },
+        {
+          "name": "发现周期",
+          "labelTop": 752.3770141601562,
+          "fieldTop": 775.1738891601562,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 150
+        },
+        {
+          "name": "总超时",
+          "labelTop": 827.1738891601562,
+          "fieldTop": 849.9707641601562,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 150
+        },
+        {
+          "name": "维护暂停窗口",
+          "labelTop": 901.9707641601562,
+          "fieldTop": 924.7676391601562,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        },
+        {
+          "name": "环境",
+          "labelTop": 1192.767578125,
+          "fieldTop": 1215.564453125,
+          "fieldLeft": 29,
+          "fieldWidth": 332,
+          "controlWidth": 332
+        }
+      ]
+    },
+    {
+      "label": "自动化作业（矮屏）",
+      "viewport": 1440,
+      "height": 650,
+      "formLeft": 397,
+      "formWidth": 646,
+      "formBottom": 603.1875,
+      "footerTop": 553,
+      "footerBottom": 601,
+      "bodyOverflow": "auto",
+      "bodyScroll": 68,
+      "fields": [
+        {
+          "name": "名称",
+          "labelTop": 74,
+          "fieldTop": 74,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 546
+        },
+        {
+          "name": "脚本",
+          "labelTop": 126,
+          "fieldTop": 126,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 546
+        },
+        {
+          "name": "目标主机",
+          "labelTop": 178,
+          "fieldTop": 178,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 546
+        },
+        {
+          "name": "策略",
+          "labelTop": 253.1875,
+          "fieldTop": 253.1875,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 546
+        },
+        {
+          "name": "超时（秒）",
+          "labelTop": 303.1875,
+          "fieldTop": 303.1875,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 150
+        },
+        {
+          "name": "重试次数",
+          "labelTop": 355.1875,
+          "fieldTop": 355.1875,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 150
+        },
+        {
+          "name": "参数 JSON",
+          "labelTop": 407.1875,
+          "fieldTop": 407.1875,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 546
+        },
+        {
+          "name": "状态",
+          "labelTop": 521.1875,
+          "fieldTop": 521.1875,
+          "fieldLeft": 497,
+          "fieldWidth": 546,
+          "controlWidth": 546
+        },
+        {
+          "name": "需要审批",
+          "labelTop": 571.1875,
+          "fieldTop": 571.1875,
+          "fieldLeft": 497,
+          "fieldWidth": 546
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "layoutProblems": [],
+  "previewWrite": false
+}

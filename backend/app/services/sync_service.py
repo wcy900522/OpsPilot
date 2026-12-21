@@ -16,16 +16,19 @@ Kept provider-agnostic on purpose — it never imports a concrete cloud.
 from __future__ import annotations
 
 import logging
+import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Set
 
+import httpx
 from fastapi import BackgroundTasks
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.secret_redaction import redact_secret_fields
 from app.database.session import SessionLocal
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
@@ -34,13 +37,37 @@ from app.models.enums import AccountStatus, ResourceType, SyncStatus, SyncTrigge
 from app.models.sync_task import SyncTask
 from app.services.providers import provider_from_account
 from app.services.providers.base import NormalizedResource
+from app.services.providers.inventory_api import safe_error, safe_message
 from app.services.region_directory_service import record_provider_regions
+from app.utils.sync_messages import join_sync_messages
 
 logger = logging.getLogger("opspilot.sync")
+
+_COLLECTION_RETRY_ATTEMPTS = 3
+_COLLECTION_RETRY_DELAY_SECONDS = 0.25
+_RETRYABLE_COLLECTION_ERRORS = (TimeoutError, ConnectionError, OSError, httpx.TransportError)
 
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _collect_provider_snapshot(provider):
+    """Read regions and inventory with bounded retry before any DB mutation."""
+    for attempt in range(_COLLECTION_RETRY_ATTEMPTS):
+        try:
+            return provider.regions, provider.sync_resources()
+        except _RETRYABLE_COLLECTION_ERRORS:
+            if attempt + 1 == _COLLECTION_RETRY_ATTEMPTS:
+                raise
+            delay = _COLLECTION_RETRY_DELAY_SECONDS * (attempt + 1)
+            logger.warning(
+                "cloud inventory collection transient failure; retrying attempt=%d delay_seconds=%.2f",
+                attempt + 2,
+                delay,
+            )
+            time.sleep(delay)
+    raise AssertionError("unreachable")
 
 
 # --------------------------------------------------------------------------- #
@@ -60,8 +87,8 @@ def _resource_values(account: CloudAccount, nr: NormalizedResource) -> dict:
         status=nr.status,
         public_ip=nr.public_ip,
         private_ip=nr.private_ip,
-        tags=nr.tags,
-        raw_data=nr.raw_data,
+        tags=redact_secret_fields(nr.tags),
+        raw_data=redact_secret_fields(nr.raw_data),
         created_time=nr.created_time,
         sync_time=_now(),
         inventory_state="active",
@@ -77,8 +104,8 @@ def _history_data(resource: CloudResource) -> dict:
         "status": resource.status,
         "public_ip": resource.public_ip,
         "private_ip": resource.private_ip,
-        "tags": resource.tags,
-        "raw_data": resource.raw_data,
+        "tags": redact_secret_fields(resource.tags),
+        "raw_data": redact_secret_fields(resource.raw_data),
         "created_time": resource.created_time.isoformat() if resource.created_time else None,
         "inventory_state": resource.inventory_state,
         "missing_since": resource.missing_since.isoformat() if resource.missing_since else None,
@@ -145,7 +172,7 @@ def _bulk_upsert(
         except Exception as exc:  # noqa: BLE001
             failed += 1
             failed_types.add(nr.resource_type.value)
-            logger.warning("resource validation failed: %s", exc)
+            logger.warning("resource validation failed (%s)", type(exc).__name__)
             continue
         valid.append((nr, values))
 
@@ -212,7 +239,7 @@ def _bulk_upsert(
                 seen[nr.resource_type.value].add(nr.instance_id)
             success += len(chunk)
         except Exception as exc:  # noqa: BLE001
-            logger.warning("bulk upsert chunk failed, falling back to per-row: %s", exc)
+            logger.warning("bulk upsert chunk failed, falling back to per-row (%s)", type(exc).__name__)
             for nr, _ in chunk:
                 try:
                     with db.begin_nested():
@@ -222,7 +249,7 @@ def _bulk_upsert(
                 except Exception as row_exc:  # noqa: BLE001
                     failed += 1
                     failed_types.add(nr.resource_type.value)
-                    logger.warning("upsert failed: %s", row_exc)
+                    logger.warning("upsert failed (%s)", type(row_exc).__name__)
 
     return success, failed, failed_types
 
@@ -232,6 +259,7 @@ def _prune_stale(
     account: CloudAccount,
     seen: Dict[str, Set[str]],
     errored_types: Set[str],
+    scanned_regions: Set[str] | None = None,
 ) -> int:
     """Mark resources missing without deleting CMDB relationships.
 
@@ -248,6 +276,9 @@ def _prune_stale(
             CloudResource.resource_type == rtype.value,
             CloudResource.inventory_state == "active",
         )
+        if scanned_regions is not None:
+            # Account-scoped discovery cannot confirm absence outside its scope.
+            stmt = stmt.where(CloudResource.region.in_(scanned_regions))
         if seen_ids:
             stmt = stmt.where(CloudResource.instance_id.notin_(seen_ids))
         stale_resources = db.execute(stmt).scalars().all()
@@ -261,19 +292,22 @@ def _prune_stale(
     return removed
 
 
-def _prune_disabled_regions(db: Session, account: CloudAccount) -> int:
+def _prune_disabled_regions(
+    db: Session, account: CloudAccount, *,
+    confirmed_retired: frozenset[str] = frozenset(), include_disabled: bool = True,
+) -> int:
     """Mark inventory from regions removed from today's catalogue as missing.
 
     This is independent of per-product partial failures: an outage in one
     current region must preserve its inventory, but it must not keep assets
     from an overseas or retired region active forever.
     """
-    disabled_regions = set(db.execute(
-        select(CloudRegion.region_id).where(
+    disabled_regions = set(confirmed_retired)
+    if include_disabled:
+        disabled_regions.update(db.scalars(select(CloudRegion.region_id).where(
             CloudRegion.provider_type == account.cloud_type,
             CloudRegion.enabled.is_(False),
-        )
-    ).scalars())
+        )))
     if not disabled_regions:
         return 0
     resources = db.execute(
@@ -281,6 +315,7 @@ def _prune_disabled_regions(db: Session, account: CloudAccount) -> int:
             CloudResource.account_id == account.id,
             CloudResource.inventory_state == "active",
             CloudResource.region.in_(disabled_regions),
+            CloudResource.region != "global",
         )
     ).scalars().all()
     for resource in resources:
@@ -340,34 +375,53 @@ def _execute(db: Session, account: CloudAccount, task: SyncTask) -> SyncTask:
     success = 0
     failed = 0
     seen: Dict[str, Set[str]] = defaultdict(set)
+    provider = None
 
     try:
         provider = provider_from_account(account)
-        # Resolve once before collectors run. A discovery failure aborts the
-        # task and preserves all prior inventory instead of scanning a stale
-        # hard-coded subset.
-        regions = provider.regions
+        # Collect external state before mutating the local region/resource
+        # inventory. Retrying cannot duplicate persistence because writes begin
+        # only after one complete successful read.
+        regions, collected = _collect_provider_snapshot(provider)
+        # Collection can outlive the scheduler's recovery window. Lock the
+        # task before applying the snapshot, and keep the lock until all
+        # inventory, history and task-status changes commit together. A stale
+        # worker must not write after recovery has marked its run failed.
+        db.rollback()
+        current = db.scalar(
+            select(SyncTask).where(SyncTask.id == task.id)
+            .with_for_update().execution_options(populate_existing=True)
+        )
+        if current is None or current.status != SyncStatus.RUNNING.value:
+            db.rollback()
+            return current or task
+        task = current
         record_provider_regions(
             db,
             account.cloud_type,
             regions,
             disable_missing=True,
             authoritative=provider.region_discovery_is_authoritative,
+            region_names=getattr(provider, "region_names", {}),
         )
-        db.commit()
-        collected = provider.sync_resources()
-
         success, failed, failed_types = _bulk_upsert(db, account, collected.resources, seen)
-        db.commit()
+        from app.services.resource_catalog_service import record_scan_catalog
+        if collected.type_catalog:
+            record_scan_catalog(db, account, collected.type_catalog)
 
         errored_types = (
             set(collected.errors.keys())
             | collected.incomplete_types
             | failed_types
         )
-        pruned = _prune_disabled_regions(db, account)
-        pruned += _prune_stale(db, account, seen, errored_types)
-        db.commit()
+        pruned = _prune_disabled_regions(
+            db, account, confirmed_retired=provider.retired_regions,
+            include_disabled=provider.region_discovery_is_authoritative,
+        )
+        pruned += _prune_stale(
+            db, account, seen, errored_types,
+            scanned_regions=None if provider.region_discovery_is_authoritative else set(regions) | {"global"},
+        )
 
         total = len(collected.resources)
         if collected.errors and total == 0:
@@ -380,14 +434,27 @@ def _execute(db: Session, account: CloudAccount, task: SyncTask) -> SyncTask:
         error_message = None
         if collected.errors:
             error_message = "; ".join(
-                f"{k}: {v}" for k, v in collected.errors.items()
+                f"{k}: {safe_message(provider, v)}" for k, v in collected.errors.items()
             )[:4000]
 
         task.status = status
         task.resource_count = total
         task.success_count = success
         task.failed_count = failed + len(collected.errors)
-        task.error_message = error_message
+        notices = {key: safe_message(provider, value) for key, value in getattr(collected, 'notices', {}).items()}
+        names = getattr(provider, 'region_names', {})
+        scope = ', '.join(f'{names.get(region, region)} [{region}]' if names.get(region, region) != region else region for region in regions)
+        notices['扫描区域'] = f'{len(regions)} 个区域: {scope}'
+        counts = defaultdict(int)
+        for resource in collected.resources:
+            counts[resource.resource_type.value] += 1
+        notices['资源结果'] = '; '.join(
+            f'{rtype.value}: '
+            + (f'已获取 {counts[rtype.value]} 项（读取失败或范围不完整）'
+               if rtype.value in errored_types else f'{counts[rtype.value]} 项')
+            for rtype in ResourceType if rtype != ResourceType.CLOUD_NATIVE
+        )
+        task.error_message = join_sync_messages(error_message, notices)
         task.end_time = _now()
         if status in (SyncStatus.SUCCESS.value, SyncStatus.PARTIAL.value):
             account.status = AccountStatus.ACTIVE.value
@@ -403,14 +470,15 @@ def _execute(db: Session, account: CloudAccount, task: SyncTask) -> SyncTask:
     except Exception as exc:  # noqa: BLE001 - top-level safety net
         db.rollback()
         refreshed = db.get(SyncTask, task.id)
-        if refreshed is not None:
+        if refreshed is not None and refreshed.status == SyncStatus.RUNNING.value:
             refreshed.status = SyncStatus.FAILED.value
-            refreshed.error_message = f"{type(exc).__name__}: {exc}"[:4000]
+            refreshed.failed_count = max(refreshed.failed_count or 0, 1)
+            refreshed.error_message = f"{type(exc).__name__}: {safe_error(provider, exc)}"
             refreshed.end_time = _now()
             db.commit()
             db.refresh(refreshed)
             task = refreshed
-        logger.exception("sync failed account=%s: %s", account.name, exc)
+        logger.warning("sync failed account_id=%s (%s)", account.id, type(exc).__name__)
     return task
 
 
@@ -484,7 +552,7 @@ def process_queued_tasks(limit: int = 10) -> int:
 
 
 def recover_interrupted_tasks(max_age_minutes: int = 60) -> int:
-    """Requeue tasks whose worker disappeared before recording completion."""
+    """Flag stale runs for review instead of replaying an uncertain inventory write."""
     cutoff = _now() - timedelta(minutes=max_age_minutes)
     with SessionLocal() as db:
         result = db.execute(
@@ -494,9 +562,9 @@ def recover_interrupted_tasks(max_age_minutes: int = 60) -> int:
                 SyncTask.start_time < cutoff,
             )
             .values(
-                status=SyncStatus.QUEUED.value,
-                error_message="任务进程中断，已自动重新入队",
-                end_time=None,
+                status=SyncStatus.FAILED.value,
+                error_message="任务可能已中断；请核对资源后手动重新同步",
+                end_time=_now(),
             )
         )
         db.commit()

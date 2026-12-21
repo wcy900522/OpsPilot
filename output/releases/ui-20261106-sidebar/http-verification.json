@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "pass": true
+    },
+    {
+      "path": "/cmdb/accounts",
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "pass": true
+    },
+    {
+      "path": "/api/health/ready",
+      "pass": true
+    },
+    {
+      "path": "/api/accounts",
+      "pass": true
+    }
+  ],
+  "asset_count": 277,
+  "asset_failures": []
+}

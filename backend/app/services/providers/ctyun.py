@@ -167,6 +167,11 @@ class CtyunProvider(PartialCloudProvider, CloudProvider):
             query={"regionName": ""},
         )
         rows = self._result(data).get("regionList") or []
+        self._region_names = {
+            str(row.get('regionID') or row.get('regionId') or row.get('id')):
+                str(row.get('regionName') or row.get('name') or row.get('regionID') or row.get('regionId') or row.get('id'))
+            for row in rows if isinstance(row, dict) and (row.get('regionID') or row.get('regionId') or row.get('id'))
+        }
         regions = [
             row.get("regionID") or row.get("regionId") or row.get("id")
             for row in rows if isinstance(row, dict)

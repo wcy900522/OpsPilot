@@ -1,0 +1,552 @@
+{
+  "checks": [
+    {
+      "name": "/operations/permissions 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/permissions 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/permissions 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/permissions 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/permissions 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/permissions empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/statistics 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/statistics 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/statistics 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/statistics 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/statistics empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/windows-commands 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/windows-commands 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/windows-commands 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/windows-commands 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/windows-commands empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/windows-services 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/windows-services 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/windows-services 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/windows-services 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/windows-services empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/windows-files 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/windows-files 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/windows-files 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/windows-files 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/windows-files empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/operations/permissions",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/permissions",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/permissions",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/permissions",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/permissions",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/statistics",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/statistics",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/statistics",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/statistics",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/statistics",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/windows-commands",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/windows-commands",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/windows-commands",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/windows-commands",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/windows-commands",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/windows-services",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/windows-services",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/windows-services",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/windows-services",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/windows-services",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/windows-files",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/windows-files",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/windows-files",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/windows-files",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/windows-files",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 5
+}

@@ -1,0 +1,212 @@
+diff --git a/frontend/src/layouts/DefaultLayout.vue b/frontend/src/layouts/DefaultLayout.vue
+index e3fe23e..181b989 100644
+--- a/frontend/src/layouts/DefaultLayout.vue
++++ b/frontend/src/layouts/DefaultLayout.vue
+@@ -2,12 +2,13 @@
+   <div class="default-layout">
+     <a class="skip-link" href="#workspace-content">跳至主要内容</a>
+     <!-- 侧边栏 -->
+-    <aside class="sidebar" :class="{ collapsed: isCollapsed }">
++    <component :is="isNarrow ? 'dialog' : 'aside'" id="workspace-navigation" ref="navigation" class="sidebar" :class="{ collapsed: isCollapsed }" aria-label="工作台导航" @close="onNavigationClose" @click.self="onBackdrop">
+       <div class="logo">
+         <div class="logo-icon">ICH</div>
+         <div v-if="!isCollapsed" class="logo-text">
+           InfraControlHub
+         </div>
++        <el-button v-if="isNarrow" link :icon="Close" class="nav-close" aria-label="关闭导航" @click="closeNavigation" />
+       </div>
+ 
+       <!-- 菜单容器 -->
+@@ -21,12 +22,13 @@
+           :collapse="isCollapsed"
+           :collapse-transition="false"
+           @open="onSidebarOpen"
++          @select="closeNavigation"
+         >
+           <MenuItemRenderer :menus="visibleMenus" />
+         </el-menu>
+       </div>
+ 
+-    </aside>
++    </component>
+ 
+     <!-- 主容器 -->
+     <main class="main-container">
+@@ -34,14 +36,16 @@
+       <header class="topbar">
+         <div class="topbar-left">
+           <el-button
++            ref="navTrigger"
+             link
+-            :icon="isCollapsed ? ArrowRight : ArrowLeft"
++            :icon="isNarrow ? Menu : isCollapsed ? ArrowRight : ArrowLeft"
+             @click="toggleCollapse"
+             class="collapse-btn"
+-            :aria-label="isCollapsed ? '展开导航' : '折叠导航'"
+-            :aria-expanded="!isCollapsed"
++            :aria-label="isNarrow ? '打开导航' : isCollapsed ? '展开导航' : '折叠导航'"
++            aria-controls="workspace-navigation" :aria-haspopup="isNarrow ? 'dialog' : undefined"
++            :aria-expanded="isNarrow ? navigationOpen : !isCollapsed"
+           />
+-          <span class="workspace-location">运营工作台</span>
++          <span class="workspace-location">{{ isNarrow ? activeTrail.at(-1)?.title || route.meta?.title || '运营工作台' : '运营工作台' }}</span>
+           <el-breadcrumb :separator-icon="ArrowRight" class="breadcrumb">
+             <el-breadcrumb-item :to="{ path: '/dashboard' }">首页</el-breadcrumb-item>
+             <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.id" :to="item.to">
+@@ -81,7 +85,7 @@
+         </router-view>
+       </section>
+     </main>
+-    <el-dialog v-model="searchOpen" title="菜单检索" width="560px" @opened="searchInput?.focus()" @closed="quickSearch = ''">
++    <el-dialog v-model="searchOpen" title="菜单检索" width="min(560px, calc(100% - 24px))" @opened="searchInput?.focus()" @closed="quickSearch = ''">
+       <el-input ref="searchInput" v-model="quickSearch" :prefix-icon="Search" placeholder="输入菜单名称或路径" clearable aria-label="搜索可访问菜单" @keydown.down.prevent="moveResult(1)" @keydown.up.prevent="moveResult(-1)" @keydown.enter.prevent="openSearchResult(searchResults[resultIndex])" />
+       <p class="search-help">仅显示当前角色可访问的菜单</p>
+       <div class="menu-search-results" role="list" aria-label="菜单搜索结果">
+@@ -97,7 +101,7 @@
+ <script setup lang="ts">
+ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+ import { useRouter, useRoute } from 'vue-router'
+-import { ArrowRight, ArrowLeft, Bell, Search } from '@element-plus/icons-vue'
++import { ArrowRight, ArrowLeft, Bell, Search, Menu, Close } from '@element-plus/icons-vue'
+ import type { MenuInstance } from 'element-plus'
+ import { useAuthStore } from '@/stores/auth'
+ import { useMenus } from '@/composables/useMenus'
+@@ -113,7 +117,25 @@ const activeMenu = computed(() => activeTrail.value.at(-1)?.id ?? route.path)
+ const activeGroups = computed(() => activeTrail.value.filter(item => item.children).map(item => item.id))
+ 
+ const narrowScreen = window.matchMedia('(max-width: 980px)')
+-const isCollapsed = ref(narrowScreen.matches)
++const isNarrow = ref(narrowScreen.matches)
++const desktopCollapsed = ref(false)
++const isCollapsed = computed(() => !isNarrow.value && desktopCollapsed.value)
++const navigation = ref<HTMLElement>()
++const navTrigger = ref<{ $el: HTMLButtonElement }>()
++const navigationOpen = ref(false)
++function closeNavigation() {
++  if (navigation.value instanceof HTMLDialogElement && navigation.value.open) navigation.value.close()
++}
++function onNavigationClose() {
++  navigationOpen.value = false
++  navTrigger.value?.$el.focus({preventScroll:true})
++}
++function onBackdrop(event: MouseEvent) {
++  if (!(navigation.value instanceof HTMLDialogElement)) return
++  const box = navigation.value.getBoundingClientRect()
++  if (event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom) closeNavigation()
++}
++watch(() => route.fullPath, closeNavigation)
+ const sidebarMenu = ref<MenuInstance>()
+ // Only scroll the navigation viewport; never move the business page.
+ const menuContainer = ref<HTMLElement>()
+@@ -175,9 +197,9 @@ function openSearchResult(item?: SearchItem) {
+   void router.push(item.path)
+ }
+ function onShortcut(event: KeyboardEvent) {
+-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {event.preventDefault();searchOpen.value = !searchOpen.value}
++  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {event.preventDefault();closeNavigation();searchOpen.value = !searchOpen.value}
+ }
+-function onScreenChange(event: MediaQueryListEvent) {isCollapsed.value = event.matches}
++function onScreenChange(event: MediaQueryListEvent) {closeNavigation();navigationOpen.value = false;isNarrow.value = event.matches}
+ onMounted(() => {document.addEventListener('keydown',onShortcut);narrowScreen.addEventListener('change',onScreenChange)})
+ onBeforeUnmount(() => {document.removeEventListener('keydown',onShortcut);narrowScreen.removeEventListener('change',onScreenChange)})
+ 
+@@ -219,7 +241,12 @@ const userInitial = computed(() => {
+  * 切换菜单折叠状态
+  */
+ const toggleCollapse = () => {
+-  isCollapsed.value = !isCollapsed.value
++  if (!isNarrow.value) { desktopCollapsed.value = !desktopCollapsed.value; return }
++  if (navigation.value instanceof HTMLDialogElement && !navigation.value.open) {
++    navigation.value.showModal()
++    navigationOpen.value = true
++    revealActiveMenu()
++  }
+ }
+ 
+ /**
+@@ -628,6 +655,15 @@ const handleLogout = async () => {
+ 
+ @media (max-width: 980px) {
+   .default-layout {
++    dialog.sidebar {
++      position:fixed; inset:0 auto 0 0; margin:0; padding:0; box-sizing:border-box;
++      width:min(320px, calc(100% - 48px)); height:100dvh; max-height:100dvh;
++      --nav-row:44px; --nav-child-row:44px; --nav-deep-row:44px;
++      &:not([open]) { display:none; }
++      &::backdrop { background:rgb(0 0 0 / 55%); }
++      .nav-close { margin-inline-start:auto; min-width:44px; min-height:44px; }
++    }
++    .main-container .topbar .topbar-left .collapse-btn { width:44px; height:44px; flex-shrink:0; }
+     padding: 0;
+     gap: 0;
+ 
+@@ -660,4 +696,8 @@ const handleLogout = async () => {
+ .menu-search-results button{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 12px;border:0;border-bottom:1px solid var(--divider);background:transparent;color:var(--text-primary);text-align:left;cursor:pointer}
+ .menu-search-results button.selected,.menu-search-results button:hover{background:var(--bg-elevated)}.menu-search-results span,.search-help{color:var(--text-secondary);font-size:13px}.search-help{margin-top:10px}.user-chip{font-family:inherit}
+ @media(max-width:640px){.breadcrumb{display:none}.default-layout .main-container .topbar .topbar-actions .quick-search{width:32px}.default-layout .main-container .topbar .topbar-left{gap:4px}.menu-search-results button{align-items:flex-start;flex-direction:column;gap:5px}}
++@media(max-width:980px){
++  .workspace-location{overflow:hidden;text-overflow:ellipsis;min-width:0}
++  .default-layout .main-container .topbar .topbar-actions .quick-search{min-width:44px;min-height:44px;justify-content:center!important}
++}
+ </style>
+diff --git a/frontend/tests/components/mobile-navigation.cjs b/frontend/tests/components/mobile-navigation.cjs
+new file mode 100644
+index 0000000..51c3747
+--- /dev/null
++++ b/frontend/tests/components/mobile-navigation.cjs
+@@ -0,0 +1,55 @@
++// Run the real shell and menu in Chromium with a synthetic read-only role.
++const assert = require('node:assert/strict')
++const {readFileSync} = require('node:fs')
++const {parse, compileScript, compileStyleAsync} = require('@vue/compiler-sfc')
++const {transformSync} = require('esbuild')
++const {chromium} = require('playwright')
++
++async function main() {
++  const id = 'data-v-shell'
++  const compile = filename => {
++    const {descriptor} = parse(readFileSync(filename, 'utf8'), {filename})
++    return {descriptor, js: transformSync(compileScript(descriptor, {id, inlineTemplate:true}).content, {loader:'ts', format:'cjs'}).code}
++  }
++  const filename = 'src/layouts/DefaultLayout.vue', shell = compile(filename), menu = compile('src/components/MenuItemRenderer.vue')
++  const css = await compileStyleAsync({source:shell.descriptor.styles[0].content, filename, id, scoped:true, preprocessLang:'less'})
++  assert.deepEqual(css.errors, [])
++  const browser = await chromium.launch()
++  try {
++    const page = await browser.newPage({viewport:{width:375,height:812}}), errors=[]
++    page.on('pageerror', e=>errors.push(e.message)); page.setDefaultTimeout(4500)
++    await page.setContent('<div id="app"></div>')
++    for(const file of ['vue/dist/vue.global.prod.js','element-plus/dist/index.full.min.js','@element-plus/icons-vue/dist/index.iife.min.js']) await page.addScriptTag({path:`node_modules/${file}`})
++    for(const path of ['node_modules/element-plus/dist/index.css','src/styles/tokens.css']) await page.addStyleTag({path})
++    await page.addStyleTag({content:`body{margin:0}${css.code}`})
++    await page.evaluate(({shell,menu,id})=>{
++      const route = Vue.reactive({name:'Dashboard', path:'/dashboard', fullPath:'/dashboard',meta:{title:'平台运营总览'}}), menus = Vue.ref([{id:'/test', path:'/test',title:'允许的应用'}])
++      const router = {push:async path=>{route.fullPath=path;route.path=path},resolve:()=>({matched:[]})}
++      const modules = {vue:Vue, 'element-plus': ElementPlus,'@element-plus/icons-vue': ElementPlusIconsVue,'vue-router':{useRoute:()=>route,useRouter:()=>router},'@/stores/auth':{useAuthStore:()=>({user:{username:'sample',role:'viewer'}})},'@/composables/useMenus':{useMenus:()=>({visibleMenus:menus,activeTrail:Vue.ref([])})},'@/constants':{DASHBOARD_TITLE:'总览'}}
++      const load = code=>{const m={exports:{}};new Function('module','exports','require',code)(m,m.exports,k=>modules[k]);return m.exports.default}
++      modules['@/components/MenuItemRenderer.vue']=load(menu)
++      const root=load(shell);root.__scopeId=id
++      const app=Vue.createApp(root);app.component('RouterView',{render:()=>null});app.config.globalProperties.$router=router;app.use(ElementPlus);app.mount('#app')
++    },{shell:shell.js,menu:menu.js,id})
++    for(const [width,height] of [[375,812],[390,844],[430,932],[812,375],[1280,800],[1366,768],[1440,900],[1920,1080]]) {
++      await page.setViewportSize({width,height})
++      if(width<=980) {
++        const search=await page.getByRole('button',{name:'搜索菜单'}).boundingBox();assert(search.width>=44 && search.height>=44)
++        assert.equal(await page.locator('.workspace-location').innerText(),'平台运营总览')
++        const open=page.getByRole('button',{name:'打开导航'}), dialog=page.getByRole('dialog',{name:'工作台导航'})
++        await open.click(); await dialog.waitFor(); assert(await dialog.locator('text=允许的应用').isVisible())
++        assert(await dialog.evaluate(el=>el.matches(':modal')))
++        for(let i=0;i<3;i++) {await page.keyboard.press('Tab');assert(await page.evaluate(()=>document.activeElement===document.body || !!document.activeElement.closest('dialog')))}
++        await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'})
++        await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='打开导航')
++        await open.click();await page.mouse.click(width-5,50);await dialog.waitFor({state:'hidden'})
++        await open.click();await dialog.getByRole('menuitem',{name:'允许的应用'}).click();await dialog.waitFor({state:'hidden'})
++      } else {
++        await page.getByRole('button',{name:'折叠导航'}).click();await page.getByRole('button',{name:'展开导航'}).click()
++      }
++      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
++    }
++    assert.deepEqual(errors,[]);console.log('8 shell viewports: navigation, close, focus return, backdrop, selection, desktop collapse and bounds passed')
++  } finally {await browser.close()}
++}
++main().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,38 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e72]:
+    - complementary [ref=e73]:
+      - generic [ref=e74] [cursor=pointer]:
+        - generic [ref=e75]: OP
+        - generic [ref=e76]: OpsPilot V3.0
+      - menubar [ref=e78]:
+        - menuitem "运维驾驶舱" [ref=e79] [cursor=pointer]
+        - menuitem "CMDB" [ref=e84]
+        - menuitem "云资源" [ref=e93]
+        - menuitem "应用与业务" [ref=e102]
+        - menuitem "FinOps 云成本" [ref=e113]
+        - menuitem "交付中心" [ref=e124]
+        - menuitem "容器平台" [ref=e133]
+        - menuitem "监控与告警" [ref=e142]
+        - menuitem "日志分析" [ref=e151]
+        - menuitem "自动化" [ref=e160]
+        - menuitem "主机运维" [ref=e169]
+        - menuitem "平台管理" [ref=e178]
+    - main [ref=e187]:
+      - generic [ref=e188]:
+        - generic [ref=e189]:
+          - button [ref=e190] [cursor=pointer]
+          - generic [ref=e194]:
+            - generic [ref=e195]: OpsPilot Console
+            - strong [ref=e196]: 运维驾驶舱
+          - navigation "面包屑" [ref=e197]:
+            - link "首页" [ref=e199]
+        - generic [ref=e200]:
+          - textbox "搜索资源、菜单" [ref=e207]
+          - button [ref=e209] [cursor=pointer]
+          - button "A admin 管理员" [ref=e216] [cursor=pointer]:
+            - generic [ref=e217]: A
+            - generic [ref=e218]:
+              - generic [ref=e219]: admin
+              - generic [ref=e220]: 管理员
+  - alert [ref=e222]:
+    - paragraph [ref=e226]: 登录成功

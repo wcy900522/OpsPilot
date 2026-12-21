@@ -1,0 +1,179 @@
+diff --git a/frontend/src/components/dashboard/SignalTrend.vue b/frontend/src/components/dashboard/SignalTrend.vue
+index 4ba1768..be544b3 100644
+--- a/frontend/src/components/dashboard/SignalTrend.vue
++++ b/frontend/src/components/dashboard/SignalTrend.vue
+@@ -28,16 +28,17 @@ import TrendChart from '@/components/charts/TrendChart.vue'
+ import DashboardPanel from './DashboardPanel.vue'
+ import { formatTime } from '@/utils/format'
+ import type { DashboardTaskActivity,DashboardTrendSeries } from '@/types/dashboard'
+-const props = defineProps<{series:DashboardTrendSeries[];activity:DashboardTaskActivity|null;activityError?:boolean;signalError?:boolean;signalStale?:boolean;loading?:boolean}>()
++const props = defineProps<{series:DashboardTrendSeries[];activity:DashboardTaskActivity|null;activityError?:boolean;signalError?:boolean;signalStale?:boolean;signalLoading?:boolean;activityLoading?:boolean}>()
+ const view = ref('activity')
++const loading = computed(() => view.value === 'activity' ? props.activityLoading : props.signalLoading)
+ const valid = computed(() => !!props.activity && !props.activityError && Date.parse(props.activity.expires_at) > now.value)
+ const complete = computed(() => valid.value && props.activity.completeness === 'complete')
+ const unavailable = computed(() => view.value === 'activity' ? !valid.value : props.signalError || props.signalStale || !props.series.length)
+ const visibleSeries = computed(() => view.value === 'activity' ? valid.value ? props.activity.series : [] : props.series)
+-const stateLabel = computed(() => unavailable.value ? props.loading ? '正在读取' : '状态未知' : view.value === 'signals' ? '异常事件口径' : !complete.value ? '存在结束时间待补录任务' : props.activity.failed ? '存在失败任务' : props.activity.partial ? '存在部分完成任务' : props.activity.success ? '当前窗口无失败任务' : '当前窗口暂无任务')
++const stateLabel = computed(() => unavailable.value ? loading.value ? '正在读取' : '状态未知' : view.value === 'signals' ? '异常事件口径' : !complete.value ? '存在结束时间待补录任务' : props.activity.failed ? '存在失败任务' : props.activity.partial ? '存在部分完成任务' : props.activity.success ? '当前窗口无失败任务' : '当前窗口暂无任务')
+ const stateTone = computed(() => unavailable.value ? 'neutral' : view.value === 'signals' ? 'neutral' : !complete.value ? 'warning' : props.activity.failed ? 'danger' : props.activity.partial ? 'warning' : props.activity.success ? 'success' : 'neutral')
+ const unavailableNote = computed(() => {
+-  if (props.loading) return '正在获取当前窗口的采样结果。'
++  if (loading.value) return '正在获取当前窗口的采样结果。'
+   if (view.value === 'signals') {
+     if (props.signalError) return '异常信号读取失败，请刷新重试。当前状态未知。'
+     return props.signalStale ? '异常信号已过期，请刷新后再判断运行状态。' : '等待异常信号采集结果。当前状态未知。'
+diff --git a/frontend/src/views/Dashboard.vue b/frontend/src/views/Dashboard.vue
+index 2fa7fe8..1390eda 100644
+--- a/frontend/src/views/Dashboard.vue
++++ b/frontend/src/views/Dashboard.vue
+@@ -17,8 +17,8 @@
+       <el-button text @click="refreshNow">重新读取</el-button>
+     </div>
+ 
+-    <section class="metric-rail" aria-label="核心运营信号" :aria-busy="loading">
+-      <template v-if="loading && !summary"><el-skeleton v-for="index in 8" :key="index" :rows="2" class="metric-skeleton" /></template>
++    <section class="metric-rail" aria-label="核心运营信号" :aria-busy="pending.summary">
++      <template v-if="pending.summary && !summary"><el-skeleton v-for="index in 8" :key="index" :rows="2" class="metric-skeleton" /></template>
+       <template v-else>
+       <DigitalMetricCard
+         v-for="metric in coreMetrics"
+@@ -35,23 +35,23 @@
+     </section>
+ 
+     <section class="cockpit-priority" aria-label="运行与处置">
+-      <SignalTrend :series="trends" :activity="taskActivity" :activity-error="activityError" :signal-error="signalError" :signal-stale="signalStale" :loading="trendLoading" />
++      <SignalTrend :series="trends" :activity="taskActivity" :activity-error="activityError" :signal-error="signalError" :signal-stale="signalStale" :signal-loading="pending.signals" :activity-loading="pending.tasks" />
+       <PriorityPanel :summary="summary" :governance="governance" :stale="summaryFailed || summaryStale" :kubernetes-valid="kubernetesValid" @risk-click="goRisk" />
+     </section>
+     <section class="cockpit-relations" aria-label="跨域关联与接入">
+-      <ResourceTopology :nodes="topologyNodes" :edges="topologyEdges" :loading="loading && !summary" @node-click="goNode" />
++      <ResourceTopology :nodes="topologyNodes" :edges="topologyEdges" :loading="pending.summary && !summary" @node-click="goNode" />
+       <ServiceHealthPanel :services="services" :failed="servicesFailed" @service-click="goService" />
+     </section>
+     <section class="cockpit-bottom" aria-label="执行与事件">
+       <TaskOutcomes :activity="taskActivity" :failed="activityError" />
+-      <EventSources :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="loading" />
+-      <RealtimeStream :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="loading" @event-click="goEvent" />
++      <EventSources :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="pending.events" />
++      <RealtimeStream :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="pending.events" @event-click="goEvent" />
+     </section>
+   </section>
+ </template>
+ 
+ <script setup lang="ts">
+-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
++import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+ import { useRouter } from 'vue-router'
+ import { Bell, Connection, Operation, Platform, SetUp, WarningFilled } from '@element-plus/icons-vue'
+ import DigitalHeader from '@/components/dashboard/DigitalHeader.vue'
+@@ -99,9 +99,13 @@ const signalError = ref(false)
+ const signalsObservedAt = ref<string | null>(null)
+ const summaryFailed = ref(false)
+ const servicesFailed = ref(false)
+-const loading = ref(false)
+-const trendLoading = ref(false)
+-const loadError = ref('')
++const partitionLabels = { summary:'运营摘要', events:'事件流', services:'服务健康', governance:'成本治理摘要', signals:'信号趋势', tasks:'任务运行活动' }
++type Partition = keyof typeof partitionLabels
++const pending = reactive({summary:false, events:false, services:false, governance:false, signals:false, tasks:false})
++const loading = computed(() => Object.values(pending).some(Boolean))
++const failures = reactive(new Set<Partition>())
++const loadError = computed(() => failures.size ? `${Array.from(failures, key => partitionLabels[key]).join('、')}读取失败，已保留其余可用结果。` : '')
++let disposed = false
+ const fullscreen = ref(false)
+ 
+ const summaryStale = computed(() => !!summary.value && !isDashboardFresh(summary.value.observed_at, now.value))
+@@ -174,49 +178,40 @@ const topologyEdges = computed<DashboardTopologyEdge[]>(() => topologyNodes.valu
+   })))
+ 
+ async function loadAll() {
+-  if (loading.value) return
+-  loading.value = true
+-  trendLoading.value = true
+-  loadError.value = ''
+-  const partitions = ['运营摘要', '事件流', '服务健康', '成本治理摘要', '信号趋势', '任务运行活动']
+-  const results = await Promise.allSettled([
+-    dashboardApi.getOperationsSummary(),
+-    dashboardApi.getActivityFeed(30),
+-    dashboardApi.getServiceHealth(),
+-    dashboardApi.getGovernanceSummary(),
+-    dashboardApi.getSignalTrends(24, 60),
+-    dashboardApi.getTaskActivity(),
+-  ])
+-  if (results[0].status === 'fulfilled') summary.value = results[0].value as DashboardOperationsSummary
+-  if (results[1].status === 'fulfilled') {
+-    const feed = results[1].value as DashboardActivityFeed
+-    activity.value = feed?.items || []
+-    eventsObservedAt.value = feed?.observed_at || null
+-  }
+-  eventsFailed.value = results[1].status === 'rejected'
+-  if (results[2].status === 'fulfilled') services.value = (results[2].value as DashboardServiceHealth)?.items || []
+-  if (results[3].status === 'fulfilled') governance.value = results[3].value as DashboardGovernanceSummary
+-  if (results[4].status === 'fulfilled') {
+-    const signal = results[4].value as DashboardSignalTrends
+-    trends.value = signal?.series || []
+-    signalsObservedAt.value = signal?.observed_at || null
++  if (disposed || loading.value) return
++  async function read<T>(key: Partition, request: () => Promise<T>, accept: (value: T) => void, setFailed: (failed: boolean) => void) {
++    pending[key] = true
++    try {
++      const value = await request()
++      if (disposed) return
++      accept(value)
++      failures.delete(key)
++      setFailed(false)
++    } catch {
++      if (disposed) return
++      failures.add(key)
++      setFailed(true)
++    } finally {
++      if (!disposed) pending[key] = false
++    }
+   }
+-  summaryFailed.value = results[0].status === 'rejected'
+-  servicesFailed.value = results[2].status === 'rejected'
+-  signalError.value = results[4].status === 'rejected'
+-  activityError.value = results[5].status === 'rejected'
+-  if (results[5].status === 'fulfilled') taskActivity.value = results[5].value as DashboardTaskActivity
+-  if (results[3].status === 'rejected') governance.value = null
+-  const failed = results.flatMap((result, index) => result.status === 'rejected' ? [partitions[index]] : [])
+-  if (failed.length) loadError.value = `${failed.join('、')}读取失败，已保留其余可用结果。`
+-  loading.value = false
+-  trendLoading.value = false
++  await Promise.all([
++    read('summary', dashboardApi.getOperationsSummary, (d:DashboardOperationsSummary) => { summary.value = d }, failed => { summaryFailed.value = failed }),
++    read('events', () => dashboardApi.getActivityFeed(30), (d:DashboardActivityFeed) => {
++      activity.value = d.items
++      eventsObservedAt.value = d.observed_at
++    }, failed => { eventsFailed.value = failed }),
++    read('services', dashboardApi.getServiceHealth, (d:DashboardServiceHealth) => { services.value = d.items }, failed => { servicesFailed.value = failed }),
++    read('governance', dashboardApi.getGovernanceSummary, (d:DashboardGovernanceSummary) => { governance.value = d }, failed => { if (failed) governance.value = null }),
++    read('signals', () => dashboardApi.getSignalTrends(24, 60), (d:DashboardSignalTrends) => {
++      trends.value = d.series
++      signalsObservedAt.value = d.observed_at
++    }, failed => { signalError.value = failed }),
++    read('tasks', dashboardApi.getTaskActivity, (d:DashboardTaskActivity) => { taskActivity.value = d }, failed => { activityError.value = failed }),
++  ])
+ }
+ 
+-const { remainingSeconds, paused, reset: resetRefresh, refreshNow } = useAutoRefresh(async () => {
+-  await loadAll()
+-  resetRefresh()
+-})
++const { remainingSeconds, paused, refreshNow } = useAutoRefresh(loadAll)
+ 
+ function go(target?: DashboardRouteTarget | string | null) {
+   if (!target) return
+@@ -247,7 +242,10 @@ onMounted(() => {
+   document.addEventListener('fullscreenchange', onFullscreenChange)
+   void loadAll()
+ })
+-onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscreenChange))
++onBeforeUnmount(() => {
++  disposed = true
++  document.removeEventListener('fullscreenchange', onFullscreenChange)
++})
+ </script>
+ 
+ <style scoped>

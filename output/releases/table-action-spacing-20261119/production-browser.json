@@ -1,0 +1,14 @@
+{
+  "guestRedirect": true,
+  "appTable": true,
+  "pagination": true,
+  "menu": true,
+  "metrics": {
+    "gap": 14,
+    "firstHeight": 32,
+    "secondHeight": 32,
+    "firstWidth": 44,
+    "secondWidth": 57
+  },
+  "errors": []
+}

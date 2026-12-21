@@ -14,6 +14,8 @@ from typing import List, Optional, Tuple
 import paramiko
 from paramiko import SFTPClient, SSHClient
 
+from app.core.config import settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -112,7 +114,31 @@ class SFTPService:
             logger.error(f"Upload failed: {e}")
             raise
 
-    def download_file(self, remote_path: str) -> bytes:
+    def upload_fileobj(self, remote_path: str, source, *, max_bytes: int | None = None) -> int:
+        """Upload from a spooled file in small bounded reads."""
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+        max_bytes = settings.sftp_max_transfer_bytes if max_bytes is None else max_bytes
+        if max_bytes < 0:
+            raise ValueError("max_bytes must not be negative")
+
+        class _BoundedReader:
+            def __init__(self):
+                self.count = 0
+
+            def read(self, requested):
+                remaining = max_bytes - self.count
+                chunk = source.read(min(requested, remaining + 1))
+                self.count += len(chunk)
+                if self.count > max_bytes:
+                    raise ValueError("Upload exceeds the configured transfer limit")
+                return chunk
+
+        reader = _BoundedReader()
+        self.sftp.putfo(reader, self._normalize_path(remote_path))
+        return reader.count
+
+    def download_file(self, remote_path: str, *, max_bytes: int | None = None) -> bytes:
         """Download file.
 
         Args:
@@ -126,12 +152,57 @@ class SFTPService:
 
         try:
             remote_path = self._normalize_path(remote_path)
+            # Safe-by-default for every caller, including get_file_content().
+            # A caller may select a smaller bound but cannot make an
+            # authenticated SFTP read unbounded by omitting this argument.
+            max_bytes = settings.sftp_max_transfer_bytes if max_bytes is None else max_bytes
+            if max_bytes < 0:
+                raise ValueError("max_bytes must not be negative")
+            # Check metadata before opening the transfer, then enforce the
+            # limit again while reading.  Remote files may grow between stat()
+            # and read(), so metadata alone is not a safe bound.
+            if self.sftp.stat(remote_path).st_size > max_bytes:
+                raise ValueError("Remote file exceeds the configured transfer limit")
             buffer = BytesIO()
-            self.sftp.getfo(remote_path, buffer)
+            with self.sftp.open(remote_path, "rb") as remote_file:
+                remaining = max_bytes
+                while True:
+                    chunk = remote_file.read(min(64 * 1024, remaining + 1))
+                    if not chunk:
+                        break
+                    if len(chunk) > remaining:
+                        raise ValueError("Remote file exceeds the configured transfer limit")
+                    buffer.write(chunk)
+                    remaining -= len(chunk)
             return buffer.getvalue()
         except Exception as e:
             logger.error(f"Download failed: {e}")
             raise
+
+    def download_file_to_path(self, remote_path: str, local_path: str, *, max_bytes: int | None = None) -> int:
+        """Copy a bounded remote file to an already allocated private local path.
+
+        This keeps large downloads out of the API worker's heap. The caller
+        owns and must remove ``local_path`` after the HTTP response completes.
+        """
+        if not self.sftp:
+            raise RuntimeError("SFTP not connected")
+        remote_path = self._normalize_path(remote_path)
+        max_bytes = settings.sftp_max_transfer_bytes if max_bytes is None else max_bytes
+        if max_bytes < 0:
+            raise ValueError("max_bytes must not be negative")
+        if self.sftp.stat(remote_path).st_size > max_bytes:
+            raise ValueError("Remote file exceeds the configured transfer limit")
+        copied = 0
+        with self.sftp.open(remote_path, "rb") as remote_file, open(local_path, "wb") as local_file:
+            while True:
+                chunk = remote_file.read(min(64 * 1024, max_bytes - copied + 1))
+                if not chunk:
+                    return copied
+                copied += len(chunk)
+                if copied > max_bytes:
+                    raise ValueError("Remote file exceeds the configured transfer limit")
+                local_file.write(chunk)
 
     def delete(self, path: str, recursive: bool = False) -> None:
         """Delete file or directory.

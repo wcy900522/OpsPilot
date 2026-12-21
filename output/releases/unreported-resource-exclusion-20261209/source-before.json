@@ -1,0 +1,13 @@
+{
+  "backend/app/services/cloud_resource_center_service.py": "00f1f14f97f1a52b2cd1f665d007b73b4766794459060e64cc548136d9b67d2a",
+  "backend/app/services/resource_catalog_service.py": "28e4dd945556925a8b233d9c8f2829b8a36f48f5323e15cc799180359c5094b3",
+  "backend/app/services/cloud_product_catalog.py": "60484c9668b82f17f7735765d317397de38fabe57345940d0902942d43ad227e",
+  "backend/app/services/dashboard_service.py": "de22a0812afaaaeb81ff3b42bb4744bcf519aca651696fa6394e3a393826c5b5",
+  "backend/app/services/resource_service.py": "5847f3139179d11854746256624d4f62f0a2e053159ff238f898d12d6b9a6239",
+  "backend/app/services/account_service.py": "3c860f691e2e7fbc82aeb56a4a16db6d193a61b00dd4c2bf6fa5a64a0942f4f3",
+  "backend/app/services/server_resource_filter.py": "a3434cb2e015b6cae279521577551d9d5a74864c5e839894c163c549909d4732",
+  "backend/app/services/application_service.py": "8cf0d7c7b3de2bb139decb6e3567b6a5e2a60ccaf9b33d7484a45c0fb6fb377f",
+  "backend/app/services/monitoring_service.py": "69169a1f49df1a1e9bc78540a89e23089998ccb70e4f328a4c8d486eff0b81e9",
+  "backend/app/api/resources.py": "d14b310e131fbbca352945354e61103a5afa976298ae5f3a45dd6bae9676ec11",
+  "backend/app/api/statistics.py": "d355593c76c5e9da4e368c49c5fab7ce913c3f9cf8189db1ae6b8ae00c006e74"
+}

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import NotFoundError
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
+from app.services.resource_visibility import resource_display_condition
 from app.schemas.common import Page
 from app.schemas.cloud_resource import CloudResourceDetail, CloudResourceListItem
 
@@ -36,7 +37,7 @@ def _apply_filters(
     status: Optional[str],
     account_id: Optional[int],
 ) -> Select:
-    stmt = stmt.where(CloudResource.inventory_state == "active")
+    stmt = stmt.where(CloudResource.inventory_state == "active", resource_display_condition())
     if keyword:
         like = f"%{keyword.strip()}%"
         stmt = stmt.where(
@@ -121,7 +122,7 @@ def get_resource_detail(db: Session, resource_id: int) -> CloudResourceDetail:
     row = db.execute(
         select(CloudResource, CloudAccount.name)
         .join(CloudAccount, CloudAccount.id == CloudResource.account_id)
-        .where(CloudResource.id == resource_id)
+        .where(CloudResource.id == resource_id, resource_display_condition())
     ).first()
     if row is None:
         raise NotFoundError("资源不存在")

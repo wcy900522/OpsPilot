@@ -1,8 +1,9 @@
 <template>
-  <div class="file-manager">
-    <el-page-header :icon="DataAnalysis" title="文件管理" content="运维中心" />
+  <div class="file-manager ui-workbench">
+    <PageHeader :title="&quot;文件管理&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
+    <DataTableCard class="box-card">
       <template #header>
         <div class="file-toolbar">
           <div class="header-actions">
@@ -77,13 +78,12 @@
         </div>
       </template>
 
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="fileList"
         stripe
-        style="width: 100%"
       >
-        <el-table-column prop="name" label="名称" min-width="180">
+        <el-table-column v-bind="listColumns.name" prop="name" label="名称">
           <template #default="{ row }">
             <span v-if="row.type === 'directory'" class="file-name is-directory" @click="navigateTo(joinRemotePath(currentPath, row.name))">
               <el-icon><FolderOpened /></el-icon>
@@ -106,13 +106,13 @@
           </template>
         </el-table-column>
         <el-table-column prop="mode" label="权限" width="100" />
-        <el-table-column label="操作" width="140" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="fileActions(row)" />
+            <TableActions :actions="fileActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
-    </el-card>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+    </DataTableCard>
 
     <!-- 新建目录对话框 -->
     <el-dialog v-model="mkdirDialogVisible" title="新建目录">
@@ -154,6 +154,8 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -175,6 +177,12 @@ import {
 } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const route = useRoute()
 const loading = ref(false)
@@ -221,6 +229,10 @@ const formatResourceLabel = (resource) => {
 }
 
 const loadResourceOptions = async (keyword = '') => {
+  return pageQueryState.run("loadResourceOptions", async (_isCurrentQuery) => {
+resources.value=[]
+
+
   resourceLoading.value = true
   try {
     const response = await axios.get('/api/ops/resources', {
@@ -230,12 +242,18 @@ const loadResourceOptions = async (keyword = '') => {
         keyword: keyword || undefined
       }
     })
+ if (!_isCurrentQuery()) return;
+
     resources.value = response.data.data.items || []
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadResourceOptions", error);
+
     ElMessage.error('加载资源列表失败')
   } finally {
     resourceLoading.value = false
   }
+
+  })
 }
 
 const selectResource = async (autoSelectCredential = false) => {
@@ -256,6 +274,10 @@ const selectResource = async (autoSelectCredential = false) => {
 }
 
 const loadFiles = async () => {
+  return pageQueryState.run("loadFiles", async (_isCurrentQuery) => {
+fileList.value=[]
+
+
   if (!selectedResource.value || !selectedCredential.value) {
     ElMessage.warning('请选择服务器和凭据')
     return
@@ -270,14 +292,20 @@ const loadFiles = async () => {
         path: currentPath.value
       }
     })
+ if (!_isCurrentQuery()) return;
+
 
     fileList.value = response.data.data.entries
     currentPath.value = response.data.data.path
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadFiles", error);
+
     ElMessage.error('加载文件失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const navigateTo = async (path) => {
@@ -333,6 +361,7 @@ const handleFileSelect = async (file) => {
 const downloadFile = async (row) => {
   try {
     const response = await axios.get('/api/ops/files/download', {
+      responseType: 'blob',
       params: {
         resource_id: selectedResource.value,
         credential_id: selectedCredential.value,
@@ -340,14 +369,15 @@ const downloadFile = async (row) => {
       }
     })
 
-    // 创建下载链接
+    const objectUrl = URL.createObjectURL(response.data)
     const element = document.createElement('a')
-    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(response.data.content))
+    element.setAttribute('href', objectUrl)
     element.setAttribute('download', row.name)
     element.style.display = 'none'
     document.body.appendChild(element)
     element.click()
     document.body.removeChild(element)
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
 
     ElMessage.success('下载完成')
   } catch (error) {

@@ -1,0 +1,50 @@
+[
+  {
+    "time": 1794295384.817111,
+    "MemAvailable": 2230668,
+    "SwapTotal": 2035708,
+    "SwapFree": 352372
+  },
+  {
+    "time": 1794295386.8174274,
+    "MemAvailable": 1943032,
+    "SwapTotal": 2035708,
+    "SwapFree": 352372
+  },
+  {
+    "time": 1794295388.8209856,
+    "MemAvailable": 1902548,
+    "SwapTotal": 2035708,
+    "SwapFree": 352372
+  },
+  {
+    "time": 1794295390.8233285,
+    "MemAvailable": 1809608,
+    "SwapTotal": 2035708,
+    "SwapFree": 352628
+  },
+  {
+    "time": 1794295392.823636,
+    "MemAvailable": 1777080,
+    "SwapTotal": 2035708,
+    "SwapFree": 352628
+  },
+  {
+    "time": 1794295394.823933,
+    "MemAvailable": 1745576,
+    "SwapTotal": 2035708,
+    "SwapFree": 352628
+  },
+  {
+    "time": 1794295396.8254173,
+    "MemAvailable": 1624376,
+    "SwapTotal": 2035708,
+    "SwapFree": 352628
+  },
+  {
+    "time": 1794295398.8257592,
+    "MemAvailable": 1552648,
+    "SwapTotal": 2035708,
+    "SwapFree": 352628
+  }
+]

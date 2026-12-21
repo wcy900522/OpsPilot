@@ -1,0 +1,693 @@
+[
+  {
+    "path": "/kubernetes/workloads/pods",
+    "name": "K8sPods",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Pod",
+    "meta": {
+      "title": "Pod",
+      "icon": "Box",
+      "order": 1,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "pods"
+    }
+  },
+  {
+    "path": "/kubernetes/workloads/deployments",
+    "name": "K8sDeployments",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Deployment",
+    "meta": {
+      "title": "Deployment",
+      "icon": "Operation",
+      "order": 2,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "deployments"
+    }
+  },
+  {
+    "path": "/kubernetes/workloads/statefulsets",
+    "name": "K8sStatefulSets",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "StatefulSet",
+    "meta": {
+      "title": "StatefulSet",
+      "icon": "Operation",
+      "order": 3,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "statefulsets"
+    }
+  },
+  {
+    "path": "/kubernetes/workloads/daemonsets",
+    "name": "K8sDaemonSets",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "DaemonSet",
+    "meta": {
+      "title": "DaemonSet",
+      "icon": "Operation",
+      "order": 4,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "daemonsets"
+    }
+  },
+  {
+    "path": "/kubernetes/workloads/replicasets",
+    "name": "K8sReplicaSets",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "ReplicaSet",
+    "meta": {
+      "title": "ReplicaSet",
+      "icon": "CopyDocument",
+      "order": 5,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "replicasets"
+    }
+  },
+  {
+    "path": "/kubernetes/workloads/jobs",
+    "name": "K8sJobs",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Job",
+    "meta": {
+      "title": "Job",
+      "icon": "Tickets",
+      "order": 6,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "jobs"
+    }
+  },
+  {
+    "path": "/kubernetes/workloads/cronjobs",
+    "name": "K8sCronJobs",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "CronJob",
+    "meta": {
+      "title": "CronJob",
+      "icon": "Clock",
+      "order": 7,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "cronjobs"
+    }
+  },
+  {
+    "path": "/kubernetes/network/services",
+    "name": "K8sServices",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Service",
+    "meta": {
+      "title": "Service",
+      "icon": "Connection",
+      "order": 1,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "services"
+    }
+  },
+  {
+    "path": "/kubernetes/network/endpoints",
+    "name": "K8sEndpoints",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Endpoints",
+    "meta": {
+      "title": "Endpoints",
+      "icon": "Link",
+      "order": 2,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "endpoints"
+    }
+  },
+  {
+    "path": "/kubernetes/network/endpointslices",
+    "name": "K8sEndpointSlices",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "EndpointSlice",
+    "meta": {
+      "title": "EndpointSlice",
+      "icon": "Link",
+      "order": 3,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "endpointslices"
+    }
+  },
+  {
+    "path": "/kubernetes/network/ingresses",
+    "name": "K8sIngresses",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Ingress",
+    "meta": {
+      "title": "Ingress",
+      "icon": "Share",
+      "order": 4,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "ingresses"
+    }
+  },
+  {
+    "path": "/kubernetes/network/networkpolicies",
+    "name": "K8sNetworkPolicies",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "NetworkPolicy",
+    "meta": {
+      "title": "NetworkPolicy",
+      "icon": "Lock",
+      "order": 5,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "networkpolicies"
+    }
+  },
+  {
+    "path": "/kubernetes/storage/persistentvolumes",
+    "name": "K8sPVs",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "PV",
+    "meta": {
+      "title": "PV",
+      "icon": "Coin",
+      "order": 1,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "persistentvolumes"
+    }
+  },
+  {
+    "path": "/kubernetes/storage/persistentvolumeclaims",
+    "name": "K8sPVCs",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "PVC",
+    "meta": {
+      "title": "PVC",
+      "icon": "Tickets",
+      "order": 2,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "persistentvolumeclaims"
+    }
+  },
+  {
+    "path": "/kubernetes/storage/storageclasses",
+    "name": "K8sStorageClasses",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "StorageClass",
+    "meta": {
+      "title": "StorageClass",
+      "icon": "SetUp",
+      "order": 3,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "storageclasses"
+    }
+  },
+  {
+    "path": "/kubernetes/configuration/configmaps",
+    "name": "K8sConfigMaps",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "ConfigMap",
+    "meta": {
+      "title": "ConfigMap",
+      "icon": "Document",
+      "order": 1,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "configmaps"
+    }
+  },
+  {
+    "path": "/kubernetes/configuration/secrets",
+    "name": "K8sSecrets",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Secret",
+    "meta": {
+      "title": "Secret",
+      "icon": "Key",
+      "order": 2,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "secrets"
+    }
+  },
+  {
+    "path": "/kubernetes/clusters",
+    "name": "Clusters",
+    "file": "kubernetes/Clusters.vue",
+    "title": "集群管理",
+    "meta": {
+      "title": "集群管理",
+      "icon": "Monitor",
+      "order": 2,
+      "permissions": [
+        "k8s:read"
+      ]
+    }
+  },
+  {
+    "path": "/kubernetes/nodes",
+    "name": "K8sNodes",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "节点管理",
+    "meta": {
+      "title": "节点管理",
+      "icon": "Cpu",
+      "order": 3,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "nodes"
+    }
+  },
+  {
+    "path": "/kubernetes/namespaces",
+    "name": "Namespaces",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Namespace管理",
+    "meta": {
+      "title": "Namespace管理",
+      "icon": "FolderOpened",
+      "order": 4,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "namespaces"
+    }
+  },
+  {
+    "path": "/kubernetes/helm",
+    "name": "Helm",
+    "file": "kubernetes/KubernetesHelm.vue",
+    "title": "Helm Releases",
+    "meta": {
+      "title": "Helm Releases",
+      "icon": "Coin",
+      "order": 9,
+      "permissions": [
+        "k8s:read"
+      ]
+    }
+  },
+  {
+    "path": "/kubernetes/argocd",
+    "name": "ArgoCD",
+    "file": "kubernetes/KubernetesArgoCD.vue",
+    "title": "ArgoCD",
+    "meta": {
+      "title": "ArgoCD",
+      "icon": "Compass",
+      "order": 10,
+      "permissions": [
+        "k8s:read"
+      ]
+    }
+  },
+  {
+    "path": "/kubernetes/events",
+    "name": "K8sEvents",
+    "file": "kubernetes/KubernetesResourceExplorer.vue",
+    "title": "Events",
+    "meta": {
+      "title": "Events",
+      "icon": "Bell",
+      "order": 11,
+      "permissions": [
+        "k8s:read"
+      ],
+      "k8sResource": "events"
+    }
+  },
+  {
+    "path": "/kubernetes/discovery",
+    "name": "K8sDiscovery",
+    "file": "kubernetes/KubernetesDiscovery.vue",
+    "title": "资源发现与同步",
+    "meta": {
+      "title": "资源发现与同步",
+      "icon": "RefreshRight",
+      "order": 12,
+      "permissions": [
+        "k8s:read"
+      ]
+    }
+  },
+  {
+    "path": "/kubernetes/access-grants",
+    "name": "K8sAccessGrants",
+    "file": "kubernetes/KubernetesAccessGrants.vue",
+    "title": "访问授权",
+    "meta": {
+      "title": "访问授权",
+      "icon": "Key",
+      "order": 13,
+      "permissions": [
+        "k8s:scope_manage"
+      ]
+    }
+  },
+  {
+    "path": "/kubernetes/exec-audit",
+    "name": "K8sExecAudit",
+    "file": "kubernetes/KubernetesExecAudit.vue",
+    "title": "终端审计",
+    "meta": {
+      "title": "终端审计",
+      "icon": "View",
+      "order": 14,
+      "permissions": [
+        "k8s:exec_audit"
+      ]
+    }
+  },
+  {
+    "path": "/monitoring/hosts",
+    "name": "MonitoringHosts",
+    "file": "monitoring/Objects.vue",
+    "title": "主机监控",
+    "meta": {
+      "title": "主机监控",
+      "icon": "Monitor",
+      "order": 2,
+      "permissions": [
+        "monitor:view"
+      ],
+      "monitorObjectType": "hosts"
+    }
+  },
+  {
+    "path": "/monitoring/kubernetes",
+    "name": "MonitoringKubernetes",
+    "file": "monitoring/Objects.vue",
+    "title": "Kubernetes监控",
+    "meta": {
+      "title": "Kubernetes监控",
+      "icon": "Platform",
+      "order": 3,
+      "permissions": [
+        "monitor:view"
+      ],
+      "monitorObjectType": "kubernetes"
+    }
+  },
+  {
+    "path": "/monitoring/applications",
+    "name": "MonitoringApplications",
+    "file": "monitoring/Objects.vue",
+    "title": "应用监控",
+    "meta": {
+      "title": "应用监控",
+      "icon": "Box",
+      "order": 4,
+      "permissions": [
+        "monitor:view"
+      ],
+      "monitorObjectType": "applications"
+    }
+  },
+  {
+    "path": "/monitoring/databases",
+    "name": "MonitoringDatabases",
+    "file": "monitoring/Targets.vue",
+    "title": "数据库监控",
+    "meta": {
+      "title": "数据库监控",
+      "icon": "Coin",
+      "order": 5,
+      "permissions": [
+        "monitor:view"
+      ],
+      "targetType": "database"
+    }
+  },
+  {
+    "path": "/monitoring/middleware",
+    "name": "MonitoringMiddleware",
+    "file": "monitoring/Targets.vue",
+    "title": "中间件监控",
+    "meta": {
+      "title": "中间件监控",
+      "icon": "Connection",
+      "order": 6,
+      "permissions": [
+        "monitor:view"
+      ],
+      "targetType": "middleware"
+    }
+  },
+  {
+    "path": "/monitoring/custom",
+    "name": "MonitoringCustom",
+    "file": "monitoring/Targets.vue",
+    "title": "自定义监控",
+    "meta": {
+      "title": "自定义监控",
+      "icon": "Operation",
+      "order": 7,
+      "permissions": [
+        "monitor:view"
+      ],
+      "targetType": "custom"
+    }
+  },
+  {
+    "path": "/monitoring/dashboards",
+    "name": "MonitoringDashboards",
+    "file": "monitoring/Dashboards.vue",
+    "title": "Dashboard",
+    "meta": {
+      "title": "Dashboard",
+      "icon": "Grid",
+      "order": 8,
+      "permissions": [
+        "dashboard:view"
+      ]
+    }
+  },
+  {
+    "path": "/monitoring/alerts",
+    "name": "MonitoringAlerts",
+    "file": "monitoring/Alerts.vue",
+    "title": "告警中心",
+    "meta": {
+      "title": "告警中心",
+      "icon": "Bell",
+      "order": 9,
+      "permissions": [
+        "alert:view"
+      ]
+    }
+  },
+  {
+    "path": "/monitoring/alert-rules",
+    "name": "MonitoringAlertRules",
+    "file": "monitoring/AlertRules.vue",
+    "title": "告警规则",
+    "meta": {
+      "title": "告警规则",
+      "icon": "SetUp",
+      "order": 10,
+      "permissions": [
+        "alert:view"
+      ]
+    }
+  },
+  {
+    "path": "/monitoring/sla",
+    "name": "MonitoringSla",
+    "file": "monitoring/Sla.vue",
+    "title": "SLA统计",
+    "meta": {
+      "title": "SLA统计",
+      "icon": "Histogram",
+      "order": 12,
+      "permissions": [
+        "sla:view"
+      ]
+    }
+  },
+  {
+    "path": "/monitoring/settings",
+    "name": "MonitoringSettings",
+    "file": "monitoring/Settings.vue",
+    "title": "监控设置",
+    "meta": {
+      "title": "监控设置",
+      "icon": "Setting",
+      "order": 13,
+      "permissions": [
+        "monitor:edit"
+      ]
+    }
+  },
+  {
+    "path": "/operations/resources",
+    "name": "OpsResources",
+    "file": "operations/ServerResources.vue",
+    "title": "服务器资源",
+    "meta": {
+      "title": "服务器资源",
+      "icon": "Monitor",
+      "order": 1
+    }
+  },
+  {
+    "path": "/operations/management",
+    "name": "ServerManagement",
+    "file": "operations/ServerManagement.vue",
+    "title": "服务器管理",
+    "meta": {
+      "title": "服务器管理",
+      "icon": "Monitor",
+      "order": 2
+    }
+  },
+  {
+    "path": "/operations/files",
+    "name": "OpsFiles",
+    "file": "operations/FileManager.vue",
+    "title": "文件管理",
+    "meta": {
+      "title": "文件管理",
+      "icon": "Folder",
+      "order": 3
+    }
+  },
+  {
+    "path": "/operations/ssh-terminal",
+    "name": "OpsSshTerminal",
+    "file": "operations/SshTerminal.vue",
+    "title": "SSH终端",
+    "meta": {
+      "title": "SSH终端",
+      "icon": "Connection",
+      "order": 3,
+      "hidden": true
+    }
+  },
+  {
+    "path": "/operations/command-audit",
+    "name": "OpsCommandAudit",
+    "file": "operations/CommandAudit.vue",
+    "title": "命令审计",
+    "meta": {
+      "title": "命令审计",
+      "icon": "DocumentCopy",
+      "order": 4
+    }
+  },
+  {
+    "path": "/operations/login-audit",
+    "name": "OpsLoginAudit",
+    "file": "operations/LoginAudit.vue",
+    "title": "登录审计",
+    "meta": {
+      "title": "登录审计",
+      "icon": "DocumentCopy",
+      "order": 5
+    }
+  },
+  {
+    "path": "/operations/sessions",
+    "name": "OpsSessions",
+    "file": "operations/SessionManagement.vue",
+    "title": "会话管理",
+    "meta": {
+      "title": "会话管理",
+      "icon": "Connection",
+      "order": 6
+    }
+  },
+  {
+    "path": "/operations/replay",
+    "name": "OpsReplay",
+    "file": "operations/SessionReplay.vue",
+    "title": "会话回放",
+    "meta": {
+      "title": "会话回放",
+      "icon": "VideoPlay",
+      "order": 7
+    }
+  },
+  {
+    "path": "/operations/permissions",
+    "name": "OpsPermissions",
+    "file": "operations/PermissionGrant.vue",
+    "title": "权限授权",
+    "meta": {
+      "title": "权限授权",
+      "icon": "Lock",
+      "order": 8
+    }
+  },
+  {
+    "path": "/operations/statistics",
+    "name": "OpsStatistics",
+    "file": "operations/Statistics.vue",
+    "title": "运维统计",
+    "meta": {
+      "title": "运维统计",
+      "icon": "DataAnalysis",
+      "order": 9
+    }
+  },
+  {
+    "path": "/operations/windows-commands",
+    "name": "OpsWindowsCommands",
+    "file": "operations/WindowsCommandAudit.vue",
+    "title": "Windows命令审计",
+    "meta": {
+      "title": "Windows命令审计",
+      "icon": "DocumentCopy",
+      "order": 10,
+      "hidden": true
+    }
+  },
+  {
+    "path": "/operations/windows-services",
+    "name": "OpsWindowsServices",
+    "file": "operations/WindowsServiceManagement.vue",
+    "title": "Windows服务管理",
+    "meta": {
+      "title": "Windows服务管理",
+      "icon": "Tools",
+      "order": 11,
+      "hidden": true
+    }
+  },
+  {
+    "path": "/operations/windows-files",
+    "name": "OpsWindowsFiles",
+    "file": "operations/WindowsFileAudit.vue",
+    "title": "Windows文件审计",
+    "meta": {
+      "title": "Windows文件审计",
+      "icon": "DocumentCopy",
+      "order": 12,
+      "hidden": true
+    }
+  }
+]

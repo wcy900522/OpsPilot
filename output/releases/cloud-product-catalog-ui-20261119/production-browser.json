@@ -1,0 +1,15 @@
+{
+  "guestRedirect": true,
+  "errors": [],
+  "report": {
+    "menu": true,
+    "products": 1493,
+    "filters": true,
+    "zeroAccountProvider": true,
+    "discovery": true,
+    "unknownAndZero": true,
+    "historicalInventoryLink": true,
+    "scopedPermissions": true,
+    "mobile": true
+  }
+}

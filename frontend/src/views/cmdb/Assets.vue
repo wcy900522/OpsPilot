@@ -1,10 +1,11 @@
 <template>
-  <div class="page-container">
-    <PageHeader title="资产中心" description="统一检索和管理多云资产" icon="Briefcase" accent="#4dcbff">
+  <div class="page-container ui-workbench">
+    <PageHeader title="资产中心" description="统一检索和管理多云资产" icon="Briefcase" accent="var(--color-primary)">
       <template #actions>
         <el-button :icon="Refresh" :loading="loading" @click="reloadAll">刷新</el-button>
       </template>
     </PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <div class="asset-kpis">
       <button
@@ -14,7 +15,7 @@
         @click="applyTypeFilter(null)"
       >
         <span class="kpi-label">总资产数量</span>
-        <span class="kpi-value">{{ stats.total }}</span>
+        <span class="kpi-value">{{ pageQueryState.display(stats.total) }}</span>
       </button>
       <button
         v-for="card in typeCards"
@@ -31,14 +32,13 @@
       </button>
     </div>
 
-    <div class="search-panel">
-      <div class="search-row">
+    <ListFilterBar>
         <el-input
           v-model="query.keyword"
           placeholder="实例名称 / ID / IP"
           :prefix-icon="Search"
           clearable
-          class="search-keyword"
+          class="list-filter-search"
           @keyup.enter="applyFilters"
           @clear="applyFilters"
         />
@@ -46,7 +46,7 @@
           v-model="query.cloud_type"
           placeholder="云厂商"
           clearable
-          class="search-select"
+         
           @change="applyFilters"
         >
           <el-option v-for="item in filters.cloud_types" :key="item.value" :label="item.label" :value="item.value" />
@@ -55,7 +55,7 @@
           v-model="query.resource_type"
           placeholder="资源类型"
           clearable
-          class="search-select"
+         
           @change="applyFilters"
         >
           <el-option v-for="item in filters.resource_types" :key="item.value" :label="item.label" :value="item.value" />
@@ -64,28 +64,29 @@
           v-model="query.status"
           placeholder="状态"
           clearable
-          class="search-select-xs"
+         
           @change="applyFilters"
         >
           <el-option v-for="item in filters.statuses" :key="item" :label="resourceStatusLabel(item)" :value="item" />
         </el-select>
-        <div class="grow"></div>
-        <el-button link class="advanced-toggle" @click="showAdvanced = !showAdvanced">
+        <template #actions>
+          <el-button link class="advanced-toggle" @click="showAdvanced = !showAdvanced">
           {{ showAdvanced ? '收起' : '高级筛选' }}
           <el-icon><component :is="showAdvanced ? 'ArrowUp' : 'ArrowDown'" /></el-icon>
         </el-button>
-        <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
+          <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
         <el-button type="primary" :icon="Search" @click="applyFilters">查询</el-button>
-      </div>
+        </template>
 
-      <el-collapse-transition>
-        <div v-show="showAdvanced" class="advanced-row">
+      <template #extra>
+        <el-collapse-transition>
+          <ListFilterBar v-show="showAdvanced" nested label="高级筛选">
           <el-select
             v-model="query.region"
             placeholder="地域"
             clearable
             filterable
-            class="search-select-md"
+           
             @change="applyFilters"
           >
             <el-option v-for="item in filters.regions" :key="item.value" :label="item.label" :value="item.value" />
@@ -95,20 +96,21 @@
             placeholder="云账号"
             clearable
             filterable
-            class="search-select-md"
+           
             @change="applyFilters"
           >
             <el-option v-for="account in accounts" :key="account.id" :label="account.name" :value="account.id" />
           </el-select>
-        </div>
-      </el-collapse-transition>
-    </div>
+          </ListFilterBar>
+        </el-collapse-transition>
+      </template>
+    </ListFilterBar>
 
     <MetricRail :items="resultMetrics" />
 
-    <el-card shadow="never">
-      <el-table
-        v-loading="loading"
+    <DataTableCard>
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="assets"
         stripe
         :max-height="620"
@@ -125,62 +127,55 @@
         <el-table-column label="资源类型" width="110">
           <template #default="{ row }">{{ resourceTypeLabel(row.resource_type) }}</template>
         </el-table-column>
-        <el-table-column label="实例名称 / ID" min-width="180">
+        <el-table-column v-bind="listColumns.name" label="实例名称 / ID">
           <template #default="{ row }">
             <div class="asset-name">{{ row.instance_name || '—' }}</div>
-            <div class="mono text-muted">{{ row.instance_id }}</div>
+            <div class="mono text-muted list-text-line" :title="row.instance_id">{{ row.instance_id }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" label="状态">
           <template #default="{ row }">
             <StatusTag :status="row.status" :label="resourceStatusLabel(row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="IP 地址" width="160">
+        <el-table-column v-bind="listColumns.location" label="IP 地址">
           <template #default="{ row }">
             <div v-if="row.public_ip" class="mono ip-public">公 {{ row.public_ip }}</div>
             <div v-if="row.private_ip" class="mono text-muted">私 {{ row.private_ip }}</div>
             <span v-if="!row.public_ip && !row.private_ip" class="text-muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="地域 / 可用区" width="140">
+        <el-table-column v-bind="listColumns.location" label="地域 / 可用区">
           <template #default="{ row }">
             <span>{{ row.region || '—' }}</span>
             <span v-if="row.zone" class="text-muted"> / {{ row.zone }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="account_name" label="云账号" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="sync_time" label="同步时间" width="190" sortable="custom">
+        <el-table-column v-bind="listColumns.location" prop="account_name" label="云账号" />
+        <el-table-column v-bind="listColumns.date" prop="sync_time" label="同步时间" sortable="custom">
           <template #default="{ row }">{{ formatTime(row.sync_time) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column v-bind="listColumns.actionWide" label="操作" fixed="right">
           <template #default="{ row }">
             <TableActions :max="2" :actions="[
               { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
-              { label: '刷新', icon: Refresh, loading: refreshingId === row.id, onClick: () => refreshAsset(row) },
+              { label: '刷新', show: isAdmin, icon: Refresh, loading: refreshingId === row.id, onClick: () => refreshAsset(row) },
             ]" />
           </template>
         </el-table-column>
-        <template #empty>
+        <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
           <el-empty description="暂无资产数据" />
-        </template>
+        </template></template>
       </el-table>
+      <template #footer>
+        <ListPagination :page="query.page" :page-size="query.page_size" :total="pageQueryState.error ? null : (total)" :page-sizes="[20, 50, 100, 200]" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { query.page = value; loadAssets(value) }" @size-change="value => { query.page_size = value; query.page = 1; onSizeChange(value) }" />
+      </template>
 
-      <div class="pager">
-        <el-pagination
-          v-model:current-page="query.page"
-          v-model:page-size="query.page_size"
-          :page-sizes="[20, 50, 100, 200]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-          @current-change="loadAssets"
-          @size-change="onSizeChange"
-        />
-      </div>
-    </el-card>
+    </DataTableCard>
 
-    <el-drawer v-model="detailVisible" title="资产详情" size="580px" destroy-on-close>
+    <el-drawer :model-value="detailVisible" title="资产详情" size="min(580px, 100vw)" destroy-on-close @update:model-value="value => { if (!value) closeDetail() }">
+      <el-alert v-if="invalidId" title="资产标识无效" type="warning" :closable="false" />
+      <QueryFeedback :state="pageQueryState.panel('openDetail')" />
       <div v-loading="detailLoading" class="detail-wrap">
         <template v-if="detail">
           <div class="detail-header">
@@ -196,10 +191,11 @@
           <el-tabs v-model="detailTab">
             <el-tab-pane label="基础信息" name="basic">
               <el-descriptions :column="1" border size="small" class="detail-desc">
+                <el-descriptions-item label="平台资产 ID"><RecordIdentifier :value="detail.id" label="平台资产 ID" /></el-descriptions-item>
                 <el-descriptions-item label="资源类型">{{ resourceTypeLabel(detail.resource_type) }}</el-descriptions-item>
                 <el-descriptions-item label="实例名称">{{ detail.instance_name || '—' }}</el-descriptions-item>
                 <el-descriptions-item label="实例 ID">
-                  <span class="mono">{{ detail.instance_id }}</span>
+                  <RecordIdentifier :value="detail.instance_id" label="云实例 ID" />
                 </el-descriptions-item>
                 <el-descriptions-item label="云账号">{{ detail.account_name || '—' }}</el-descriptions-item>
                 <el-descriptions-item label="地域 / 可用区">
@@ -207,6 +203,23 @@
                 </el-descriptions-item>
                 <el-descriptions-item label="创建时间">{{ formatTime(detail.created_time) }}</el-descriptions-item>
                 <el-descriptions-item label="同步时间">{{ formatTime(detail.sync_time) }}</el-descriptions-item>
+              </el-descriptions>
+            </el-tab-pane>
+            <el-tab-pane v-if="canKnowledge('knowledge:read')" label="文档与知识" name="knowledge">
+              <KnowledgeRelated v-if="detailTab === 'knowledge'" kind="resource" :target-id="detail.id" />
+            </el-tab-pane>
+            <el-tab-pane label="所属应用" name="applications">
+              <AssetApplications v-if="detailTab === 'applications'" :key="detail.id" :resource-id="detail.id" />
+            </el-tab-pane>
+            <el-tab-pane label="库存与漂移" name="quality">
+              <router-link :to="{name:'CloudHistory',query:{resource_id:detail.id}}">查看该资产的变更历史</router-link>
+              <el-descriptions :column="1" border class="detail-desc">
+                <el-descriptions-item label="库存状态">{{ ({active:'在库', missing:'同步未发现'})[detail.inventory_state] || detail.inventory_state || '未知' }}</el-descriptions-item>
+                <el-descriptions-item label="首次发现">{{ formatTime(detail.first_seen_at) }}</el-descriptions-item>
+                <el-descriptions-item v-if="detail.missing_since" label="未发现起始时间">{{ formatTime(detail.missing_since) }}</el-descriptions-item>
+                <el-descriptions-item label="最近同步">{{ formatTime(detail.sync_time) }}</el-descriptions-item>
+                <el-descriptions-item label="漂移结论">{{ ({matched:'配置一致',drifted:'存在漂移',unavailable:'探测不可用'})[detail.drift_status] || detail.drift_status || '未获取' }}</el-descriptions-item>
+                <el-descriptions-item label="漂移观测时间">{{ formatTime(detail.drift_observed_at) }}</el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
             <el-tab-pane label="网络信息" name="network">
@@ -227,7 +240,7 @@
                   <span>{{ value || '(空)' }}</span>
                 </div>
               </div>
-              <el-empty v-else description="该资产无标签" :image-size="60" />
+              <el-empty v-else :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;该资产无标签&quot;)" :image-size="60" />
             </el-tab-pane>
             <el-tab-pane label="原始数据" name="raw">
               <pre class="raw-json">{{ prettyRaw }}</pre>
@@ -240,8 +253,16 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
-import { useRoute } from 'vue-router'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
+import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import RecordIdentifier from '@/components/common/RecordIdentifier.vue'
+import KnowledgeRelated from '@/components/knowledge/KnowledgeRelated.vue'
+import { usePermission } from '@/composables/usePermission'
+const { can: canKnowledge, isAdmin } = usePermission()
+import AssetApplications from '@/components/applications/AssetApplications.vue'
 import { ElMessage } from 'element-plus'
 import { Refresh, RefreshLeft, Search, View } from '@element-plus/icons-vue'
 import TableActions from '@/components/common/TableActions.vue'
@@ -249,7 +270,6 @@ import * as accountsApi from '@/api/accounts'
 import * as dashboardApi from '@/api/dashboard'
 import * as resourcesApi from '@/api/resources'
 import {
-  CHART_COLORS,
   CLOUD_TAG_TYPE,
   cloudLabel,
   resourceStatusLabel,
@@ -259,6 +279,12 @@ import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import MetricRail from '@/components/common/MetricRail.vue'
 import { formatTime } from '@/utils/format'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const detailLoading = ref(false)
@@ -267,6 +293,8 @@ const detailVisible = ref(false)
 const detailTab = ref('basic')
 const refreshingId = ref(null)
 const route = useRoute()
+const router = useRouter()
+const invalidId = ref(false)
 
 const assets = shallowRef([])
 const detail = ref(null)
@@ -315,14 +343,14 @@ const typeCards = computed(() =>
       resource_type: code,
       label: name === code ? '其他资源' : name,
       value: item.value || 0,
-      color: CHART_COLORS[index % CHART_COLORS.length],
+      color: `var(--chart-${['blue','green','violet','amber','rose','cyan','pink'][index % 7]})`,
     }
   }),
 )
 const resultMetrics = computed(() => [
   { key: 'result', label: '当前结果', value: total.value, tone: 'accent' },
-  { key: 'running', label: '运行中', value: stats.running, tone: 'success' },
-  { key: 'stopped', label: '已停止', value: stats.stopped },
+  { key: 'running', label: '运行中', value: pageQueryState.display(stats.running), tone: 'success' },
+  { key: 'stopped', label: '已停止', value: pageQueryState.display(stats.stopped) },
 ])
 
 function buildParams() {
@@ -332,11 +360,16 @@ function buildParams() {
 }
 
 async function loadStats() {
+  return pageQueryState.run("loadStats", async (_isCurrentQuery) => {
+
   const [summaryResult, typeResult] = await Promise.allSettled([
     dashboardApi.getSummary(),
     dashboardApi.getTypeStats(),
   ])
+ if (!_isCurrentQuery()) return;
 
+
+  const failed=[summaryResult,typeResult].find(item=>item.status==='rejected');if(failed)pageQueryState.fail('loadStats',failed.reason)
   if (summaryResult.status === 'fulfilled') {
     const summary = summaryResult.value || {}
     stats.total = summary.total_resources || 0
@@ -347,30 +380,44 @@ async function loadStats() {
   if (typeResult.status === 'fulfilled') {
     typeStats.value = typeResult.value || []
   }
+
+  })
 }
 
 async function loadAssets() {
+  return pageQueryState.run("loadAssets", async (_isCurrentQuery) => {
+
   loading.value = true
   try {
     const page = await resourcesApi.listResources(buildParams())
+ if (!_isCurrentQuery()) return;
+
     assets.value = page.items || []
     total.value = page.total || 0
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 async function loadFilterOptions() {
+  return pageQueryState.run("loadFilterOptions", async (_isCurrentQuery) => {
+
   const [filterResult, accountResult] = await Promise.allSettled([
     resourcesApi.fetchFilters(),
     accountsApi.listAccounts(),
   ])
+ if (!_isCurrentQuery()) return;
+
   if (filterResult.status === 'fulfilled') {
     Object.assign(filters, filterResult.value || {})
   }
   if (accountResult.status === 'fulfilled') {
     accounts.value = accountResult.value || []
   }
+
+  })
 }
 
 function applyFilters() {
@@ -410,17 +457,27 @@ function onSortChange({ prop, order }) {
   loadAssets()
 }
 
-async function openDetail(row) {
-  detailVisible.value = true
-  detailLoading.value = true
-  detail.value = null
-  detailTab.value = 'basic'
-  try {
-    detail.value = await resourcesApi.getResource(row.id)
-  } finally {
-    detailLoading.value = false
-  }
+function openDetail(row) {
+  return router.replace({path:route.path,query:{...route.query,resource_id:String(row.id)}})
 }
+function closeDetail() {
+  return router.replace({path:route.path,query:{...route.query,resource_id:undefined}})
+}
+watch(() => route.query.resource_id, raw => {
+  pageQueryState.clear('openDetail')
+  detail.value = null; detailLoading.value = false; detailTab.value = route.query.tab === 'knowledge' ? 'knowledge' : 'basic'
+  detailVisible.value = raw !== undefined && route.path === '/cmdb/assets'
+  invalidId.value = false
+  if (!detailVisible.value) return
+  if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(Number(raw))) { invalidId.value = true; return }
+  void pageQueryState.run('openDetail', async current => {
+    detailLoading.value = true
+    try {
+      const data = await resourcesApi.getResource(Number(raw))
+      if (current()) detail.value = data
+    } finally { if (current()) detailLoading.value = false }
+  })
+}, {immediate:true})
 
 async function refreshAsset(row) {
   refreshingId.value = row.id
@@ -434,7 +491,13 @@ async function refreshAsset(row) {
 }
 
 async function reloadAll() {
+  return pageQueryState.run("reloadAll", async (_isCurrentQuery) => {
+
   await Promise.all([loadAssets(), loadStats()])
+ if (!_isCurrentQuery()) return;
+
+
+  })
 }
 
 async function init() {
@@ -505,31 +568,15 @@ onMounted(init)
   --kpi-accent: var(--color-accent);
 }
 
-.search-panel {
-  padding: 12px 14px;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background: var(--panel);
-}
 .search-row,
-.advanced-row,
 .result-strip {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
 }
-.search-keyword { width: 240px; }
-.search-select { width: 140px; }
-.search-select-xs { width: 120px; }
-.search-select-md { width: 180px; }
 .advanced-toggle {
   color: var(--text-tertiary);
-}
-.advanced-row {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--panel-border);
 }
 
 .result-strip {
@@ -567,11 +614,6 @@ onMounted(init)
 }
 .ip-public {
   color: var(--color-warning);
-}
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
 }
 :deep(.el-table__row) {
   cursor: pointer;
@@ -642,12 +684,6 @@ onMounted(init)
 @media (max-width: 720px) {
   .asset-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .search-keyword,
-  .search-select,
-  .search-select-xs,
-  .search-select-md {
-    width: 100%;
   }
   .result-strip {
     align-items: flex-start;

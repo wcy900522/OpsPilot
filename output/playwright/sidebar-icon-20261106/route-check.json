@@ -1,0 +1,1581 @@
+{
+  "checks": [
+    {
+      "name": "/kubernetes/workloads/pods",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/secrets",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/resources",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/resources",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/ecs",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/rds",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/redis",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/oss",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/lb",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/vpc",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/eip",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/dns",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/kubernetes",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/security-groups",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/disks",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/snapshots",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/images",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/tags",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/operations",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/tasks",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/providers",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/history",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/events",
+      "pass": true
+    },
+    {
+      "name": "/applications/environments",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture",
+      "pass": true
+    },
+    {
+      "name": "/finops/overview",
+      "pass": true
+    },
+    {
+      "name": "/finops/cost-analysis",
+      "pass": true
+    },
+    {
+      "name": "/finops/business-costs",
+      "pass": true
+    },
+    {
+      "name": "/finops/billing",
+      "pass": true
+    },
+    {
+      "name": "/finops/efficiency",
+      "pass": true
+    },
+    {
+      "name": "/finops/optimization",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance",
+      "pass": true
+    },
+    {
+      "name": "/cicd/platforms",
+      "pass": true
+    },
+    {
+      "name": "/cicd/pipelines",
+      "pass": true
+    },
+    {
+      "name": "/cicd/releases",
+      "pass": true
+    },
+    {
+      "name": "/cicd/approvals",
+      "pass": true
+    },
+    {
+      "name": "/cicd/history",
+      "pass": true
+    },
+    {
+      "name": "/cicd/rollback",
+      "pass": true
+    },
+    {
+      "name": "/cicd/statistics",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/overview",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/clusters",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/nodes",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/namespaces",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/helm",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/argocd",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/events",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/discovery",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/access-grants",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/exec-audit",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/hosts",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/kubernetes",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/applications",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/databases",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/middleware",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/custom",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/dashboards",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alerts",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/alert-rules",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/notifications",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/sla",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/settings",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings",
+      "pass": true
+    },
+    {
+      "name": "/automation/overview",
+      "pass": true
+    },
+    {
+      "name": "/automation/scripts",
+      "pass": true
+    },
+    {
+      "name": "/automation/jobs",
+      "pass": true
+    },
+    {
+      "name": "/automation/templates",
+      "pass": true
+    },
+    {
+      "name": "/automation/schedules",
+      "pass": true
+    },
+    {
+      "name": "/automation/executions",
+      "pass": true
+    },
+    {
+      "name": "/automation/approvals",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources",
+      "pass": true
+    },
+    {
+      "name": "/operations/management",
+      "pass": true
+    },
+    {
+      "name": "/operations/files",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay",
+      "pass": true
+    },
+    {
+      "name": "/operations/permissions",
+      "pass": true
+    },
+    {
+      "name": "/operations/statistics",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-commands",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-services",
+      "pass": true
+    },
+    {
+      "name": "/operations/windows-files",
+      "pass": true
+    },
+    {
+      "name": "/system/users",
+      "pass": true
+    },
+    {
+      "name": "/system/roles",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs",
+      "pass": true
+    },
+    {
+      "name": "/login",
+      "pass": true
+    },
+    {
+      "name": "/dashboard",
+      "pass": true
+    },
+    {
+      "name": "/applications",
+      "pass": true
+    }
+  ],
+  "samples": [
+    {
+      "path": "/kubernetes/workloads/pods",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/configuration/secrets",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cmdb/assets",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cmdb/accounts",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cmdb/resources",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/ecs",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/rds",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/redis",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/oss",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/lb",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/vpc",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/eip",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/dns",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/kubernetes",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/security-groups",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/disks",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/snapshots",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/images",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/tags",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/operations",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/tasks",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/providers",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/history",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cloud-resource-center/events",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/applications/environments",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/applications/topology",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/applications/architecture",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/overview",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/business-costs",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/billing",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/efficiency",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/optimization",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/finops/governance",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/platforms",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/pipelines",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/releases",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/approvals",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/history",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/rollback",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/cicd/statistics",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/overview",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/nodes",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/namespaces",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/helm",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/argocd",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/events",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/discovery",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/access-grants",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/kubernetes/exec-audit",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/overview",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/hosts",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/kubernetes",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/applications",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/databases",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/middleware",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/custom",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/dashboards",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/alerts",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/notifications",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/sla",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/monitoring/settings",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/overview",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/search",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/linux",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/windows",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/applications",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/audit",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/analysis",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/archives",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/log-center/settings",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/overview",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/scripts",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/jobs",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/templates",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/schedules",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/executions",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/automation/approvals",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/resources",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/management",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/files",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/command-audit",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/login-audit",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/sessions",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/replay",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/permissions",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/statistics",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/windows-commands",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/windows-services",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/operations/windows-files",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(165, 181, 200)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/system/users",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/system/roles",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/system/permissions",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/system/dictionaries",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/system/audit-logs",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/login",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/dashboard",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    },
+    {
+      "path": "/applications",
+      "svg": true,
+      "width": 18,
+      "height": 18,
+      "fill": "rgb(232, 239, 247)",
+      "visibility": "visible",
+      "iconType": null
+    }
+  ],
+  "pageErrors": [],
+  "errors": []
+}

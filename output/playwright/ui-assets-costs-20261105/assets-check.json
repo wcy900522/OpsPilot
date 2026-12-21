@@ -1,0 +1,552 @@
+{
+  "checks": [
+    {
+      "name": "/cmdb/assets 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cmdb/assets 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/cmdb/assets 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cmdb/assets 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/cmdb/assets 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cmdb/assets empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/assets forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cmdb/accounts 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/cmdb/accounts 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cmdb/accounts 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/cmdb/accounts 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cmdb/accounts empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/applications/topology 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/applications/topology 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/applications/topology 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/applications/topology 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/applications/topology empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/applications/topology forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/applications/architecture 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/applications/architecture 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/applications/architecture 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/applications/architecture 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/applications/architecture empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/cmdb/assets",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/applications/topology",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/applications/topology",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/applications/topology",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/applications/topology",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/applications/topology",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/applications/architecture",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/applications/architecture",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/applications/architecture",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/applications/architecture",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/applications/architecture",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 5
+}

@@ -1,0 +1,89 @@
+diff --git a/frontend/src/views/finops/Overview.vue b/frontend/src/views/finops/Overview.vue
+index 6ee9e4e..79d9ba9 100644
+--- a/frontend/src/views/finops/Overview.vue
++++ b/frontend/src/views/finops/Overview.vue
+@@ -34,7 +34,7 @@
+         <h2>成本归属覆盖</h2>
+         <p>未归属费用不会进入业务系统成本。当前还有 {{ money(summary.unallocated) }} 需要通过资源绑定或分摊规则处理。</p>
+       </div>
+-      <div class="signal-facts"><span>已归属 <b>{{ money(summary.allocated) }}</b></span><span>未绑定资源 <b>{{ summary.unbound_resource_count || 0 }}</b></span></div>
++      <div class="signal-facts"><span>已归属 <b>{{ money(summary.allocated) }}</b></span><span>未绑定资源 <b>{{ summary.unbound_resource_count ?? '—' }}</b></span></div>
+       <el-button type="primary" plain @click="$router.push('/finops/governance')">处理归属治理</el-button>
+     </section>
+ 
+@@ -43,25 +43,26 @@
+         <CostTrendChart :points="trend" :budget="hasAllocationFilters ? 0 : Number(summary?.budget_total || 0)" :billing-cycle="cycle" :forecast="hasAllocationFilters ? 0 : Number(summary?.month_end_forecast || 0)" height="340px" :loading="loading" />
+       </FinOpsPanel>
+       <FinOpsPanel title="成本归属结构" kicker="ALLOCATION COVERAGE" description="已确认归属与待治理费用的真实比例" :loading="loading">
+-        <AllocationCoverage :allocated="Number(summary?.allocated || 0)" :unallocated="Number(summary?.unallocated || 0)" height="340px" :loading="loading" />
++        <AllocationCoverage v-if="summary?.allocated != null && summary?.unallocated != null" :allocated="Number(summary.allocated)" :unallocated="Number(summary.unallocated)" height="340px" :loading="loading" />
++        <div v-else class="composed-empty" role="status">{{ loading ? '正在读取成本归属' : '成本归属数据暂不可用' }}</div>
+       </FinOpsPanel>
+     </section>
+ 
+     <section class="overview-grid governance-grid">
+-      <FinOpsPanel title="预算风险" kicker="BUDGET RISK" :meta="`${summary?.budget_warning_count || 0} 项需关注`" :loading="loading">
++      <FinOpsPanel title="预算风险" kicker="BUDGET RISK" :meta="summary?.budget_warning_count == null ? '预警数未知' : `${summary.budget_warning_count} 项需关注`" :loading="loading">
+         <div v-if="summary?.budget_alerts?.length" class="risk-list">
+           <button v-for="item in summary.budget_alerts.slice(0, 6)" :key="item.budget_id" type="button" @click="$router.push('/finops/governance')">
+-            <span :class="`risk-dot ${item.status}`" /><strong>{{ item.scope_name }}</strong><span>{{ money(item.actual) }} / {{ money(item.budget) }}</span><em>{{ percent(Number(item.ratio || 0) * 100) }}</em>
++            <span :class="`risk-dot ${item.status}`" /><strong>{{ item.scope_name }}</strong><span>{{ money(item.actual) }} / {{ money(item.budget) }}</span><em>{{ percent(item.ratio == null ? null : Number(item.ratio) * 100) }}</em>
+           </button>
+         </div>
+-        <div v-else class="composed-empty"><strong>{{ summary ? '当前账期没有预算预警' : '预算数据暂不可用' }}</strong><span>{{ summary ? '可进入治理页核对预算配置' : '请刷新重试' }}</span></div>
++        <div v-else class="composed-empty"><strong>{{ summary?.budget_warning_count === 0 ? '当前账期没有预算预警' : '预算预警明细暂不可用' }}</strong></div>
+       </FinOpsPanel>
+       <FinOpsPanel title="优化闭环" kicker="SAVINGS DELIVERY" :meta="`${percent(summary?.recommendation_progress)} 已闭环`" :loading="loading">
+         <template #actions><el-button link type="primary" @click="$router.push('/finops/optimization')">进入工作台</el-button></template>
+         <div class="optimization-stage">
+           <div class="progress-copy"><span>建议处置进度</span><strong>{{ percent(summary?.recommendation_progress) }}</strong></div>
+-          <el-progress :percentage="Number(summary?.recommendation_progress || 0)" :show-text="false" />
+-          <dl><div><dt>待处理</dt><dd>{{ openRecommendations }}</dd></div><div><dt>责任逾期</dt><dd class="danger">{{ summary?.overdue_recommendation_count || 0 }}</dd></div><div><dt>预估节省</dt><dd>{{ money(summary?.estimated_saving) }}</dd></div><div><dt>已验证节省</dt><dd class="success">{{ money(summary?.verified_saving) }}</dd></div></dl>
++          <el-progress v-if="summary?.recommendation_progress != null" :percentage="Number(summary.recommendation_progress)" :show-text="false" />
++          <dl><div><dt>待处理</dt><dd>{{ openRecommendations ?? '—' }}</dd></div><div><dt>责任逾期</dt><dd class="danger">{{ summary?.overdue_recommendation_count ?? '—' }}</dd></div><div><dt>预估节省</dt><dd>{{ money(summary?.estimated_saving) }}</dd></div><div><dt>已验证节省</dt><dd class="success">{{ money(summary?.verified_saving) }}</dd></div></dl>
+         </div>
+       </FinOpsPanel>
+     </section>
+@@ -69,13 +70,13 @@
+     <section class="overview-grid composition-grid">
+       <FinOpsPanel title="业务系统成本 Top 10" kicker="BUSINESS RANK" meta="点击进入完整视图" :loading="loading">
+         <template #actions><el-button link type="primary" @click="$router.push('/finops/business-costs')">查看全部</el-button></template>
+-        <CostDistributionChart :items="businessRanking" height="310px" color="#39c991" empty-text="当前账期没有已归属业务成本" aria-label="业务系统成本排名" />
++        <CostDistributionChart :items="businessRanking" height="310px" color="#39c991" :empty-text="summary?.top_business_systems ? '当前账期没有已归属业务成本' : '业务排名数据暂不可用'" aria-label="业务系统成本排名" />
+       </FinOpsPanel>
+-      <FinOpsPanel title="云厂商费用构成" kicker="CLOUD MIX" :meta="`${summary?.by_cloud?.length || 0} 家云厂商`" :loading="loading">
+-        <CostDistributionChart :items="cloudDistribution" height="310px" color="#4dcbff" empty-text="当前账期没有云费用" aria-label="云厂商费用构成" />
++      <FinOpsPanel title="云厂商费用构成" kicker="CLOUD MIX" :meta="`${summary?.by_cloud?.length ?? '—'} 家云厂商`" :loading="loading">
++        <CostDistributionChart :items="cloudDistribution" height="310px" color="#4dcbff" :empty-text="summary?.by_cloud ? '当前账期没有云费用' : '云费用数据暂不可用'" aria-label="云厂商费用构成" />
+       </FinOpsPanel>
+-      <FinOpsPanel title="环境费用构成" kicker="ENVIRONMENT MIX" :meta="`${summary?.by_environment?.length || 0} 个环境`" :loading="loading">
+-        <CostDistributionChart :items="environmentDistribution" height="310px" color="#9b8afb" empty-text="当前账期没有环境归属费用" aria-label="环境费用构成" />
++      <FinOpsPanel title="环境费用构成" kicker="ENVIRONMENT MIX" :meta="`${summary?.by_environment?.length ?? '—'} 个环境`" :loading="loading">
++        <CostDistributionChart :items="environmentDistribution" height="310px" color="#9b8afb" :empty-text="summary?.by_environment ? '当前账期没有环境归属费用' : '环境归属数据暂不可用'" aria-label="环境费用构成" />
+       </FinOpsPanel>
+     </section>
+ 
+@@ -132,15 +133,19 @@ const trendScopeNote = computed(() => hasAllocationFilters.value ? '趋势仅按
+ function resetFilters(){Object.assign(filters,{department:'',business_system_id:null,application_id:null,environment_id:null,cost_center_code:'',cloud_type:''});environments.value=[];void load()}
+ const metrics = computed<FinOpsMetricView[]>(() => [
+   { label:'本月云成本', value:money(summary.value?.total), hint:`${summary.value?.billing_cycle || cycle.value} 标准账单费用`, tone:'primary', featured:true },
+-  { label:'月末预测', value:money(summary.value?.month_end_forecast), hint:`基于 ${summary.value?.forecast_basis_days || 0} 天真实费用`, tone:'neutral' },
+-  { label:'预算偏差', value:signedMoney(summary.value?.budget_variance), hint:`当前预算 ${money(summary.value?.budget_total)}`, tone:!summary.value ? 'neutral' : Number(summary.value?.budget_variance || 0) > 0 ? 'danger' : 'success' },
++  { label:'月末预测', value:money(summary.value?.month_end_forecast), hint:`基于 ${summary.value?.forecast_basis_days ?? '—'} 天真实费用`, tone:'neutral' },
++  { label:'预算偏差', value:signedMoney(summary.value?.budget_variance), hint:`当前预算 ${money(summary.value?.budget_total)}`, tone:summary.value?.budget_variance == null ? 'neutral' : Number(summary.value.budget_variance) > 0 ? 'danger' : 'success' },
+   { label:'成本环比', value:signedPercent(summary.value?.month_over_month), hint:`对比 ${summary.value?.previous_cycle || '上一账期'}`, tone:Math.abs(Number(summary.value?.month_over_month || 0)) >= 20 ? 'warning' : 'neutral' },
+-  { label:'优化空间', value:money(summary.value?.estimated_saving), hint:`${summary.value?.overdue_recommendation_count || 0} 项责任逾期`, tone:'success' },
++  { label:'优化空间', value:money(summary.value?.estimated_saving), hint:`${summary.value?.overdue_recommendation_count ?? '—'} 项责任逾期`, tone:summary.value?.estimated_saving == null ? 'neutral' : 'success' },
+ ])
+ const businessRanking = computed(() => (summary.value?.top_business_systems || []).map(item => ({ name:item.business_system, amount:Number(item.amount || 0) })))
+ const cloudDistribution = computed(() => (summary.value?.by_cloud || []).map(item => ({ name:cloudLabel(item.cloud_type), amount:Number(item.amount || 0) })))
+ const environmentDistribution = computed(() => (summary.value?.by_environment || []).map(item => ({ name:item.environment, amount:Number(item.amount || 0) })))
+-const openRecommendations = computed(() => Number(summary.value?.recommendations?.open || 0) + Number(summary.value?.recommendations?.approved || 0))
++// GROUP BY omits statuses with no rows; a missing result object is not an empty group.
++const openRecommendations = computed(() => {
++  const counts = summary.value?.recommendations
++  return counts == null ? null : Number(counts.open ?? 0) + Number(counts.approved ?? 0)
++})
+ const flowState = computed(() => flowFailed.value ? '成本流加载失败' : flowNodes.value.length ? `${flowNodes.value.length} 个真实成本节点` : '当前筛选无成本流')
+ 
+ function signedMoney(value:unknown){if(value == null || value === '')return '—';const amount=Number(value);return `${amount>0?'+':''}${money(amount)}`}

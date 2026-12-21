@@ -1,0 +1,142 @@
+- generic [ref=f2e4]:
+  - complementary [ref=f2e5]:
+    - generic [ref=f2e6] [cursor=pointer]:
+      - generic [ref=f2e7]: OP
+      - generic [ref=f2e8]: OpsPilot V3.0
+    - menubar [ref=f2e10]:
+      - menuitem "运维驾驶舱" [ref=f2e11] [cursor=pointer]
+      - menuitem "CMDB" [ref=f2e16]
+      - menuitem "云资源" [ref=f2e25]
+      - menuitem "应用与业务" [ref=f2e34]
+      - menuitem "FinOps 云成本" [expanded] [ref=f2e45]:
+        - menu [ref=f2e56]:
+          - menuitem "成本总览" [ref=f2e57] [cursor=pointer]
+          - menuitem "费用分析" [ref=f2e62] [cursor=pointer]
+          - menuitem "业务系统成本" [ref=f2e67] [cursor=pointer]
+          - menuitem "账单与分摊" [ref=f2e73] [cursor=pointer]
+          - menuitem "资源效率" [ref=f2e78] [cursor=pointer]
+          - menuitem "优化执行" [ref=f2e83] [cursor=pointer]
+          - menuitem "预算与治理配置" [ref=f2e89] [cursor=pointer]
+      - menuitem "交付中心" [ref=f2e97]
+      - menuitem "容器平台" [ref=f2e106]
+      - menuitem "监控与告警" [ref=f2e115]
+      - menuitem "日志分析" [ref=f2e124]
+      - menuitem "自动化" [ref=f2e133]
+      - menuitem "主机运维" [ref=f2e142]
+      - menuitem "平台管理" [ref=f2e151]
+  - main [ref=f2e160]:
+    - generic [ref=f2e161]:
+      - generic [ref=f2e162]:
+        - button [ref=f2e163] [cursor=pointer]
+        - generic [ref=f2e167]:
+          - generic [ref=f2e168]: OpsPilot Console
+          - strong [ref=f2e169]: 业务系统成本
+        - navigation "面包屑" [ref=f2e170]:
+          - link "首页" [ref=f2e172]
+          - link "FinOps 云成本" [ref=f2e177]
+          - link "业务系统成本" [ref=f2e182]
+      - generic [ref=f2e183]:
+        - textbox "搜索资源、菜单" [ref=f2e190]
+        - button [ref=f2e192] [cursor=pointer]
+        - button "A admin 管理员" [ref=f2e199] [cursor=pointer]:
+          - generic [ref=f2e200]: A
+          - generic [ref=f2e201]:
+            - generic [ref=f2e202]: admin
+            - generic [ref=f2e203]: 管理员
+    - main [ref=f2e205]:
+      - generic [ref=f2e206]:
+        - generic [ref=f2e207]: FO
+        - generic [ref=f2e209]:
+          - text: FINOPS COST OPERATIONS
+          - heading "业务系统成本" [level=1] [ref=f2e210]
+          - paragraph [ref=f2e211]: 以已确认资源归属为优先证据，把云费用映射到业务责任单元；未归属费用进入治理队列
+        - generic [ref=f2e212]:
+          - generic [ref=f2e213]: 成本事实已连接
+          - generic [ref=f2e215]: 观测 2026/7/29 14:15:52
+        - generic [ref=f2e216]:
+          - combobox "选择成本账期" [ref=f2e223]: 2026-07
+          - button "刷新" [ref=f2e224] [cursor=pointer]
+          - button "同步资源账单" [ref=f2e229] [cursor=pointer]
+      - region "成本归属指标" [ref=f2e234]:
+        - article [ref=f2e235]:
+          - generic [ref=f2e236]: 已分摊成本
+          - strong [ref=f2e238]: ¥0.00
+          - paragraph [ref=f2e239]: 2026-07 业务系统与平台已归属费用
+        - article [ref=f2e240]:
+          - generic [ref=f2e241]: 待归属成本
+          - strong [ref=f2e243]: ¥127.04
+          - paragraph [ref=f2e244]: 1 条资源账单进入治理队列
+        - article [ref=f2e245]:
+          - generic [ref=f2e246]: 分摊覆盖率
+          - strong [ref=f2e248]: 0.0%
+          - paragraph [ref=f2e249]: 已归属费用占当前账期总成本
+        - article [ref=f2e250]:
+          - generic [ref=f2e251]: 资源级账单
+          - strong [ref=f2e253]: ¥127.04
+          - paragraph [ref=f2e254]: 5 条可追溯资源明细
+      - generic [ref=f2e255]:
+        - generic [ref=f2e256]: OWNERSHIP
+        - generic [ref=f2e257]:
+          - heading "¥127.04 成本等待责任归属" [level=2] [ref=f2e258]
+          - paragraph [ref=f2e259]: 资源级账单优先按已确认资源绑定分摊；产品级规则仅补充尚未接入资源账单的账号，避免重复计费。
+        - generic [ref=f2e260]:
+          - generic [ref=f2e261]:
+            - term [ref=f2e262]: 业务系统
+            - definition [ref=f2e263]: ¥0.00
+          - generic [ref=f2e264]:
+            - term [ref=f2e265]: 平台费用
+            - definition [ref=f2e266]: ¥0.00
+          - generic [ref=f2e267]:
+            - term [ref=f2e268]: 待归属
+            - definition [ref=f2e269]: ¥127.04
+      - generic [ref=f2e270]:
+        - article [ref=f2e271]:
+          - generic [ref=f2e272]:
+            - generic [ref=f2e273]:
+              - text: BUSINESS RANK
+              - heading "业务系统成本排名" [level=2] [ref=f2e274]
+              - paragraph [ref=f2e275]: 点击业务系统进入应用、环境与资源费用下钻
+            - generic [ref=f2e276]: 0 个有费用系统
+          - img "业务系统成本排名" [ref=f2e278]:
+            - generic [ref=f2e279]: 暂无业务系统成本，请先配置资源归属或分摊规则
+        - article [ref=f2e284]:
+          - generic [ref=f2e285]:
+            - generic [ref=f2e286]:
+              - text: ALLOCATION COVERAGE
+              - heading "分摊覆盖结构" [level=2] [ref=f2e287]
+              - paragraph [ref=f2e288]: 已归属包含业务系统与平台费用；待归属成本需要补充资源绑定或分摊规则
+            - generic [ref=f2e289]: 0.0% 已归属
+          - img "成本归属覆盖率" [ref=f2e291]
+      - article [ref=f2e297]:
+        - generic [ref=f2e298]:
+          - generic [ref=f2e299]:
+            - text: GOVERNANCE QUEUE
+            - heading "待匹配资源账单" [level=2] [ref=f2e300]
+            - paragraph [ref=f2e301]: 仅展示当前账期尚未关联云资源的账单行；完成资源同步和归属确认后将自动退出队列
+          - generic [ref=f2e302]:
+            - text: 1 条待处理
+            - button "进入归属治理" [ref=f2e303] [cursor=pointer]
+            - button "刷新队列" [ref=f2e305] [cursor=pointer]
+        - generic [ref=f2e309]:
+          - table [ref=f2e311]:
+            - rowgroup [ref=f2e319]:
+              - row [ref=f2e320]:
+                - columnheader "资源标识" [ref=f2e321]
+                - columnheader "产品" [ref=f2e323]
+                - columnheader "云厂商" [ref=f2e325]
+                - columnheader "账单日" [ref=f2e327]
+                - columnheader "账单状态" [ref=f2e329]
+                - columnheader "待归属金额" [ref=f2e331]
+          - table [ref=f2e337]:
+            - rowgroup [ref=f2e345]:
+              - row [ref=f2e346]:
+                - cell "cn-beijing;standard 华北2（北京）" [ref=f2e347]:
+                  - generic [ref=f2e348]:
+                    - strong [ref=f2e349]: cn-beijing;standard
+                    - generic [ref=f2e350]: 华北2（北京）
+                - cell "对象存储" [ref=f2e351]
+                - cell "阿里云" [ref=f2e353]
+                - cell "仅月粒度" [ref=f2e355]
+                - cell "未标注" [ref=f2e357]
+                - cell [ref=f2e359]:
+                  - strong [ref=f2e361]: ¥0.00

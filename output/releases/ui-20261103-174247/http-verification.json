@@ -1,0 +1,77 @@
+{
+  "release_id": "ui-20261103-174247",
+  "passed": true,
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-cache"
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-cache"
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-cache"
+    },
+    {
+      "path": "/cmdb/resources",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-cache"
+    },
+    {
+      "path": "/finops/overview",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-cache"
+    },
+    {
+      "path": "/kubernetes/overview",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-cache"
+    },
+    {
+      "path": "/api/health/ready",
+      "status": 200,
+      "expected": 200,
+      "ready": true
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/dashboard/task-activity",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/dashboard/operations-summary",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/assets/index-CZ2Umxmg.js",
+      "status": 200,
+      "expected": 200,
+      "old_entry_retained": true
+    }
+  ],
+  "asset_count": 477,
+  "asset_failures": []
+}

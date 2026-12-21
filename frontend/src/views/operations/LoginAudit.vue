@@ -1,16 +1,16 @@
 <template>
-  <div class="login-audit">
-    <el-page-header :icon="DataAnalysis" title="登录审计" content="运维中心" />
+  <div class="login-audit ui-workbench">
+    <PageHeader :title="&quot;登录审计&quot;" icon="Monitor" accent="var(--color-primary)" />
+<el-alert v-if="route.query.resource_id" :title="`当前主机 #${route.query.resource_id} 的审计记录；统计卡片为全部授权主机范围`" type="info" :closable="false"/>
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>登录日志</span>
-          <div class="header-actions">
+    <DataTableCard>
+      <template #header><span>登录日志</span></template>
+      <template #filters>
+        <ListFilterBar>
             <el-select
               v-model="filterStatus"
               placeholder="登录状态"
-              style="width: 120px"
               clearable
               @change="loadLogs"
             >
@@ -21,7 +21,6 @@
             <el-select
               v-model="filterAnomalyType"
               placeholder="异常类型"
-              style="width: 150px"
               clearable
               @change="loadLogs"
             >
@@ -34,8 +33,7 @@
             <el-button @click="loadLogs">搜索</el-button>
             <el-button type="primary" @click="detectAnomalies" :loading="detectingAnomalies">检测异常</el-button>
             <el-button @click="exportData">导出</el-button>
-          </div>
-        </div>
+          </ListFilterBar>
       </template>
 
       <!-- 统计卡片 -->
@@ -44,41 +42,41 @@
           <template #header>
             <div class="stat-header">总登录数</div>
           </template>
-          <div class="stat-value">{{ statistics.total_logins }}</div>
+          <div class="stat-value">{{ pageQueryState.display(statistics.total_logins) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">成功登录</div>
           </template>
-          <div class="stat-value success">{{ statistics.success_logins }}</div>
+          <div class="stat-value success">{{ pageQueryState.display(statistics.success_logins) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">失败登录</div>
           </template>
-          <div class="stat-value danger">{{ statistics.failed_logins }}</div>
+          <div class="stat-value danger">{{ pageQueryState.display(statistics.failed_logins) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">成功率</div>
           </template>
-          <div class="stat-value">{{ statistics.success_rate.toFixed(1) }}%</div>
+          <div class="stat-value">{{ pageQueryState.display(statistics.success_rate.toFixed(1)) }}%</div>
         </el-card>
       </div>
 
       <!-- 登录日志表格 -->
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="logList"
         stripe
         style="width: 100%; margin-top: 20px"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="user_id" label="用户ID" width="80" />
-        <el-table-column prop="username" label="远程用户" width="120" />
+        <el-table-column v-bind="listColumns.name" prop="username" label="远程用户" />
         <el-table-column prop="resource_id" label="资源ID" width="80" />
         <el-table-column prop="client_ip" label="客户端IP" width="140" />
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.status === 'success' ? 'success' : 'danger'">
               {{ row.status === 'success' ? '成功' : '失败' }}
@@ -93,24 +91,19 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="login_at" label="登录时间" width="170" />
+        <el-table-column v-bind="listColumns.date" prop="login_at" label="登录时间" />
         <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination v-model:page="currentPage" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]" :total="total" show-total jumper />
+      </template>
 
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; text-align: right"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 详情对话框 -->
     <el-dialog v-model="detailsVisible" title="登录详情" width="700px">
@@ -154,17 +147,29 @@
           </template>
         </el-table-column>
         <el-table-column prop="risk_score" label="风险分数" width="100" />
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
+import { useRoute } from 'vue-router'
+const route=useRoute()
+import { ref, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { DataAnalysis, View } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const logList = ref([])
@@ -200,35 +205,54 @@ const getAnomalyLabel = (type) => {
 }
 
 const loadLogs = async () => {
+  return pageQueryState.run("loadLogs", async (_isCurrentQuery) => {
+logList.value=[]
+
+
   loading.value = true
   try {
     const response = await axios.get('/api/ops/login-logs', {
       params: {
+        resource_id: route.query.resource_id || undefined,
         page: currentPage.value,
         page_size: pageSize.value,
         status: filterStatus.value || undefined,
         anomaly_type: filterAnomalyType.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
 
     logList.value = response.data.data.items
     total.value = response.data.data.total
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadLogs", error);
+
     ElMessage.error('加载数据失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const loadStatistics = async () => {
+  return pageQueryState.run("loadStatistics", async (_isCurrentQuery) => {
+
   try {
     const response = await axios.get('/api/ops/login-logs/statistics', {
       params: { days: 30 },
     })
+ if (!_isCurrentQuery()) return;
+
     statistics.value = response.data.data
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadStatistics", error);
+
     console.error('加载统计失败:', error)
   }
+
+  })
 }
 
 const detectAnomalies = async () => {
@@ -269,6 +293,8 @@ const downloadCsv = (filename, headers, rows) => {
 }
 
 const fetchAllLogsForExport = async () => {
+  return pageQueryState.run("fetchAllLogsForExport", async (_isCurrentQuery) => {
+
   const pageSize = 200
   let page = 1
   let totalCount = 0
@@ -277,12 +303,15 @@ const fetchAllLogsForExport = async () => {
   do {
     const response = await axios.get('/api/ops/login-logs', {
       params: {
+        resource_id: route.query.resource_id || undefined,
         page,
         page_size: pageSize,
         status: filterStatus.value || undefined,
         anomaly_type: filterAnomalyType.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
     const data = response.data.data || {}
     const pageItems = data.items || []
     totalCount = data.total || pageItems.length
@@ -291,6 +320,8 @@ const fetchAllLogsForExport = async () => {
   } while (items.length < totalCount && page <= 100)
 
   return items
+
+  })
 }
 
 const exportData = async () => {
@@ -327,6 +358,7 @@ const rowActions = (row) => [
   { label: '详情', icon: View, onClick: () => viewDetails(row), pinned: true },
 ]
 
+watch(()=>route.query.resource_id,()=>{currentPage.value=1;loadLogs()})
 onMounted(() => {
   loadLogs()
   loadStatistics()
@@ -344,12 +376,6 @@ onMounted(() => {
   align-items: center;
 }
 
-.header-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
 .statistics-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -364,21 +390,21 @@ onMounted(() => {
 .stat-header {
   text-align: center;
   font-size: 12px;
-  color: #666;
+  color: var(--text-tertiary);
 }
 
 .stat-value {
   font-size: 28px;
   font-weight: bold;
-  color: #1677ff;
+  color: var(--color-primary-light);
   padding: 20px 0;
 }
 
 .stat-value.success {
-  color: #67c23a;
+  color: var(--color-success);
 }
 
 .stat-value.danger {
-  color: #f56c6c;
+  color: var(--color-danger);
 }
 </style>

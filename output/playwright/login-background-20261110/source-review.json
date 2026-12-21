@@ -1,0 +1,8 @@
+{
+  "changed_sources": [
+    "src/components/login/LoginBackdrop.vue",
+    "src/views/Login.vue"
+  ],
+  "auth_script_unchanged": true,
+  "new_dependencies": false
+}

@@ -1,0 +1,16 @@
+{
+  "revision": "0011_cloud_product_catalog",
+  "database_backup": "/work/my_cmdb/backups/host-access-20261202/database-before.dump",
+  "bytes": 2412663,
+  "sha256": "505cfeae5bd5fc64fb536a310b861c07ec8dc9b298c82d9564ed1336065b93e6",
+  "archive_verified": true,
+  "table_counts_before": {
+    "cloud_accounts": 6,
+    "cloud_resources": 163,
+    "users": 2,
+    "monitor_alert": 0,
+    "monitor_notification": 0
+  },
+  "running_sync_tasks": 0,
+  "backed_up_at": "2026-12-02T07:49:32.707142+00:00"
+}

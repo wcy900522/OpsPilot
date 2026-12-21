@@ -1,0 +1,24 @@
+{
+  "immutable_update_blocked": true,
+  "immutable_delete_blocked": true,
+  "stale_session_blocked": true,
+  "concurrent_save": [
+    "conflict",
+    "ok"
+  ],
+  "concurrent_publish": [
+    "conflict",
+    "ok"
+  ],
+  "concurrent_save_blocked": true,
+  "concurrent_publish_blocked": true,
+  "corpus_documents": 1000,
+  "corpus_index_seconds": 5.222,
+  "search_count": 1000,
+  "search_samples": 20,
+  "search_p50_ms": 27.45,
+  "search_p95_ms": 2417.64,
+  "search_max_ms": 2577.53,
+  "environment": "single CPU quota; PostgreSQL 16 local synthetic test corpus; not production benchmark",
+  "all_checks_passed": true
+}

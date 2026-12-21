@@ -12,6 +12,7 @@ from app.models.k8s import K8sCluster
 from app.services.kubernetes_gateway import (
     KubernetesGateway,
     RESOURCE_DEFINITIONS,
+    _kubernetes_read_circuit,
     _validated_log_since_time,
     _pod_references_config,
     sanitize_manifest,
@@ -168,6 +169,67 @@ def test_gateway_uses_configured_default_api_timeout(monkeypatch):
         assert gateway.client.timeout.connect == 10
     finally:
         asyncio.run(gateway.client.aclose())
+
+
+def test_gateway_retries_transient_safe_reads_but_not_writes(monkeypatch):
+    async def run() -> None:
+        calls = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            calls.append(request.method)
+            if request.method == "GET" and calls.count("GET") == 3:
+                return httpx.Response(200, json={"gitVersion": "v1.30.0"})
+            return httpx.Response(503, json={"message": "temporarily unavailable"})
+
+        gateway = KubernetesGateway(cluster())
+        await gateway.client.aclose()
+        gateway.client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        original_sleep = asyncio.sleep
+        monkeypatch.setattr(asyncio, "sleep", lambda _delay: original_sleep(0))
+        try:
+            response = await gateway.request("GET", "/version")
+            assert response.status_code == 200
+            assert calls == ["GET", "GET", "GET"]
+            with pytest.raises(AppException) as error:
+                await gateway.request("POST", "/api/v1/namespaces", json_body={"kind": "Namespace"})
+            assert error.value.status_code == 502
+            assert calls == ["GET", "GET", "GET", "POST"]
+        finally:
+            await gateway.client.aclose()
+
+    asyncio.run(run())
+
+
+def test_gateway_read_circuit_isolated_to_its_cluster(monkeypatch):
+    async def run() -> None:
+        _kubernetes_read_circuit.reset()
+        calls = []
+
+        def down(request: httpx.Request) -> httpx.Response:
+            calls.append(request.url.host)
+            return httpx.Response(503, json={"message": "down"})
+
+        gateway = KubernetesGateway(cluster())
+        await gateway.client.aclose()
+        gateway.client = httpx.AsyncClient(transport=httpx.MockTransport(down))
+        original_sleep = asyncio.sleep
+        monkeypatch.setattr(asyncio, "sleep", lambda _delay: original_sleep(0))
+        try:
+            for _ in range(3):
+                with pytest.raises(AppException) as error:
+                    await gateway.request("GET", "/version")
+                assert error.value.status_code == 502
+            calls_before_open_check = len(calls)
+            with pytest.raises(AppException) as error:
+                await gateway.request("GET", "/version")
+            assert error.value.status_code == 503
+            assert error.value.code == "k8s_circuit_open"
+            assert len(calls) == calls_before_open_check
+        finally:
+            _kubernetes_read_circuit.reset()
+            await gateway.client.aclose()
+
+    asyncio.run(run())
 
 
 def test_metrics_api_absence_is_an_explicit_degraded_state():

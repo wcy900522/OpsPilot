@@ -1,0 +1,11 @@
+{
+  "report": [
+    {
+      "scenario": "current",
+      "renamed": true,
+      "zeroAndHealth": true
+    }
+  ],
+  "guestRedirect": true,
+  "errors": []
+}

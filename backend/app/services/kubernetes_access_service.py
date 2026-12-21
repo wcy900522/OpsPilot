@@ -12,6 +12,7 @@ from app.models.k8s import K8sCluster
 from app.models.kubernetes_access import KubernetesAccessGrant
 from app.models.role import Role
 from app.models.user import User
+from app.core.site_viewer import SITE_VIEWER
 
 
 class KubernetesAccessService:
@@ -38,17 +39,26 @@ class KubernetesAccessService:
 
     @classmethod
     def scope_for_cluster(cls, db: Session, user: User, cluster_id: int) -> dict:
-        if cls._is_admin(user):
+        scopes = cls.scopes_for_user(db, user)
+        if scopes is None:
             return {"allowed": True, "all_namespaces": True, "namespaces": []}
-        namespaces = {
-            grant.namespace
-            for grant in cls.grants_for_user(db, user)
-            if grant.cluster_id == cluster_id
-        }
+        return scopes.get(cluster_id, {"allowed": False, "all_namespaces": False, "namespaces": []})
+
+    @classmethod
+    def scopes_for_user(cls, db: Session, user: User) -> dict[int, dict] | None:
+        """Return all effective cluster scopes from one grant lookup; None means admin."""
+        if cls._is_admin(user):
+            return None
+        by_cluster: dict[int, set[str]] = {}
+        for grant in cls.grants_for_user(db, user):
+            by_cluster.setdefault(grant.cluster_id, set()).add(grant.namespace)
         return {
-            "allowed": bool(namespaces),
-            "all_namespaces": "*" in namespaces,
-            "namespaces": sorted(namespace for namespace in namespaces if namespace != "*"),
+            cluster_id: {
+                "allowed": True,
+                "all_namespaces": "*" in namespaces,
+                "namespaces": sorted(namespace for namespace in namespaces if namespace != "*"),
+            }
+            for cluster_id, namespaces in by_cluster.items()
         }
 
     @classmethod
@@ -72,9 +82,15 @@ class KubernetesAccessService:
 
     @classmethod
     def accessible_cluster_ids(cls, db: Session, user: User) -> set[int] | None:
-        if cls._is_admin(user):
-            return None
-        return {grant.cluster_id for grant in cls.grants_for_user(db, user)}
+        scopes = cls.scopes_for_user(db, user)
+        return None if scopes is None else set(scopes)
+
+    @classmethod
+    def inventory_cluster_ids(cls, db: Session, user: User) -> set[int] | None:
+        """Cluster inventory and fleet aggregates only, never live object access."""
+        if user.role == SITE_VIEWER:
+            return None if user.is_active else set()
+        return cls.accessible_cluster_ids(db, user)
 
     @classmethod
     def sql_scope_filter(cls, db: Session, user: User, cluster_column, namespace_column):

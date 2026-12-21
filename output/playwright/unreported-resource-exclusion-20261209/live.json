@@ -1,0 +1,10 @@
+{
+  "browser_api_data": "synthetic",
+  "cmdb_hides_unreported": true,
+  "filter_hides_unreported": true,
+  "reset_verified": true,
+  "product_catalog_scope": true,
+  "type_catalog_scope": true,
+  "operational_scope_retained": true,
+  "errors": []
+}

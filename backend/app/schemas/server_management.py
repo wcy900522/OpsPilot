@@ -141,8 +141,10 @@ class CredentialCreateRequest(BaseModel):
     private_key: Optional[str] = Field(None, description="Private key (plaintext in request only)")
     domain: Optional[str] = Field(None, description="Windows domain")
     protocol: Optional[str] = Field(default="ssh", description="ssh, rdp, or winrm")
-    ssh_port: Optional[int] = Field(default=22, description="SSH port")
-    rdp_port: Optional[int] = Field(default=3389, description="RDP port")
+    ssh_port: Optional[int] = Field(default=22, ge=1, le=65535, description="SSH port")
+    rdp_port: Optional[int] = Field(default=3389, ge=1, le=65535, description="RDP port")
+    winrm_port: Optional[int] = Field(default=None, ge=1, le=65535)
+    winrm_https: bool | None = None
     remark: Optional[str] = None
 
 

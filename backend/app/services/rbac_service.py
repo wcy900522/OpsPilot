@@ -1,5 +1,5 @@
 """RBAC (Role-Based Access Control) service."""
-from typing import Optional, List
+from typing import Iterable, Optional, List
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -8,10 +8,17 @@ from app.models.role import Role
 from app.models.permission import Permission
 from app.models.user import User
 from app.core.exceptions import AppException, PermissionDeniedError
+from app.core.site_viewer import SITE_VIEWER, is_site_view_permission
+from app.services import auth_security_service
 
 
 class RBACService:
     """Service for RBAC management."""
+
+    @staticmethod
+    def revoke_role_tokens(db: Session, role_code: str) -> None:
+        for user_id in db.scalars(select(User.id).where(User.role == role_code)):
+            auth_security_service.revoke_user_tokens(user_id)
 
     # Role operations
     @staticmethod
@@ -153,11 +160,14 @@ class RBACService:
         if not role:
             raise AppException("角色不存在", status_code=404)
 
+        if role.code == SITE_VIEWER:
+            raise PermissionDeniedError('全站只读角色由平台维护，不能单独变更授权')
         perm = RBACService.get_permission(db, permission_id)
         if not perm:
             raise AppException("权限不存在", status_code=404)
 
         if perm not in role.permissions:
+            RBACService.revoke_role_tokens(db, role.code)
             role.permissions.append(perm)
             db.commit()
             db.refresh(role)
@@ -175,11 +185,14 @@ class RBACService:
         if not role:
             raise AppException("角色不存在", status_code=404)
 
+        if role.code == SITE_VIEWER:
+            raise PermissionDeniedError('全站只读角色由平台维护，不能单独变更授权')
         perm = RBACService.get_permission(db, permission_id)
         if not perm:
             raise AppException("权限不存在", status_code=404)
 
         if perm in role.permissions:
+            RBACService.revoke_role_tokens(db, role.code)
             role.permissions.remove(perm)
             db.commit()
             db.refresh(role)
@@ -202,6 +215,8 @@ class RBACService:
         if missing_ids:
             raise AppException("权限不存在", status_code=404, details={"permission_ids": missing_ids})
 
+        if {permission.id for permission in role.permissions} != found_ids:
+            RBACService.revoke_role_tokens(db, role.code)
         role.permissions = list(permissions)
         db.commit()
         db.refresh(role)
@@ -225,6 +240,8 @@ class RBACService:
         if not role:
             raise AppException("角色不存在", status_code=404)
 
+        if user.role != role.code:
+            auth_security_service.revoke_user_tokens(user.id)
         user.role = role.code
         db.commit()
         db.refresh(user)
@@ -241,6 +258,8 @@ class RBACService:
         db_role = db.scalar(select(Role).where(Role.code == role_code))
         if role_code not in allowed and not db_role:
             raise AppException("角色不存在", status_code=404)
+        if user.role != role_code:
+            auth_security_service.revoke_user_tokens(user.id)
         user.role = role_code
         db.commit()
         db.refresh(user)
@@ -263,9 +282,17 @@ class RBACService:
         role = db.scalar(select(Role).where(Role.code == user.role))
         if not role:
             return False
+        # Built-in app:* grants historically store resource='application',
+        # while Application Center routes use the canonical 'app' scope.
+        # Accept that exact legacy code without granting any additional action.
         return any(
-            permission.resource == resource and permission.action == action
+            permission.action == action and (
+                permission.resource == resource or
+                (resource == 'app' and permission.resource == 'application'
+                 and permission.code == f'app:{action}')
+            )
             for permission in role.permissions
+            if user.role != SITE_VIEWER or is_site_view_permission(permission)
         )
 
     @staticmethod
@@ -279,7 +306,8 @@ class RBACService:
 
         Complements the coarse ``check_permission`` (resource+action) with a
         per-object grant check backed by :class:`OpsResourceGrant`. Admins
-        always pass; other users must hold an active grant for this specific
+        always pass; site viewers have global inventory visibility only.
+        Other actions and roles require an active grant for this specific
         resource, either directly (subject_type=user) or via their role
         (subject_type=role). An ``admin`` grant implies every finer permission,
         and any active grant implies ``view``.
@@ -292,6 +320,8 @@ class RBACService:
             return True
         if resource_id is None:
             return False
+        if user.role == SITE_VIEWER and permission != 'audit':
+            return permission == 'view'
 
         subject_filters = [
             and_(
@@ -325,6 +355,106 @@ class RBACService:
         return db.scalar(stmt) is not None
 
     @staticmethod
+    def filter_accessible_resources(
+        db: Session,
+        user: User,
+        resource_ids: Iterable[int],
+        permission: str,
+    ) -> set[int]:
+        """Subset of ``resource_ids`` that ``user`` may act on with ``permission``.
+
+        The batch counterpart of :meth:`check_resource_access`, for call sites
+        that resolve a *set* of targets (automation fan-out, bulk operations)
+        and would otherwise issue one query per host. Same semantics: admins get
+        everything, an ``admin`` grant implies every finer permission, and any
+        active grant implies ``view``.
+        """
+        from app.models.operations import OpsResourceGrant
+
+        ids = {int(resource_id) for resource_id in resource_ids if resource_id is not None}
+        if not ids or not user or not user.is_active:
+            return set()
+        if user.role == UserRole.ADMIN.value:
+            return ids
+        if user.role == SITE_VIEWER and permission != 'audit':
+            return ids if permission == 'view' else set()
+
+        subject_filters = [
+            and_(
+                OpsResourceGrant.subject_type == "user",
+                OpsResourceGrant.subject_id == user.id,
+            )
+        ]
+        role = db.scalar(select(Role).where(Role.code == user.role))
+        if role is not None:
+            subject_filters.append(
+                and_(
+                    OpsResourceGrant.subject_type == "role",
+                    OpsResourceGrant.subject_id == role.id,
+                )
+            )
+
+        conditions = [
+            OpsResourceGrant.resource_id.in_(ids),
+            OpsResourceGrant.status == "active",
+            or_(*subject_filters),
+        ]
+        if permission != "view":
+            conditions.append(OpsResourceGrant.permission.in_([permission, "admin"]))
+
+        granted = db.scalars(
+            select(OpsResourceGrant.resource_id).where(*conditions)
+        ).all()
+        return {int(resource_id) for resource_id in granted}
+
+    @staticmethod
+    def accessible_resource_ids(
+        db: Session,
+        user: User,
+        permission: str,
+    ) -> set[int] | None:
+        """Return the full resource scope for ``permission`` in one query.
+
+        ``None`` represents global scope for this specific action. Callers use
+        it to constrain SQL queries before pagination; filtering a completed
+        page in memory would expose counts and could hide permitted rows behind
+        unauthorized ones.
+        """
+        from app.models.operations import OpsResourceGrant
+
+        if not user or not user.is_active:
+            return set()
+        if user.role == UserRole.ADMIN.value:
+            return None
+        if user.role == SITE_VIEWER and permission != 'audit':
+            return None if permission == 'view' else set()
+
+        subject_filters = [
+            and_(
+                OpsResourceGrant.subject_type == "user",
+                OpsResourceGrant.subject_id == user.id,
+            )
+        ]
+        role = db.scalar(select(Role).where(Role.code == user.role))
+        if role is not None:
+            subject_filters.append(
+                and_(
+                    OpsResourceGrant.subject_type == "role",
+                    OpsResourceGrant.subject_id == role.id,
+                )
+            )
+
+        conditions = [
+            OpsResourceGrant.status == "active",
+            or_(*subject_filters),
+        ]
+        if permission != "view":
+            conditions.append(OpsResourceGrant.permission.in_([permission, "admin"]))
+        return {int(resource_id) for resource_id in db.scalars(
+            select(OpsResourceGrant.resource_id).where(*conditions)
+        )}
+
+    @staticmethod
     def require_resource_access(
         db: Session,
         user: User,
@@ -346,4 +476,7 @@ class RBACService:
         role = db.scalar(select(Role).where(Role.code == user.role))
         if not role:
             return []
-        return sorted({permission.code for permission in role.permissions})
+        return sorted({
+            permission.code for permission in role.permissions
+            if user.role != SITE_VIEWER or is_site_view_permission(permission)
+        })

@@ -1,0 +1,14 @@
+{
+  "verified_at": "2026-11-16T10:09:24.996551+00:00",
+  "migration_revision": "0010_ssl_certificates",
+  "certificate_count": 0,
+  "resource_count": 154,
+  "notification_channel_count": 0,
+  "real_tls_check": {
+    "domain": "www.baidu.com",
+    "verified": true,
+    "not_before": "2026-07-09T02:32:55+00:00",
+    "not_after": "2027-01-24T02:32:55+00:00"
+  },
+  "scheduled_checks_observed": 1
+}

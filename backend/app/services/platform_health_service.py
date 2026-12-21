@@ -11,11 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.crypto import decrypt
-from app.models.automation import AutomationExecution, AutomationSchedule
+from app.models.automation import AutomationExecution, AutomationJob, AutomationScript, AutomationSchedule
 from app.models.ci_platform import CIPlatform
 from app.models.cloud_account import CloudAccount
 from app.models.k8s import K8sCluster
-from app.models.monitoring import MonitorDatasource
+from app.models.monitoring import MonitorDatasource, MonitorNotification
 from app.models.platform_health import PlatformHealthSnapshot
 from app.models.sync_task import SyncTask
 from app.providers.ci.factory import ProviderFactory
@@ -29,6 +29,7 @@ SERVICE_CATALOG = {
     "kubernetes": {"name": "Kubernetes 接入", "route": "/kubernetes/clusters"},
     "delivery": {"name": "交付平台", "route": "/cicd/platforms"},
     "automation": {"name": "自动化执行", "route": "/automation/history"},
+    "finops": {"name": "FinOps 每日计划", "route": "/finops/billing"},
 }
 
 
@@ -49,7 +50,7 @@ def _aggregate_status(results: list[dict[str, Any]]) -> str:
     healthy = sum(1 for item in results if item["status"] == "healthy")
     if healthy == len(results):
         return "healthy"
-    if healthy == 0:
+    if healthy == 0 and not any(item["status"] == "degraded" for item in results):
         return "unavailable"
     return "degraded"
 
@@ -211,15 +212,21 @@ async def _probe_external_services(
 
 def _cloud_sync_health(db: Session, now: datetime) -> dict[str, Any]:
     accounts = db.execute(select(CloudAccount).order_by(CloudAccount.id)).scalars().all()
+    account_ids = [account.id for account in accounts]
+    latest_tasks: dict[int, SyncTask] = {}
+    if account_ids:
+        # Rank in SQL so history growth does not increase transferred rows.
+        ranked = select(SyncTask.id.label("id"), func.row_number().over(
+            partition_by=SyncTask.account_id,
+            order_by=(SyncTask.start_time.desc(), SyncTask.id.desc()),
+        ).label("position")).where(SyncTask.account_id.in_(account_ids)).subquery()
+        latest_tasks = {task.account_id: task for task in db.scalars(
+            select(SyncTask).join(ranked, ranked.c.id == SyncTask.id).where(ranked.c.position == 1)
+        )}
     targets: list[dict[str, Any]] = []
     stale_after = timedelta(hours=max(settings.sync_interval_hours * 2, 12))
     for account in accounts:
-        latest = db.scalar(
-            select(SyncTask)
-            .where(SyncTask.account_id == account.id)
-            .order_by(SyncTask.start_time.desc(), SyncTask.id.desc())
-            .limit(1)
-        )
+        latest = latest_tasks.get(account.id)
         observed = _aware(latest.end_time or latest.start_time) if latest else None
         if latest is None:
             status, error = "unavailable", "尚未执行资源同步"
@@ -227,6 +234,10 @@ def _cloud_sync_health(db: Session, now: datetime) -> dict[str, Any]:
             status, error = "unavailable", latest.error_message or "最近一次资源同步失败"
         elif observed is None or now - observed > stale_after:
             status, error = "unavailable", "最近同步事实已过期"
+        elif latest.status == "partial":
+            status, error = "degraded", "最近同步部分成功，部分资源类型或区域尚未完整采集"
+        elif latest.status != "success":
+            status, error = "degraded", "最近任务尚未成功完成，请查看同步日志"
         else:
             status, error = "healthy", None
         targets.append({
@@ -245,8 +256,28 @@ def _cloud_sync_health(db: Session, now: datetime) -> dict[str, Any]:
         unconfigured_detail="未配置云账号",
     )
     if targets:
-        result["detail"] = f"同步 Worker 心跳正常；{result['payload']['healthy']}/{len(targets)} 个账号事实新鲜"
+        partial = sum(item["last_result"] == "partial" for item in targets)
+        result["detail"] = f"{result['payload']['healthy']}/{len(targets)} 个账号最近同步成功且事实新鲜；{partial} 个账号部分成功"
+        result["checks"] = [{"key": "coverage", "label": "同步完整性", "status": result["status"],
+                             "detail": "部分成功、未完成和过期结果不计入健康账号；查看同步详情核对权限与采集范围。"}]
     return result
+
+
+def _finops_health(db: Session, now: datetime) -> dict[str, Any]:
+    from app.services.finops_schedule_service import schedule_checks
+
+    checks = schedule_checks(db, now)
+    channels = int(db.scalar(select(func.count(MonitorNotification.id)).where(
+        MonitorNotification.enabled.is_(True), MonitorNotification.is_deleted.is_(False),
+    )) or 0)
+    checks.append({"key": "notifications", "label": "外部提醒", "status": "healthy" if channels else "unconfigured",
+                   "detail": f"已启用 {channels} 个通知渠道，实际发送遵守渠道策略。" if channels else "未配置通知渠道，预算与到期风险暂不能发送邮件或 Webhook。"})
+    status = "healthy" if all(item["status"] == "healthy" for item in checks) else "degraded"
+    if checks[0]["status"] != "healthy":
+        status = "unconfigured"
+    return {"key": "finops", "name": SERVICE_CATALOG["finops"]["name"], "status": status,
+            "source": "finops_schedule_configuration+dispatch_outcome", "detail": checks[0]["detail"] if status == "unconfigured" else checks[1]["detail"],
+            "latency_ms": None, "error": None, "checks": checks, "payload": {}}
 
 
 def _automation_health(db: Session) -> dict[str, Any]:
@@ -254,17 +285,30 @@ def _automation_health(db: Session) -> dict[str, Any]:
         AutomationSchedule.enabled.is_(True),
         AutomationSchedule.is_deleted.is_(False),
     )) or 0)
+    blocked = int(db.scalar(select(func.count(AutomationSchedule.id)).outerjoin(
+        AutomationJob, AutomationSchedule.job_id == AutomationJob.id).outerjoin(
+        AutomationScript, AutomationJob.script_id == AutomationScript.id).where(
+        AutomationSchedule.enabled.is_(True), AutomationSchedule.is_deleted.is_(False),
+        (AutomationJob.id.is_(None) | AutomationJob.is_deleted.is_(True) | (AutomationJob.status != "active") |
+         AutomationScript.id.is_(None) | AutomationScript.is_deleted.is_(True) | (AutomationScript.status != "active"))
+    )) or 0)
     last_execution = db.scalar(
         select(AutomationExecution)
+        .where(AutomationExecution.is_deleted.is_(False))
         .order_by(AutomationExecution.created_at.desc(), AutomationExecution.id.desc())
         .limit(1)
     )
     return {
         "key": "automation",
         "name": SERVICE_CATALOG["automation"]["name"],
-        "status": "healthy",
+        "status": "degraded" if blocked else "healthy",
         "source": "scheduler_heartbeat",
-        "detail": f"调度 Worker 心跳正常；{enabled_schedules} 个启用计划",
+        "detail": f"调度 Worker 心跳正常；{enabled_schedules} 个启用计划，{blocked} 个计划关联的作业或脚本不可执行",
+        "checks": [
+            {"key": "worker", "label": "调度服务", "status": "healthy", "detail": "后台调度进程已刷新心跳；心跳不代表作业执行成功。"},
+            {"key": "plans", "label": "计划配置", "status": "blocked" if blocked else "healthy" if enabled_schedules else "unconfigured", "detail": f"{enabled_schedules} 个启用计划，{blocked} 个关联的作业或脚本不可执行。目标与执行授权在实际触发时复核。"},
+            {"key": "execution", "label": "最近执行", "status": "degraded" if last_execution and last_execution.status == "failed" else "healthy" if last_execution and last_execution.status == "success" else "unknown", "detail": f"最近状态：{last_execution.status}；入队、待审批及执行中均不代表成功。" if last_execution else "尚无执行记录，不推断成功率。", "observed_at": _aware(last_execution.created_at).isoformat() if last_execution else None},
+        ],
         "latency_ms": 0,
         "error": None,
         "payload": {
@@ -290,7 +334,7 @@ def _upsert(db: Session, item: dict[str, Any], observed_at: datetime) -> Platfor
     row.expires_at = observed_at + timedelta(seconds=settings.platform_health_snapshot_ttl_seconds)
     row.latency_ms = item.get("latency_ms")
     row.error = item.get("error")
-    row.payload = item.get("payload")
+    row.payload = {**(item.get("payload") or {}), "checks": item.get("checks") or []}
     return row
 
 
@@ -311,6 +355,7 @@ def refresh_platform_health() -> dict[str, Any]:
             _cloud_sync_health(db, observed_at),
             *external,
             _automation_health(db),
+            _finops_health(db, observed_at),
         ]
         for item in items:
             _upsert(db, item, observed_at)

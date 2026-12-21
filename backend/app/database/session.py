@@ -12,6 +12,7 @@ from app.core.config import settings
 # restarts). ``pool_recycle`` avoids stale connections being held too long.
 engine = create_engine(
     settings.database_url,
+    hide_parameters=True,
     pool_pre_ping=True,
     pool_recycle=1800,
     pool_size=10,

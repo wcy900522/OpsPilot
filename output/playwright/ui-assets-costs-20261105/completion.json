@@ -1,0 +1,20 @@
+{
+  "release": "ui-20261106-phase5-assets-costs",
+  "checks": {
+    "assets-check": 61,
+    "costs-check": 73,
+    "interaction-check": 26,
+    "legacy-fix-check": 37,
+    "prior-regression-check": 63
+  },
+  "routed_components_compiled": 83,
+  "route_entries": 122,
+  "production_browser_checks": 127,
+  "http_checks": 137,
+  "static_assets_verified": 393,
+  "rollback_prerequisites_verified": true,
+  "verified_at": "2026-11-06T12:19:43.534017+08:00",
+  "business_requests_mocked_in_source_reviews": true,
+  "authenticated_business_flows_tested": false,
+  "stage_checks_passed": 260
+}

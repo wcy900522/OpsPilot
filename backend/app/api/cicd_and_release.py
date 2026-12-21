@@ -5,14 +5,15 @@ import hashlib
 import hmac
 import json
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
 
-from pydantic import ValidationError
+from pydantic import AwareDatetime, ValidationError
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db, require_roles
+from app.core.audit_change import record_audit_change
 from app.core.crypto import decrypt
 from app.core.exceptions import AppException
 from app.models.application import Application
@@ -20,7 +21,6 @@ from app.models.ci_platform import CIPlatform, Pipeline
 from app.models.environment import Environment
 from app.models.pipeline_build import PipelineBuild
 from app.models.release_process import ReleaseProcess
-from app.models.strategy_management import StrategyRule
 from app.models.user import User
 from app.providers.ci.factory import ProviderFactory
 from app.schemas.cicd import (
@@ -52,7 +52,8 @@ from app.schemas.cicd import (
 )
 from app.schemas.common import ApiResponse, Page, ok
 from app.services.ci_service import CIService
-from app.services.release_service import ReleaseService
+from app.services.finops_service import FinOpsService
+from app.services.release_service import ReleaseService, duration_seconds_between
 
 ci_router = APIRouter(prefix="/ci-platforms", tags=["CI/CD管理"])
 pipeline_router = APIRouter(prefix="/pipelines", tags=["流水线管理"])
@@ -60,7 +61,8 @@ release_router = APIRouter(prefix="/releases", tags=["发布管理"])
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    """Return an aware UTC instant for ``DateTime(timezone=True)`` columns."""
+    return datetime.now(timezone.utc)
 
 
 def _page_from_params(page: int, page_size: int, skip: Optional[int], limit: Optional[int]) -> tuple[int, int]:
@@ -69,6 +71,92 @@ def _page_from_params(page: int, page_size: int, skip: Optional[int], limit: Opt
     if skip is not None:
         page = (skip // page_size) + 1
     return page, page_size
+
+
+def _application_scope_ids(db: Session, user: User) -> set[int] | None:
+    """Return the same application boundary used by Application Center/FinOps."""
+    _, application_ids = FinOpsService.data_scope(db, user_id=user.id, role=user.role)
+    return application_ids
+
+
+def _ensure_application_read_scope(db: Session, user: User, application_id: int | None) -> None:
+    """Fail closed for CI records not bound to an application for scoped users."""
+    application_ids = _application_scope_ids(db, user)
+    if application_id is None:
+        if application_ids is not None:
+            raise AppException("无权访问未关联应用的 CI/CD 记录", status_code=403)
+        return
+    FinOpsService.ensure_application_scope(application_id, application_ids)
+
+
+def _release_scope_filter(user: User, db: Session):
+    application_ids = _application_scope_ids(db, user)
+    return [] if application_ids is None else [ReleaseProcess.application_id.in_(application_ids)]
+
+
+def _audit_platform_snapshot(platform: CIPlatform) -> dict:
+    """Preserve platform lifecycle state without CI endpoint credentials."""
+    return {
+        "id": platform.id,
+        "name": platform.name,
+        "platform_type": platform.platform_type,
+        "status": platform.status,
+        "base_url_configured": bool(platform.base_url),
+        "api_token_configured": bool(platform.api_token),
+        "webhook_secret_configured": bool(platform.webhook_secret),
+        "remark_configured": bool(platform.remark),
+    }
+
+
+def _audit_pipeline_snapshot(pipeline: Pipeline) -> dict:
+    """Preserve local linkage/state, not remote project or pipeline selectors."""
+    return {
+        "id": pipeline.id,
+        "ci_platform_id": pipeline.ci_platform_id,
+        "application_id": pipeline.application_id,
+        "environment_id": pipeline.environment_id,
+        "name": pipeline.name,
+        "status": pipeline.status,
+        "project_configured": bool(pipeline.project_key),
+        "pipeline_configured": bool(pipeline.pipeline_key),
+        "default_branch_configured": bool(pipeline.default_branch),
+    }
+
+
+def _audit_release_snapshot(release: ReleaseProcess) -> dict:
+    """Keep release governance state while excluding deployment instructions."""
+    return {
+        "id": release.id,
+        "application_id": release.application_id,
+        "environment_id": release.environment_id,
+        "strategy_id": release.strategy_id,
+        "pipeline_id": release.pipeline_id,
+        "release_type": release.release_type,
+        "status": release.status,
+        "approval_status": release.approval_status,
+        "rollback_status": release.rollback_status,
+        "version_configured": bool(release.version),
+        "branch_configured": bool(release.branch),
+        "build_number_configured": bool(release.build_number),
+        "release_notes_configured": bool(release.release_notes),
+        "config_configured": bool(release.config),
+    }
+
+
+def _audit_build_snapshot(build: PipelineBuild, *, release_id: int | None = None) -> dict:
+    """Capture a CI build's local lifecycle without remote execution details."""
+    return {
+        "id": build.id,
+        "pipeline_id": build.pipeline_id,
+        "release_id": release_id,
+        "status": build.status,
+        "build_number_configured": bool(build.build_number),
+        "branch_configured": bool(build.branch),
+        "commit_configured": bool(build.commit_sha),
+        "triggered_by_configured": bool(build.triggered_by),
+        "started": build.started_at is not None,
+        "completed": build.completed_at is not None,
+    }
 
 
 def _platform_item(db: Session, platform: CIPlatform) -> CIPlatformItem:
@@ -144,30 +232,21 @@ def _release_detail(db: Session, release: ReleaseProcess) -> ReleaseDetailItem:
         )
         for entry in ReleaseService.get_release_history(db, release.id)
     ]
-    return ReleaseDetailItem(**item.model_dump(), history=history)
+    build_id = None
+    if release.pipeline_id and release.build_number:
+        build_id = db.scalar(select(PipelineBuild.id).join(Pipeline, Pipeline.id == PipelineBuild.pipeline_id).where(
+            Pipeline.application_id == release.application_id,
+            Pipeline.id == release.pipeline_id,
+            PipelineBuild.build_number == release.build_number,
+        ))
+    return ReleaseDetailItem(**item.model_dump(), history=history, build_id=build_id)
 
 
 def _release_approval_flow(db: Session, release: ReleaseProcess) -> ReleaseApprovalFlowItem:
     strategy = ReleaseService.get_strategy(db, release.strategy_id) if release.strategy_id else None
-    config = dict(strategy.config or {}) if strategy and isinstance(strategy.config, dict) else {}
-    release_config = release.config or {}
-    merged = {**config, **release_config}
-    raw_steps = []
-    if isinstance(merged.get("approval_steps"), list):
-        raw_steps = merged.get("approval_steps") or []
-    elif isinstance(merged.get("approval"), dict) and isinstance(merged["approval"].get("steps"), list):
-        raw_steps = merged["approval"]["steps"]
-    elif strategy:
-        rules = db.execute(
-            select(StrategyRule)
-            .where(
-                StrategyRule.strategy_id == strategy.id,
-                StrategyRule.rule_type == "approval_gate",
-                StrategyRule.is_enabled.is_(True),
-            )
-            .order_by(StrategyRule.priority.asc(), StrategyRule.id.asc())
-        ).scalars().all()
-        raw_steps = [{"name": rule.rule_name, **(rule.action or {})} for rule in rules]
+    raw_steps = ReleaseService.approval_steps(db, release)
+    decisions = release.approval_decisions or []
+    completed = release.approval_step_index or 0
 
     steps: list[ReleaseApprovalStepItem] = []
     for index, step in enumerate(raw_steps, start=1):
@@ -177,15 +256,15 @@ def _release_approval_flow(db: Session, release: ReleaseProcess) -> ReleaseAppro
             ReleaseApprovalStepItem(
                 index=index,
                 name=str(step.get("name") or step.get("title") or f"Step {index}"),
-                role=step.get("role") or step.get("approver_role"),
-                approver=step.get("approver") or step.get("approved_by"),
-                status=str(step.get("status") or ("approved" if release.approval_status == "approved" and index == len(raw_steps) else "pending")),
-                comment=step.get("comment"),
-                decided_at=None,
+                role=step.get("role"),
+                approver=step.get("approver"),
+                status="approved" if index <= completed else ("rejected" if release.approval_status == "rejected" and index == completed + 1 else "pending"),
+                comment=None,
+                decided_at=decisions[index - 1].get("decided_at") if index <= len(decisions) else None,
             )
         )
-    current_step = min(len(steps), 1 if release.approval_status == "pending" else len(steps))
-    next_step_name = steps[current_step].name if steps and current_step < len(steps) else None
+    current_step = min(len(steps), completed + 1 if release.approval_status == "pending" else len(steps))
+    next_step_name = steps[completed].name if release.approval_status == "pending" and completed < len(steps) else None
     return ReleaseApprovalFlowItem(
         enabled=bool(steps),
         strategy_id=release.strategy_id,
@@ -274,7 +353,9 @@ def _mark_release_failed(db: Session, release: ReleaseProcess, actor_id: int, me
     release.status = "failed"
     release.completed_at = utcnow()
     if release.started_at:
-        release.duration_seconds = max(0, int((release.completed_at - release.started_at).total_seconds()))
+        release.duration_seconds = duration_seconds_between(
+            release.started_at, release.completed_at
+        )
     db.commit()
     ReleaseService.add_history(
         db=db,
@@ -289,7 +370,7 @@ def _mark_release_failed(db: Session, release: ReleaseProcess, actor_id: int, me
 @ci_router.get("/", response_model=ApiResponse[list[CIPlatformItem]], summary="CI平台列表")
 def list_platforms(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "operator")),
 ):
     platforms = CIService.list_platforms(db)
     counts = CIService.platform_pipeline_counts(db, [platform.id for platform in platforms])
@@ -314,6 +395,7 @@ def list_platforms(
 @ci_router.post("/", response_model=ApiResponse[CIPlatformItem], summary="添加CI平台")
 def create_platform(
     body: CIPlatformCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin")),
 ):
@@ -326,6 +408,13 @@ def create_platform(
         webhook_secret=body.webhook_secret,
         remark=body.remark,
     )
+    record_audit_change(
+        request,
+        entity="ci_platform",
+        entity_id=platform.id,
+        before=None,
+        after=_audit_platform_snapshot(platform),
+    )
     return ok(_platform_item(db, platform), message="创建成功")
 
 
@@ -333,38 +422,82 @@ def create_platform(
 def update_platform(
     platform_id: int,
     body: CIPlatformUpdate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin")),
 ):
+    existing = CIService.get_platform(db, platform_id)
+    if not existing:
+        raise AppException("平台不存在", status_code=404)
+    before = _audit_platform_snapshot(existing)
     data = body.model_dump(exclude_unset=True)
     if "base_url" in data and data["base_url"] is not None:
         data["base_url"] = str(data["base_url"])
     platform = CIService.update_platform(db, platform_id, **data)
+    record_audit_change(
+        request,
+        entity="ci_platform",
+        entity_id=platform.id,
+        before=before,
+        after=_audit_platform_snapshot(platform),
+    )
     return ok(_platform_item(db, platform), message="更新成功")
 
 
 @ci_router.delete("/{platform_id}", response_model=ApiResponse[None], summary="删除CI平台")
 def delete_platform(
     platform_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin")),
 ):
+    existing = CIService.get_platform(db, platform_id)
+    if not existing:
+        raise AppException("平台不存在", status_code=404)
+    before = _audit_platform_snapshot(existing)
     CIService.delete_platform(db, platform_id)
+    record_audit_change(
+        request,
+        entity="ci_platform",
+        entity_id=platform_id,
+        before=before,
+        after={"deleted": True},
+    )
     return ok(None, message="删除成功")
 
 
 @ci_router.post("/{platform_id}/test-connection", response_model=ApiResponse[CIPlatformItem], summary="测试CI平台连接")
 async def test_platform_connection(
     platform_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
     platform = CIService.get_platform(db, platform_id)
     if not platform:
         raise AppException("平台不存在", status_code=404)
+    before = _audit_platform_snapshot(platform)
     provider = _provider_for_platform(platform)
-    is_ok = await _provider_call(db, platform_id, provider.test_connection)
+    try:
+        is_ok = await _provider_call(db, platform_id, provider.test_connection)
+    except Exception:
+        updated = CIService.get_platform(db, platform_id) or platform
+        record_audit_change(
+            request,
+            entity="ci_platform_connection_test",
+            entity_id=platform_id,
+            before=before,
+            after=_audit_platform_snapshot(updated),
+        )
+        raise
     platform = CIService.update_platform(db, platform_id, status="active" if is_ok else "inactive")
+    record_audit_change(
+        request,
+        entity="ci_platform_connection_test",
+        entity_id=platform.id,
+        before=before,
+        after=_audit_platform_snapshot(platform),
+    )
     if not is_ok:
         raise AppException("CI平台连接失败", status_code=502)
     return ok(_platform_item(db, platform), message="连接成功")
@@ -422,6 +555,10 @@ async def receive_webhook(
     )
     if not pipeline:
         raise AppException("未找到匹配流水线", status_code=404)
+    existing = CIService.get_build_by_number(
+        db, pipeline_id=pipeline.id, build_number=body.build_number,
+    )
+    before = _audit_build_snapshot(existing) if existing else None
     build = CIService.record_build(
         db=db,
         pipeline_id=pipeline.id,
@@ -437,6 +574,13 @@ async def receive_webhook(
         log_url=body.log_url,
     )
     release = CIService.sync_release_for_build(db, build=build)
+    record_audit_change(
+        request,
+        entity="ci_webhook_build",
+        entity_id=build.id,
+        before=before,
+        after=_audit_build_snapshot(build, release_id=release.id if release else None),
+    )
     return ok(_build_item(build, release.id if release else None), message="Webhook已处理")
 
 
@@ -455,11 +599,13 @@ def list_pipelines(
     limit: Optional[int] = Query(None, ge=1, le=200),
 ):
     page, page_size = _page_from_params(page, page_size, skip, limit)
+    application_ids = _application_scope_ids(db, current_user)
     data = CIService.list_pipelines_page(
         db,
         page=page,
         page_size=page_size,
         application_id=application_id,
+        application_ids=application_ids,
         environment_id=environment_id,
         ci_platform_id=ci_platform_id,
         status=status,
@@ -477,12 +623,14 @@ def get_pipeline(
     pipeline = CIService.get_pipeline(db, pipeline_id)
     if not pipeline:
         raise AppException("流水线不存在", status_code=404)
+    _ensure_application_read_scope(db, current_user, pipeline.application_id)
     return ok(_pipeline_item(db, pipeline))
 
 
 @pipeline_router.post("/", response_model=ApiResponse[PipelineItem], summary="创建流水线")
 def create_pipeline(
     body: PipelineCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -496,6 +644,13 @@ def create_pipeline(
         environment_id=body.environment_id,
         default_branch=body.default_branch,
     )
+    record_audit_change(
+        request,
+        entity="ci_pipeline",
+        entity_id=pipeline.id,
+        before=None,
+        after=_audit_pipeline_snapshot(pipeline),
+    )
     return ok(_pipeline_item(db, pipeline), message="创建成功")
 
 
@@ -503,20 +658,44 @@ def create_pipeline(
 def update_pipeline(
     pipeline_id: int,
     body: PipelineUpdate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
+    existing = CIService.get_pipeline(db, pipeline_id)
+    if not existing:
+        raise AppException("流水线不存在", status_code=404)
+    before = _audit_pipeline_snapshot(existing)
     pipeline = CIService.update_pipeline(db, pipeline_id, **body.model_dump(exclude_unset=True))
+    record_audit_change(
+        request,
+        entity="ci_pipeline",
+        entity_id=pipeline.id,
+        before=before,
+        after=_audit_pipeline_snapshot(pipeline),
+    )
     return ok(_pipeline_item(db, pipeline), message="更新成功")
 
 
 @pipeline_router.delete("/{pipeline_id}", response_model=ApiResponse[None], summary="删除流水线")
 def delete_pipeline(
     pipeline_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
+    existing = CIService.get_pipeline(db, pipeline_id)
+    if not existing:
+        raise AppException("流水线不存在", status_code=404)
+    before = _audit_pipeline_snapshot(existing)
     CIService.delete_pipeline(db, pipeline_id)
+    record_audit_change(
+        request,
+        entity="ci_pipeline",
+        entity_id=pipeline_id,
+        before=before,
+        after={"deleted": True},
+    )
     return ok(None, message="删除成功")
 
 
@@ -524,6 +703,7 @@ def delete_pipeline(
 async def trigger_pipeline(
     pipeline_id: int,
     body: PipelineTrigger,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -552,6 +732,13 @@ async def trigger_pipeline(
         started_at=utcnow(),
     )
     release = CIService.sync_release_for_build(db, build=build, operator_id=current_user.id)
+    record_audit_change(
+        request,
+        entity="ci_pipeline_trigger",
+        entity_id=build.id,
+        before=None,
+        after=_audit_build_snapshot(build, release_id=release.id if release else None),
+    )
     return ok(
         PipelineTriggerResult(
             pipeline=_pipeline_item(db, pipeline),
@@ -571,8 +758,10 @@ def list_builds(
     page_size: int = Query(20, ge=1, le=200),
     status: Optional[str] = Query(None),
 ):
-    if not CIService.get_pipeline(db, pipeline_id):
+    pipeline = CIService.get_pipeline(db, pipeline_id)
+    if not pipeline:
         raise AppException("流水线不存在", status_code=404)
+    _ensure_application_read_scope(db, current_user, pipeline.application_id)
     builds, total = CIService.list_builds(
         db,
         pipeline_id=pipeline_id,
@@ -588,6 +777,7 @@ def list_builds(
 async def sync_build(
     pipeline_id: int,
     build_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -597,6 +787,7 @@ async def sync_build(
     build = CIService.get_build(db, build_id)
     if not build or build.pipeline_id != pipeline_id:
         raise AppException("构建不存在", status_code=404)
+    before = _audit_build_snapshot(build)
     provider = _provider_for_pipeline(db, pipeline)
     provider_build = await _provider_call(
         db,
@@ -609,12 +800,20 @@ async def sync_build(
     )
     updated = CIService.record_provider_build(db, pipeline_id=pipeline.id, provider_build=provider_build)
     release = CIService.sync_release_for_build(db, build=updated, operator_id=current_user.id)
+    record_audit_change(
+        request,
+        entity="ci_build_sync",
+        entity_id=updated.id,
+        before=before,
+        after=_audit_build_snapshot(updated, release_id=release.id if release else None),
+    )
     return ok(_build_item(updated, release.id if release else None), message="同步成功")
 
 
 @pipeline_router.post("/{pipeline_id}/sync-latest", response_model=ApiResponse[PipelineBuildItem], summary="同步最近一次构建")
 async def sync_latest_build(
     pipeline_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -631,6 +830,7 @@ async def sync_latest_build(
             build_number=pipeline.last_build_number,
             status=pipeline.last_build_status or "unknown",
         )
+    before = _audit_build_snapshot(build)
     provider = _provider_for_pipeline(db, pipeline)
     provider_build = await _provider_call(
         db,
@@ -643,6 +843,13 @@ async def sync_latest_build(
     )
     updated = CIService.record_provider_build(db, pipeline_id=pipeline.id, provider_build=provider_build)
     release = CIService.sync_release_for_build(db, build=updated, operator_id=current_user.id)
+    record_audit_change(
+        request,
+        entity="ci_build_sync",
+        entity_id=updated.id,
+        before=before,
+        after=_audit_build_snapshot(updated, release_id=release.id if release else None),
+    )
     return ok(_build_item(updated, release.id if release else None), message="同步成功")
 
 
@@ -656,6 +863,7 @@ async def get_build_logs(
     pipeline = CIService.get_pipeline(db, pipeline_id)
     if not pipeline:
         raise AppException("流水线不存在", status_code=404)
+    _ensure_application_read_scope(db, current_user, pipeline.application_id)
     build = CIService.get_build(db, build_id)
     if not build or build.pipeline_id != pipeline_id:
         raise AppException("构建不存在", status_code=404)
@@ -676,6 +884,7 @@ async def get_build_logs(
 async def cancel_build(
     pipeline_id: int,
     build_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -685,6 +894,7 @@ async def cancel_build(
     build = CIService.get_build(db, build_id)
     if not build or build.pipeline_id != pipeline_id:
         raise AppException("构建不存在", status_code=404)
+    before = _audit_build_snapshot(build)
     provider = _provider_for_pipeline(db, pipeline)
     cancelled = await _provider_call(
         db,
@@ -705,6 +915,13 @@ async def cancel_build(
         completed_at=utcnow(),
     )
     release = CIService.sync_release_for_build(db, build=updated, operator_id=current_user.id)
+    record_audit_change(
+        request,
+        entity="ci_build_cancel",
+        entity_id=updated.id,
+        before=before,
+        after=_audit_build_snapshot(updated, release_id=release.id if release else None),
+    )
     return ok(_build_item(updated, release.id if release else None), message="取消成功")
 
 
@@ -714,7 +931,9 @@ def release_statistics(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return ok(CIService.release_statistics(db, days=days))
+    return ok(CIService.release_statistics(
+        db, days=days, application_ids=_application_scope_ids(db, current_user),
+    ))
 
 
 @release_router.get("/approvals", response_model=ApiResponse[Page[ReleaseItem]], summary="审批列表")
@@ -733,6 +952,7 @@ def list_release_approvals(
             page_size=page_size,
             approval_status=status,
             keyword=keyword,
+            application_ids=_application_scope_ids(db, current_user),
         )
     )
 
@@ -751,6 +971,7 @@ def list_rollback_candidates(
         ReleaseProcess.status == "success",
         or_(ReleaseProcess.release_type.is_(None), ReleaseProcess.release_type != "rollback"),
     ]
+    base_filters.extend(_release_scope_filter(current_user, db))
     if application_id:
         base_filters.append(ReleaseProcess.application_id == application_id)
     if environment_id:
@@ -834,6 +1055,7 @@ def list_rollbacks(
     page_size: int = Query(20, ge=1, le=200),
 ):
     stmt = CIService.release_query().where(ReleaseProcess.release_type == "rollback")
+    stmt = stmt.where(*_release_scope_filter(current_user, db))
     if application_id:
         stmt = stmt.where(ReleaseProcess.application_id == application_id)
     if environment_id:
@@ -889,6 +1111,7 @@ def list_rollbacks(
 @release_router.post("/rollback", response_model=ApiResponse[ReleaseItem], summary="创建回滚")
 def create_rollback(
     body: RollbackCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -934,6 +1157,10 @@ def create_rollback(
     if source.id == target.id:
         raise AppException("目标版本已经是当前版本，无需回滚", status_code=400)
 
+    before = {
+        "source_release_id": source.id,
+        "source_rollback_status": source.rollback_status,
+    }
     from_version = _release_label(source)
     to_version = _release_label(target)
     source.rollback_status = "requested"
@@ -985,6 +1212,18 @@ def create_rollback(
             "target_release_id": target.id,
         },
     )
+    record_audit_change(
+        request,
+        entity="ci_release_rollback_request",
+        entity_id=rollback.id,
+        before=before,
+        after={
+            "source_release_id": source.id,
+            "source_rollback_status": source.rollback_status,
+            "target_release_id": target.id,
+            "rollback": _audit_release_snapshot(rollback),
+        },
+    )
     return ok(_release_item_by_id(db, rollback.id), message="回滚请求已提交")
 
 
@@ -996,6 +1235,9 @@ def list_releases(
     environment_id: Optional[int] = Query(None, ge=1),
     pipeline_id: Optional[int] = Query(None, ge=1),
     status: Optional[str] = Query(None),
+    view: Literal["all", "pending", "running", "finished"] = Query("all"),
+    observed_at: AwareDatetime | None = None,
+    rollback_triggered: bool = False,
     approval_status: Optional[str] = Query(None),
     keyword: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
@@ -1010,9 +1252,13 @@ def list_releases(
             page=page,
             page_size=page_size,
             application_id=application_id,
+            application_ids=_application_scope_ids(db, current_user),
             environment_id=environment_id,
             pipeline_id=pipeline_id,
             status=status,
+            view=view,
+            observed_at=observed_at,
+            rollback_triggered=rollback_triggered,
             approval_status=approval_status,
             keyword=keyword,
         )
@@ -1022,6 +1268,7 @@ def list_releases(
 @release_router.post("/", response_model=ApiResponse[ReleaseItem], summary="创建发布")
 def create_release(
     body: ReleaseCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
@@ -1039,6 +1286,13 @@ def create_release(
         build_number=body.build_number,
         config=body.config,
     )
+    record_audit_change(
+        request,
+        entity="release_process",
+        entity_id=release.id,
+        before=None,
+        after=_audit_release_snapshot(release),
+    )
     return ok(_release_item_by_id(db, release.id), message="创建成功")
 
 
@@ -1051,6 +1305,7 @@ def get_release(
     release = ReleaseService.get_release(db, release_id)
     if not release:
         raise AppException("发布单不存在", status_code=404)
+    _ensure_application_read_scope(db, current_user, release.application_id)
     return ok(_release_detail(db, release))
 
 
@@ -1058,19 +1313,34 @@ def get_release(
 def update_release(
     release_id: int,
     body: ReleaseUpdate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
     release = ReleaseService.get_release(db, release_id)
     if not release:
         raise AppException("发布单不存在", status_code=404)
+    before = _audit_release_snapshot(release)
+    if release.status != "pending" or release.approval_status != "pending" or (release.approval_step_index or 0) > 0:
+        raise AppException("已审批或已执行的发布内容不可修改", status_code=409)
     data = body.model_dump(exclude_unset=True)
-    for field, value in data.items():
-        if hasattr(release, field):
-            setattr(release, field, value)
-    if release.started_at and release.completed_at and not release.duration_seconds:
-        release.duration_seconds = max(0, int((release.completed_at - release.started_at).total_seconds()))
+    if not data:
+        return ok(_release_item_by_id(db, release.id), message="无更新字段")
+    claimed = db.execute(
+        update(ReleaseProcess)
+        .where(
+            ReleaseProcess.id == release_id,
+            ReleaseProcess.status == "pending",
+            ReleaseProcess.approval_status == "pending",
+            ReleaseProcess.approval_step_index == 0,
+        )
+        .values(**data)
+    )
+    if claimed.rowcount != 1:
+        db.rollback()
+        raise AppException("发布单审批状态已变化，请重新获取", status_code=409)
     db.commit()
+    db.refresh(release)
     ReleaseService.add_history(
         db=db,
         release_id=release.id,
@@ -1080,16 +1350,35 @@ def update_release(
         message="发布记录已更新",
         details={"fields": list(data.keys())},
     )
+    record_audit_change(
+        request,
+        entity="release_process",
+        entity_id=release.id,
+        before=before,
+        after=_audit_release_snapshot(release),
+    )
     return ok(_release_item_by_id(db, release.id), message="更新成功")
 
 
 @release_router.post("/{release_id}/approve", response_model=ApiResponse[ReleaseItem], summary="批准发布")
 def approve_release(
     release_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
+    existing = ReleaseService.get_release(db, release_id)
+    if not existing:
+        raise AppException("发布单不存在", status_code=404)
+    before = _audit_release_snapshot(existing)
     release = ReleaseService.approve_release(db, release_id, current_user.id)
+    record_audit_change(
+        request,
+        entity="release_process",
+        entity_id=release.id,
+        before=before,
+        after=_audit_release_snapshot(release),
+    )
     return ok(_release_item_by_id(db, release.id), message="批准成功")
 
 
@@ -1097,10 +1386,22 @@ def approve_release(
 def reject_release(
     release_id: int,
     body: ReleaseReject,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
+    existing = ReleaseService.get_release(db, release_id)
+    if not existing:
+        raise AppException("发布单不存在", status_code=404)
+    before = _audit_release_snapshot(existing)
     release = ReleaseService.reject_release(db, release_id, current_user.id, body.message)
+    record_audit_change(
+        request,
+        entity="release_process",
+        entity_id=release.id,
+        before=before,
+        after=_audit_release_snapshot(release),
+    )
     return ok(_release_item_by_id(db, release.id), message="拒绝成功")
 
 
@@ -1108,20 +1409,25 @@ def reject_release(
 async def execute_release(
     release_id: int,
     body: PipelineTrigger = PipelineTrigger(),
+    request: Request = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "operator")),
 ):
-    release = ReleaseService.execute_release(db, release_id, current_user.id)
-    if not release.pipeline_id:
-        return ok(_release_item_by_id(db, release.id), message="启动成功")
-    pipeline = CIService.get_pipeline(db, release.pipeline_id)
+    existing = ReleaseService.get_release(db, release_id)
+    if not existing:
+        raise AppException("发布单不存在", status_code=404)
+    if body.branch is not None or body.parameters is not None:
+        raise AppException("执行参数须在审批前写入发布单", status_code=400)
+    if not existing.pipeline_id:
+        raise AppException("发布单未关联可执行流水线", status_code=409)
+    pipeline = CIService.get_pipeline(db, existing.pipeline_id)
     if not pipeline:
-        message = "发布关联流水线不存在"
-        _mark_release_failed(db, release, current_user.id, message)
-        raise AppException(message, status_code=404)
+        raise AppException("发布关联流水线不存在", status_code=404)
+    before = _audit_release_snapshot(existing)
+    release = ReleaseService.execute_release(db, release_id, current_user.id)
     provider = _provider_for_pipeline(db, pipeline)
-    branch = body.branch or release.branch or pipeline.default_branch
-    parameters = dict(body.parameters or {})
+    branch = release.branch or pipeline.default_branch
+    parameters = {}
     if release.release_type == "rollback":
         config = release.config or {}
         parameters.setdefault("ROLLBACK_TARGET_VERSION", release.version or "")
@@ -1138,6 +1444,13 @@ async def execute_release(
     except Exception as exc:
         message = getattr(exc, "message", str(exc)) or "触发流水线失败"
         _mark_release_failed(db, release, current_user.id, message)
+        record_audit_change(
+            request,
+            entity="ci_release_execute",
+            entity_id=release.id,
+            before=before,
+            after=_audit_release_snapshot(release),
+        )
         if isinstance(exc, AppException):
             raise
         raise AppException(f"触发流水线失败: {message}", status_code=502) from exc
@@ -1155,6 +1468,14 @@ async def execute_release(
         started_at=release.started_at,
     )
     synced_release = CIService.sync_release_for_build(db, build=build, operator_id=current_user.id)
+    audited_release = ReleaseService.get_release(db, release.id) or release
+    record_audit_change(
+        request,
+        entity="ci_release_execute",
+        entity_id=release.id,
+        before=before,
+        after=_audit_release_snapshot(audited_release),
+    )
     return ok(
         PipelineTriggerResult(
             pipeline=_pipeline_item(db, pipeline),

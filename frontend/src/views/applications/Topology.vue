@@ -1,6 +1,6 @@
 <template>
-  <div class="page-container topology-page" :class="{ fullscreen: fullscreen }">
-    <PageHeader title="应用拓扑" icon="Share" accent="#a78bfa">
+  <div class="page-container topology-page ui-workbench" :class="{ fullscreen: fullscreen }">
+    <PageHeader title="应用拓扑" icon="Share" accent="var(--color-primary)">
       <template #actions>
         <el-select
           v-model="selectedAppId"
@@ -12,15 +12,16 @@
         >
           <el-option v-for="app in applications" :key="app.id" :label="`${app.name} (${app.code})`" :value="app.id" />
         </el-select>
-        <el-button :icon="Refresh" :loading="loading" :disabled="!selectedAppId" @click="loadTopology">刷新</el-button>
+        <el-button v-if="selectedAppId" @click="router.push({path:'/applications/environments',query:{application_id:selectedAppId}})">应用环境</el-button><el-button v-if="selectedAppId" @click="router.push({path:'/applications/architecture',query:{app_id:selectedAppId}})">资源归属</el-button><el-button :icon="Refresh" :loading="loading" :disabled="!selectedAppId" @click="loadTopology">刷新</el-button>
         <el-button :icon="FullScreen" :disabled="!topology" @click="fullscreen = !fullscreen">
           {{ fullscreen ? '退出全屏' : '全屏' }}
         </el-button>
       </template>
     </PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <template v-if="!selectedAppId">
-      <el-empty description="请选择应用查看真实拓扑" />
+      <el-empty :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;请选择应用查看真实拓扑&quot;)" />
     </template>
 
     <template v-else>
@@ -35,7 +36,11 @@
         <el-select v-model="selectedEnvId" placeholder="环境" clearable class="env-filter">
           <el-option v-for="env in topology?.environments || []" :key="env.id" :label="env.name" :value="env.id" />
         </el-select>
-        <el-slider v-model="zoom" :min="70" :max="130" :step="5" class="zoom-slider" />
+        <el-slider v-model="zoom" :min="70" :max="130" :step="5" class="zoom-slider" aria-label="拓扑缩放" />
+        <div class="topology-view-switch" role="group" aria-label="拓扑视图">
+          <el-button :type="viewMode === '2d' ? 'primary' : 'default'" :aria-pressed="viewMode === '2d'" @click="viewMode = '2d'">二维视图</el-button>
+          <el-button :type="viewMode === '3d' ? 'primary' : 'default'" :aria-pressed="viewMode === '3d'" @click="viewMode = '3d'">三维视图</el-button>
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -57,7 +62,7 @@
         </div>
       </div>
 
-      <div class="topology-workspace" v-loading="loading">
+      <div v-if="viewMode === '2d'" class="topology-workspace" v-loading="loading">
         <div v-if="topology" class="graph-canvas" :style="{ transform: `scale(${zoom / 100})` }">
           <div class="lane app-lane">
             <TopologyNodeCard
@@ -87,6 +92,18 @@
         </div>
       </div>
 
+      <div v-else class="topology-workspace topology-workspace--3d" v-loading="loading">
+        <AppTopologyScene
+          v-if="topology"
+          :topology="topology"
+          :environment-id="selectedEnvId"
+          :matches-node="matchesNode"
+          :type-label="targetTypeLabel"
+          :zoom="zoom"
+          @open="openNodeDetail"
+        />
+      </div>
+
       <div v-if="topology" class="environment-grid">
         <div v-for="env in visibleEnvironments" :key="env.id" class="environment-panel">
           <div class="panel-head">
@@ -94,9 +111,9 @@
               <div class="panel-title">{{ env.name }}</div>
               <div class="text-muted">{{ envTypeLabel(env.env_type) }} / {{ envStatusLabel(env.status) }}</div>
             </div>
-            <el-button size="small" type="primary" :icon="Plus" @click="openBindDialog(env)">绑定资源</el-button>
+            <el-button size="small" type="primary" :icon="Plus" v-if="can('app:update')" @click="openBindDialog(env)">绑定资源</el-button>
           </div>
-          <el-table :data="resourcesByEnv(env.id)" size="small" stripe>
+          <el-table :data="resourcesByEnv(env.id)" size="small" stripe max-height="300">
             <el-table-column label="资源" min-width="220">
               <template #default="{ row }">
                 <div class="resource-name">{{ row.name }}</div>
@@ -111,16 +128,16 @@
                 <StatusTag :status="row.status || 'unknown'" />
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120" fixed="right">
+            <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
               <template #default="{ row }">
-                <TableActions :max="1" :actions="[
-                  { label: '解绑', icon: Delete, type: 'danger', pinned: true, onClick: () => unbindResource(row) },
+                <TableActions :actions="[
+                  { label: '解绑', show: can('app:update'), icon: Delete, type: 'danger', pinned: true, onClick: () => unbindResource(row) },
                 ]" />
               </template>
             </el-table-column>
-            <template #empty>
+            <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
               <el-empty description="未绑定资源" :image-size="72" />
-            </template>
+            </template></template>
           </el-table>
         </div>
       </div>
@@ -134,7 +151,7 @@
             </div>
             <div class="panel-actions">
               <StatusTag :status="monitoring?.health || 'unknown'" />
-              <el-button size="small" :icon="Plus" @click="openMonitoringDialog()">集成</el-button>
+              <el-button v-if="can('app:update')" size="small" :icon="Plus" @click="openMonitoringDialog()">集成</el-button>
             </div>
           </div>
           <div class="health-grid">
@@ -175,11 +192,11 @@
                 <StatusTag :status="row.health" />
               </template>
             </el-table-column>
-            <template #empty>
+            <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
               <el-empty description="暂无监控资源" :image-size="72" />
-            </template>
+            </template></template>
           </el-table>
-          <el-table :data="monitoringIntegrations" size="small" stripe class="integration-table">
+          <el-table :data="monitoringIntegrations" size="small" stripe max-height="220" class="integration-table">
             <el-table-column label="集成" min-width="150">
               <template #default="{ row }">
                 <div class="resource-name">{{ row.name }}</div>
@@ -191,18 +208,18 @@
                 <StatusTag :status="row.status || 'unknown'" />
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120" fixed="right">
+            <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
               <template #default="{ row }">
-                <TableActions :max="1" :actions="[
-                  { label: '编辑', icon: Edit, type: 'primary', pinned: true, onClick: () => openMonitoringDialog(row) },
-                  { label: '测试', icon: MagicStick, onClick: () => testMonitoring(row) },
-                  { label: '删除', icon: Delete, type: 'danger', divided: true, onClick: () => deleteMonitoring(row) },
+                <TableActions :actions="[
+                  { label: '编辑', show: can('app:update'), icon: Edit, type: 'primary', pinned: true, onClick: () => openMonitoringDialog(row) },
+                  { label: '测试', show: can('app:update'), icon: MagicStick, onClick: () => testMonitoring(row) },
+                  { label: '删除', show: can('app:update'), icon: Delete, type: 'danger', divided: true, onClick: () => deleteMonitoring(row) },
                 ]" />
               </template>
             </el-table-column>
-            <template #empty>
+            <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
               <el-empty description="暂无监控集成" :image-size="72" />
-            </template>
+            </template></template>
           </el-table>
         </div>
 
@@ -213,7 +230,7 @@
               <div class="text-muted">{{ pipelines.length }} 条</div>
             </div>
           </div>
-          <el-table :data="pipelines" size="small" stripe>
+          <el-table :data="pipelines" size="small" stripe max-height="300">
             <el-table-column label="流水线" min-width="180">
               <template #default="{ row }">
                 <div class="resource-name">{{ row.name }}</div>
@@ -228,9 +245,9 @@
                 <StatusTag :status="row.last_build_status || row.status || 'unknown'" />
               </template>
             </el-table-column>
-            <template #empty>
+            <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
               <el-empty description="暂无流水线关联" :image-size="72" />
-            </template>
+            </template></template>
           </el-table>
         </div>
 
@@ -240,9 +257,9 @@
               <div class="panel-title">发布记录</div>
               <div class="text-muted">{{ releases.length }} 条</div>
             </div>
-            <el-button size="small" type="primary" :icon="Plus" @click="openReleaseDialog">记录发布</el-button>
+            <el-button size="small" type="primary" :icon="Plus" v-if="can('app:update')" @click="openReleaseDialog">记录发布</el-button>
           </div>
-          <el-table :data="releases" size="small" stripe>
+          <el-table :data="releases" size="small" stripe max-height="300">
             <el-table-column label="版本" min-width="150">
               <template #default="{ row }">
                 <div class="resource-name">{{ row.version || row.build_number || `#${row.id}` }}</div>
@@ -262,18 +279,18 @@
             <el-table-column label="时间" width="145">
               <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="130" fixed="right">
+            <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
               <template #default="{ row }">
-                <TableActions :max="1" :actions="[
-                  { label: '标记成功', icon: Check, type: 'success', pinned: true, disabled: row.status === 'success', onClick: () => markRelease(row, 'success') },
-                  { label: '标记失败', icon: Close, type: 'danger', disabled: row.status === 'failed', onClick: () => markRelease(row, 'failed') },
-                  { label: '回滚', icon: RefreshLeft, type: 'warning', divided: true, onClick: () => rollbackRelease(row) },
+                <TableActions :actions="[
+                  { label: '标记成功', show: can('app:update'), icon: Check, type: 'success', pinned: true, disabled: row.status === 'success', onClick: () => markRelease(row, 'success') },
+                  { label: '标记失败', show: can('app:update'), icon: Close, type: 'danger', disabled: row.status === 'failed', onClick: () => markRelease(row, 'failed') },
+                  { label: '回滚', show: can('app:update'), icon: RefreshLeft, type: 'warning', divided: true, onClick: () => rollbackRelease(row) },
                 ]" />
               </template>
             </el-table-column>
-            <template #empty>
+            <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
               <el-empty description="暂无发布记录" :image-size="72" />
-            </template>
+            </template></template>
           </el-table>
         </div>
 
@@ -284,7 +301,7 @@
               <div class="text-muted">{{ auditLogs.length }} 条最近操作</div>
             </div>
           </div>
-          <el-table :data="auditLogs" size="small" stripe>
+          <el-table :data="auditLogs" size="small" stripe max-height="300">
             <el-table-column prop="summary" label="操作" min-width="190" show-overflow-tooltip />
             <el-table-column prop="operator_name" label="操作人" width="90">
               <template #default="{ row }">{{ row.operator_name || '系统' }}</template>
@@ -292,9 +309,9 @@
             <el-table-column label="时间" width="145">
               <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
             </el-table-column>
-            <template #empty>
+            <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
               <el-empty description="暂无审计日志" :image-size="72" />
-            </template>
+            </template></template>
           </el-table>
         </div>
       </div>
@@ -305,7 +322,7 @@
         <span class="text-muted">目标环境</span>
         <strong>{{ currentEnv.name }}</strong>
       </div>
-      <div class="candidate-toolbar">
+      <ListFilterBar>
         <el-select v-model="candidateQuery.target_type" class="candidate-type" @change="reloadCandidates">
           <el-option v-for="item in targetTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
@@ -314,7 +331,7 @@
           placeholder="搜索资源"
           :prefix-icon="Search"
           clearable
-          class="candidate-search"
+          class="candidate-search list-filter-search"
           @keyup.enter="reloadCandidates"
           @clear="reloadCandidates"
         />
@@ -329,10 +346,13 @@
           <el-option v-for="item in resourceTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
         <el-input v-model="relationType" placeholder="关系类型" clearable class="candidate-filter" />
-        <el-button type="primary" :icon="Search" @click="reloadCandidates">查询</el-button>
-      </div>
+        <template #actions>
+          <el-button type="primary" :icon="Search" @click="reloadCandidates">查询</el-button>
+        </template>
+      </ListFilterBar>
 
-      <el-table v-loading="candidateLoading" :data="candidates" stripe max-height="420">
+      <DataTableCard>
+        <el-table class="list-data-table" v-loading="(candidateLoading) || pageQueryState.loading" :data="candidates" stripe max-height="420">
         <el-table-column label="资源" min-width="260">
           <template #default="{ row }">
             <div class="resource-name">{{ row.name }}</div>
@@ -340,35 +360,27 @@
           </template>
         </el-table-column>
         <el-table-column prop="display_type" label="类型" width="120" />
-        <el-table-column label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" label="状态">
           <template #default="{ row }">
             <StatusTag :status="row.status || 'unknown'" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="[
-              { label: '绑定', icon: Link, type: 'primary', pinned: true, loading: bindingCandidateId === row.id, onClick: () => bindCandidate(row) },
+            <TableActions :actions="[
+              { label: '绑定', show: can('app:update'), icon: Link, type: 'primary', pinned: true, loading: bindingCandidateId === row.id, onClick: () => bindCandidate(row) },
             ]" />
           </template>
         </el-table-column>
-        <template #empty>
+        <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
           <el-empty description="暂无可绑定资源" />
-        </template>
+        </template></template>
       </el-table>
+      <template #footer>
+        <ListPagination :page="candidateQuery.page" :page-size="candidateQuery.page_size" :total="pageQueryState.error ? null : (candidateTotal)" :page-sizes="[10, 20, 50, 100]" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { candidateQuery.page = value; loadCandidates(value) }" @size-change="value => { candidateQuery.page_size = value; candidateQuery.page = 1; onCandidateSizeChange(value) }" />
+      </template>
+      </DataTableCard>
 
-      <div class="pager">
-        <el-pagination
-          v-model:current-page="candidateQuery.page"
-          v-model:page-size="candidateQuery.page_size"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="candidateTotal"
-          layout="total, sizes, prev, pager, next"
-          background
-          @current-change="loadCandidates"
-          @size-change="onCandidateSizeChange"
-        />
-      </div>
     </el-dialog>
 
     <el-drawer v-model="detailVisible" title="节点详情" size="520px" destroy-on-close>
@@ -386,7 +398,7 @@
       </template>
     </el-drawer>
 
-    <el-dialog v-model="releaseVisible" title="记录发布" width="620px" destroy-on-close>
+    <el-dialog v-model="releaseVisible" title="记录发布" width="min(620px,94vw)" destroy-on-close>
       <el-form :model="releaseForm" label-width="100px">
         <el-form-item label="环境" required>
           <el-select v-model="releaseForm.environment_id" placeholder="选择环境" filterable>
@@ -426,7 +438,7 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="monitoringVisible" :title="monitoringEditingId ? '编辑监控集成' : '新增监控集成'" width="620px" destroy-on-close>
+    <el-dialog v-model="monitoringVisible" :title="monitoringEditingId ? '编辑监控集成' : '新增监控集成'" width="min(620px,94vw)" destroy-on-close>
       <el-form :model="monitoringForm" label-width="110px">
         <el-form-item label="类型" required>
           <el-select v-model="monitoringForm.provider_type" placeholder="选择类型">
@@ -438,10 +450,10 @@
         <el-form-item label="名称" required>
           <el-input v-model="monitoringForm.name" placeholder="例如 prod-prometheus" />
         </el-form-item>
-        <el-form-item label="地址" required>
-          <el-input v-model="monitoringForm.base_url" placeholder="https://monitoring.example.com" />
+        <el-form-item label="连接方式"><el-switch v-model="useSharedSource" :disabled="!can('monitor:view')" active-text="引用共享数据源" inactive-text="独立连接"/></el-form-item><el-form-item v-if="useSharedSource" label="共享数据源" required><el-select v-model="monitoringForm.datasource_id" filterable><el-option v-if="monitoringForm.datasource_id && !sharedSources.some(item=>item.id===monitoringForm.datasource_id)" :value="monitoringForm.datasource_id" :label="`数据源 #${monitoringForm.datasource_id}（需核对）`"/><el-option v-for="source in sharedSources.filter(item=>item.enabled && item.datasource_type===monitoringForm.provider_type)" :key="source.id" :value="source.id" :label="source.name"/></el-select><span>直接引用监控中心配置，凭据轮换自动生效；停用数据源后连接会失败。</span></el-form-item><el-form-item v-if="!useSharedSource" label="地址" required>
+          <el-input v-model="monitoringForm.base_url" placeholder="编辑时请重新填写监控地址" />
         </el-form-item>
-        <el-form-item label="Token">
+        <el-form-item v-if="!useSharedSource" label="Token">
           <el-input v-model="monitoringForm.api_token" type="password" show-password placeholder="留空则不更新" />
         </el-form-item>
         <el-form-item label="状态">
@@ -461,8 +473,15 @@
 </template>
 
 <script setup>
-import { computed, defineComponent, h, onMounted, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import AppTopologyScene from '@/components/applications/AppTopologyScene.vue'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
+import { usePermission } from '@/composables/usePermission'
+import { listDatasources } from '@/api/monitoring'
+const {can}=usePermission()
+import { computed, defineComponent, h, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { FullScreen, Plus, Refresh, Search, Edit, Delete, MagicStick, Check, Close, RefreshLeft, Link } from '@element-plus/icons-vue'
 import TableActions from '@/components/common/TableActions.vue'
@@ -472,6 +491,12 @@ import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import { resourceTypeLabel } from '@/constants'
 import { formatTime } from '@/utils/format'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+const pageQueryState = usePageQuery()
+
 
 const TopologyNodeCard = defineComponent({
   props: {
@@ -482,6 +507,7 @@ const TopologyNodeCard = defineComponent({
     return () => h('button', {
       class: ['topology-node', `node-${props.node.node_type}`],
       type: 'button',
+      title: props.node.label,
       onClick: () => emit('open', props.node),
     }, [
       h('span', { class: 'node-kind' }, targetTypeLabel(props.node.node_type)),
@@ -491,10 +517,10 @@ const TopologyNodeCard = defineComponent({
   },
 })
 
-const route = useRoute()
+const route = useRoute(),router=useRouter()
 
 const targetTypeOptions = [
-  { label: 'CMDB云资源', value: 'cloud_resource' },
+  { label: '云资源', value: 'cloud_resource' },
   { label: 'K8S集群', value: 'k8s_cluster' },
   { label: 'K8S命名空间', value: 'k8s_namespace' },
   { label: 'K8S Deployment', value: 'k8s_deployment' },
@@ -527,6 +553,10 @@ const monitoringIntegrations = ref([])
 const loading = ref(false)
 const fullscreen = ref(false)
 const zoom = ref(100)
+const viewMode = computed({
+  get: () => route.query.view === '3d' ? '3d' : '2d',
+  set: mode => router.replace({ query: { ...route.query, view: mode === '3d' ? '3d' : undefined } }),
+})
 const nodeKeyword = ref('')
 const bindVisible = ref(false)
 const currentEnv = ref(null)
@@ -554,7 +584,9 @@ const releaseForm = reactive({
   release_notes: '',
 })
 
+const sharedSources=ref([]),useSharedSource=ref(false)
 const monitoringForm = reactive({
+  datasource_id:null,
   provider_type: 'prometheus',
   name: '',
   base_url: '',
@@ -585,7 +617,7 @@ const envStatusLabel = (status) => ({ active: '启用', inactive: '停用', arch
 const targetTypeLabel = (value) => ({
   application: '应用',
   environment: '环境',
-  cloud_resource: 'CMDB资源',
+  cloud_resource: '云资源',
   k8s_cluster: 'K8S集群',
   k8s_namespace: 'Namespace',
   k8s_deployment: 'Deployment',
@@ -622,11 +654,25 @@ const formatMetricValue = (metric) => {
 }
 
 const loadApplications = async () => {
+  return pageQueryState.run("loadApplications", async (_isCurrentQuery) => {
+applications.value=[]
+
+
   const data = await appApi.listAllApplications()
+ if (!_isCurrentQuery()) return;
+
   applications.value = data.items || []
+
+  })
 }
 
 const loadTopology = async () => {
+  return pageQueryState.run("loadTopology", async (_isCurrentQuery) => {
+pipelines.value=[];releases.value=[];auditLogs.value=[];monitoringIntegrations.value=[]
+
+  topology.value=null
+
+
   if (!selectedAppId.value) {
     topology.value = null
     pipelines.value = []
@@ -646,7 +692,11 @@ const loadTopology = async () => {
   monitoringMetrics.value = null
   monitoringIntegrations.value = []
   try {
-    topology.value = await appApi.getApplicationTopology(selectedAppId.value)
+    {const _queriedValue0 = await appApi.getApplicationTopology(selectedAppId.value);
+ if (!_isCurrentQuery()) return;
+ topology.value = _queriedValue0;}
+ if (!_isCurrentQuery()) return;
+
     // allSettled：单个面板接口失败只降级该面板为空态，不影响其它面板与拓扑图。
     const [pipelinePage, releasePage, auditPage, monitoringData, metricsData] = await Promise.allSettled([
       appApi.listApplicationPipelines(selectedAppId.value, { page: 1, page_size: 100 }),
@@ -659,6 +709,9 @@ const loadTopology = async () => {
         metrics: [],
       })),
     ])
+ if (!_isCurrentQuery()) return;
+
+    const failed=[pipelinePage,releasePage,auditPage,monitoringData].find(item=>item.status==='rejected');if(failed)pageQueryState.fail('loadTopology',failed.reason)
     pipelines.value = pipelinePage.status === 'fulfilled' ? (pipelinePage.value?.items || []) : []
     releases.value = releasePage.status === 'fulfilled' ? (releasePage.value?.items || []) : []
     auditLogs.value = auditPage.status === 'fulfilled' ? (auditPage.value?.items || []) : []
@@ -672,10 +725,13 @@ const loadTopology = async () => {
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const onAppChange = () => {
   selectedEnvId.value = null
+  router.replace({query:{...route.query,app_id:selectedAppId.value,env_id:undefined}})
   loadTopology()
 }
 
@@ -722,14 +778,22 @@ const candidateParams = () => ({
 })
 
 const loadCandidates = async () => {
+  return pageQueryState.run("loadCandidates", async (_isCurrentQuery) => {
+candidates.value=[]
+
+
   candidateLoading.value = true
   try {
     const data = await appApi.listResourceCandidates(candidateParams())
+ if (!_isCurrentQuery()) return;
+
     candidates.value = data.items || []
     candidateTotal.value = data.total || 0
   } finally {
     candidateLoading.value = false
   }
+
+  })
 }
 
 const reloadCandidates = () => {
@@ -858,22 +922,26 @@ const rollbackRelease = async (release) => {
 
 const openMonitoringDialog = (integration = null) => {
   monitoringEditingId.value = integration?.id || null
+  useSharedSource.value=!!integration?.datasource_id;monitoringForm.datasource_id=integration?.datasource_id||null
+  if(can('monitor:view'))pageQueryState.run('sharedSources',async current=>{const data=await listDatasources({page_size:200});if(current())sharedSources.value=data?.items||[]})
   monitoringForm.provider_type = integration?.provider_type || 'prometheus'
   monitoringForm.name = integration?.name || ''
-  monitoringForm.base_url = integration?.base_url || ''
+  // URLs are intentionally never returned by the read API. Re-entering one
+  // is required when editing, so a reader cannot recover internal endpoints.
+  monitoringForm.base_url = ''
   monitoringForm.api_token = ''
   monitoringForm.status = integration?.status || 'unknown'
   monitoringVisible.value = true
 }
 
 const saveMonitoring = async () => {
-  if (!selectedAppId.value || !monitoringForm.name || !monitoringForm.base_url) {
+  if (!selectedAppId.value || !monitoringForm.name || (useSharedSource.value ? !monitoringForm.datasource_id : !monitoringForm.base_url)) {
     ElMessage.warning('请填写监控集成名称和地址')
     return
   }
   monitoringSaving.value = true
   try {
-    const payload = cleanPayload({ ...monitoringForm })
+    const payload = cleanPayload({ ...monitoringForm });payload.datasource_id=useSharedSource.value?monitoringForm.datasource_id:null;if(useSharedSource.value){delete payload.base_url;delete payload.api_token}
     if (monitoringEditingId.value) {
       await appApi.updateMonitoringIntegration(selectedAppId.value, monitoringEditingId.value, payload)
       ElMessage.success('监控集成已更新')
@@ -933,6 +1001,9 @@ const nodeDetailItems = computed(() => {
     .filter((item) => item.value !== '—')
 })
 
+watch(()=>route.query.app_id,async value=>{const id=Number(value);if(Number.isSafeInteger(id)&&id>0&&id!==selectedAppId.value){selectedAppId.value=id;selectedEnvId.value=null;await loadTopology()}})
+watch(selectedEnvId,value=>{if(String(route.query.env_id||'')!==String(value||''))router.replace({query:{...route.query,app_id:selectedAppId.value,env_id:value||undefined}})})
+watch(()=>route.query.env_id,value=>{const id=Number(value);selectedEnvId.value=Number.isSafeInteger(id)&&id>0?id:null})
 onMounted(async () => {
   await loadApplications()
   const appId = Number(route.query.app_id)
@@ -946,6 +1017,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 .topology-page.fullscreen {
   position: fixed;
@@ -958,8 +1030,7 @@ onMounted(async () => {
 .app-select {
   width: 300px;
 }
-.topology-toolbar,
-.candidate-toolbar {
+.topology-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -987,8 +1058,12 @@ onMounted(async () => {
   gap: 12px;
 }
 .stat-card {
-  min-height: 76px;
-  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 16px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-container);
@@ -1002,37 +1077,55 @@ onMounted(async () => {
   font-size: 13px;
 }
 .stat-value {
-  margin-top: 8px;
   color: var(--txt-strong);
   font-size: 24px;
   font-weight: 700;
 }
 .topology-workspace {
-  min-height: 360px;
+  min-width: 0;
+  max-height: 480px;
   overflow: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-container);
 }
+.topology-view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.topology-view-switch :deep(.el-button + .el-button) { margin-left: 0; }
+.topology-workspace--3d {
+  max-height: none;
+  overflow: hidden;
+}
 .graph-canvas {
-  min-width: 980px;
-  min-height: 360px;
-  padding: 28px;
+  min-width: 760px;
+  padding: 20px;
   transform-origin: top left;
   display: grid;
-  grid-template-columns: 240px 280px minmax(320px, 1fr);
-  gap: 34px;
+  grid-template-columns: 200px 200px minmax(280px, 1fr);
+  align-items: start;
+  gap: 20px;
   transition: transform 0.12s ease;
 }
 .lane {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  min-width: 0;
+}
+.resource-lane {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
+  align-items: start;
 }
 :deep(.topology-node) {
   width: 100%;
-  min-height: 86px;
-  padding: 14px;
+  min-width: 0;
+  max-width: 280px;
+  padding: 10px 12px;
   text-align: left;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -1066,25 +1159,31 @@ onMounted(async () => {
   font-size: 12px;
 }
 :deep(.node-title) {
-  margin-top: 8px;
+  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 700;
 }
 :deep(.node-status) {
-  margin-top: 8px;
+  margin-top: 5px;
   color: var(--text-secondary);
   font-size: 12px;
 }
 .environment-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  align-items: start;
   gap: 14px;
 }
 .delivery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: start;
   gap: 14px;
 }
 .delivery-panel {
+  min-width: 0;
   padding: 14px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -1152,6 +1251,7 @@ onMounted(async () => {
   margin-top: 4px;
 }
 .environment-panel {
+  min-width: 0;
   padding: 14px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -1163,6 +1263,7 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 .panel-head.compact {
   margin-bottom: 10px;
@@ -1179,17 +1280,13 @@ onMounted(async () => {
 .resource-name {
   color: var(--txt-strong);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .bind-target {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
-}
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
 }
 .detail-title {
   display: flex;
@@ -1198,6 +1295,11 @@ onMounted(async () => {
   margin-bottom: 16px;
   font-size: 18px;
   font-weight: 700;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-canvas { transition: none; }
 }
 @media (max-width: 980px) {
   .stats-grid {

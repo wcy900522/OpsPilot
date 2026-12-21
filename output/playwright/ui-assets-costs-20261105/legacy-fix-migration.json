@@ -1,0 +1,32 @@
+[
+  {
+    "name": "cloud-resource-center/Overview.vue",
+    "readers": [
+      "loadAll"
+    ],
+    "tables": 0,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "header"
+  },
+  {
+    "name": "cloud-resource-center/Topology.vue",
+    "readers": [
+      "loadData"
+    ],
+    "tables": 0,
+    "pagination": 0,
+    "statusColumns": 0,
+    "header": "div"
+  },
+  {
+    "name": "monitoring/Overview.vue",
+    "readers": [
+      "loadAll"
+    ],
+    "tables": 2,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "div"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": 302,
+  "groups": {
+    "automation-check": 85,
+    "log-center-check": 121,
+    "system-check": 61,
+    "interaction-check": 35
+  },
+  "pages": 19,
+  "routes": 22,
+  "mocked_business_requests": true,
+  "authenticated_production_business_flows_tested": false
+}

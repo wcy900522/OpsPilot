@@ -9,6 +9,7 @@ from app.models.operation_log import OperationLog
 from app.models.system_dictionary import SystemDictionary
 from app.models.sync_task import SyncTask
 from app.models.user import User
+from app.models.ssl_certificate import SslCertificate
 from app.models.application import Application
 from app.models.environment import Environment
 from app.models.application_resource import ApplicationResource, ApplicationRuntimeBinding
@@ -19,6 +20,7 @@ from app.models.permission import Permission
 from app.models.ci_platform import CIPlatform, Pipeline
 from app.models.pipeline_build import PipelineBuild
 from app.models.release_process import ReleaseStrategy, ReleaseProcess
+from app.models.strategy_management import StrategyRule, StrategyHistory
 from app.models.release_history import ReleaseHistory
 from app.models.k8s import (
     K8sCluster,
@@ -249,3 +251,16 @@ __all__ = [
     "FinOpsAuditLog",
     "PlatformHealthSnapshot",
 ]
+
+from app.models.resource_type_catalog import CloudResourceTypeCatalog
+
+from app.models.cloud_product_catalog import (
+    CloudCatalogProduct, CloudCatalogPublication, CloudCatalogRelease, CloudCatalogResourceType,
+)
+
+from app.models.knowledge import (
+    KnowledgeSpace, KnowledgeSpaceMember, KnowledgeFolder, KnowledgeDocument, KnowledgeDraft,
+    KnowledgeReview, KnowledgeDocumentVersion, KnowledgeAttachment, KnowledgeVersionAttachment, KnowledgeTag,
+    KnowledgeDocumentTag, KnowledgeRelation, KnowledgeTemplate, KnowledgeFavorite, KnowledgeVisit,
+    KnowledgeSearchPosting,
+)

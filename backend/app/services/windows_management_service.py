@@ -42,10 +42,13 @@ class WindowsManagementService:
             raise AppException("Windows management requires a password credential", status_code=400)
         return credential.username, self.encryption.decrypt(credential.password_encrypted)
 
-    def _management_for_resource(self, resource_id: int) -> OpsWindowsManagement:
-        management = self.db.query(OpsWindowsManagement).filter(
+    def _management_for_resource(self, resource_id: int, credential_id: int | None = None) -> OpsWindowsManagement:
+        query = self.db.query(OpsWindowsManagement).filter(
             OpsWindowsManagement.resource_id == resource_id
-        ).first()
+        )
+        if credential_id is not None:
+            query = query.filter(OpsWindowsManagement.credential_id == credential_id)
+        management = query.order_by((OpsWindowsManagement.management_type == "winrm").desc(), OpsWindowsManagement.id).first()
         if not management:
             raise AppException("Windows management configuration not found", status_code=404)
         return management
@@ -57,7 +60,7 @@ class WindowsManagementService:
         except OSError as exc:
             raise AppException(f"Connection failed to {host}:{port}: {exc}", status_code=502) from exc
 
-    def _winrm_session(self, resource_id: int):
+    def _winrm_session(self, resource_id: int, management=None):
         try:
             import winrm
         except ImportError as exc:
@@ -66,7 +69,7 @@ class WindowsManagementService:
                 status_code=500,
             ) from exc
 
-        management = self._management_for_resource(resource_id)
+        management = management or self._management_for_resource(resource_id)
         resource = self.db.get(CloudResource, resource_id)
         if not resource:
             raise AppException("Resource not found", status_code=404)
@@ -78,7 +81,7 @@ class WindowsManagementService:
         host = self._resource_host(resource)
         default_port = 5986 if management.enable_encryption else 5985
         port = management.winrm_port or credential.port or default_port
-        scheme = "https" if management.enable_encryption or port == 5986 else "http"
+        scheme = "https" if management.enable_encryption else "http"
         endpoint = f"{scheme}://{host}:{port}/wsman"
         transport = "ntlm" if management.auth_method in {"ntlm", "basic"} else management.auth_method
         # Secure default: validate the server certificate on HTTPS. Relax only
@@ -163,9 +166,9 @@ class WindowsManagementService:
 
         return WindowsManagementResponse.from_orm(management)
 
-    def test_connection(self, resource_id: int) -> dict[str, Any]:
+    def test_connection(self, resource_id: int, credential_id: int | None = None) -> dict[str, Any]:
         """Test Windows connection (WinRM/RDP)."""
-        management = self._management_for_resource(resource_id)
+        management = self._management_for_resource(resource_id, credential_id)
         resource = self.db.get(CloudResource, resource_id)
         if not resource:
             raise AppException("Resource not found", status_code=404)
@@ -188,7 +191,7 @@ class WindowsManagementService:
             default_port = 5986 if management.enable_encryption else 5985
             port = management.winrm_port or credential.port or default_port
             self._tcp_check(host, port)
-            session = self._winrm_session(resource_id)
+            session = self._winrm_session(resource_id, management)
             response = session.run_cmd("cmd.exe", ["/c", "hostname"])
             if response.status_code != 0:
                 raise AppException(
@@ -469,18 +472,27 @@ class WindowsManagementService:
 
     def get_rdp_connection(self, resource_id: int) -> dict[str, Any]:
         """Return RDP connection metadata and .rdp file content."""
-        management = self._management_for_resource(resource_id)
         resource = self.db.get(CloudResource, resource_id)
         if not resource:
             raise AppException("Resource not found", status_code=404)
-        credential = self.db.get(OpsHostCredential, management.credential_id)
-        if not credential:
-            raise AppException("Credential not found", status_code=404)
+        if (resource.os_type or "").lower() != "windows":
+            raise AppException("所选主机不是 Windows", status_code=400)
+        pair = (self.db.query(OpsWindowsManagement, OpsHostCredential)
+                .join(OpsHostCredential, OpsHostCredential.id == OpsWindowsManagement.credential_id)
+                .filter(OpsWindowsManagement.resource_id == resource_id,
+                        OpsHostCredential.resource_id == resource_id, OpsHostCredential.status == "active")
+                .order_by((OpsWindowsManagement.management_type == "rdp").desc(), OpsWindowsManagement.id)
+                .first())
+        if not pair:
+            raise AppException("此主机尚未配置可用的 Windows 凭据", status_code=404)
+        management, credential = pair
         host = self._resource_host(resource)
         port = management.rdp_port or credential.rdp_port or credential.port or 3389
         username = credential.username
         if credential.domain:
             username = f"{credential.domain}\\{username}"
+        if any(char in str(value) for value in (host, username) for char in "\r\n\x00"):
+            raise AppException("连接地址或用户名包含无效字符", status_code=400)
         rdp_content = "\n".join(
             [
                 f"full address:s:{host}:{port}",

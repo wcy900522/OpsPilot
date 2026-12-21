@@ -11,6 +11,8 @@ import base64
 import hashlib
 import json
 import re
+import threading
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, AsyncIterator
@@ -81,6 +83,47 @@ WORKLOAD_KEYS = {
     "jobs",
     "cronjobs",
 }
+
+_RETRYABLE_READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+_K8S_READ_RETRY_ATTEMPTS = 3
+_K8S_READ_RETRY_DELAY_SECONDS = 0.2
+_K8S_CIRCUIT_FAILURE_THRESHOLD = 3
+_K8S_CIRCUIT_COOLDOWN_SECONDS = 30.0
+
+
+class _KubernetesReadCircuitBreaker:
+    """Process-local availability guard keyed by Kubernetes API origin."""
+
+    def __init__(self) -> None:
+        self._states: dict[str, tuple[int, float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            failures, opened_at = self._states.get(key, (0, 0.0))
+            if failures < _K8S_CIRCUIT_FAILURE_THRESHOLD:
+                return True
+            if now - opened_at >= _K8S_CIRCUIT_COOLDOWN_SECONDS:
+                self._states.pop(key, None)
+                return True
+            return False
+
+    def success(self, key: str) -> None:
+        with self._lock:
+            self._states.pop(key, None)
+
+    def failure(self, key: str) -> None:
+        with self._lock:
+            failures, _ = self._states.get(key, (0, 0.0))
+            self._states[key] = (failures + 1, time.monotonic())
+
+    def reset(self) -> None:
+        with self._lock:
+            self._states.clear()
+
+
+_kubernetes_read_circuit = _KubernetesReadCircuitBreaker()
 
 
 def _segment(value: str) -> str:
@@ -497,20 +540,51 @@ class KubernetesGateway:
         json_body: Any = None,
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
-        try:
-            response = await self.client.request(
-                method,
-                f"{self.base_url}{path}",
-                params={key: value for key, value in (params or {}).items() if value not in (None, "")},
-                json=json_body,
-                headers=headers,
+        normalized_method = method.upper()
+        is_safe_read = normalized_method in _RETRYABLE_READ_METHODS
+        if is_safe_read and not _kubernetes_read_circuit.allow(self.base_url):
+            raise AppException(
+                "Kubernetes API暂时不可用，请稍后重试",
+                status_code=503,
+                code="k8s_circuit_open",
             )
-        except httpx.TimeoutException as exc:
-            raise AppException("Kubernetes API请求超时", status_code=504) from exc
-        except httpx.ConnectError as exc:
-            raise AppException(f"无法连接Kubernetes API: {exc}", status_code=502) from exc
-        self._raise_for_status(response)
-        return response
+        attempts = _K8S_READ_RETRY_ATTEMPTS if is_safe_read else 1
+        request_params = {key: value for key, value in (params or {}).items() if value not in (None, "")}
+        last_transport_error: httpx.TransportError | None = None
+        last_response: httpx.Response | None = None
+        for attempt in range(attempts):
+            try:
+                response = await self.client.request(
+                    normalized_method,
+                    f"{self.base_url}{path}",
+                    params=request_params,
+                    json=json_body,
+                    headers=headers,
+                )
+            except httpx.TransportError as exc:
+                last_transport_error = exc
+            else:
+                # Client errors are a reachable upstream response and must not
+                # be retried. Only safe reads retry transient server failures.
+                if response.status_code < 500:
+                    if is_safe_read:
+                        _kubernetes_read_circuit.success(self.base_url)
+                    self._raise_for_status(response)
+                    return response
+                last_response = response
+            if attempt + 1 < attempts:
+                await asyncio.sleep(_K8S_READ_RETRY_DELAY_SECONDS * (attempt + 1))
+
+        if is_safe_read:
+            _kubernetes_read_circuit.failure(self.base_url)
+        if last_response is not None:
+            self._raise_for_status(last_response)
+        if isinstance(last_transport_error, httpx.TimeoutException):
+            raise AppException("Kubernetes API请求超时", status_code=504) from last_transport_error
+        if isinstance(last_transport_error, httpx.ConnectError):
+            raise AppException(f"无法连接Kubernetes API: {last_transport_error}", status_code=502) from last_transport_error
+        assert last_transport_error is not None
+        raise AppException("Kubernetes API连接异常", status_code=502) from last_transport_error
 
     @staticmethod
     def _raise_for_status(response: httpx.Response) -> None:

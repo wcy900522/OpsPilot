@@ -1,0 +1,508 @@
+ M .env.example
+ M DEPLOYMENT_FULL_GUIDE.md
+ M README.md
+ M backend/.dockerignore
+ M backend/.env.example
+ M backend/Dockerfile
+ M backend/alembic/env.py
+ D backend/alembic/versions/0001_initial.py
+ D backend/alembic/versions/0002_add_applications.py
+ D backend/alembic/versions/0003_add_rbac.py
+ D backend/alembic/versions/0004_add_ci_platforms.py
+ D backend/alembic/versions/0005_add_release_management.py
+ D backend/alembic/versions/0006_add_k8s_management.py
+ D backend/alembic/versions/0007_add_audit_and_changes.py
+ D backend/alembic/versions/0008_add_windows_management.py
+ D backend/alembic/versions/0009_server_management_v1_1.py
+ D backend/alembic/versions/0010_add_system_dictionaries.py
+ D backend/alembic/versions/0011_upgrade_application_center.py
+ D backend/alembic/versions/0012_fix_application_resource_timestamps.py
+ D backend/alembic/versions/0013_k8s_svc_ing.py
+ D backend/alembic/versions/0014_application_delivery_controls.py
+ D backend/alembic/versions/0015_k8s_namespaces.py
+ D backend/alembic/versions/0016_application_monitoring.py
+ D backend/alembic/versions/0017_add_user_profile_columns.py
+ D backend/alembic/versions/0018_add_ops_recording_indexes.py
+ D backend/alembic/versions/0019_resource_10k_performance_indexes.py
+ D backend/alembic/versions/0020_monitoring_center.py
+ D backend/alembic/versions/0021_log_automation_centers.py
+ D backend/alembic/versions/0022_cloud_resource_center.py
+ D backend/alembic/versions/0023_add_cloud_provider_config.py
+ D backend/alembic/versions/0024_cmdb_sync_safety.py
+ D backend/alembic/versions/0025_finops_governance_foundation.py
+ D backend/alembic/versions/0026_cost_line_items.py
+ D backend/alembic/versions/0027_finops_allocation_history.py
+ D backend/alembic/versions/0028_finops_tasks.py
+ D backend/alembic/versions/0029_finops_completion.py
+ D backend/alembic/versions/0030_finops_governance_completion.py
+ D backend/alembic/versions/0031_k8s_verify_tls.py
+ D backend/alembic/versions/0032_kubernetes_discovery_runs.py
+ D backend/alembic/versions/0033_kubernetes_exec_audit.py
+ D backend/alembic/versions/0034_kubernetes_event_history.py
+ D backend/alembic/versions/0035_kubernetes_access_grants.py
+ D backend/alembic/versions/0036_kubernetes_helm_operations.py
+ D backend/alembic/versions/0037_kubernetes_discovery_details.py
+ D backend/alembic/versions/0038_kubernetes_credentials.py
+ D backend/alembic/versions/0039_kubernetes_argocd.py
+ D backend/alembic/versions/0040_kubernetes_argocd_reliability.py
+ D backend/alembic/versions/0041_k8s_discovery_policy.py
+ D backend/alembic/versions/0042_k8s_resource_exports.py
+ D backend/alembic/versions/0043_k8s_export_queue_control.py
+ D backend/alembic/versions/0044_cloud_resource_first_seen.py
+ D backend/alembic/versions/0045_finance_decimal_date.py
+ D backend/alembic/versions/0046_product_cost_decimal.py
+ D backend/alembic/versions/0047_platform_health_snapshots.py
+ D backend/alembic/versions/0048_cloud_resource_drift_facts.py
+ D backend/alembic/versions/0049_unify_application_resource_ownership.py
+ M backend/app/api/accounts.py
+ M backend/app/api/applications.py
+D  backend/app/api/argocd_management.py
+ M backend/app/api/audit.py
+ M backend/app/api/auth.py
+ M backend/app/api/automation.py
+ M backend/app/api/cicd_and_release.py
+ M backend/app/api/cloud_resource_center.py
+ M backend/app/api/dashboard.py
+ M backend/app/api/deps.py
+ M backend/app/api/file_manager.py
+ M backend/app/api/finops.py
+D  backend/app/api/helm_management.py
+ M backend/app/api/k8s_management.py
+ M backend/app/api/kubernetes_center.py
+ M backend/app/api/log_center.py
+ M backend/app/api/monitoring.py
+ M backend/app/api/operations.py
+ M backend/app/api/permissions.py
+ M backend/app/api/rbac.py
+D  backend/app/api/rdp_service_api.py
+D  backend/app/api/release_statistics.py
+D  backend/app/api/release_strategy.py
+ M backend/app/api/resources.py
+D  backend/app/api/risk_center.py
+ M backend/app/api/router.py
+ M backend/app/api/server_management.py
+ M backend/app/api/session_recording_api.py
+ M backend/app/api/sessions_replay.py
+ M backend/app/api/statistics.py
+ M backend/app/api/sync_tasks.py
+ M backend/app/api/system.py
+ M backend/app/api/terminal.py
+ M backend/app/api/users.py
+ M backend/app/api/websocket.py
+ M backend/app/api/windows_management.py
+ M backend/app/core/__init__.py
+ M backend/app/core/config.py
+ M backend/app/core/crypto.py
+ M backend/app/core/security.py
+ M backend/app/core/ws_auth.py
+ M backend/app/core/ws_manager.py
+ M backend/app/core/ws_terminal_manager.py
+ M backend/app/database/init_db.py
+ M backend/app/database/init_default_data.py
+ M backend/app/database/session.py
+ M backend/app/main.py
+ M backend/app/middleware/operation_log.py
+ M backend/app/models/__init__.py
+ M backend/app/models/cloud_account.py
+ M backend/app/models/cloud_resource.py
+ M backend/app/models/enums.py
+ M backend/app/models/finops.py
+ M backend/app/models/operation_log.py
+ M backend/app/models/operations.py
+ M backend/app/models/release_process.py
+ M backend/app/models/user.py
+ M backend/app/providers/ci/argocd.py
+ M backend/app/providers/ci/base.py
+ M backend/app/providers/ci/github.py
+ M backend/app/providers/ci/gitlab.py
+ M backend/app/providers/ci/jenkins.py
+ M backend/app/schemas/application.py
+ M backend/app/schemas/auth.py
+ M backend/app/schemas/automation.py
+ M backend/app/schemas/cicd.py
+ M backend/app/schemas/cloud_account.py
+ M backend/app/schemas/cloud_resource.py
+ M backend/app/schemas/cloud_resource_center.py
+ M backend/app/schemas/dashboard.py
+ M backend/app/schemas/monitoring.py
+ M backend/app/schemas/operations.py
+ M backend/app/schemas/server_management.py
+ M backend/app/schemas/sync_task.py
+ M backend/app/schemas/user.py
+ M backend/app/services/account_service.py
+ M backend/app/services/application_service.py
+ M backend/app/services/auth_service.py
+ M backend/app/services/automation_service.py
+ M backend/app/services/ci_service.py
+ M backend/app/services/cloud_resource_center_service.py
+ M backend/app/services/command_audit_service.py
+ M backend/app/services/credential_encryption.py
+ M backend/app/services/dashboard_service.py
+ M backend/app/services/finops_service.py
+ M backend/app/services/finops_task_service.py
+ M backend/app/services/helm_runner.py
+ M backend/app/services/k8s_service.py
+ M backend/app/services/kubernetes_access_service.py
+ M backend/app/services/kubernetes_export_service.py
+ M backend/app/services/kubernetes_gateway.py
+ M backend/app/services/log_center_service.py
+ M backend/app/services/monitoring_service.py
+ M backend/app/services/notification_sender.py
+ M backend/app/services/operations_service.py
+ M backend/app/services/platform_health_service.py
+ M backend/app/services/providers/__init__.py
+ M backend/app/services/providers/aliyun.py
+ M backend/app/services/providers/baidu.py
+ M backend/app/services/providers/base.py
+ M backend/app/services/providers/catalog.py
+ M backend/app/services/providers/ctyun.py
+ M backend/app/services/providers/huawei.py
+ M backend/app/services/providers/jdcloud.py
+ M backend/app/services/providers/tencent.py
+ M backend/app/services/providers/ucloud.py
+ M backend/app/services/providers/volcengine.py
+ M backend/app/services/rbac_service.py
+ M backend/app/services/region_directory_service.py
+ M backend/app/services/release_service.py
+ M backend/app/services/resource_service.py
+ M backend/app/services/server_management_service.py
+ M backend/app/services/server_resource_filter.py
+ M backend/app/services/sftp_service.py
+ M backend/app/services/ssh_connection.py
+ M backend/app/services/ssh_terminal_service.py
+ M backend/app/services/sync_service.py
+ M backend/app/services/sync_task_service.py
+ M backend/app/services/windows_management_service.py
+ M backend/app/tasks/scheduler.py
+ M backend/entrypoint.sh
+ M backend/requirements.txt
+ M backend/tests/test_application_service.py
+ M backend/tests/test_automation_schedules.py
+ M backend/tests/test_ci_service.py
+ M backend/tests/test_cloud_providers.py
+ M backend/tests/test_cmdb_sync_safety.py
+ M backend/tests/test_finops_service.py
+ M backend/tests/test_k8s_service.py
+ M backend/tests/test_kubernetes_access_service.py
+ M backend/tests/test_kubernetes_argocd_service.py
+ M backend/tests/test_kubernetes_event_service.py
+ M backend/tests/test_kubernetes_export_service.py
+ M backend/tests/test_kubernetes_gateway.py
+ M backend/tests/test_kubernetes_helm_service.py
+ M backend/tests/test_kubernetes_rbac_enforcement.py
+ M backend/tests/test_ops_resource_access.py
+ M backend/tests/test_release_service.py
+ M deploy.sh
+ M deploy/systemd/opspilot-argocd-tunnel.service
+ M docker-compose.yml
+ M docs/KUBERNETES_CENTER_PRODUCTION_GUIDE.md
+ M frontend/DESIGN_UPGRADE.md
+ M frontend/README.md
+ M frontend/index.html
+ M frontend/nginx.conf
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/api/auth.js
+ M frontend/src/api/automation.js
+ M frontend/src/api/cloudResourceCenter.js
+ M frontend/src/api/dashboard.js
+ M frontend/src/api/finops.js
+ M frontend/src/api/request.js
+ M frontend/src/api/resources.js
+ M frontend/src/api/system.js
+ M frontend/src/components/BaseChart.vue
+ M frontend/src/components/ChinaMap.vue
+ M frontend/src/components/MenuItemRenderer.vue
+ M frontend/src/components/ResourceActionDropdown.vue
+ M frontend/src/components/StatCard.vue
+ M frontend/src/components/common/PageHeader.vue
+ M frontend/src/components/common/StatusTag.vue
+ M frontend/src/components/common/TableActions.vue
+ M frontend/src/composables/useMenus.ts
+ M frontend/src/constants/index.js
+ M frontend/src/layouts/DefaultLayout.vue
+ M frontend/src/layouts/MainLayout.vue
+ M frontend/src/main.js
+ M frontend/src/router/index.ts
+ M frontend/src/stores/auth.js
+ M frontend/src/styles/index.css
+ D frontend/src/views/Accounts.vue
+ M frontend/src/views/Dashboard.vue
+ M frontend/src/views/Login.vue
+ D frontend/src/views/Resources.vue
+ D frontend/src/views/SyncTasks.vue
+ M frontend/src/views/applications/ApplicationList.vue
+ M frontend/src/views/applications/Architecture.vue
+ M frontend/src/views/applications/Environments.vue
+ M frontend/src/views/applications/Topology.vue
+ M frontend/src/views/automation/Approvals.vue
+ M frontend/src/views/automation/Executions.vue
+ M frontend/src/views/automation/Jobs.vue
+ M frontend/src/views/automation/Overview.vue
+ M frontend/src/views/automation/Schedules.vue
+ M frontend/src/views/automation/Scripts.vue
+ M frontend/src/views/automation/Templates.vue
+ M frontend/src/views/cicd/Approvals.vue
+ D frontend/src/views/cicd/History.vue
+ M frontend/src/views/cicd/Pipelines.vue
+ M frontend/src/views/cicd/Platforms.vue
+ M frontend/src/views/cicd/Releases.vue
+ M frontend/src/views/cicd/Rollback.vue
+ M frontend/src/views/cicd/Statistics.vue
+ D frontend/src/views/cloud-resource-center/Costs.vue
+ M frontend/src/views/cloud-resource-center/Events.vue
+ M frontend/src/views/cloud-resource-center/History.vue
+ M frontend/src/views/cloud-resource-center/Operations.vue
+ M frontend/src/views/cloud-resource-center/Overview.vue
+ M frontend/src/views/cloud-resource-center/Providers.vue
+ M frontend/src/views/cloud-resource-center/Resources.vue
+ M frontend/src/views/cloud-resource-center/Tags.vue
+ M frontend/src/views/cloud-resource-center/Tasks.vue
+ M frontend/src/views/cloud-resource-center/Topology.vue
+ M frontend/src/views/cmdb/Accounts.vue
+ M frontend/src/views/cmdb/Assets.vue
+ M frontend/src/views/cmdb/Resources.vue
+ M frontend/src/views/cmdb/SyncTasks.vue
+ M frontend/src/views/finops/Billing.vue
+ M frontend/src/views/finops/BusinessCosts.vue
+ M frontend/src/views/finops/CostAnalysis.vue
+ M frontend/src/views/finops/Efficiency.vue
+ M frontend/src/views/finops/Governance.vue
+ M frontend/src/views/finops/Optimization.vue
+ M frontend/src/views/finops/Overview.vue
+ D frontend/src/views/kubernetes/ArgoCD.vue
+ M frontend/src/views/kubernetes/Clusters.vue
+ D frontend/src/views/kubernetes/Helm.vue
+ D frontend/src/views/kubernetes/Ingress.vue
+ M frontend/src/views/kubernetes/KubernetesAccessGrants.vue
+ M frontend/src/views/kubernetes/KubernetesArgoCD.vue
+ M frontend/src/views/kubernetes/KubernetesDiscovery.vue
+ M frontend/src/views/kubernetes/KubernetesExecAudit.vue
+ M frontend/src/views/kubernetes/KubernetesHelm.vue
+ M frontend/src/views/kubernetes/KubernetesOverview.vue
+ M frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
+ D frontend/src/views/kubernetes/Namespaces.vue
+ D frontend/src/views/kubernetes/Services.vue
+ D frontend/src/views/kubernetes/Workloads.vue
+ D frontend/src/views/log-center/Analysis.vue
+ M frontend/src/views/log-center/Archives.vue
+ M frontend/src/views/log-center/Audit.vue
+ M frontend/src/views/log-center/Overview.vue
+ M frontend/src/views/log-center/Search.vue
+ M frontend/src/views/log-center/Settings.vue
+ M frontend/src/views/log-center/Sources.vue
+ M frontend/src/views/monitoring/AlertRules.vue
+ M frontend/src/views/monitoring/Alerts.vue
+ M frontend/src/views/monitoring/Dashboards.vue
+ M frontend/src/views/monitoring/Notifications.vue
+ M frontend/src/views/monitoring/Objects.vue
+ M frontend/src/views/monitoring/Overview.vue
+ M frontend/src/views/monitoring/Settings.vue
+ M frontend/src/views/monitoring/Sla.vue
+ M frontend/src/views/monitoring/Targets.vue
+ M frontend/src/views/operations/CommandAudit.vue
+ M frontend/src/views/operations/FileManager.vue
+ M frontend/src/views/operations/LoginAudit.vue
+ M frontend/src/views/operations/PermissionGrant.vue
+ D frontend/src/views/operations/ServerManagement.vue
+ M frontend/src/views/operations/ServerResources.vue
+ M frontend/src/views/operations/SessionManagement.vue
+ D frontend/src/views/operations/SessionPlayback.vue
+ M frontend/src/views/operations/SessionReplay.vue
+ M frontend/src/views/operations/SshTerminal.vue
+ M frontend/src/views/operations/Statistics.vue
+ M frontend/src/views/operations/WindowsCommandAudit.vue
+ M frontend/src/views/operations/WindowsFileAudit.vue
+ D frontend/src/views/operations/WindowsManagement.vue
+ M frontend/src/views/operations/WindowsServiceManagement.vue
+ M frontend/src/views/system/AuditLogs.vue
+ M frontend/src/views/system/Dictionaries.vue
+ M frontend/src/views/system/Permissions.vue
+ M frontend/src/views/system/Roles.vue
+ M frontend/src/views/system/Users.vue
+ M frontend/tests/e2e/information-architecture.spec.ts
+ M frontend/vite.config.js
+?? .github/
+?? .playwright-cli/
+?? AGENTS.md
+?? backend/alembic/versions/0001_baseline_squashed_baseline_from_models.py
+?? backend/alembic/versions/0002_schema_drift_repair.py
+?? backend/alembic/versions/0003_audit_log_details.py
+?? backend/alembic/versions/0004_user_must_change_password.py
+?? backend/alembic/versions/0005_resource_filter_expression_indexes.py
+?? backend/alembic/versions/0006_strategy_tables.py
+?? backend/alembic/versions/0007_finops_currency_and_lease.py
+?? backend/alembic/versions/0008_release_approval_snapshot.py
+?? backend/alembic/versions/0009_resource_type_catalog.py
+?? backend/alembic/versions/0010_ssl_certificates.py
+?? backend/alembic/versions/0011_cloud_product_catalog.py
+?? backend/alembic/versions/0012_shared_ssh_credentials.py
+?? backend/alembic/versions_archive_pre_baseline/
+?? backend/app/api/cloud_product_catalog.py
+?? backend/app/api/shared_ssh.py
+?? backend/app/api/ssl_certificates.py
+?? backend/app/catalog_data/
+?? backend/app/core/admin_access.py
+?? backend/app/core/audit_change.py
+?? backend/app/core/audit_writer.py
+?? backend/app/core/cloud_credentials.py
+?? backend/app/core/password_policy.py
+?? backend/app/core/redis_client.py
+?? backend/app/core/request_metrics.py
+?? backend/app/core/secret_redaction.py
+?? backend/app/middleware/request_id.py
+?? backend/app/models/cloud_product_catalog.py
+?? backend/app/models/resource_type_catalog.py
+?? backend/app/models/ssl_certificate.py
+?? backend/app/schemas/cloud_product_catalog.py
+?? backend/app/schemas/rbac.py
+?? backend/app/schemas/ssl_certificate.py
+?? backend/app/schemas/system.py
+?? backend/app/services/auth_security_service.py
+?? backend/app/services/cloud_product_catalog.py
+?? backend/app/services/dashboard_activity_service.py
+?? backend/app/services/dashboard_cache.py
+?? backend/app/services/domain_dns_service.py
+?? backend/app/services/finops_dashboard_service.py
+?? backend/app/services/finops_schedule_service.py
+?? backend/app/services/observation_window.py
+?? backend/app/services/providers/billing.py
+?? backend/app/services/providers/domain_inventory.py
+?? backend/app/services/providers/inventory_api.py
+?? backend/app/services/providers/native_inventory.py
+?? backend/app/services/providers/native_types.py
+?? backend/app/services/providers/resource_catalog.py
+?? backend/app/services/resource_catalog_service.py
+?? backend/app/services/resource_visibility.py
+?? backend/app/services/script_risk.py
+?? backend/app/services/ssl_certificate_service.py
+?? backend/app/utils/name_matching.py
+?? backend/app/utils/sync_messages.py
+?? backend/scripts/__init__.py
+?? backend/scripts/build_public_cloud_catalog.py
+?? backend/scripts/check_dependency_advisories.py
+?? backend/scripts/cloud_catalog_mappings.json
+?? backend/scripts/cloud_credential_encryption.py
+?? backend/scripts/cloud_product_catalog.py
+?? backend/scripts/run_api.py
+?? backend/scripts/run_scheduler.py
+?? backend/scripts/scheduler_health.py
+?? backend/scripts/schema_diff.py
+?? backend/tests/conftest.py
+?? backend/tests/fake_redis.py
+?? backend/tests/test_admin_temporary_password.py
+?? backend/tests/test_alert_drilldown.py
+?? backend/tests/test_api_authorization_matrix.py
+?? backend/tests/test_audit_delivery.py
+?? backend/tests/test_audit_followup.py
+?? backend/tests/test_audit_remaining_20261008.py
+?? backend/tests/test_audit_remediation_20261008.py
+?? backend/tests/test_auth_hardening.py
+?? backend/tests/test_automation_approval_integrity.py
+?? backend/tests/test_automation_authorization.py
+?? backend/tests/test_bill_query_context.py
+?? backend/tests/test_client_ip_resolution.py
+?? backend/tests/test_cloud_credential_protection.py
+?? backend/tests/test_cloud_product_catalog.py
+?? backend/tests/test_cloud_sync_scope.py
+?? backend/tests/test_dashboard_cache.py
+?? backend/tests/test_dashboard_delivery_audit.py
+?? backend/tests/test_dashboard_task_activity.py
+?? backend/tests/test_data_exposure_controls.py
+?? backend/tests/test_domain_dns.py
+?? backend/tests/test_event_evidence_scope.py
+?? backend/tests/test_execution_window_drilldown.py
+?? backend/tests/test_extended_cloud_inventory.py
+?? backend/tests/test_finops_name_mapping.py
+?? backend/tests/test_integration_config_audit.py
+?? backend/tests/test_live_terminal_revocation.py
+?? backend/tests/test_log_retention_audit.py
+?? backend/tests/test_monitoring_action_audit.py
+?? backend/tests/test_monitoring_query_efficiency.py
+?? backend/tests/test_operation_audit_log.py
+?? backend/tests/test_phase0_auth_completion.py
+?? backend/tests/test_platform_readiness.py
+?? backend/tests/test_rbac_request_schemas.py
+?? backend/tests/test_release_views.py
+?? backend/tests/test_resource_operational_view.py
+?? backend/tests/test_resource_visibility.py
+?? backend/tests/test_runtime_health.py
+?? backend/tests/test_scheduler_identity.py
+?? backend/tests/test_script_risk.py
+?? backend/tests/test_shared_ssh_handshake.py
+?? backend/tests/test_shared_ssh_rdp.py
+?? backend/tests/test_site_review_completion.py
+?? backend/tests/test_ssh_host_key_policy.py
+?? backend/tests/test_ssl_certificates.py
+?? backend/tests/test_sync_window_drilldown.py
+?? backend/tests/test_user_privilege_escalation.py
+?? backend/tests/test_ws_auth_revocation.py
+?? backend/tests/test_ws_channel_authorization.py
+?? backend/tests/test_ws_subscription_lifecycle.py
+?? backend/uvicorn.log.20260720
+?? deploy/nginx/
+?? deploy/systemd/README.md
+?? deploy/systemd/infracontrolhub-api.service
+?? deploy/systemd/infracontrolhub-scheduler.service
+?? deploy/systemd/opspilot-tls-expiry-check.service
+?? deploy/systemd/opspilot-tls-expiry-check.timer
+?? deploy/systemd/prepare-opspilot-user.sh
+?? docs/audit/
+?? docs/database/
+?? docs/product/
+?? docs/security/
+?? docs/testing/
+?? docs/upgrade/
+?? "docs/\350\265\204\346\272\220\345\220\215\347\247\260\345\275\222\345\261\236\346\230\240\345\260\204-\346\233\264\346\226\260\350\257\264\346\230\216.md"
+?? frontend/.playwright-cli/
+?? frontend/dist.before-ip-release-20261102/
+?? frontend/nginx.tls.conf.example
+?? frontend/src/api/ssl-certificates.js
+?? frontend/src/components/applications/
+?? frontend/src/components/charts/
+?? frontend/src/components/cicd/
+?? frontend/src/components/cloud/
+?? frontend/src/components/common/AssetReference.vue
+?? frontend/src/components/common/DataTableCard.vue
+?? frontend/src/components/common/ListEmptyState.vue
+?? frontend/src/components/common/ListFilterBar.vue
+?? frontend/src/components/common/ListPagination.vue
+?? frontend/src/components/common/ListWorkbench.vue
+?? frontend/src/components/common/MotionControl.vue
+?? frontend/src/components/common/QueryFeedback.vue
+?? frontend/src/components/common/RecordDrawer.vue
+?? frontend/src/components/common/RecordIdentifier.vue
+?? frontend/src/components/common/ResourcePicker.vue
+?? frontend/src/components/common/SetupGuide.vue
+?? frontend/src/components/common/UserPicker.vue
+?? frontend/src/components/common/listColumns.js
+?? frontend/src/components/dashboard/
+?? frontend/src/components/finops/
+?? frontend/src/components/kubernetes/
+?? frontend/src/components/login/
+?? frontend/src/composables/useAsyncResource.js
+?? frontend/src/composables/useAutoRefresh.ts
+?? frontend/src/composables/useBusyAction.js
+?? frontend/src/composables/useDeliveryActions.js
+?? frontend/src/composables/useListQuery.js
+?? frontend/src/composables/usePageQuery.js
+?? frontend/src/composables/useUiPreferences.ts
+?? frontend/src/styles/list-pages.css
+?? frontend/src/styles/semantic-colors.css
+?? frontend/src/styles/tokens.css
+?? frontend/src/styles/workbench-pages.css
+?? frontend/src/types/
+?? frontend/src/utils/chart-policy.ts
+?? frontend/src/utils/dashboard-state.ts
+?? frontend/src/utils/finops-context.js
+?? frontend/src/utils/finops-format.ts
+?? frontend/src/utils/trend-samples.ts
+?? frontend/src/views/ChangePassword.vue
+?? frontend/src/views/applications/BusinessSystems.vue
+?? frontend/src/views/cloud-resource-center/Domains.vue
+?? frontend/src/views/cloud-resource-center/ProductCatalog.vue
+?? frontend/src/views/monitoring/Certificates.vue
+?? frontend/src/views/operations/RdpDesktop.vue
+?? frontend/src/views/operations/SharedSshCredentials.vue
+?? frontend/tests/components/
+?? output/

@@ -1,0 +1,38 @@
+{
+  "release_id": "ui-20261105-phase3-delivery",
+  "stage": "phase3-delivery",
+  "previous_release_id": "ui-20261103-182321-phase2",
+  "published_at": "2026-11-05T16:27:54.903429+08:00",
+  "public_url": "http://129.211.221.190/",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/ui-20261105-phase3-delivery",
+  "before_index_sha256": "27fe815a36facd172f45e78e008172d05b78d5ec5aeb4e5251f67ac2bcc4c0c5",
+  "released_index_sha256": "094f840f05f016ef84eb1210f518f7919e8062e5b228f6f52f34288af8b183a0",
+  "released_file_count": 276,
+  "old_assets_retained": true,
+  "nginx_config_changed": false,
+  "backend_services_restarted": false,
+  "database_schema_changed": false,
+  "stage_validation": {
+    "checks_passed": 182,
+    "pages": 7,
+    "routes": 7,
+    "evidence": "output/playwright/ui-delivery-resume-20261105",
+    "groups": {
+      "layout-check": 85,
+      "state-check": 49,
+      "interaction-check": 30,
+      "topology-regression": 18
+    }
+  },
+  "deployment_complete": true,
+  "verification": {
+    "http_checks": 17,
+    "static_assets_verified": 275,
+    "api_ready": true,
+    "authenticated_business_flows_tested": false,
+    "browser_checks": 14,
+    "page_errors": [],
+    "resource_failures": []
+  }
+}

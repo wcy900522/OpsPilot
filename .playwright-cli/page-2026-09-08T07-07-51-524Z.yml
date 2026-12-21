@@ -1,0 +1,32 @@
+- generic [ref=f2e5]:
+  - generic [ref=f2e6]:
+    - generic [ref=f2e7]:
+      - generic [ref=f2e8]: OP
+      - generic [ref=f2e9]:
+        - heading "OpsPilot" [level=1] [ref=f2e10]
+        - paragraph [ref=f2e11]: 企业级多云资源与运维控制台
+    - generic [ref=f2e12]:
+      - generic [ref=f2e13]:
+        - generic [ref=f2e17]: CMDB
+        - strong [ref=f2e18]: Unified
+      - generic [ref=f2e19]:
+        - generic [ref=f2e24]: Ops
+        - strong [ref=f2e25]: Live
+      - generic [ref=f2e26]:
+        - generic [ref=f2e30]: Audit
+        - strong [ref=f2e31]: Traceable
+    - generic [ref=f2e32]:
+      - generic [ref=f2e33]: API
+      - generic [ref=f2e34]: Assets
+      - generic [ref=f2e35]: Terminal
+      - generic [ref=f2e36]: RBAC
+  - generic [ref=f2e37]:
+    - generic [ref=f2e38]:
+      - generic [ref=f2e39]: Secure Access
+      - heading "登录控制台" [level=2] [ref=f2e40]
+      - paragraph [ref=f2e41]: 使用平台账号进入运维工作区
+    - generic [ref=f2e42]:
+      - textbox "用户名" [ref=f2e51]: admin
+      - textbox "密码" [ref=f2e61]
+      - button "登录" [ref=f2e64] [cursor=pointer]
+    - paragraph [ref=f2e66]: 请输入由管理员分配的账号

@@ -1,0 +1,200 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e72]:
+    - complementary [ref=e73]:
+      - generic [ref=e74] [cursor=pointer]:
+        - generic [ref=e75]: OP
+        - generic [ref=e76]: OpsPilot V3.0
+      - menubar [ref=e78]:
+        - menuitem "运维驾驶舱" [ref=e79] [cursor=pointer]
+        - menuitem "CMDB" [ref=e84]
+        - menuitem "云资源" [ref=e93]
+        - menuitem "应用与业务" [ref=e102]
+        - menuitem "FinOps 云成本" [expanded] [ref=e113]:
+          - menu [ref=e124]:
+            - menuitem "成本总览" [ref=e125] [cursor=pointer]
+            - menuitem "费用分析" [ref=e130] [cursor=pointer]
+            - menuitem "业务系统成本" [ref=e135] [cursor=pointer]
+            - menuitem "账单与分摊" [ref=e141] [cursor=pointer]
+            - menuitem "资源效率" [ref=e146] [cursor=pointer]
+            - menuitem "优化执行" [ref=e151] [cursor=pointer]
+            - menuitem "预算与治理配置" [ref=e157] [cursor=pointer]
+        - menuitem "交付中心" [ref=e165]
+        - menuitem "容器平台" [ref=e174]
+        - menuitem "监控与告警" [ref=e183]
+        - menuitem "日志分析" [ref=e192]
+        - menuitem "自动化" [ref=e201]
+        - menuitem "主机运维" [ref=e210]
+        - menuitem "平台管理" [ref=e219]
+    - main [ref=e228]:
+      - generic [ref=e229]:
+        - generic [ref=e230]:
+          - button [ref=e231] [cursor=pointer]
+          - generic [ref=e235]:
+            - generic [ref=e236]: OpsPilot Console
+            - strong [ref=e237]: 成本总览
+          - navigation "面包屑" [ref=e238]:
+            - link "首页" [ref=e240]
+            - link "FinOps 云成本" [ref=e245]
+            - link "成本总览" [ref=e250]
+        - generic [ref=e251]:
+          - textbox "搜索资源、菜单" [ref=e258]
+          - button [ref=e260] [cursor=pointer]
+          - button "A admin 管理员" [ref=e267] [cursor=pointer]:
+            - generic [ref=e268]: A
+            - generic [ref=e269]:
+              - generic [ref=e270]: admin
+              - generic [ref=e271]: 管理员
+      - main [ref=e273]:
+        - generic [ref=e274]:
+          - generic [ref=e275]: FO
+          - generic [ref=e277]:
+            - text: FINOPS COST OPERATIONS
+            - heading "成本总览" [level=1] [ref=e278]
+            - paragraph [ref=e279]: 统一观察成本、预算、归属和优化进度，所有金额来自 FinOps 标准账单事实
+          - generic [ref=e280]:
+            - generic [ref=e281]: 成本事实已连接
+            - generic [ref=e283]: 观测 2026/7/29 13:29:40
+          - generic [ref=e284]:
+            - combobox "选择成本账期" [ref=e291]: 2026-07
+            - button "刷新" [ref=e292] [cursor=pointer]
+          - generic [ref=e298]:
+            - generic [ref=e300] [cursor=pointer]:
+              - generic:
+                - combobox [ref=e302]
+                - generic [ref=e303]: 全部部门
+            - generic [ref=e310]:
+              - combobox [ref=e312]
+              - generic [ref=e313]: 全部业务系统
+            - generic [ref=e320]:
+              - combobox [ref=e322]
+              - generic [ref=e323]: 全部应用
+            - generic [ref=e329] [cursor=pointer]:
+              - generic:
+                - combobox [ref=e331]
+                - generic [ref=e332]: 全部环境
+            - generic [ref=e339]:
+              - combobox [ref=e341]
+              - generic [ref=e342]: 全部成本中心
+            - generic [ref=e348] [cursor=pointer]:
+              - generic:
+                - combobox [ref=e350]
+                - generic [ref=e351]: 全部云厂商
+        - region "成本核心指标" [ref=e356]:
+          - article [ref=e357]:
+            - generic [ref=e358]: 本月云成本
+            - strong [ref=e360]: ¥127.04
+            - paragraph [ref=e361]: 2026-07 标准账单费用
+          - article [ref=e362]:
+            - generic [ref=e363]: 月末预测
+            - strong [ref=e365]: ¥135.80
+            - paragraph [ref=e366]: 基于 29 天真实费用
+          - article [ref=e367]:
+            - generic [ref=e368]: 预算偏差
+            - strong [ref=e370]: ¥0.00
+            - paragraph [ref=e371]: 当前预算 ¥0.00
+          - article [ref=e372]:
+            - generic [ref=e373]: 成本环比
+            - strong [ref=e375]: 0.0%
+            - paragraph [ref=e376]: 对比 2026-06
+          - article [ref=e377]:
+            - generic [ref=e378]: 优化空间
+            - strong [ref=e380]: ¥0.00
+            - paragraph [ref=e381]: 0 项责任逾期
+        - generic [ref=e382]:
+          - generic [ref=e383]:
+            - generic [ref=e384]: ALLOCATION
+            - strong [ref=e385]: 0.0%
+          - generic [ref=e386]:
+            - heading "成本归属覆盖" [level=2] [ref=e387]
+            - paragraph [ref=e388]: 未归属费用不会进入业务系统成本。当前还有 ¥127.04 需要通过资源绑定或分摊规则处理。
+          - generic [ref=e389]:
+            - generic [ref=e390]: 已归属 ¥0.00
+            - generic [ref=e391]: 未绑定资源 67
+          - button "处理归属治理" [ref=e392] [cursor=pointer]
+        - generic [ref=e394]:
+          - article [ref=e395]:
+            - generic [ref=e396]:
+              - generic [ref=e397]:
+                - text: COST TRAJECTORY
+                - heading "十二个月成本走势" [level=2] [ref=e398]
+                - paragraph [ref=e399]: 实际成本按月聚合；预算线与月末预测只表示当前选中账期
+              - generic [ref=e400]: 1 个真实账期
+            - img "费用趋势" [ref=e402]
+          - article [ref=e410]:
+            - generic [ref=e412]:
+              - text: ALLOCATION COVERAGE
+              - heading "成本归属结构" [level=2] [ref=e413]
+              - paragraph [ref=e414]: 已确认归属与待治理费用的真实比例
+            - img "成本归属覆盖率" [ref=e416]
+        - generic [ref=e424]:
+          - article [ref=e425]:
+            - generic [ref=e426]:
+              - generic [ref=e427]:
+                - text: BUSINESS RANK
+                - heading "业务系统成本 Top 10" [level=2] [ref=e428]
+              - generic [ref=e429]:
+                - text: 点击进入完整视图
+                - button "查看全部" [ref=e430] [cursor=pointer]
+            - img "业务系统成本排名" [ref=e433]:
+              - generic [ref=e434]: 当前账期没有已归属业务成本
+          - article [ref=e439]:
+            - generic [ref=e440]:
+              - generic [ref=e441]:
+                - text: CLOUD MIX
+                - heading "云厂商费用构成" [level=2] [ref=e442]
+              - generic [ref=e443]: 7 家云厂商
+            - img "云厂商费用构成" [ref=e445]
+          - article [ref=e453]:
+            - generic [ref=e454]:
+              - generic [ref=e455]:
+                - text: ENVIRONMENT MIX
+                - heading "环境费用构成" [level=2] [ref=e456]
+              - generic [ref=e457]: 0 个环境
+            - img "环境费用构成" [ref=e459]:
+              - generic [ref=e460]: 当前账期没有环境归属费用
+        - article [ref=e465]:
+          - generic [ref=e466]:
+            - generic [ref=e467]:
+              - text: COST FLOW
+              - heading "成本流向" [level=2] [ref=e468]
+              - paragraph [ref=e469]: 云厂商 → 产品 → 资源类型 → 业务系统；未归属费用单独进入治理节点
+            - generic [ref=e470]: 13 个真实成本节点
+          - img "成本流向桑基图" [ref=e473]
+        - generic [ref=e481]:
+          - article [ref=e482]:
+            - generic [ref=e483]:
+              - generic [ref=e484]:
+                - text: BUDGET RISK
+                - heading "预算风险" [level=2] [ref=e485]
+              - generic [ref=e486]: 0 项需关注
+            - generic [ref=e488]:
+              - strong [ref=e489]: 预算运行平稳
+              - generic [ref=e490]: 当前账期没有预算预警
+          - article [ref=e495]:
+            - generic [ref=e496]:
+              - generic [ref=e497]:
+                - text: SAVINGS DELIVERY
+                - heading "优化闭环" [level=2] [ref=e498]
+              - generic [ref=e499]:
+                - text: 0.0% 已闭环
+                - button "进入工作台" [ref=e500] [cursor=pointer]
+            - generic [ref=e503]:
+              - generic [ref=e504]:
+                - generic [ref=e505]: 建议处置进度
+                - strong [ref=e506]: 0.0%
+              - progressbar [ref=e507]
+              - generic [ref=e510]:
+                - generic [ref=e511]:
+                  - term [ref=e512]: 待处理
+                  - definition [ref=e513]: "30"
+                - generic [ref=e514]:
+                  - term [ref=e515]: 责任逾期
+                  - definition [ref=e516]: "0"
+                - generic [ref=e517]:
+                  - term [ref=e518]: 预估节省
+                  - definition [ref=e519]: ¥0.00
+                - generic [ref=e520]:
+                  - term [ref=e521]: 已验证节省
+                  - definition [ref=e522]: ¥0.00
+  - alert [ref=e527]:
+    - paragraph [ref=e531]: 登录成功

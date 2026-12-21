@@ -103,10 +103,10 @@ class SSHTerminalService:
         password = None
         private_key = None
 
-        if credential.password_encrypted:
-            password = self.encryption.decrypt(credential.password_encrypted)
-        elif credential.private_key_encrypted:
-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
+        if credential.secret_source.password_encrypted:
+            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
+        elif credential.secret_source.private_key_encrypted:
+            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
         else:
             raise AppException("No valid credentials found", status_code=400)
 
@@ -114,7 +114,7 @@ class SSHTerminalService:
         try:
             client = ssh_pool.get_connection(
                 host=host,
-                port=credential.ssh_port or port or 22,
+                port=credential.resolve_ssh_port(port),
                 username=credential.username,
                 password=password,
                 key=private_key,
@@ -225,10 +225,10 @@ class SSHTerminalService:
         password = None
         private_key = None
 
-        if credential.password_encrypted:
-            password = self.encryption.decrypt(credential.password_encrypted)
-        elif credential.private_key_encrypted:
-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
+        if credential.secret_source.password_encrypted:
+            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
+        elif credential.secret_source.private_key_encrypted:
+            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
 
         try:
             client = paramiko.SSHClient()
@@ -236,9 +236,9 @@ class SSHTerminalService:
 
             if private_key:
                 pkey = load_private_key(private_key)
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
             else:
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
 
             sftp = client.open_sftp()
             entries = sftp.listdir_attr(path)
@@ -288,10 +288,10 @@ class SSHTerminalService:
         password = None
         private_key = None
 
-        if credential.password_encrypted:
-            password = self.encryption.decrypt(credential.password_encrypted)
-        elif credential.private_key_encrypted:
-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
+        if credential.secret_source.password_encrypted:
+            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
+        elif credential.secret_source.private_key_encrypted:
+            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
 
         try:
             client = paramiko.SSHClient()
@@ -299,9 +299,9 @@ class SSHTerminalService:
 
             if private_key:
                 pkey = load_private_key(private_key)
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
             else:
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
 
             sftp = client.open_sftp()
             sftp.putfo(io.BytesIO(file_content), remote_path)
@@ -338,10 +338,10 @@ class SSHTerminalService:
         password = None
         private_key = None
 
-        if credential.password_encrypted:
-            password = self.encryption.decrypt(credential.password_encrypted)
-        elif credential.private_key_encrypted:
-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
+        if credential.secret_source.password_encrypted:
+            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
+        elif credential.secret_source.private_key_encrypted:
+            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
 
         try:
             client = paramiko.SSHClient()
@@ -349,9 +349,9 @@ class SSHTerminalService:
 
             if private_key:
                 pkey = load_private_key(private_key)
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
             else:
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
 
             sftp = client.open_sftp()
             file_obj = io.BytesIO()
@@ -391,10 +391,10 @@ class SSHTerminalService:
         password = None
         private_key = None
 
-        if credential.password_encrypted:
-            password = self.encryption.decrypt(credential.password_encrypted)
-        elif credential.private_key_encrypted:
-            private_key = self.encryption.decrypt(credential.private_key_encrypted)
+        if credential.secret_source.password_encrypted:
+            password = self.encryption.decrypt(credential.secret_source.password_encrypted)
+        elif credential.secret_source.private_key_encrypted:
+            private_key = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
 
         try:
             client = paramiko.SSHClient()
@@ -402,9 +402,9 @@ class SSHTerminalService:
 
             if private_key:
                 pkey = load_private_key(private_key)
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, pkey=pkey)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, pkey=pkey)
             else:
-                client.connect(host, port=credential.ssh_port or port or 22, username=credential.username, password=password)
+                client.connect(host, port=credential.resolve_ssh_port(port), username=credential.username, password=password)
 
             sftp = client.open_sftp()
             sftp.remove(remote_path)

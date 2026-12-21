@@ -1,0 +1,6706 @@
+{
+  "counts": {
+    "routeRecords": 163,
+    "leafRoutes": 147,
+    "visibleLeaves": 111,
+    "visibleSections": 12,
+    "viewFiles": 96,
+    "routedViewFiles": 82,
+    "unroutedViewFiles": 14,
+    "hiddenLeaves": 35,
+    "redirects": 30
+  },
+  "sections": {
+    "运维驾驶舱": [
+      {
+        "path": "/dashboard",
+        "title": "运维驾驶舱",
+        "component": "@/views/Dashboard.vue"
+      }
+    ],
+    "CMDB": [
+      {
+        "path": "/cmdb/assets",
+        "title": "资产中心",
+        "component": "@/views/cmdb/Assets.vue"
+      },
+      {
+        "path": "/cmdb/accounts",
+        "title": "云账号管理",
+        "component": "@/views/cmdb/Accounts.vue"
+      },
+      {
+        "path": "/cmdb/sync-tasks",
+        "title": "同步日志",
+        "component": "@/views/cmdb/SyncTasks.vue"
+      }
+    ],
+    "云资源": [
+      {
+        "path": "/cloud-resource-center/overview",
+        "title": "云资源概览",
+        "component": "@/views/cloud-resource-center/Overview.vue"
+      },
+      {
+        "path": "/cloud-resource-center/ecs",
+        "title": "ECS / CVM",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/rds",
+        "title": "RDS",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/redis",
+        "title": "Redis",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/oss",
+        "title": "OSS / COS",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/lb",
+        "title": "SLB / CLB",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/vpc",
+        "title": "VPC",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/eip",
+        "title": "EIP",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/dns",
+        "title": "DNS",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/domains",
+        "title": "注册域名",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/kubernetes",
+        "title": "K8s 集群资产",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/security-groups",
+        "title": "安全组",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/disks",
+        "title": "云盘",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/snapshots",
+        "title": "快照",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/images",
+        "title": "镜像",
+        "component": "@/views/cloud-resource-center/Resources.vue"
+      },
+      {
+        "path": "/cloud-resource-center/tags",
+        "title": "标签管理",
+        "component": "@/views/cloud-resource-center/Tags.vue"
+      },
+      {
+        "path": "/cloud-resource-center/operations",
+        "title": "操作记录",
+        "component": "@/views/cloud-resource-center/Operations.vue"
+      },
+      {
+        "path": "/cloud-resource-center/tasks",
+        "title": "异步任务",
+        "component": "@/views/cloud-resource-center/Tasks.vue"
+      },
+      {
+        "path": "/cloud-resource-center/providers",
+        "title": "云适配器",
+        "component": "@/views/cloud-resource-center/Providers.vue"
+      },
+      {
+        "path": "/cloud-resource-center/topology",
+        "title": "资源关系拓扑",
+        "component": "@/views/cloud-resource-center/Topology.vue"
+      },
+      {
+        "path": "/cloud-resource-center/history",
+        "title": "资源变更历史",
+        "component": "@/views/cloud-resource-center/History.vue"
+      },
+      {
+        "path": "/cloud-resource-center/events",
+        "title": "运营事件流",
+        "component": "@/views/cloud-resource-center/Events.vue"
+      }
+    ],
+    "应用与业务": [
+      {
+        "path": "/applications",
+        "title": "应用管理",
+        "component": "@/views/applications/ApplicationList.vue"
+      },
+      {
+        "path": "/applications/environments",
+        "title": "环境管理",
+        "component": "@/views/applications/Environments.vue"
+      },
+      {
+        "path": "/applications/topology",
+        "title": "应用拓扑",
+        "component": "@/views/applications/Topology.vue"
+      },
+      {
+        "path": "/applications/architecture",
+        "title": "资源架构与归属",
+        "component": "@/views/applications/Architecture.vue"
+      }
+    ],
+    "FinOps 云成本": [
+      {
+        "path": "/finops/overview",
+        "title": "成本总览",
+        "component": "@/views/finops/Overview.vue"
+      },
+      {
+        "path": "/finops/cost-analysis",
+        "title": "费用分析",
+        "component": "@/views/finops/CostAnalysis.vue"
+      },
+      {
+        "path": "/finops/business-costs",
+        "title": "业务系统成本",
+        "component": "@/views/finops/BusinessCosts.vue"
+      },
+      {
+        "path": "/finops/billing",
+        "title": "账单与分摊",
+        "component": "@/views/finops/Billing.vue"
+      },
+      {
+        "path": "/finops/efficiency",
+        "title": "资源效率",
+        "component": "@/views/finops/Efficiency.vue"
+      },
+      {
+        "path": "/finops/optimization",
+        "title": "优化执行",
+        "component": "@/views/finops/Optimization.vue"
+      },
+      {
+        "path": "/finops/governance",
+        "title": "预算与治理配置",
+        "component": "@/views/finops/Governance.vue"
+      }
+    ],
+    "交付中心": [
+      {
+        "path": "/cicd/platforms",
+        "title": "CI平台管理",
+        "component": "@/views/cicd/Platforms.vue"
+      },
+      {
+        "path": "/cicd/pipelines",
+        "title": "流水线管理",
+        "component": "@/views/cicd/Pipelines.vue"
+      },
+      {
+        "path": "/cicd/releases",
+        "title": "发布工作台",
+        "component": "@/views/cicd/Releases.vue"
+      },
+      {
+        "path": "/cicd/approvals",
+        "title": "审批管理",
+        "component": "@/views/cicd/Approvals.vue"
+      },
+      {
+        "path": "/cicd/rollback",
+        "title": "回滚管理",
+        "component": "@/views/cicd/Rollback.vue"
+      },
+      {
+        "path": "/cicd/statistics",
+        "title": "发布统计",
+        "component": "@/views/cicd/Statistics.vue"
+      }
+    ],
+    "容器平台": [
+      {
+        "path": "/kubernetes/overview",
+        "title": "Kubernetes概览",
+        "component": "@/views/kubernetes/KubernetesOverview.vue"
+      },
+      {
+        "path": "/kubernetes/clusters",
+        "title": "集群管理",
+        "component": "@/views/kubernetes/Clusters.vue"
+      },
+      {
+        "path": "/kubernetes/nodes",
+        "title": "节点管理",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/namespaces",
+        "title": "Namespace管理",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/pods",
+        "title": "Pod",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/deployments",
+        "title": "Deployment",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/statefulsets",
+        "title": "StatefulSet",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/daemonsets",
+        "title": "DaemonSet",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/replicasets",
+        "title": "ReplicaSet",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/jobs",
+        "title": "Job",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/workloads/cronjobs",
+        "title": "CronJob",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/network/services",
+        "title": "Service",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/network/endpoints",
+        "title": "Endpoints",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/network/endpointslices",
+        "title": "EndpointSlice",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/network/ingresses",
+        "title": "Ingress",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/network/networkpolicies",
+        "title": "NetworkPolicy",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/storage/persistentvolumes",
+        "title": "PV",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/storage/persistentvolumeclaims",
+        "title": "PVC",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/storage/storageclasses",
+        "title": "StorageClass",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/configuration/configmaps",
+        "title": "ConfigMap",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/configuration/secrets",
+        "title": "Secret",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/helm",
+        "title": "Helm Releases",
+        "component": "@/views/kubernetes/KubernetesHelm.vue"
+      },
+      {
+        "path": "/kubernetes/argocd",
+        "title": "ArgoCD",
+        "component": "@/views/kubernetes/KubernetesArgoCD.vue"
+      },
+      {
+        "path": "/kubernetes/events",
+        "title": "Events",
+        "component": "@/views/kubernetes/KubernetesResourceExplorer.vue"
+      },
+      {
+        "path": "/kubernetes/discovery",
+        "title": "资源发现与同步",
+        "component": "@/views/kubernetes/KubernetesDiscovery.vue"
+      },
+      {
+        "path": "/kubernetes/access-grants",
+        "title": "访问授权",
+        "component": "@/views/kubernetes/KubernetesAccessGrants.vue"
+      },
+      {
+        "path": "/kubernetes/exec-audit",
+        "title": "终端审计",
+        "component": "@/views/kubernetes/KubernetesExecAudit.vue"
+      }
+    ],
+    "监控与告警": [
+      {
+        "path": "/monitoring/overview",
+        "title": "监控总览",
+        "component": "@/views/monitoring/Overview.vue"
+      },
+      {
+        "path": "/monitoring/hosts",
+        "title": "主机监控",
+        "component": "@/views/monitoring/Objects.vue"
+      },
+      {
+        "path": "/monitoring/kubernetes",
+        "title": "Kubernetes监控",
+        "component": "@/views/monitoring/Objects.vue"
+      },
+      {
+        "path": "/monitoring/applications",
+        "title": "应用监控",
+        "component": "@/views/monitoring/Objects.vue"
+      },
+      {
+        "path": "/monitoring/databases",
+        "title": "数据库监控",
+        "component": "@/views/monitoring/Targets.vue"
+      },
+      {
+        "path": "/monitoring/middleware",
+        "title": "中间件监控",
+        "component": "@/views/monitoring/Targets.vue"
+      },
+      {
+        "path": "/monitoring/custom",
+        "title": "自定义监控",
+        "component": "@/views/monitoring/Targets.vue"
+      },
+      {
+        "path": "/monitoring/certificates",
+        "title": "域名 SSL 证书",
+        "component": "@/views/monitoring/Certificates.vue"
+      },
+      {
+        "path": "/monitoring/dashboards",
+        "title": "Dashboard",
+        "component": "@/views/monitoring/Dashboards.vue"
+      },
+      {
+        "path": "/monitoring/alerts",
+        "title": "告警中心",
+        "component": "@/views/monitoring/Alerts.vue"
+      },
+      {
+        "path": "/monitoring/alert-rules",
+        "title": "告警规则",
+        "component": "@/views/monitoring/AlertRules.vue"
+      },
+      {
+        "path": "/monitoring/notifications",
+        "title": "通知渠道",
+        "component": "@/views/monitoring/Notifications.vue"
+      },
+      {
+        "path": "/monitoring/sla",
+        "title": "SLA统计",
+        "component": "@/views/monitoring/Sla.vue"
+      },
+      {
+        "path": "/monitoring/settings",
+        "title": "监控设置",
+        "component": "@/views/monitoring/Settings.vue"
+      }
+    ],
+    "日志与审计": [
+      {
+        "path": "/log-center/overview",
+        "title": "日志概览",
+        "component": "@/views/log-center/Overview.vue"
+      },
+      {
+        "path": "/log-center/search",
+        "title": "日志检索",
+        "component": "@/views/log-center/Search.vue"
+      },
+      {
+        "path": "/log-center/sources",
+        "title": "日志源管理",
+        "component": "@/views/log-center/Sources.vue"
+      },
+      {
+        "path": "/log-center/audit",
+        "title": "审计日志",
+        "component": "@/views/log-center/Audit.vue"
+      },
+      {
+        "path": "/log-center/archives",
+        "title": "日志归档",
+        "component": "@/views/log-center/Archives.vue"
+      },
+      {
+        "path": "/log-center/settings",
+        "title": "日志配置",
+        "component": "@/views/log-center/Settings.vue"
+      }
+    ],
+    "自动化": [
+      {
+        "path": "/automation/overview",
+        "title": "自动化概览",
+        "component": "@/views/automation/Overview.vue"
+      },
+      {
+        "path": "/automation/scripts",
+        "title": "脚本库",
+        "component": "@/views/automation/Scripts.vue"
+      },
+      {
+        "path": "/automation/jobs",
+        "title": "作业模板",
+        "component": "@/views/automation/Jobs.vue"
+      },
+      {
+        "path": "/automation/templates",
+        "title": "场景模板",
+        "component": "@/views/automation/Templates.vue"
+      },
+      {
+        "path": "/automation/schedules",
+        "title": "调度计划",
+        "component": "@/views/automation/Schedules.vue"
+      },
+      {
+        "path": "/automation/executions",
+        "title": "执行中心",
+        "component": "@/views/automation/Executions.vue"
+      },
+      {
+        "path": "/automation/approvals",
+        "title": "执行审批",
+        "component": "@/views/automation/Approvals.vue"
+      }
+    ],
+    "主机运维": [
+      {
+        "path": "/operations/resources",
+        "title": "服务器资源",
+        "component": "@/views/operations/ServerResources.vue"
+      },
+      {
+        "path": "/operations/management",
+        "title": "服务器管理",
+        "component": "@/views/operations/ServerManagement.vue"
+      },
+      {
+        "path": "/operations/files",
+        "title": "文件管理",
+        "component": "@/views/operations/FileManager.vue"
+      },
+      {
+        "path": "/operations/command-audit",
+        "title": "命令审计",
+        "component": "@/views/operations/CommandAudit.vue"
+      },
+      {
+        "path": "/operations/login-audit",
+        "title": "登录审计",
+        "component": "@/views/operations/LoginAudit.vue"
+      },
+      {
+        "path": "/operations/sessions",
+        "title": "会话管理",
+        "component": "@/views/operations/SessionManagement.vue"
+      },
+      {
+        "path": "/operations/replay",
+        "title": "会话回放",
+        "component": "@/views/operations/SessionReplay.vue"
+      },
+      {
+        "path": "/operations/permissions",
+        "title": "权限授权",
+        "component": "@/views/operations/PermissionGrant.vue"
+      },
+      {
+        "path": "/operations/statistics",
+        "title": "运维统计",
+        "component": "@/views/operations/Statistics.vue"
+      }
+    ],
+    "平台管理": [
+      {
+        "path": "/system/users",
+        "title": "用户管理",
+        "component": "@/views/system/Users.vue"
+      },
+      {
+        "path": "/system/roles",
+        "title": "角色管理",
+        "component": "@/views/system/Roles.vue"
+      },
+      {
+        "path": "/system/permissions",
+        "title": "权限管理",
+        "component": "@/views/system/Permissions.vue"
+      },
+      {
+        "path": "/system/dictionaries",
+        "title": "数据字典",
+        "component": "@/views/system/Dictionaries.vue"
+      },
+      {
+        "path": "/system/audit-logs",
+        "title": "操作日志",
+        "component": "@/views/system/AuditLogs.vue"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "path": "/change-password",
+      "name": "ChangePassword",
+      "component": "@/views/ChangePassword.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "requiresAuth": true,
+        "hidden": true
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/login",
+      "name": "Login",
+      "component": "@/views/Login.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "requiresAuth": false,
+        "hidden": true
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/",
+      "component": "@/layouts/DefaultLayout.vue",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "requiresAuth": true
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/dashboard",
+      "name": "Dashboard",
+      "title": "运维驾驶舱",
+      "section": "运维驾驶舱",
+      "component": "@/views/Dashboard.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "运维驾驶舱",
+        "icon": "Monitor",
+        "order": 1,
+        "permissions": [
+          "dashboard:view"
+        ]
+      },
+      "ancestors": [],
+      "permissions": [
+        "dashboard:view"
+      ]
+    },
+    {
+      "path": "/cmdb",
+      "title": "CMDB",
+      "section": "CMDB",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "CMDB",
+        "icon": "DataAnalysis",
+        "order": 2
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/cmdb/assets",
+      "name": "Assets",
+      "title": "资产中心",
+      "section": "CMDB",
+      "component": "@/views/cmdb/Assets.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "资产中心",
+        "icon": "Briefcase",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ]
+      },
+      "ancestors": [
+        "CMDB"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cmdb/accounts",
+      "name": "Accounts",
+      "title": "云账号管理",
+      "section": "CMDB",
+      "component": "@/views/cmdb/Accounts.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "云账号管理",
+        "icon": "User",
+        "order": 2,
+        "permissions": [
+          "cloud_provider:manage"
+        ]
+      },
+      "ancestors": [
+        "CMDB"
+      ],
+      "permissions": [
+        "cloud_provider:manage"
+      ]
+    },
+    {
+      "path": "/cmdb/resources",
+      "name": "Resources",
+      "title": "资源列表",
+      "section": "CMDB",
+      "component": "@/views/cmdb/Resources.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "资源列表",
+        "hidden": true,
+        "permissions": [
+          "cloud_resource:view"
+        ]
+      },
+      "ancestors": [
+        "CMDB"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "name": "SyncTasks",
+      "title": "同步日志",
+      "section": "CMDB",
+      "component": "@/views/cmdb/SyncTasks.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "同步日志",
+        "icon": "DocumentCopy",
+        "order": 3,
+        "permissions": [
+          "cloud_resource:view"
+        ]
+      },
+      "ancestors": [
+        "CMDB"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center",
+      "title": "云资源",
+      "section": "云资源",
+      "redirect": "/cloud-resource-center/overview",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "云资源",
+        "icon": "Cloudy",
+        "order": 3
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "name": "CloudResourceOverview",
+      "title": "云资源概览",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Overview.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "云资源概览",
+        "icon": "DataAnalysis",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ]
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "name": "CloudResources",
+      "title": "全部云资源",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "全部云资源",
+        "hidden": true,
+        "permissions": [
+          "cloud_resource:view"
+        ]
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/ecs",
+      "name": "CloudEcs",
+      "title": "ECS / CVM",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "ECS / CVM",
+        "icon": "Monitor",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "ECS",
+        "menuGroup": {
+          "key": "compute",
+          "title": "计算",
+          "icon": "Monitor",
+          "order": 2
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/rds",
+      "name": "CloudRds",
+      "title": "RDS",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "RDS",
+        "icon": "Coin",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "RDS",
+        "menuGroup": {
+          "key": "data",
+          "title": "数据服务",
+          "icon": "Coin",
+          "order": 3
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/redis",
+      "name": "CloudRedis",
+      "title": "Redis",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Redis",
+        "icon": "Connection",
+        "order": 2,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "REDIS",
+        "menuGroup": {
+          "key": "data",
+          "title": "数据服务",
+          "icon": "Coin",
+          "order": 3
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/oss",
+      "name": "CloudOss",
+      "title": "OSS / COS",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "OSS / COS",
+        "icon": "FolderOpened",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "OSS",
+        "menuGroup": {
+          "key": "storage",
+          "title": "存储",
+          "icon": "FolderOpened",
+          "order": 5
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/lb",
+      "name": "CloudLb",
+      "title": "SLB / CLB",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "SLB / CLB",
+        "icon": "Share",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "LB",
+        "menuGroup": {
+          "key": "network",
+          "title": "网络与安全",
+          "icon": "Connection",
+          "order": 4
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/vpc",
+      "name": "CloudVpc",
+      "title": "VPC",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "VPC",
+        "icon": "Connection",
+        "order": 2,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "VPC",
+        "menuGroup": {
+          "key": "network",
+          "title": "网络与安全",
+          "icon": "Connection",
+          "order": 4
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/eip",
+      "name": "CloudEip",
+      "title": "EIP",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "EIP",
+        "icon": "Link",
+        "order": 3,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "EIP",
+        "menuGroup": {
+          "key": "network",
+          "title": "网络与安全",
+          "icon": "Connection",
+          "order": 4
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/dns",
+      "name": "CloudDns",
+      "title": "DNS",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "DNS",
+        "icon": "Guide",
+        "order": 4,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "DNS",
+        "menuGroup": {
+          "key": "network",
+          "title": "网络与安全",
+          "icon": "Connection",
+          "order": 4
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/domains",
+      "name": "CloudDomains",
+      "title": "注册域名",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "注册域名",
+        "icon": "Link",
+        "order": 6,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "DOMAIN",
+        "menuGroup": {
+          "key": "network",
+          "title": "网络与安全",
+          "icon": "Connection",
+          "order": 4
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/kubernetes",
+      "name": "CloudKubernetes",
+      "title": "K8s 集群资产",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "K8s 集群资产",
+        "icon": "Platform",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "K8S",
+        "menuGroup": {
+          "key": "containers",
+          "title": "容器资产",
+          "icon": "Platform",
+          "order": 6
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/security-groups",
+      "name": "CloudSecurityGroups",
+      "title": "安全组",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "安全组",
+        "icon": "Lock",
+        "order": 5,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "SECURITY_GROUP",
+        "menuGroup": {
+          "key": "network",
+          "title": "网络与安全",
+          "icon": "Connection",
+          "order": 4
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/disks",
+      "name": "CloudDisks",
+      "title": "云盘",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "云盘",
+        "icon": "Coin",
+        "order": 2,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "DISK",
+        "menuGroup": {
+          "key": "storage",
+          "title": "存储",
+          "icon": "FolderOpened",
+          "order": 5
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/snapshots",
+      "name": "CloudSnapshots",
+      "title": "快照",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "快照",
+        "icon": "Camera",
+        "order": 3,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "SNAPSHOT",
+        "menuGroup": {
+          "key": "storage",
+          "title": "存储",
+          "icon": "FolderOpened",
+          "order": 5
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/images",
+      "name": "CloudImages",
+      "title": "镜像",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Resources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "镜像",
+        "icon": "Picture",
+        "order": 4,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "resourceType": "IMAGE",
+        "menuGroup": {
+          "key": "storage",
+          "title": "存储",
+          "icon": "FolderOpened",
+          "order": 5
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/tags",
+      "name": "CloudTags",
+      "title": "标签管理",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Tags.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "标签管理",
+        "icon": "PriceTag",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:tag"
+        ],
+        "menuGroup": {
+          "key": "governance",
+          "title": "资源治理",
+          "icon": "PriceTag",
+          "order": 7
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:tag"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/monitoring",
+      "name": "CloudMonitoring",
+      "title": "云监控",
+      "section": "云资源",
+      "redirect": "/monitoring/overview",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "云监控",
+        "hidden": true,
+        "permissions": [
+          "monitor:view"
+        ]
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/batch",
+      "name": "CloudBatch",
+      "title": "批量操作",
+      "section": "云资源",
+      "redirect": {
+        "dynamic": "(to) => ({ name: 'CloudEcs', query: { ...to.query, mode: 'batch' } })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "批量操作",
+        "hidden": true,
+        "permissions": [
+          "cloud_resource:batch"
+        ]
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:batch"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/lifecycle",
+      "name": "CloudLifecycle",
+      "title": "资源生命周期",
+      "section": "云资源",
+      "redirect": {
+        "dynamic": "(to) => ({ name: 'CloudTasks', query: { ...to.query, view: 'lifecycle' } })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "资源生命周期",
+        "hidden": true,
+        "permissions": [
+          "cloud_task:manage"
+        ]
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_task:manage"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/operations",
+      "name": "CloudOperations",
+      "title": "操作记录",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Operations.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "操作记录",
+        "icon": "DocumentCopy",
+        "order": 1,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "menuGroup": {
+          "key": "operations",
+          "title": "任务与变更",
+          "icon": "Clock",
+          "order": 8
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/tasks",
+      "name": "CloudTasks",
+      "title": "异步任务",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Tasks.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "异步任务",
+        "icon": "Clock",
+        "order": 2,
+        "permissions": [
+          "cloud_task:manage"
+        ],
+        "menuGroup": {
+          "key": "operations",
+          "title": "任务与变更",
+          "icon": "Clock",
+          "order": 8
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_task:manage"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/costs",
+      "name": "CloudCosts",
+      "title": "成本分析",
+      "section": "云资源",
+      "redirect": {
+        "dynamic": "(to) => ({ name: 'FinOpsCostAnalysis', query: to.query })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "成本分析",
+        "hidden": true,
+        "permissions": [
+          "finops:cost_read"
+        ]
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "finops:cost_read"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/providers",
+      "name": "CloudProviders",
+      "title": "云适配器",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Providers.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "云适配器",
+        "icon": "Setting",
+        "order": 1,
+        "permissions": [
+          "cloud_provider:manage"
+        ],
+        "menuGroup": {
+          "key": "configuration",
+          "title": "云适配配置",
+          "icon": "Setting",
+          "order": 9
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_provider:manage"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "name": "CloudTopology",
+      "title": "资源关系拓扑",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Topology.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "资源关系拓扑",
+        "icon": "Share",
+        "order": 2,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "menuGroup": {
+          "key": "governance",
+          "title": "资源治理",
+          "icon": "PriceTag",
+          "order": 7
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/history",
+      "name": "CloudHistory",
+      "title": "资源变更历史",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/History.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "资源变更历史",
+        "icon": "Clock",
+        "order": 3,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "menuGroup": {
+          "key": "operations",
+          "title": "任务与变更",
+          "icon": "Clock",
+          "order": 8
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/cloud-resource-center/events",
+      "name": "CloudEvents",
+      "title": "运营事件流",
+      "section": "云资源",
+      "component": "@/views/cloud-resource-center/Events.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "运营事件流",
+        "icon": "Bell",
+        "order": 4,
+        "permissions": [
+          "cloud_resource:view"
+        ],
+        "menuGroup": {
+          "key": "operations",
+          "title": "任务与变更",
+          "icon": "Clock",
+          "order": 8
+        }
+      },
+      "ancestors": [
+        "云资源"
+      ],
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    },
+    {
+      "path": "/applications",
+      "title": "应用与业务",
+      "section": "应用与业务",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "应用与业务",
+        "icon": "Box",
+        "order": 4
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/applications",
+      "name": "Applications",
+      "title": "应用管理",
+      "section": "应用与业务",
+      "component": "@/views/applications/ApplicationList.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "应用管理",
+        "icon": "List",
+        "order": 1
+      },
+      "ancestors": [
+        "应用与业务"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/applications/environments",
+      "name": "Environments",
+      "title": "环境管理",
+      "section": "应用与业务",
+      "component": "@/views/applications/Environments.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "环境管理",
+        "icon": "Management",
+        "order": 2
+      },
+      "ancestors": [
+        "应用与业务"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/applications/topology",
+      "name": "Topology",
+      "title": "应用拓扑",
+      "section": "应用与业务",
+      "component": "@/views/applications/Topology.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "应用拓扑",
+        "icon": "Share",
+        "order": 3
+      },
+      "ancestors": [
+        "应用与业务"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/applications/architecture",
+      "name": "ApplicationArchitecture",
+      "title": "资源架构与归属",
+      "section": "应用与业务",
+      "component": "@/views/applications/Architecture.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "资源架构与归属",
+        "icon": "Connection",
+        "order": 4,
+        "permissions": [
+          "app:read"
+        ]
+      },
+      "ancestors": [
+        "应用与业务"
+      ],
+      "permissions": [
+        "app:read"
+      ]
+    },
+    {
+      "path": "/finops",
+      "title": "FinOps 云成本",
+      "section": "FinOps 云成本",
+      "redirect": "/finops/overview",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "FinOps 云成本",
+        "icon": "Money",
+        "order": 4.5
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/finops/overview",
+      "name": "FinOpsOverview",
+      "title": "成本总览",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/Overview.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "成本总览",
+        "icon": "DataAnalysis",
+        "order": 1,
+        "permissions": [
+          "finops:overview"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:overview"
+      ]
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "name": "FinOpsCostAnalysis",
+      "title": "费用分析",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/CostAnalysis.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "费用分析",
+        "icon": "TrendCharts",
+        "order": 2,
+        "permissions": [
+          "finops:cost_read"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:cost_read"
+      ]
+    },
+    {
+      "path": "/finops/business-costs",
+      "name": "FinOpsBusinessCosts",
+      "title": "业务系统成本",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/BusinessCosts.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "业务系统成本",
+        "icon": "PieChart",
+        "order": 3,
+        "permissions": [
+          "finops:cost_read"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:cost_read"
+      ]
+    },
+    {
+      "path": "/finops/billing",
+      "name": "FinOpsBilling",
+      "title": "账单与分摊",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/Billing.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "账单与分摊",
+        "icon": "Tickets",
+        "order": 4,
+        "permissions": [
+          "finops:cost_read"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:cost_read"
+      ]
+    },
+    {
+      "path": "/finops/efficiency",
+      "name": "FinOpsEfficiency",
+      "title": "资源效率",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/Efficiency.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "资源效率",
+        "icon": "TrendCharts",
+        "order": 5,
+        "permissions": [
+          "finops:recommendation_read"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:recommendation_read"
+      ]
+    },
+    {
+      "path": "/finops/optimization",
+      "name": "FinOpsOptimization",
+      "title": "优化执行",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/Optimization.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "优化执行",
+        "icon": "CircleCheck",
+        "order": 6,
+        "permissions": [
+          "finops:recommendation_read"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:recommendation_read"
+      ]
+    },
+    {
+      "path": "/finops/governance",
+      "name": "FinOpsGovernance",
+      "title": "预算与治理配置",
+      "section": "FinOps 云成本",
+      "component": "@/views/finops/Governance.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "预算与治理配置",
+        "icon": "SetUp",
+        "order": 7,
+        "permissions": [
+          "finops:governance_manage"
+        ]
+      },
+      "ancestors": [
+        "FinOps 云成本"
+      ],
+      "permissions": [
+        "finops:governance_manage"
+      ]
+    },
+    {
+      "path": "/cicd",
+      "title": "交付中心",
+      "section": "交付中心",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "交付中心",
+        "icon": "DocumentCopy",
+        "order": 5
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/platforms",
+      "name": "CIPlatforms",
+      "title": "CI平台管理",
+      "section": "交付中心",
+      "component": "@/views/cicd/Platforms.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "CI平台管理",
+        "icon": "Setting",
+        "order": 1
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/pipelines",
+      "name": "Pipelines",
+      "title": "流水线管理",
+      "section": "交付中心",
+      "component": "@/views/cicd/Pipelines.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "流水线管理",
+        "icon": "Connection",
+        "order": 2
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/releases",
+      "name": "Releases",
+      "title": "发布工作台",
+      "section": "交付中心",
+      "component": "@/views/cicd/Releases.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "发布工作台",
+        "icon": "Upload",
+        "order": 3
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/approvals",
+      "name": "Approvals",
+      "title": "审批管理",
+      "section": "交付中心",
+      "component": "@/views/cicd/Approvals.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "审批管理",
+        "icon": "CircleCheckFilled",
+        "order": 4
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/history",
+      "name": "History",
+      "title": "发布历史",
+      "section": "交付中心",
+      "redirect": {
+        "dynamic": "(to) => ({ name: 'Releases', query: { ...to.query, view: to.query.view || (to.query.status ? 'all' : 'finished') }, hash: to.hash })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "发布历史",
+        "hidden": true,
+        "icon": "Clock",
+        "order": 5
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/rollback",
+      "name": "Rollback",
+      "title": "回滚管理",
+      "section": "交付中心",
+      "component": "@/views/cicd/Rollback.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "回滚管理",
+        "icon": "RefreshLeft",
+        "order": 6
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/cicd/statistics",
+      "name": "Statistics",
+      "title": "发布统计",
+      "section": "交付中心",
+      "component": "@/views/cicd/Statistics.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "发布统计",
+        "icon": "DataAnalysis",
+        "order": 7
+      },
+      "ancestors": [
+        "交付中心"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/kubernetes",
+      "title": "容器平台",
+      "section": "容器平台",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "容器平台",
+        "icon": "Platform",
+        "order": 6
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/kubernetes/overview",
+      "name": "K8sOverview",
+      "title": "Kubernetes概览",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesOverview.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Kubernetes概览",
+        "icon": "DataAnalysis",
+        "order": 1,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "name": "Clusters",
+      "title": "集群管理",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/Clusters.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "集群管理",
+        "icon": "Monitor",
+        "order": 2,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/nodes",
+      "name": "K8sNodes",
+      "title": "节点管理",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "节点管理",
+        "icon": "Cpu",
+        "order": 3,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "nodes"
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/namespaces",
+      "name": "Namespaces",
+      "title": "Namespace管理",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Namespace管理",
+        "icon": "FolderOpened",
+        "order": 4,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "namespaces"
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads",
+      "title": "工作负载",
+      "section": "容器平台",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "工作负载",
+        "icon": "Operation",
+        "order": 5,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads",
+      "section": "容器平台",
+      "redirect": {
+        "name": "K8sPods"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "name": "K8sPods",
+      "title": "Pod",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Pod",
+        "icon": "Box",
+        "order": 1,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "pods"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "name": "K8sDeployments",
+      "title": "Deployment",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Deployment",
+        "icon": "Operation",
+        "order": 2,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "deployments"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "name": "K8sStatefulSets",
+      "title": "StatefulSet",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "StatefulSet",
+        "icon": "Operation",
+        "order": 3,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "statefulsets"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "name": "K8sDaemonSets",
+      "title": "DaemonSet",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "DaemonSet",
+        "icon": "Operation",
+        "order": 4,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "daemonsets"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "name": "K8sReplicaSets",
+      "title": "ReplicaSet",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "ReplicaSet",
+        "icon": "CopyDocument",
+        "order": 5,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "replicasets"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "name": "K8sJobs",
+      "title": "Job",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Job",
+        "icon": "Tickets",
+        "order": 6,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "jobs"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "name": "K8sCronJobs",
+      "title": "CronJob",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "CronJob",
+        "icon": "Clock",
+        "order": 7,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "cronjobs"
+      },
+      "ancestors": [
+        "容器平台",
+        "工作负载"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/network",
+      "title": "网络",
+      "section": "容器平台",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "网络",
+        "icon": "Share",
+        "order": 6,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "name": "K8sServices",
+      "title": "Service",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Service",
+        "icon": "Connection",
+        "order": 1,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "services"
+      },
+      "ancestors": [
+        "容器平台",
+        "网络"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "name": "K8sEndpoints",
+      "title": "Endpoints",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Endpoints",
+        "icon": "Link",
+        "order": 2,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "endpoints"
+      },
+      "ancestors": [
+        "容器平台",
+        "网络"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "name": "K8sEndpointSlices",
+      "title": "EndpointSlice",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "EndpointSlice",
+        "icon": "Link",
+        "order": 3,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "endpointslices"
+      },
+      "ancestors": [
+        "容器平台",
+        "网络"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "name": "K8sIngresses",
+      "title": "Ingress",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Ingress",
+        "icon": "Share",
+        "order": 4,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "ingresses"
+      },
+      "ancestors": [
+        "容器平台",
+        "网络"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "name": "K8sNetworkPolicies",
+      "title": "NetworkPolicy",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "NetworkPolicy",
+        "icon": "Lock",
+        "order": 5,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "networkpolicies"
+      },
+      "ancestors": [
+        "容器平台",
+        "网络"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/storage",
+      "title": "存储",
+      "section": "容器平台",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "存储",
+        "icon": "Coin",
+        "order": 7,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "name": "K8sPVs",
+      "title": "PV",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "PV",
+        "icon": "Coin",
+        "order": 1,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "persistentvolumes"
+      },
+      "ancestors": [
+        "容器平台",
+        "存储"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "name": "K8sPVCs",
+      "title": "PVC",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "PVC",
+        "icon": "Tickets",
+        "order": 2,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "persistentvolumeclaims"
+      },
+      "ancestors": [
+        "容器平台",
+        "存储"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "name": "K8sStorageClasses",
+      "title": "StorageClass",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "StorageClass",
+        "icon": "SetUp",
+        "order": 3,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "storageclasses"
+      },
+      "ancestors": [
+        "容器平台",
+        "存储"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/configuration",
+      "title": "配置中心",
+      "section": "容器平台",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "配置中心",
+        "icon": "SetUp",
+        "order": 8,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "name": "K8sConfigMaps",
+      "title": "ConfigMap",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "ConfigMap",
+        "icon": "Document",
+        "order": 1,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "configmaps"
+      },
+      "ancestors": [
+        "容器平台",
+        "配置中心"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/configuration/secrets",
+      "name": "K8sSecrets",
+      "title": "Secret",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Secret",
+        "icon": "Key",
+        "order": 2,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "secrets"
+      },
+      "ancestors": [
+        "容器平台",
+        "配置中心"
+      ],
+      "permissions": [
+        "k8s:read",
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/helm",
+      "name": "Helm",
+      "title": "Helm Releases",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesHelm.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Helm Releases",
+        "icon": "Coin",
+        "order": 9,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/argocd",
+      "name": "ArgoCD",
+      "title": "ArgoCD",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesArgoCD.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "ArgoCD",
+        "icon": "Compass",
+        "order": 10,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/events",
+      "name": "K8sEvents",
+      "title": "Events",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesResourceExplorer.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Events",
+        "icon": "Bell",
+        "order": 11,
+        "permissions": [
+          "k8s:read"
+        ],
+        "k8sResource": "events"
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/discovery",
+      "name": "K8sDiscovery",
+      "title": "资源发现与同步",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesDiscovery.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "资源发现与同步",
+        "icon": "RefreshRight",
+        "order": 12,
+        "permissions": [
+          "k8s:read"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:read"
+      ]
+    },
+    {
+      "path": "/kubernetes/access-grants",
+      "name": "K8sAccessGrants",
+      "title": "访问授权",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesAccessGrants.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "访问授权",
+        "icon": "Key",
+        "order": 13,
+        "permissions": [
+          "k8s:scope_manage"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:scope_manage"
+      ]
+    },
+    {
+      "path": "/kubernetes/exec-audit",
+      "name": "K8sExecAudit",
+      "title": "终端审计",
+      "section": "容器平台",
+      "component": "@/views/kubernetes/KubernetesExecAudit.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "终端审计",
+        "icon": "View",
+        "order": 14,
+        "permissions": [
+          "k8s:exec_audit"
+        ]
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": [
+        "k8s:exec_audit"
+      ]
+    },
+    {
+      "path": "/kubernetes/services",
+      "section": "容器平台",
+      "redirect": {
+        "name": "K8sServices"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/kubernetes/ingress",
+      "section": "容器平台",
+      "redirect": {
+        "name": "K8sIngresses"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/kubernetes/workloads-legacy",
+      "section": "容器平台",
+      "redirect": {
+        "name": "K8sDeployments"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "容器平台"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/monitoring",
+      "title": "监控与告警",
+      "section": "监控与告警",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "监控与告警",
+        "icon": "TrendCharts",
+        "order": 7
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/monitoring/overview",
+      "name": "MonitoringOverview",
+      "title": "监控总览",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Overview.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "监控总览",
+        "icon": "DataAnalysis",
+        "order": 1,
+        "permissions": [
+          "monitor:view"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/hosts",
+      "name": "MonitoringHosts",
+      "title": "主机监控",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Objects.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "主机监控",
+        "icon": "Monitor",
+        "order": 2,
+        "permissions": [
+          "monitor:view"
+        ],
+        "monitorObjectType": "hosts"
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/kubernetes",
+      "name": "MonitoringKubernetes",
+      "title": "Kubernetes监控",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Objects.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Kubernetes监控",
+        "icon": "Platform",
+        "order": 3,
+        "permissions": [
+          "monitor:view"
+        ],
+        "monitorObjectType": "kubernetes"
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/applications",
+      "name": "MonitoringApplications",
+      "title": "应用监控",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Objects.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "应用监控",
+        "icon": "Box",
+        "order": 4,
+        "permissions": [
+          "monitor:view"
+        ],
+        "monitorObjectType": "applications"
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/databases",
+      "name": "MonitoringDatabases",
+      "title": "数据库监控",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Targets.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "数据库监控",
+        "icon": "Coin",
+        "order": 5,
+        "permissions": [
+          "monitor:view"
+        ],
+        "targetType": "database"
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/middleware",
+      "name": "MonitoringMiddleware",
+      "title": "中间件监控",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Targets.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "中间件监控",
+        "icon": "Connection",
+        "order": 6,
+        "permissions": [
+          "monitor:view"
+        ],
+        "targetType": "middleware"
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/custom",
+      "name": "MonitoringCustom",
+      "title": "自定义监控",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Targets.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "自定义监控",
+        "icon": "Operation",
+        "order": 7,
+        "permissions": [
+          "monitor:view"
+        ],
+        "targetType": "custom"
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/certificates",
+      "name": "MonitoringCertificates",
+      "title": "域名 SSL 证书",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Certificates.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "域名 SSL 证书",
+        "icon": "Lock",
+        "order": 7.5,
+        "permissions": [
+          "monitor:view"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:view"
+      ]
+    },
+    {
+      "path": "/monitoring/dashboards",
+      "name": "MonitoringDashboards",
+      "title": "Dashboard",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Dashboards.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "Dashboard",
+        "icon": "Grid",
+        "order": 8,
+        "permissions": [
+          "dashboard:view"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "dashboard:view"
+      ]
+    },
+    {
+      "path": "/monitoring/alerts",
+      "name": "MonitoringAlerts",
+      "title": "告警中心",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Alerts.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "告警中心",
+        "icon": "Bell",
+        "order": 9,
+        "permissions": [
+          "alert:view"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "alert:view"
+      ]
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "name": "MonitoringAlertRules",
+      "title": "告警规则",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/AlertRules.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "告警规则",
+        "icon": "SetUp",
+        "order": 10,
+        "permissions": [
+          "alert:view"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "alert:view"
+      ]
+    },
+    {
+      "path": "/monitoring/notifications",
+      "name": "MonitoringNotifications",
+      "title": "通知渠道",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Notifications.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "通知渠道",
+        "icon": "Message",
+        "order": 11,
+        "permissions": [
+          "notification:manage"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "notification:manage"
+      ]
+    },
+    {
+      "path": "/monitoring/sla",
+      "name": "MonitoringSla",
+      "title": "SLA统计",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Sla.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "SLA统计",
+        "icon": "Histogram",
+        "order": 12,
+        "permissions": [
+          "sla:view"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "sla:view"
+      ]
+    },
+    {
+      "path": "/monitoring/settings",
+      "name": "MonitoringSettings",
+      "title": "监控设置",
+      "section": "监控与告警",
+      "component": "@/views/monitoring/Settings.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "监控设置",
+        "icon": "Setting",
+        "order": 13,
+        "permissions": [
+          "monitor:edit"
+        ]
+      },
+      "ancestors": [
+        "监控与告警"
+      ],
+      "permissions": [
+        "monitor:edit"
+      ]
+    },
+    {
+      "path": "/log-center",
+      "title": "日志与审计",
+      "section": "日志与审计",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "日志与审计",
+        "icon": "Document",
+        "order": 8
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/log-center/overview",
+      "name": "LogOverview",
+      "title": "日志概览",
+      "section": "日志与审计",
+      "component": "@/views/log-center/Overview.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "日志概览",
+        "icon": "DataAnalysis",
+        "order": 1,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/search",
+      "name": "LogSearch",
+      "title": "日志检索",
+      "section": "日志与审计",
+      "component": "@/views/log-center/Search.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "日志检索",
+        "icon": "Search",
+        "order": 2,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/sources",
+      "name": "LogSources",
+      "title": "日志源管理",
+      "section": "日志与审计",
+      "component": "@/views/log-center/Sources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "日志源管理",
+        "icon": "Connection",
+        "order": 3,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/linux",
+      "name": "LinuxLogs",
+      "title": "Linux日志源",
+      "section": "日志与审计",
+      "redirect": {
+        "dynamic": "to => ({ name: 'LogSources', query: { ...to.query, source_type: 'linux' }, hash: to.hash })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "Linux日志源",
+        "hidden": true,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/windows",
+      "name": "WindowsLogs",
+      "title": "Windows日志源",
+      "section": "日志与审计",
+      "redirect": {
+        "dynamic": "to => ({ name: 'LogSources', query: { ...to.query, source_type: 'windows' }, hash: to.hash })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "Windows日志源",
+        "hidden": true,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "name": "KubernetesLogs",
+      "title": "Kubernetes日志源",
+      "section": "日志与审计",
+      "redirect": {
+        "dynamic": "to => ({ name: 'LogSources', query: { ...to.query, source_type: 'kubernetes' }, hash: to.hash })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "Kubernetes日志源",
+        "hidden": true,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/applications",
+      "name": "ApplicationLogs",
+      "title": "应用日志源",
+      "section": "日志与审计",
+      "redirect": {
+        "dynamic": "to => ({ name: 'LogSources', query: { ...to.query, source_type: 'application' }, hash: to.hash })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "应用日志源",
+        "hidden": true,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/audit",
+      "name": "UnifiedAuditLogs",
+      "title": "审计日志",
+      "section": "日志与审计",
+      "component": "@/views/log-center/Audit.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "审计日志",
+        "icon": "DocumentCopy",
+        "order": 7,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/fulltext",
+      "name": "LogFulltext",
+      "title": "全文搜索",
+      "section": "日志与审计",
+      "redirect": {
+        "dynamic": "(to) => ({ name: 'LogSearch', query: to.query })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "全文搜索",
+        "hidden": true,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/analysis",
+      "name": "LogAnalysis",
+      "title": "日志分析",
+      "section": "日志与审计",
+      "redirect": {
+        "dynamic": "to => ({ name: 'LogSearch', query: to.query, hash: to.hash })"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "日志分析",
+        "hidden": true,
+        "permissions": [
+          "log:view"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log:view"
+      ]
+    },
+    {
+      "path": "/log-center/archives",
+      "name": "LogArchives",
+      "title": "日志归档",
+      "section": "日志与审计",
+      "component": "@/views/log-center/Archives.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "日志归档",
+        "icon": "FolderOpened",
+        "order": 10,
+        "permissions": [
+          "log_archive:manage"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log_archive:manage"
+      ]
+    },
+    {
+      "path": "/log-center/settings",
+      "name": "LogSettings",
+      "title": "日志配置",
+      "section": "日志与审计",
+      "component": "@/views/log-center/Settings.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "日志配置",
+        "icon": "Setting",
+        "order": 11,
+        "permissions": [
+          "log_provider:manage"
+        ]
+      },
+      "ancestors": [
+        "日志与审计"
+      ],
+      "permissions": [
+        "log_provider:manage"
+      ]
+    },
+    {
+      "path": "/automation",
+      "title": "自动化",
+      "section": "自动化",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "自动化",
+        "icon": "Operation",
+        "order": 9
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/automation/overview",
+      "name": "AutomationOverview",
+      "title": "自动化概览",
+      "section": "自动化",
+      "component": "@/views/automation/Overview.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "自动化概览",
+        "icon": "DataAnalysis",
+        "order": 1,
+        "permissions": [
+          "automation:view"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation:view"
+      ]
+    },
+    {
+      "path": "/automation/scripts",
+      "name": "AutomationScripts",
+      "title": "脚本库",
+      "section": "自动化",
+      "component": "@/views/automation/Scripts.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "脚本库",
+        "icon": "Folder",
+        "order": 2,
+        "permissions": [
+          "automation_script:view"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation_script:view"
+      ]
+    },
+    {
+      "path": "/automation/jobs",
+      "name": "AutomationJobs",
+      "title": "作业模板",
+      "section": "自动化",
+      "component": "@/views/automation/Jobs.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "作业模板",
+        "icon": "Grid",
+        "order": 3,
+        "permissions": [
+          "automation_job:view"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation_job:view"
+      ]
+    },
+    {
+      "path": "/automation/templates",
+      "name": "AutomationTemplates",
+      "title": "场景模板",
+      "section": "自动化",
+      "component": "@/views/automation/Templates.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "场景模板",
+        "icon": "Tickets",
+        "order": 4,
+        "permissions": [
+          "automation_template:view"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation_template:view"
+      ]
+    },
+    {
+      "path": "/automation/schedules",
+      "name": "AutomationSchedules",
+      "title": "调度计划",
+      "section": "自动化",
+      "component": "@/views/automation/Schedules.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "调度计划",
+        "icon": "Clock",
+        "order": 5,
+        "permissions": [
+          "automation_schedule:view"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation_schedule:view"
+      ]
+    },
+    {
+      "path": "/automation/executions",
+      "name": "AutomationExecutions",
+      "title": "执行中心",
+      "section": "自动化",
+      "component": "@/views/automation/Executions.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "执行中心",
+        "icon": "SetUp",
+        "order": 6,
+        "permissions": [
+          "automation_execution:view"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation_execution:view"
+      ]
+    },
+    {
+      "path": "/automation/approvals",
+      "name": "AutomationApprovals",
+      "title": "执行审批",
+      "section": "自动化",
+      "component": "@/views/automation/Approvals.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "执行审批",
+        "icon": "CircleCheckFilled",
+        "order": 7,
+        "permissions": [
+          "automation_approval:manage"
+        ]
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": [
+        "automation_approval:manage"
+      ]
+    },
+    {
+      "path": "/automation/playbooks",
+      "name": "AutomationPlaybooks",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/scripts",
+        "query": {
+          "type": "ansible"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/shell",
+      "name": "AutomationShell",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/scripts",
+        "query": {
+          "type": "shell"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/python",
+      "name": "AutomationPython",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/scripts",
+        "query": {
+          "type": "python"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/powershell",
+      "name": "AutomationPowerShell",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/scripts",
+        "query": {
+          "type": "powershell"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/repository",
+      "name": "AutomationRepository",
+      "section": "自动化",
+      "redirect": {
+        "name": "AutomationScripts"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/batch",
+      "name": "AutomationBatch",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/executions",
+        "query": {
+          "view": "execute"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/inspection",
+      "name": "AutomationInspection",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/templates",
+        "query": {
+          "type": "inspection"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/healing",
+      "name": "AutomationHealing",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/templates",
+        "query": {
+          "type": "healing"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/deploy",
+      "name": "AutomationDeploy",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/templates",
+        "query": {
+          "type": "deploy"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/history",
+      "name": "AutomationHistory",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/executions",
+        "query": {
+          "view": "history"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/logs",
+      "name": "AutomationLogs",
+      "section": "自动化",
+      "redirect": {
+        "path": "/automation/executions",
+        "query": {
+          "view": "logs"
+        }
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/automation/statistics",
+      "name": "AutomationStatistics",
+      "section": "自动化",
+      "redirect": {
+        "name": "AutomationOverview"
+      },
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "hidden": true
+      },
+      "ancestors": [
+        "自动化"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations",
+      "title": "主机运维",
+      "section": "主机运维",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "主机运维",
+        "icon": "Tools",
+        "order": 10
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/operations/resources",
+      "name": "OpsResources",
+      "title": "服务器资源",
+      "section": "主机运维",
+      "component": "@/views/operations/ServerResources.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "服务器资源",
+        "icon": "Monitor",
+        "order": 1
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/management",
+      "name": "ServerManagement",
+      "title": "服务器管理",
+      "section": "主机运维",
+      "component": "@/views/operations/ServerManagement.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "服务器管理",
+        "icon": "Monitor",
+        "order": 2
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/files",
+      "name": "OpsFiles",
+      "title": "文件管理",
+      "section": "主机运维",
+      "component": "@/views/operations/FileManager.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "文件管理",
+        "icon": "Folder",
+        "order": 3
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "name": "OpsSshTerminal",
+      "title": "SSH终端",
+      "section": "主机运维",
+      "component": "@/views/operations/SshTerminal.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "SSH终端",
+        "icon": "Connection",
+        "order": 3,
+        "hidden": true
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/command-audit",
+      "name": "OpsCommandAudit",
+      "title": "命令审计",
+      "section": "主机运维",
+      "component": "@/views/operations/CommandAudit.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "命令审计",
+        "icon": "DocumentCopy",
+        "order": 4
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/login-audit",
+      "name": "OpsLoginAudit",
+      "title": "登录审计",
+      "section": "主机运维",
+      "component": "@/views/operations/LoginAudit.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "登录审计",
+        "icon": "DocumentCopy",
+        "order": 5
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/sessions",
+      "name": "OpsSessions",
+      "title": "会话管理",
+      "section": "主机运维",
+      "component": "@/views/operations/SessionManagement.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "会话管理",
+        "icon": "Connection",
+        "order": 6
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/replay",
+      "name": "OpsReplay",
+      "title": "会话回放",
+      "section": "主机运维",
+      "component": "@/views/operations/SessionReplay.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "会话回放",
+        "icon": "VideoPlay",
+        "order": 7
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/permissions",
+      "name": "OpsPermissions",
+      "title": "权限授权",
+      "section": "主机运维",
+      "component": "@/views/operations/PermissionGrant.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "权限授权",
+        "icon": "Lock",
+        "order": 8
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/statistics",
+      "name": "OpsStatistics",
+      "title": "运维统计",
+      "section": "主机运维",
+      "component": "@/views/operations/Statistics.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "运维统计",
+        "icon": "DataAnalysis",
+        "order": 9
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/windows-commands",
+      "name": "OpsWindowsCommands",
+      "title": "Windows命令审计",
+      "section": "主机运维",
+      "component": "@/views/operations/WindowsCommandAudit.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "Windows命令审计",
+        "icon": "DocumentCopy",
+        "order": 10,
+        "hidden": true
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/windows-services",
+      "name": "OpsWindowsServices",
+      "title": "Windows服务管理",
+      "section": "主机运维",
+      "component": "@/views/operations/WindowsServiceManagement.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "Windows服务管理",
+        "icon": "Tools",
+        "order": 11,
+        "hidden": true
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/operations/windows-files",
+      "name": "OpsWindowsFiles",
+      "title": "Windows文件审计",
+      "section": "主机运维",
+      "component": "@/views/operations/WindowsFileAudit.vue",
+      "hidden": true,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "Windows文件审计",
+        "icon": "DocumentCopy",
+        "order": 12,
+        "hidden": true
+      },
+      "ancestors": [
+        "主机运维"
+      ],
+      "permissions": []
+    },
+    {
+      "path": "/system",
+      "title": "平台管理",
+      "section": "平台管理",
+      "hidden": false,
+      "leaf": false,
+      "visibleLeaf": false,
+      "meta": {
+        "title": "平台管理",
+        "icon": "Setting",
+        "order": 11
+      },
+      "ancestors": [],
+      "permissions": []
+    },
+    {
+      "path": "/system/users",
+      "name": "Users",
+      "title": "用户管理",
+      "section": "平台管理",
+      "component": "@/views/system/Users.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "用户管理",
+        "icon": "User",
+        "order": 1,
+        "permissions": [
+          "user:read"
+        ]
+      },
+      "ancestors": [
+        "平台管理"
+      ],
+      "permissions": [
+        "user:read"
+      ]
+    },
+    {
+      "path": "/system/roles",
+      "name": "Roles",
+      "title": "角色管理",
+      "section": "平台管理",
+      "component": "@/views/system/Roles.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "角色管理",
+        "icon": "UserFilled",
+        "order": 2,
+        "permissions": [
+          "role:read"
+        ]
+      },
+      "ancestors": [
+        "平台管理"
+      ],
+      "permissions": [
+        "role:read"
+      ]
+    },
+    {
+      "path": "/system/permissions",
+      "name": "Permissions",
+      "title": "权限管理",
+      "section": "平台管理",
+      "component": "@/views/system/Permissions.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "权限管理",
+        "icon": "Lock",
+        "order": 3,
+        "permissions": [
+          "role:read"
+        ]
+      },
+      "ancestors": [
+        "平台管理"
+      ],
+      "permissions": [
+        "role:read"
+      ]
+    },
+    {
+      "path": "/system/dictionaries",
+      "name": "Dictionaries",
+      "title": "数据字典",
+      "section": "平台管理",
+      "component": "@/views/system/Dictionaries.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "数据字典",
+        "icon": "DocumentCopy",
+        "order": 4,
+        "permissions": [
+          "dict:read"
+        ]
+      },
+      "ancestors": [
+        "平台管理"
+      ],
+      "permissions": [
+        "dict:read"
+      ]
+    },
+    {
+      "path": "/system/audit-logs",
+      "name": "AuditLogs",
+      "title": "操作日志",
+      "section": "平台管理",
+      "component": "@/views/system/AuditLogs.vue",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": true,
+      "meta": {
+        "title": "操作日志",
+        "icon": "DocumentCopy",
+        "order": 5,
+        "permissions": [
+          "audit:read"
+        ]
+      },
+      "ancestors": [
+        "平台管理"
+      ],
+      "permissions": [
+        "audit:read"
+      ]
+    },
+    {
+      "path": "/:pathMatch(.*)*",
+      "redirect": "/dashboard",
+      "hidden": false,
+      "leaf": true,
+      "visibleLeaf": false,
+      "meta": {},
+      "ancestors": [],
+      "permissions": []
+    }
+  ],
+  "pages": [
+    {
+      "file": "frontend/src/views/Accounts.vue",
+      "lines": 8,
+      "imports": [
+        "./cmdb/Accounts.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/ChangePassword.vue",
+      "lines": 71,
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@/api/auth",
+        "@/stores/auth"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/Dashboard.vue",
+      "lines": 262,
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/components/dashboard/DigitalHeader.vue",
+        "@/components/dashboard/DigitalMetricCard.vue",
+        "@/components/dashboard/RealtimeStream.vue",
+        "@/components/dashboard/ResourceTopology.vue",
+        "@/components/dashboard/PriorityPanel.vue",
+        "@/components/dashboard/ServiceHealthPanel.vue",
+        "@/components/dashboard/TaskOutcomes.vue",
+        "@/components/dashboard/EventSources.vue",
+        "@/components/dashboard/SignalTrend.vue",
+        "@/composables/useUiPreferences",
+        "@/composables/useAutoRefresh",
+        "@/utils/dashboard-state",
+        "@/api/dashboard"
+      ],
+      "calls": [
+        "getOperationsSummary",
+        "getActivityFeed",
+        "getServiceHealth",
+        "getGovernanceSummary",
+        "getSignalTrends",
+        "getTaskActivity"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/Login.vue",
+      "lines": 336,
+      "imports": [
+        "vue",
+        "@/components/login/LoginBackdrop.vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/stores/auth"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/Resources.vue",
+      "lines": 8,
+      "imports": [
+        "./cmdb/Resources.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/SyncTasks.vue",
+      "lines": 8,
+      "imports": [
+        "./cmdb/SyncTasks.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/applications/ApplicationList.vue",
+      "lines": 614,
+      "title": "应用管理",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/api/applications",
+        "@/api/finops",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/composables/useListQuery",
+        "@/utils/finops-format",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/utils/format"
+      ],
+      "calls": [
+        "updateApplication",
+        "createApplication",
+        "deleteApplication",
+        "getApplicationCostOverview",
+        "getApplicationResourceReconciliation",
+        "getApplicationEfficiency",
+        "getApplicationRecommendations"
+      ],
+      "tabs": [
+        "基本信息",
+        "资源架构",
+        "成本分析",
+        "资源效率",
+        "优化建议"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/applications/Architecture.vue",
+      "lines": 139,
+      "title": "应用资源架构",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/api/applications",
+        "@/api/finops",
+        "@/components/common/PageHeader.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listApplicationEnvironments",
+        "listAllApplications",
+        "listResourceCandidates"
+      ],
+      "tabs": [
+        "服务组件",
+        "资源需求",
+        "资源归属",
+        "资源对账",
+        "成本证据"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/applications/Environments.vue",
+      "lines": 296,
+      "title": "环境管理",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/api/applications",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/composables/useListQuery",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/utils/format"
+      ],
+      "calls": [
+        "listEnvironments",
+        "updateEnvironment",
+        "createEnvironment",
+        "deleteEnvironment"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/applications/Topology.vue",
+      "lines": 1277,
+      "title": "应用拓扑",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/TableActions.vue",
+        "@/api/applications",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/constants",
+        "@/utils/format",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listAllApplications",
+        "getApplicationTopology",
+        "listApplicationPipelines",
+        "listApplicationReleases",
+        "listApplicationAuditLogs",
+        "getApplicationMonitoring",
+        "getApplicationMonitoringMetrics",
+        "listResourceCandidates",
+        "bindEnvironmentResource",
+        "unbindEnvironmentResource",
+        "createApplicationRelease",
+        "updateApplicationRelease",
+        "requestApplicationReleaseRollback",
+        "updateMonitoringIntegration",
+        "createMonitoringIntegration",
+        "testMonitoringIntegration",
+        "deleteMonitoringIntegration"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Approvals.vue",
+      "lines": 46,
+      "title": "&quot;执行审批&quot;",
+      "imports": [
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/automation",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/ListPagination.vue",
+        "@/composables/useBusyAction"
+      ],
+      "calls": [
+        "listExecutions",
+        "approveExecution"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Executions.vue",
+      "lines": 190,
+      "title": "(pageTitle)",
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/automation",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listExecutions",
+        "listExecutionLogs"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Jobs.vue",
+      "lines": 67,
+      "title": "&quot;作业模板&quot;",
+      "imports": [
+        "@/composables/useBusyAction",
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/automation",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listJobs",
+        "listScripts",
+        "updateJob",
+        "createJob",
+        "deleteJob",
+        "execute"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Overview.vue",
+      "lines": 33,
+      "title": "自动化概览",
+      "imports": [
+        "vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/BaseChart.vue",
+        "@/composables/usePageQuery",
+        "@/utils/format",
+        "@/api/automation"
+      ],
+      "calls": [
+        "getOverview",
+        "listExecutions"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Schedules.vue",
+      "lines": 284,
+      "title": "调度计划",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/automation",
+        "@/utils/format",
+        "@/stores/auth",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listSchedules",
+        "listJobs",
+        "updateSchedule",
+        "createSchedule",
+        "runScheduleNow",
+        "deleteSchedule"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Scripts.vue",
+      "lines": 84,
+      "title": "(route.meta.title || 'Script仓库')",
+      "imports": [
+        "@/composables/useBusyAction",
+        "element-plus",
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/automation",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listScripts",
+        "updateScript",
+        "createScript",
+        "deleteScript",
+        "execute"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/automation/Templates.vue",
+      "lines": 55,
+      "title": "(route.meta.title || '模板管理')",
+      "imports": [
+        "@/composables/useBusyAction",
+        "element-plus",
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/automation",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listTemplates",
+        "createTemplate"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cicd/Approvals.vue",
+      "lines": 80,
+      "title": "发布审批",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/cicd",
+        "@/components/common/ListWorkbench.vue",
+        "@/composables/useListQuery",
+        "@/components/cicd/ReleaseDetailDrawer.vue",
+        "@/composables/useDeliveryActions",
+        "@/utils/format",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cicd/History.vue",
+      "lines": 92,
+      "title": "发布历史",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/applications",
+        "@/api/cicd",
+        "@/components/common/ListWorkbench.vue",
+        "@/composables/useListQuery",
+        "@/composables/useAsyncResource",
+        "@/components/cicd/ReleaseDetailDrawer.vue",
+        "@/utils/format",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/cicd/Pipelines.vue",
+      "lines": 410,
+      "title": "流水线管理",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/applications",
+        "@/api/cicd",
+        "@/components/common/ListWorkbench.vue",
+        "@/composables/useListQuery",
+        "@/composables/useAsyncResource",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listAllApplications",
+        "listPlatforms",
+        "listPipelineBuilds",
+        "getBuildLogs",
+        "listApplicationEnvironments",
+        "updatePipeline",
+        "createPipeline",
+        "deletePipeline",
+        "triggerPipeline",
+        "syncBuild",
+        "syncLatestBuild",
+        "cancelBuild"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cicd/Platforms.vue",
+      "lines": 263,
+      "title": "CI 平台管理",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/cicd",
+        "@/composables/useListQuery",
+        "@/composables/useAsyncResource",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/utils/format"
+      ],
+      "calls": [
+        "updatePlatform",
+        "createPlatform",
+        "testPlatform",
+        "deletePlatform",
+        "listRemoteProjects",
+        "listRemotePipelines"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cicd/Releases.vue",
+      "lines": 236,
+      "title": "发布工作台",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/applications",
+        "@/api/cicd",
+        "@/components/common/ListWorkbench.vue",
+        "@/composables/useListQuery",
+        "@/composables/useAsyncResource",
+        "@/components/cicd/ReleaseDetailDrawer.vue",
+        "@/composables/useDeliveryActions",
+        "@/utils/format",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listApplicationEnvironments",
+        "listPipelines",
+        "createRelease"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cicd/Rollback.vue",
+      "lines": 417,
+      "title": "回滚中心",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/api/applications",
+        "@/api/cicd",
+        "@/composables/useAsyncResource",
+        "@/composables/useDeliveryActions",
+        "@/components/cicd/ReleaseDetailDrawer.vue",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/utils/format"
+      ],
+      "calls": [
+        "listRollbackCandidates",
+        "listRollbacks",
+        "listApplicationEnvironments",
+        "createRollback"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cicd/Statistics.vue",
+      "lines": 272,
+      "title": "发布统计",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/components/cicd/ReleaseDetailDrawer.vue",
+        "@/components/cicd/ReleaseStatisticsCharts.vue",
+        "@/api/cicd",
+        "@/composables/useAsyncResource",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/utils/format"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Costs.vue",
+      "lines": 173,
+      "imports": [
+        "vue",
+        "echarts",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [
+        "getCostSummary",
+        "listCosts",
+        "syncCosts"
+      ],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Events.vue",
+      "lines": 43,
+      "title": "运营事件流",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/RecordDrawer.vue",
+        "@/components/common/StatusTag.vue",
+        "@/composables/useListQuery",
+        "@/utils/format",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/History.vue",
+      "lines": 38,
+      "title": "资源变更历史",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/RecordDrawer.vue",
+        "@/composables/useListQuery",
+        "@/utils/format",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Operations.vue",
+      "lines": 43,
+      "title": "操作记录",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/RecordDrawer.vue",
+        "@/components/common/StatusTag.vue",
+        "@/composables/useListQuery",
+        "@/constants",
+        "@/utils/format",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Overview.vue",
+      "lines": 457,
+      "title": "&quot;云资源概览&quot;",
+      "imports": [
+        "@/components/BaseChart.vue",
+        "vue",
+        "vue-router",
+        "@/components/common/MetricRail.vue",
+        "@/constants",
+        "@/api/cloudResourceCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "getOverview"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Providers.vue",
+      "lines": 48,
+      "title": "云适配器",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue",
+        "@/composables/useListQuery",
+        "@/utils/format",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [
+        "checkProviders",
+        "refreshRegions"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Resources.vue",
+      "lines": 342,
+      "title": "title",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/api/cloudResourceCenter",
+        "@/components/cloud/ResourceTypeCatalog.vue",
+        "@/api/resources",
+        "@/components/ResourceActionDropdown.vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/StatusTag.vue",
+        "@/composables/useListQuery"
+      ],
+      "calls": [
+        "listResources",
+        "getResource",
+        "listDrift",
+        "reconcileResource",
+        "lifecycle",
+        "batchLifecycle"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Tags.vue",
+      "lines": 27,
+      "title": "标签管理",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/composables/useListQuery",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Tasks.vue",
+      "lines": 59,
+      "title": "异步任务中心",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/ListWorkbench.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/RecordDrawer.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/TableActions.vue",
+        "@/composables/useListQuery",
+        "@/constants",
+        "@/utils/format",
+        "@/api/cloudResourceCenter"
+      ],
+      "calls": [
+        "retryTask"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Topology.vue",
+      "lines": 98,
+      "title": "&quot;资源关系拓扑&quot;",
+      "imports": [
+        "@/components/BaseChart.vue",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/cloudResourceCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "getTopology"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cmdb/Accounts.vue",
+      "lines": 447,
+      "title": "云账号",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/api/accounts",
+        "@/utils/format",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/PageHeader.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [
+        "listAccounts",
+        "updateAccount",
+        "createAccount",
+        "testConnection",
+        "syncAccount",
+        "deleteAccount"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cmdb/Assets.vue",
+      "lines": 697,
+      "title": "资产中心",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/TableActions.vue",
+        "@/api/accounts",
+        "@/api/dashboard",
+        "@/api/resources",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/MetricRail.vue",
+        "@/utils/format",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "getSummary",
+        "getTypeStats",
+        "listResources",
+        "fetchFilters",
+        "listAccounts",
+        "getResource",
+        "refreshResource"
+      ],
+      "tabs": [
+        "基础信息",
+        "网络信息",
+        "标签",
+        "原始数据"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cmdb/Resources.vue",
+      "lines": 593,
+      "title": "资源列表",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@element-plus/icons-vue",
+        "@/api/resources",
+        "@/api/accounts",
+        "@/utils/format",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listResources",
+        "getResource",
+        "fetchFilters",
+        "listAccounts"
+      ],
+      "tabs": [
+        "基础信息",
+        "网络信息",
+        "标签信息",
+        "原始 JSON"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/cmdb/SyncTasks.vue",
+      "lines": 313,
+      "title": "同步日志",
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/syncTasks",
+        "@/api/accounts",
+        "@/utils/format",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/MetricRail.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listSyncTasks",
+        "listAccounts"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/Billing.vue",
+      "lines": 128,
+      "title": "账单与分摊",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "element-plus",
+        "@/components/common/PageHeader.vue",
+        "@/api/finops",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [],
+      "tabs": [
+        "账单明细",
+        "账单对账",
+        "分摊批次",
+        "单位成本与跨云比价",
+        "后台任务"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/BusinessCosts.vue",
+      "lines": 227,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/finops/FinOpsPageHeader.vue",
+        "@/components/finops/FinOpsMetricCard.vue",
+        "@/components/finops/FinOpsPanel.vue",
+        "@/components/finops/CostDistributionChart.vue",
+        "@/components/finops/AllocationCoverage.vue",
+        "@/api/finops",
+        "@/types/finops-dashboard",
+        "@/utils/finops-format",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/CostAnalysis.vue",
+      "lines": 242,
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/finops/FinOpsPageHeader.vue",
+        "@/components/finops/FinOpsFilterBar.vue",
+        "@/components/finops/FinOpsMetricCard.vue",
+        "@/components/finops/FinOpsPanel.vue",
+        "@/components/finops/CostTrendChart.vue",
+        "@/components/finops/CostDistributionChart.vue",
+        "@/api/finops",
+        "@/types/finops-dashboard",
+        "@/utils/finops-format",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/Efficiency.vue",
+      "lines": 58,
+      "title": "资源效率",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "element-plus",
+        "@/components/common/PageHeader.vue",
+        "@/api/finops",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/Governance.vue",
+      "lines": 72,
+      "title": "成本治理配置",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/api/applications",
+        "@/api/finops",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listAllApplications"
+      ],
+      "tabs": [
+        "业务系统",
+        "费用分摊",
+        "预算",
+        "业务量指标",
+        "数据质量",
+        "审计记录"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/Optimization.vue",
+      "lines": 81,
+      "title": "优化闭环",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "element-plus",
+        "@/components/common/PageHeader.vue",
+        "@/api/finops",
+        "@/utils/format",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/finops/Overview.vue",
+      "lines": 200,
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/finops/FinOpsPageHeader.vue",
+        "@/components/finops/FinOpsFilterBar.vue",
+        "@/components/finops/FinOpsMetricCard.vue",
+        "@/components/finops/FinOpsPanel.vue",
+        "@/components/finops/CostTrendChart.vue",
+        "@/components/finops/CostDistributionChart.vue",
+        "@/components/finops/AllocationCoverage.vue",
+        "@/components/finops/CostFlowChart.vue",
+        "@/api/finops",
+        "@/api/applications",
+        "@/types/finops-dashboard",
+        "@/utils/finops-format"
+      ],
+      "calls": [
+        "listApplicationEnvironments",
+        "listAllApplications"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/ArgoCD.vue",
+      "lines": 239,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Clusters.vue",
+      "lines": 461,
+      "title": "&quot;集群管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/api/kubernetes",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "getClusterOverview"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Helm.vue",
+      "lines": 238,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Ingress.vue",
+      "lines": 193,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesAccessGrants.vue",
+      "lines": 209,
+      "title": "Kubernetes 访问授权",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/api/kubernetes",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [
+        "listAccessSubjects",
+        "listAccessGrants",
+        "listResources",
+        "createAccessGrant",
+        "deleteAccessGrant"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesArgoCD.vue",
+      "lines": 168,
+      "title": "ArgoCD",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/stores/auth",
+        "@/api/kubernetes",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listArgoCDServers",
+        "listClusters",
+        "listArgoCDProjects",
+        "listArgoCDRepositories",
+        "listArgoCDOperations",
+        "listArgoCDApplications",
+        "updateArgoCDServer",
+        "createArgoCDServer",
+        "testArgoCDServer",
+        "deleteArgoCDServer",
+        "getArgoCDApplication",
+        "refreshArgoCDApplication",
+        "syncArgoCDApplication",
+        "rollbackArgoCDApplication"
+      ],
+      "tabs": [
+        "Applications",
+        "Projects",
+        "Repositories",
+        "操作审计",
+        "基本信息",
+        "资源",
+        "History",
+        "安全 JSON"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesDiscovery.vue",
+      "lines": 193,
+      "title": "资源发现与同步",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/stores/auth",
+        "@/api/kubernetes",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listDiscoveryRuns",
+        "runDiscovery",
+        "listDiscoveryChanges",
+        "listClusters"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesExecAudit.vue",
+      "lines": 116,
+      "title": "Kubernetes 终端审计",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/api/kubernetes",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue"
+      ],
+      "calls": [
+        "listExecSessions",
+        "getExecSession",
+        "listClusters"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesHelm.vue",
+      "lines": 256,
+      "title": "Helm Releases",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/stores/auth",
+        "@/api/kubernetes",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listResources",
+        "listHelmReleases",
+        "listHelmOperations",
+        "getHelmHistory",
+        "getHelmValues",
+        "installHelmRelease",
+        "upgradeHelmRelease",
+        "rollbackHelmRelease",
+        "uninstallHelmRelease",
+        "listClusters"
+      ],
+      "tabs": [
+        "History",
+        "Values",
+        "操作审计"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesOverview.vue",
+      "lines": 188,
+      "title": "容器平台态势",
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/kubernetes/ClusterSpace.vue",
+        "@/components/common/StatusTag.vue",
+        "@/api/kubernetes"
+      ],
+      "calls": [
+        "getFleetOverview"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/KubernetesResourceExplorer.vue",
+      "lines": 1624,
+      "title": "config.title",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/TableActions.vue",
+        "@/stores/auth",
+        "@/api/kubernetes",
+        "xterm",
+        "xterm-addon-fit",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listClusters",
+        "listResources",
+        "listEventHistory",
+        "getResource",
+        "collectEventHistory",
+        "getRelatedResources",
+        "revealSecret",
+        "patchResource",
+        "createResource",
+        "deleteResource",
+        "scaleWorkload",
+        "restartWorkload",
+        "getPodLogs",
+        "downloadPodLogs",
+        "createResourceExport",
+        "getResourceExport",
+        "listResourceExports",
+        "downloadResourceExport",
+        "cancelResourceExport",
+        "retryResourceExport"
+      ],
+      "tabs": [
+        "基本信息",
+        "YAML",
+        "Labels",
+        "Annotations",
+        "Conditions",
+        "Events",
+        "关联资源",
+        "Revision History",
+        "Secret 内容",
+        "Logs",
+        "Exec"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Namespaces.vue",
+      "lines": 201,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Services.vue",
+      "lines": 202,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Workloads.vue",
+      "lines": 137,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/log-center/Analysis.vue",
+      "lines": 42,
+      "title": "&quot;日志分析&quot;",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listProviders"
+      ],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/log-center/Archives.vue",
+      "lines": 71,
+      "title": "&quot;日志归档&quot;",
+      "imports": [
+        "@/composables/useBusyAction",
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listArchives",
+        "listProviders",
+        "createArchive"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/log-center/Audit.vue",
+      "lines": 114,
+      "title": "&quot;统一审计视图&quot;",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/RecordDrawer.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listAuditViews"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/log-center/Overview.vue",
+      "lines": 77,
+      "title": "&quot;日志概览&quot;",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "getOverview",
+        "listProviders"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/log-center/Search.vue",
+      "lines": 108,
+      "title": "(route.meta.title || '日志检索')",
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/RecordDrawer.vue",
+        "@/components/common/PageHeader.vue",
+        "@/composables/usePermission"
+      ],
+      "calls": [
+        "listProviders",
+        "searchLogs"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/log-center/Settings.vue",
+      "lines": 83,
+      "title": "&quot;日志配置&quot;",
+      "imports": [
+        "@/composables/useBusyAction",
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "listProviders",
+        "updateProvider",
+        "createProvider",
+        "testProvider",
+        "deleteProvider"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/log-center/Sources.vue",
+      "lines": 112,
+      "title": "日志源管理",
+      "imports": [
+        "@/composables/useBusyAction",
+        "element-plus",
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/logCenter",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue",
+        "@/composables/usePermission"
+      ],
+      "calls": [
+        "listSources",
+        "listProviders",
+        "updateSource",
+        "createSource",
+        "deleteSource"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/AlertRules.vue",
+      "lines": 160,
+      "title": "&quot;告警规则&quot;",
+      "imports": [
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listAlertRules",
+        "listDatasources",
+        "updateAlertRule",
+        "createAlertRule",
+        "testAlertRule",
+        "deleteAlertRule"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Alerts.vue",
+      "lines": 138,
+      "title": "&quot;告警中心&quot;",
+      "imports": [
+        "element-plus",
+        "@/composables/useBusyAction",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listAlerts"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Certificates.vue",
+      "lines": 264,
+      "title": "域名 SSL 证书",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/ListPagination.vue",
+        "@/composables/usePermission",
+        "@/composables/usePageQuery",
+        "@/composables/useAutoRefresh",
+        "@/api/ssl-certificates"
+      ],
+      "calls": [
+        "listCertificates",
+        "getCertificate",
+        "updateCertificate",
+        "createCertificate",
+        "checkCertificate",
+        "deleteCertificate"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Dashboards.vue",
+      "lines": 223,
+      "title": "&quot;Dashboard&quot;",
+      "imports": [
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "listDashboards",
+        "listDatasources",
+        "listWidgets",
+        "updateDashboard",
+        "createDashboard",
+        "deleteDashboard",
+        "updateWidget",
+        "createWidget",
+        "deleteWidget",
+        "queryPrometheus"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Notifications.vue",
+      "lines": 143,
+      "imports": [
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [
+        "listNotifications",
+        "updateNotification",
+        "createNotification",
+        "testNotification",
+        "deleteNotification"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Objects.vue",
+      "lines": 120,
+      "title": "(title)",
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listObjects"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Overview.vue",
+      "lines": 146,
+      "title": "&quot;监控总览&quot;",
+      "imports": [
+        "@/components/BaseChart.vue",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [
+        "getOverview",
+        "listDatasources",
+        "listAlerts"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Settings.vue",
+      "lines": 153,
+      "title": "&quot;监控设置&quot;",
+      "imports": [
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "listDatasources",
+        "updateDatasource",
+        "createDatasource",
+        "testDatasource",
+        "syncTargets",
+        "syncMetrics",
+        "syncAlerts",
+        "deleteDatasource"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Sla.vue",
+      "lines": 98,
+      "title": "&quot;SLA统计&quot;",
+      "imports": [
+        "element-plus",
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "listSla",
+        "computeSla"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/monitoring/Targets.vue",
+      "lines": 120,
+      "title": "(route.meta.title)",
+      "imports": [
+        "vue",
+        "vue-router",
+        "@element-plus/icons-vue",
+        "@/api/monitoring",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listTargets"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/CommandAudit.vue",
+      "lines": 395,
+      "title": "&quot;命令审计&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/FileManager.vue",
+      "lines": 773,
+      "title": "&quot;文件管理&quot;",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/LoginAudit.vue",
+      "lines": 416,
+      "title": "&quot;登录审计&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/PermissionGrant.vue",
+      "lines": 372,
+      "title": "&quot;权限授权&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/ServerManagement.vue",
+      "lines": 470,
+      "title": "&quot;服务器管理&quot;",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/StatusTag.vue"
+      ],
+      "calls": [],
+      "tabs": [
+        "会话历史",
+        "命令审计"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/ServerResources.vue",
+      "lines": 702,
+      "title": "&quot;服务器资源&quot;",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "@/components/common/TableActions.vue",
+        "axios",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [
+        "PowerShell",
+        "服务管理",
+        "文件管理"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/SessionManagement.vue",
+      "lines": 284,
+      "title": "&quot;会话管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/SessionPlayback.vue",
+      "lines": 477,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/operations/SessionReplay.vue",
+      "lines": 428,
+      "title": "&quot;会话回放&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/SshTerminal.vue",
+      "lines": 566,
+      "title": "&quot;SSH终端&quot;",
+      "imports": [
+        "vue",
+        "vue-router",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "xterm",
+        "xterm-addon-fit",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [
+        "tab.name"
+      ],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/Statistics.vue",
+      "lines": 468,
+      "title": "&quot;运维统计&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/BaseChart.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/WindowsCommandAudit.vue",
+      "lines": 234,
+      "title": "&quot;Windows 命令审计&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/WindowsFileAudit.vue",
+      "lines": 226,
+      "title": "&quot;Windows 文件审计&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/operations/WindowsManagement.vue",
+      "lines": 577,
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue"
+      ],
+      "calls": [],
+      "tabs": [
+        "PowerShell 命令执行",
+        "服务管理",
+        "文件操作",
+        "审计统计"
+      ],
+      "routed": false
+    },
+    {
+      "file": "frontend/src/views/operations/WindowsServiceManagement.vue",
+      "lines": 320,
+      "title": "&quot;Windows 服务管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "axios",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/system/AuditLogs.vue",
+      "lines": 159,
+      "title": "&quot;操作审计日志&quot;",
+      "imports": [
+        "vue",
+        "@element-plus/icons-vue",
+        "@/api/system",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listAuditLogs"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/system/Dictionaries.vue",
+      "lines": 270,
+      "title": "&quot;字典管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "element-plus",
+        "@/api/system",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listDictionaries",
+        "updateDictionary",
+        "createDictionary",
+        "deleteDictionary"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/system/Permissions.vue",
+      "lines": 157,
+      "title": "&quot;权限管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "element-plus",
+        "@/api/system",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "listPermissions",
+        "createPermission"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/system/Roles.vue",
+      "lines": 305,
+      "title": "&quot;角色管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "element-plus",
+        "@/api/system",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue"
+      ],
+      "calls": [
+        "listRoles",
+        "listPermissions",
+        "updateRole",
+        "createRole",
+        "deleteRole",
+        "getRolePermissions",
+        "setRolePermissions"
+      ],
+      "tabs": [],
+      "routed": true
+    },
+    {
+      "file": "frontend/src/views/system/Users.vue",
+      "lines": 527,
+      "title": "&quot;用户管理&quot;",
+      "imports": [
+        "vue",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "element-plus",
+        "@/api/system",
+        "@/components/common/TableActions.vue",
+        "@/composables/usePermission",
+        "@/stores/auth",
+        "@/composables/usePageQuery",
+        "@/components/common/QueryFeedback.vue",
+        "@/components/common/ListEmptyState.vue",
+        "@/components/common/PageHeader.vue",
+        "@/components/common/ListPagination.vue"
+      ],
+      "calls": [
+        "listUsers",
+        "listRoles",
+        "updateUser",
+        "setUserRole",
+        "createUser",
+        "resetUserPassword",
+        "setUserStatus",
+        "deleteUser"
+      ],
+      "tabs": [],
+      "routed": true
+    }
+  ],
+  "unrouted": [
+    {
+      "file": "frontend/src/views/Accounts.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/Resources.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/SyncTasks.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/cicd/History.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Costs.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/ArgoCD.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Helm.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Ingress.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Namespaces.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Services.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Workloads.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/log-center/Analysis.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/operations/SessionPlayback.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/operations/WindowsManagement.vue",
+      "references": []
+    }
+  ],
+  "duplicateNames": [],
+  "duplicatePaths": []
+}

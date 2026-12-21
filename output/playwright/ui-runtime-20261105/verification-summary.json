@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": 622,
+  "groups": {
+    "monitoring-1-check": 97,
+    "monitoring-2-check": 37,
+    "operations-1-check": 97,
+    "operations-2-check": 61,
+    "kubernetes-1-check": 97,
+    "kubernetes-2-check": 97,
+    "kubernetes-3-check": 97,
+    "kubernetes-4-check": 25,
+    "interaction-check": 14
+  },
+  "pages": 27,
+  "routes": 50,
+  "mocked_business_requests": true
+}

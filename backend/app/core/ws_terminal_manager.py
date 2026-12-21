@@ -1,19 +1,17 @@
 """WebSocket management for terminal sessions."""
 from __future__ import annotations
 
-import json
 import logging
 import uuid
 import asyncio
 from datetime import datetime
-from typing import Callable, Dict, Optional
+from typing import Dict, Optional
 
 from fastapi import WebSocket
-from sqlalchemy.orm import Session
-
 from app.database.session import SessionLocal
 from app.models.operations import OpsLoginLog, OpsSession, OpsSessionRecord
 from app.services.ssh_connection import SSHConnectionManager
+from app.core.ws_auth import run_sync_off_loop
 
 logger = logging.getLogger(__name__)
 
@@ -56,10 +54,6 @@ class TerminalSession:
         self.ssh_manager = ssh_manager
         # A terminal outlives the HTTP request that created it, so it must NOT
         # borrow the request-scoped session (which get_db closes on return).
-        # Own a dedicated session for the whole WebSocket lifetime; connections
-        # are returned to the pool after each commit, so this is not held idle.
-        self.db: Session = SessionLocal()
-
         self.ws: Optional[WebSocket] = None
         self.channel = None
         self.created_at = datetime.utcnow()
@@ -87,25 +81,25 @@ class TerminalSession:
             self.client_ip = websocket.client.host if websocket.client else None
 
             # Connect SSH
-            if not self.ssh_manager.connect():
-                self._save_session_to_db(status="failed")
-                self._save_login_log(status="failed", failure_reason="SSH connection failed")
+            if not await run_sync_off_loop(self.ssh_manager.connect):
+                await run_sync_off_loop(self._save_session_to_db, status="failed")
+                await run_sync_off_loop(self._save_login_log, status="failed", failure_reason="SSH connection failed")
                 await self.send_message("error", "SSH connection failed")
                 return False
 
             # Open interactive shell
-            self.channel = self.ssh_manager.open_shell()
+            self.channel = await run_sync_off_loop(self.ssh_manager.open_shell)
             if not self.channel:
-                self._save_session_to_db(status="failed")
-                self._save_login_log(status="failed", failure_reason="Failed to open shell")
+                await run_sync_off_loop(self._save_session_to_db, status="failed")
+                await run_sync_off_loop(self._save_login_log, status="failed", failure_reason="Failed to open shell")
                 await self.send_message("error", "Failed to open shell")
                 return False
 
             self.is_active = True
 
             # Save session to DB
-            self._save_session_to_db(status="online")
-            self._save_login_log(status="success")
+            await run_sync_off_loop(self._save_session_to_db, status="online")
+            await run_sync_off_loop(self._save_login_log, status="success")
 
             logger.info(f"Terminal session {self.session_id} connected")
             return True
@@ -116,43 +110,27 @@ class TerminalSession:
 
     async def disconnect(self) -> None:
         """Close WebSocket and SSH connection."""
-        self.flush_record_buffer()
-
-        if self.channel:
-            self.channel.close()
-            self.channel = None
-
-        self.ssh_manager.disconnect()
+        # Release the remote shell before any audit database operation. An
+        # unavailable database must never leave the privileged channel alive.
         self.is_active = False
-
-        if self.ws:
-            try:
-                await self.ws.close(code=1000, reason="Session closed")
-            except Exception as e:
-                logger.debug(f"WebSocket already closed for session {self.session_id}: {e}")
-            finally:
-                self.ws = None
-
-        # Update session in DB
-        session_record = self.db.query(OpsSession).filter_by(session_id=self.session_id).first()
-        if session_record:
-            session_record.status = "closed"
-            session_record.ended_at = datetime.utcnow()
-            session_record.duration_seconds = elapsed_seconds(
-                session_record.started_at,
-                session_record.ended_at,
-            )
-            self._close_login_log(session_record)
-            self.db.commit()
-
-        # Release the dedicated session (and its pooled connection) now that the
-        # terminal is gone; nothing else references it after disconnect.
         try:
-            self.db.close()
-        except Exception as e:  # noqa: BLE001
-            logger.debug(f"Error closing session DB for {self.session_id}: {e}")
+            if self.channel:
+                await run_sync_off_loop(self.channel.close)
+        finally:
+            self.channel = None
+            try:
+                await run_sync_off_loop(self.ssh_manager.disconnect)
+            finally:
+                try:
+                    if self.ws:
+                        await self.ws.close(code=1000, reason="Session closed")
+                except Exception:
+                    logger.debug("WebSocket already closed: %s", self.session_id)
+                finally:
+                    self.ws = None
+                    await run_sync_off_loop(self._close_audit_record)
 
-        logger.info(f"Terminal session {self.session_id} disconnected")
+        logger.info("Terminal session %s disconnected", self.session_id)
 
     async def send_message(self, msg_type: str, data: str) -> None:
         """Send message to WebSocket client.
@@ -186,7 +164,7 @@ class TerminalSession:
             await self.send_message("error", "Channel not connected")
             return
 
-        self.ssh_manager.send_command(self.channel, command)
+        await run_sync_off_loop(self.ssh_manager.send_command, self.channel, command)
 
     async def handle_resize(self, cols: int, rows: int) -> None:
         """Resize terminal.
@@ -196,76 +174,78 @@ class TerminalSession:
             rows: Terminal height
         """
         if self.channel:
-            self.ssh_manager.resize_terminal(self.channel, cols, rows)
+            await run_sync_off_loop(self.ssh_manager.resize_terminal, self.channel, cols, rows)
 
     async def poll_output(self) -> None:
         """Poll SSH channel for output and send to WebSocket."""
         if not self.channel or not self.ws:
             return
 
-        output = self.ssh_manager.receive_output(self.channel, timeout=0.1)
+        output = await run_sync_off_loop(self.ssh_manager.receive_output, self.channel, timeout=0.1)
         if output:
-            self.record_output(output)
+            await self.record_output(output)
             await self.send_message("output", output)
 
     async def log_command(self, command: str) -> None:
         """Log command execution for audit trail."""
+        await run_sync_off_loop(self._log_command, command)
+
+    def _log_command(self, command: str) -> None:
         from app.services.command_audit_service import CommandAuditService
 
         try:
-            session_record = self.db.query(OpsSession).filter_by(
-                session_id=self.session_id
-            ).first()
-
-            service = CommandAuditService(self.db)
-            service.log_command(
-                session_id=session_record.id if session_record else None,
-                user_id=self.user_id,
-                resource_id=self.resource_id,
-                command=command,
-                result="",  # 待执行后更新
-                exit_code=None,
-                client_ip=self.client_ip,
-            )
-
-            logger.info(f"Command logged: {command}")
-
-        except Exception as e:
-            logger.error(f"Error logging command: {e}")
-
-    def _save_session_to_db(self, status: str = "active") -> OpsSession | None:
-        """Save/update session in database."""
-        try:
-            session_record = self.db.query(OpsSession).filter_by(
-                session_id=self.session_id
-            ).first()
-            if session_record:
-                session_record.status = status
-                session_record.user_id = self.user_id
-                session_record.resource_id = self.resource_id
-                session_record.credential_id = self.credential_id
-                session_record.started_at = session_record.started_at or self.created_at
-            else:
-                session_record = OpsSession(
-                    session_id=self.session_id,
+            with SessionLocal() as db:
+                session_record = db.query(OpsSession).filter_by(
+                    session_id=self.session_id
+                ).first()
+                service = CommandAuditService(db)
+                service.log_command(
+                    session_id=session_record.id if session_record else None,
                     user_id=self.user_id,
                     resource_id=self.resource_id,
-                    credential_id=self.credential_id,
-                    status=status,
+                    command=command,
+                    result="",  # 待执行后更新
+                    exit_code=None,
                     client_ip=self.client_ip,
-                    started_at=self.created_at,
                 )
-                self.db.add(session_record)
-            self.db.commit()
-            self.db.refresh(session_record)
-            self._session_db_id = session_record.id
-            return session_record
+
+            logger.info("Command audit recorded for session %s", self.session_id)
+
+        except Exception:
+            logger.error("Command audit recording failed for session %s", self.session_id)
+
+    def _save_session_to_db(self, status: str = "active") -> int | None:
+        """Save/update session in database."""
+        try:
+            with SessionLocal() as db:
+                session_record = db.query(OpsSession).filter_by(
+                    session_id=self.session_id
+                ).first()
+                if session_record:
+                    session_record.status = status
+                    session_record.user_id = self.user_id
+                    session_record.resource_id = self.resource_id
+                    session_record.credential_id = self.credential_id
+                    session_record.started_at = session_record.started_at or self.created_at
+                else:
+                    session_record = OpsSession(
+                        session_id=self.session_id,
+                        user_id=self.user_id,
+                        resource_id=self.resource_id,
+                        credential_id=self.credential_id,
+                        status=status,
+                        client_ip=self.client_ip,
+                        started_at=self.created_at,
+                    )
+                    db.add(session_record)
+                db.commit()
+                self._session_db_id = session_record.id
+                return session_record.id
         except Exception as e:
-            self.db.rollback()
             logger.error(f"Error saving session to DB: {e}")
             return None
 
-    def record_output(self, output: str) -> None:
+    async def record_output(self, output: str) -> None:
         """Buffer terminal output for replay recording."""
         if not output:
             return
@@ -277,79 +257,81 @@ class TerminalSession:
             or (now - self._last_record_flush).total_seconds() >= 1
         )
         if should_flush:
-            self.flush_record_buffer(event_time=now)
+            await run_sync_off_loop(self.flush_record_buffer, event_time=now)
 
     def flush_record_buffer(self, event_time: datetime | None = None) -> None:
         """Persist buffered terminal output as one replay event."""
         if not self._record_buffer:
             return
         try:
-            session_record = None
-            if self._session_db_id:
-                session_record = self.db.get(OpsSession, self._session_db_id)
-            if not session_record:
-                session_record = self.db.query(OpsSession).filter_by(
-                    session_id=self.session_id
-                ).first()
-            if not session_record:
-                session_record = self._save_session_to_db(status="online")
-            if not session_record:
-                return
-
-            content = "".join(self._record_buffer)
-            self.db.add(OpsSessionRecord(
-                session_id=session_record.id,
-                record_type="output",
-                content=content,
-                event_time=event_time or datetime.utcnow(),
-            ))
-            self.db.commit()
-            self._session_db_id = session_record.id
-            self._record_buffer.clear()
-            self._record_buffer_size = 0
-            self._last_record_flush = event_time or datetime.utcnow()
+            with SessionLocal() as db:
+                session_record = db.get(OpsSession, self._session_db_id) if self._session_db_id else None
+                if not session_record:
+                    session_record = db.query(OpsSession).filter_by(session_id=self.session_id).first()
+                if not session_record:
+                    return
+                content = "".join(self._record_buffer)
+                db.add(OpsSessionRecord(
+                    session_id=session_record.id,
+                    record_type="output",
+                    content=content,
+                    event_time=event_time or datetime.utcnow(),
+                ))
+                db.commit()
+                self._session_db_id = session_record.id
+                self._record_buffer.clear()
+                self._record_buffer_size = 0
+                self._last_record_flush = event_time or datetime.utcnow()
         except Exception as e:
-            self.db.rollback()
             logger.error(f"Error recording terminal output: {e}")
 
     def _save_login_log(self, status: str, failure_reason: str | None = None) -> None:
         """Persist one remote login audit record for the terminal session."""
         try:
-            session_record = self.db.query(OpsSession).filter_by(
-                session_id=self.session_id
-            ).first()
-            if not session_record:
-                session_record = self._save_session_to_db(status="failed" if status == "failed" else "online")
-            if not session_record:
-                return
-
-            existing_log = self.db.query(OpsLoginLog).filter_by(
-                session_id=session_record.id
-            ).first()
-            if existing_log:
-                existing_log.status = status
-                existing_log.failure_reason = failure_reason
-                existing_log.client_ip = self.client_ip
-                existing_log.login_at = existing_log.login_at or datetime.utcnow()
-            else:
-                self.db.add(OpsLoginLog(
-                    session_id=session_record.id,
-                    user_id=self.user_id,
-                    resource_id=self.resource_id,
-                    credential_id=self.credential_id,
-                    login_at=datetime.utcnow(),
-                    client_ip=self.client_ip,
-                    status=status,
-                    failure_reason=failure_reason,
-                ))
-            self.db.commit()
+            with SessionLocal() as db:
+                session_record = db.query(OpsSession).filter_by(session_id=self.session_id).first()
+                if not session_record:
+                    return
+                existing_log = db.query(OpsLoginLog).filter_by(session_id=session_record.id).first()
+                if existing_log:
+                    existing_log.status = status
+                    existing_log.failure_reason = failure_reason
+                    existing_log.client_ip = self.client_ip
+                    existing_log.login_at = existing_log.login_at or datetime.utcnow()
+                else:
+                    db.add(OpsLoginLog(
+                        session_id=session_record.id,
+                        user_id=self.user_id,
+                        resource_id=self.resource_id,
+                        credential_id=self.credential_id,
+                        login_at=datetime.utcnow(),
+                        client_ip=self.client_ip,
+                        status=status,
+                        failure_reason=failure_reason,
+                    ))
+                db.commit()
         except Exception as e:
-            self.db.rollback()
             logger.error(f"Error logging terminal login: {e}")
 
-    def _close_login_log(self, session_record: OpsSession) -> None:
+    def _close_audit_record(self) -> None:
+        try:
+            self.flush_record_buffer()
+            with SessionLocal() as db:
+                session_record = db.query(OpsSession).filter_by(session_id=self.session_id).first()
+                if session_record:
+                    session_record.status = "closed"
+                    session_record.ended_at = datetime.utcnow()
+                    session_record.duration_seconds = elapsed_seconds(
+                        session_record.started_at, session_record.ended_at,
+                    )
+                    self._close_login_log(db, session_record)
+                    db.commit()
+        except Exception:
+            logger.exception("Failed to close terminal audit record: %s", self.session_id)
+
+    def _close_login_log(self, db, session_record: OpsSession) -> None:
         """Update logout time and duration for the login audit record."""
-        login_log = self.db.query(OpsLoginLog).filter_by(
+        login_log = db.query(OpsLoginLog).filter_by(
             session_id=session_record.id
         ).order_by(OpsLoginLog.login_at.desc()).first()
         if not login_log or login_log.logout_at:

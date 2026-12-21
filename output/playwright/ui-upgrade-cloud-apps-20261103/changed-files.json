@@ -1,0 +1,17 @@
+[
+  "views/cloud-resource-center/Resources.vue",
+  "views/cloud-resource-center/Tasks.vue",
+  "views/cloud-resource-center/Operations.vue",
+  "views/cloud-resource-center/Events.vue",
+  "views/cloud-resource-center/History.vue",
+  "views/cloud-resource-center/Providers.vue",
+  "views/cloud-resource-center/Tags.vue",
+  "views/applications/ApplicationList.vue",
+  "views/applications/Environments.vue",
+  "components/common/PageHeader.vue",
+  "components/common/ListWorkbench.vue",
+  "components/common/ListEmptyState.vue",
+  "components/common/ListPagination.vue",
+  "components/common/RecordDrawer.vue",
+  "composables/useListQuery.js"
+]

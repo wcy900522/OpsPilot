@@ -6,9 +6,10 @@ from typing import Optional
 
 import paramiko
 from sqlalchemy import and_, desc, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import AppException
+from app.core.exceptions import AppException, ConflictError
 from app.models.cloud_resource import CloudResource
 from app.models.operations import OpsHostCredential, OpsSession
 from app.schemas.common import Page
@@ -50,6 +51,7 @@ class OperationsService:
         domain: Optional[str] = None,
         port: Optional[int] = None,
         remark: Optional[str] = None,
+        winrm_https: bool | None = None,
     ) -> HostCredentialResponse:
         """Create a new host credential."""
         # Validate auth_type
@@ -67,6 +69,21 @@ class OperationsService:
         resource = self.db.get(CloudResource, resource_id)
         if not resource:
             raise AppException("Resource not found", status_code=404)
+
+        # The database guarantees one credential identity per host/user.  Make
+        # that rule actionable to callers instead of leaking an IntegrityError
+        # as a generic 500 response.
+        existing = self.db.scalar(
+            select(OpsHostCredential).where(
+                OpsHostCredential.resource_id == resource_id,
+                OpsHostCredential.username == username,
+            )
+        )
+        if existing:
+            raise ConflictError(
+                "该服务器已存在同名凭据，请在凭据管理中更新后再测试",
+                details={"credential_id": existing.id},
+            )
 
         # Encrypt sensitive data
         encrypted_password = None
@@ -92,9 +109,15 @@ class OperationsService:
             remark=remark,
         )
         self.db.add(credential)
-        self.db.commit()
+        try:
+            self.db.commit()
+        except IntegrityError as exc:
+            # Retain the pre-check for a good UX and preserve a deterministic
+            # conflict response if another request inserts concurrently.
+            self.db.rollback()
+            raise ConflictError("该服务器已存在同名凭据，请刷新后重试") from exc
         self.db.refresh(credential)
-        self._sync_windows_management_config(credential)
+        self._sync_windows_management_config(credential, winrm_https)
 
         return HostCredentialResponse.from_orm(credential)
 
@@ -103,14 +126,17 @@ class OperationsService:
         page: int = 1,
         page_size: int = 20,
         resource_id: Optional[int] = None,
+        resource_ids: set[int] | None = None,
         keyword: Optional[str] = None,
         status: Optional[str] = None,
     ) -> Page[HostCredentialResponse]:
-        """List host credentials with filtering."""
+        """List host credentials with filtering and a pre-pagination resource scope."""
         query = select(OpsHostCredential)
 
         if resource_id:
             query = query.where(OpsHostCredential.resource_id == resource_id)
+        if resource_ids is not None:
+            query = query.where(OpsHostCredential.resource_id.in_(resource_ids))
         if keyword:
             query = query.where(OpsHostCredential.username.ilike(f"%{keyword}%"))
         if status:
@@ -120,6 +146,8 @@ class OperationsService:
         count_query = select(func.count()).select_from(OpsHostCredential)
         if resource_id:
             count_query = count_query.where(OpsHostCredential.resource_id == resource_id)
+        if resource_ids is not None:
+            count_query = count_query.where(OpsHostCredential.resource_id.in_(resource_ids))
         if keyword:
             count_query = count_query.where(OpsHostCredential.username.ilike(f"%{keyword}%"))
         if status:
@@ -156,6 +184,7 @@ class OperationsService:
         port: Optional[int] = None,
         ssh_port: Optional[int] = None,
         rdp_port: Optional[int] = None,
+        winrm_https: bool | None = None,
         password: Optional[str] = None,
         private_key: Optional[str] = None,
         remark: Optional[str] = None,
@@ -165,6 +194,8 @@ class OperationsService:
         if not credential:
             raise AppException("Credential not found", status_code=404)
 
+        if credential.shared_ssh_id is not None:
+            raise AppException("共享凭据请在共享 SSH 凭据中轮换", status_code=409)
         if username:
             credential.username = username
         if auth_type:
@@ -208,11 +239,11 @@ class OperationsService:
         credential.updated_at = datetime.utcnow()
         self.db.commit()
         self.db.refresh(credential)
-        self._sync_windows_management_config(credential)
+        self._sync_windows_management_config(credential, winrm_https)
 
         return HostCredentialResponse.from_orm(credential)
 
-    def _sync_windows_management_config(self, credential: OpsHostCredential) -> None:
+    def _sync_windows_management_config(self, credential: OpsHostCredential, winrm_https: bool | None = None) -> None:
         """Keep Windows management config aligned with WinRM/RDP credentials."""
         if credential.protocol not in {"winrm", "rdp"}:
             return
@@ -232,7 +263,10 @@ class OperationsService:
         management.management_type = credential.protocol
         if credential.protocol == "winrm":
             management.winrm_port = credential.port or 5986
-            management.enable_encryption = management.winrm_port == 5986
+            if winrm_https is not None:
+                management.enable_encryption = winrm_https
+            elif management.enable_encryption is None:
+                management.enable_encryption = management.winrm_port != 5985
         if credential.protocol == "rdp":
             management.rdp_port = credential.rdp_port or credential.port or 3389
         self.db.commit()
@@ -251,6 +285,10 @@ class OperationsService:
         if not credential:
             raise AppException("Credential not found", status_code=404)
 
+        if credential.protocol in {"winrm", "rdp"}:
+            from app.services.windows_management_service import WindowsManagementService
+            return WindowsManagementService(self.db).test_connection(credential.resource_id, credential.id)
+
         resource = self.db.get(CloudResource, credential.resource_id)
         if not resource:
             raise AppException("Resource not found", status_code=404)
@@ -263,17 +301,20 @@ class OperationsService:
         try:
             # Decrypt credential
             if credential.auth_type == "password":
-                password = self.encryption.decrypt(credential.password_encrypted)
+                password = self.encryption.decrypt(credential.secret_source.password_encrypted)
                 auth_kwargs = {"password": password}
             else:
-                private_key_str = self.encryption.decrypt(credential.private_key_encrypted)
+                private_key_str = self.encryption.decrypt(credential.secret_source.private_key_encrypted)
                 pkey = load_private_key(private_key_str)
                 auth_kwargs = {"pkey": pkey}
 
             # Test connection
             client = paramiko.SSHClient()
-            apply_tofu_host_key_policy(client)
-            port = credential.port or credential.ssh_port or 22
+            # A credential test is an explicit, privileged enrollment action.
+            # Persist the host key on first success so a later terminal session
+            # can verify it, while a changed key still fails closed.
+            apply_tofu_host_key_policy(client, auto_add=True)
+            port = credential.resolve_ssh_port()
             client.connect(
                 host,
                 port=port,
@@ -303,6 +344,7 @@ class OperationsService:
         self,
         page: int = 1,
         page_size: int = 20,
+        resource_ids: set[int] | None = None,
         keyword: Optional[str] = None,
         cloud_type: Optional[str] = None,
         resource_type: Optional[str] = None,
@@ -315,6 +357,11 @@ class OperationsService:
         """List server resources from CMDB."""
         def apply_filters(query):
             query = query.where(server_resource_condition())
+            # Object-level authorization must be applied before counting and
+            # pagination; filtering response items would still reveal totals
+            # and allow out-of-scope records to crowd out authorized ones.
+            if resource_ids is not None:
+                query = query.where(CloudResource.id.in_(resource_ids))
             if keyword:
                 like = f"%{keyword.strip()}%"
                 query = query.where(
@@ -330,7 +377,13 @@ class OperationsService:
             if resource_type:
                 query = query.where(CloudResource.resource_type == resource_type.strip().upper())
             if os_type:
-                query = query.where(CloudResource.os_type == os_type.strip().lower())
+                normalized_os = os_type.strip().lower()
+                os_condition = func.lower(CloudResource.os_type) == normalized_os
+                if normalized_os == "linux":
+                    # The existing host UI and statistics treat an empty OS as
+                    # Linux. Keep that behavior when filtering before paging.
+                    os_condition = or_(os_condition, CloudResource.os_type.is_(None), CloudResource.os_type == "")
+                query = query.where(os_condition)
             if region:
                 query = query.where(CloudResource.region == region)
             if status:
@@ -400,12 +453,14 @@ class OperationsService:
         sessions = self.db.execute(query).scalars().all()
         return [ResourceSessionListItem.from_orm(s) for s in sessions]
 
-    def get_server_statistics(self) -> dict:
+    def get_server_statistics(self, resource_ids: set[int] | None = None) -> dict:
         """Get server statistics using CMDB resources as the source of truth."""
-        base = self.db.query(CloudResource).filter(server_resource_condition())
+        resource_scope = [] if resource_ids is None else [CloudResource.id.in_(resource_ids)]
+        base = self.db.query(CloudResource).filter(server_resource_condition(), *resource_scope)
         total = base.count()
         linux = self.db.query(CloudResource).filter(
             server_resource_condition(),
+            *resource_scope,
             or_(
                 CloudResource.os_type.is_(None),
                 CloudResource.os_type == "",
@@ -414,15 +469,18 @@ class OperationsService:
         ).count()
         windows = self.db.query(CloudResource).filter(
             server_resource_condition(),
+            *resource_scope,
             func.lower(CloudResource.os_type) == "windows",
         ).count()
         online = self.db.query(CloudResource).filter(
             server_resource_condition(),
+            *resource_scope,
             running_status_condition(),
         ).count()
-        active_sessions = self.db.query(OpsSession).filter(
-            OpsSession.status == "online"
-        ).count()
+        active_sessions_query = self.db.query(OpsSession).filter(OpsSession.status == "online")
+        if resource_ids is not None:
+            active_sessions_query = active_sessions_query.filter(OpsSession.resource_id.in_(resource_ids))
+        active_sessions = active_sessions_query.count()
 
         return {
             "total_servers": total,

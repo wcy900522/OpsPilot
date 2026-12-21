@@ -1,0 +1,33 @@
+{
+  "release_id": "ui-20261103-182321-phase2",
+  "stage": "phase2-cloud-applications",
+  "previous_release_id": "ui-20261103-174247",
+  "published_at": "2026-11-03T18:23:22.067016+08:00",
+  "public_url": "http://129.211.221.190/",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/ui-20261103-182321-phase2",
+  "before_index_sha256": "a07539e7488eb3f5d260037faa6f3a93b81cca32a23341233b068e35cbcbba72",
+  "released_index_sha256": "27fe815a36facd172f45e78e008172d05b78d5ec5aeb4e5251f67ac2bcc4c0c5",
+  "released_file_count": 270,
+  "old_assets_retained": true,
+  "nginx_config_changed": false,
+  "backend_services_restarted": false,
+  "database_schema_changed": false,
+  "stage_validation": {
+    "checks_passed": 249,
+    "pages": 9,
+    "routes": 22,
+    "evidence": "output/playwright/ui-upgrade-cloud-apps-20261103/verification-summary.json"
+  },
+  "deployment_complete": true,
+  "verified_at": "2026-11-03T18:26:51.458209+08:00",
+  "verification": {
+    "http_checks": 42,
+    "static_assets_verified": 269,
+    "browser_checks": 10,
+    "page_errors": [],
+    "api_ready": true,
+    "scheduler_heartbeat_healthy": true,
+    "authenticated_business_flows_tested": false
+  }
+}

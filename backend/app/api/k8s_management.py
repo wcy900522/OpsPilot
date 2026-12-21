@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_current_user
+from app.api.deps import client_ip as trusted_client_ip, get_db, get_current_user
 from app.models.user import User
 from app.schemas.k8s_resource import (
     ArgoCDApplicationCreate,
@@ -24,16 +24,22 @@ from app.core.exceptions import AppException
 from app.core.exceptions import PermissionDeniedError
 from app.services.kubernetes_access_service import KubernetesAccessService
 from app.services.rbac_service import RBACService
-from app.models.k8s import KubernetesCredentialAudit
+from app.models.k8s import (
+    ArgoCDApplication,
+    KubernetesCredentialAudit,
+    K8sDeployment,
+    K8sIngressResource,
+    K8sNamespace,
+    K8sServiceResource,
+)
+from app.models.helm_management import HelmRelease
 from app.services.kubernetes_discovery_service import KubernetesDiscoveryService
+from app.core.audit_change import record_audit_change
 
 
 def _client_ip(request: Request) -> str | None:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",", 1)[0].strip()
-    real = request.headers.get("x-real-ip")
-    return real.strip() if real else (request.client.host if request.client else None)
+    """Use the shared trusted-proxy policy for credential audit attribution."""
+    return trusted_client_ip(request)
 
 
 def _credential_audit(
@@ -59,6 +65,115 @@ def _credential_audit(
         details=details or {},
     ))
     db.commit()
+
+
+def _audit_cluster_snapshot(cluster) -> dict:
+    """Keep cluster governance/lifecycle facts without connection material."""
+    return {
+        "id": cluster.id,
+        "name": cluster.name,
+        "cluster_type": cluster.cluster_type,
+        "auth_type": cluster.auth_type or "token",
+        "verify_tls": bool(cluster.verify_tls),
+        "status": cluster.status,
+        "environment_id": cluster.environment_id,
+        "cloud_account_id": cluster.cloud_account_id,
+        "credentials_configured": bool(cluster.token or (cluster.client_cert and cluster.client_key)),
+        "ca_configured": bool(cluster.ca_cert),
+        "namespace_filter_configured": bool(cluster.namespace_filter),
+        "discovery_enabled": bool(cluster.discovery_enabled),
+        "discovery_interval_minutes": cluster.discovery_interval_minutes,
+        "discovery_timeout_seconds": cluster.discovery_timeout_seconds,
+        "maintenance_window_configured": bool(
+            cluster.discovery_maintenance_start and cluster.discovery_maintenance_end
+        ),
+        "has_last_sync": cluster.last_sync_at is not None,
+    }
+
+
+def _audit_namespace_snapshot(namespace: K8sNamespace) -> dict:
+    return {
+        "id": namespace.id,
+        "cluster_id": namespace.cluster_id,
+        "name": namespace.name,
+        "status": namespace.status,
+        "labels_configured": bool(namespace.labels),
+        "raw_data_configured": bool(namespace.raw_data),
+    }
+
+
+def _audit_service_snapshot(service: K8sServiceResource) -> dict:
+    return {
+        "id": service.id,
+        "cluster_id": service.cluster_id,
+        "namespace": service.namespace,
+        "name": service.name,
+        "service_type": service.service_type,
+        "status": service.status,
+        "cluster_ip_configured": bool(service.cluster_ip),
+        "external_ip_configured": bool(service.external_ip),
+        "port_count": len(service.ports or []),
+        "selector_configured": bool(service.selector),
+        "raw_data_configured": bool(service.raw_data),
+    }
+
+
+def _audit_ingress_snapshot(ingress: K8sIngressResource) -> dict:
+    return {
+        "id": ingress.id,
+        "cluster_id": ingress.cluster_id,
+        "namespace": ingress.namespace,
+        "name": ingress.name,
+        "ingress_class": ingress.ingress_class,
+        "status": ingress.status,
+        "host_count": len(ingress.hosts or []),
+        "path_count": len(ingress.paths or []),
+        "address_configured": bool(ingress.address),
+        "tls_configured": bool(ingress.tls),
+        "raw_data_configured": bool(ingress.raw_data),
+    }
+
+
+def _audit_deployment_snapshot(deployment: K8sDeployment) -> dict:
+    return {
+        "id": deployment.id,
+        "cluster_id": deployment.cluster_id,
+        "namespace": deployment.namespace,
+        "name": deployment.name,
+        "replicas": deployment.replicas,
+        "ready_replicas": deployment.ready_replicas,
+        "status": deployment.status,
+        "image_configured": bool(deployment.image),
+        "raw_data_configured": bool(deployment.raw_data),
+    }
+
+
+def _audit_helm_release_snapshot(release: HelmRelease) -> dict:
+    return {
+        "id": release.id,
+        "cluster_id": release.cluster_id,
+        "namespace": release.namespace,
+        "release_name": release.release_name,
+        "status": release.status,
+        "chart_configured": bool(release.chart_name),
+        "chart_version_configured": bool(release.chart_version),
+        "values_configured": bool(release.values),
+        "raw_data_configured": bool(release.raw_data),
+    }
+
+
+def _audit_argocd_app_snapshot(app) -> dict:
+    return {
+        "id": app.id,
+        "cluster_id": app.cluster_id,
+        "name": app.name,
+        "health_status": app.health_status,
+        "sync_status": app.sync_status,
+        "repo_configured": bool(app.repo_url),
+        "revision_configured": bool(app.target_revision),
+        "sync_policy_configured": bool(app.sync_policy),
+        "raw_data_configured": bool(app.raw_data),
+    }
 
 
 def _legacy_k8s_guard(
@@ -98,7 +213,7 @@ argocd_compat_router = APIRouter(prefix="/argocd-applications", tags=["ArgoCD管
 
 # Kubernetes Cluster Endpoints
 @k8s_router.get("/", summary="K8s集群列表")
-async def list_clusters(
+def list_clusters(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     skip: int = Query(0, ge=0),
@@ -111,7 +226,7 @@ async def list_clusters(
         skip=skip,
         limit=limit,
         environment_id=environment_id,
-        cluster_ids=KubernetesAccessService.accessible_cluster_ids(db, current_user),
+        cluster_ids=KubernetesAccessService.inventory_cluster_ids(db, current_user),
     )
     return {
         "code": 0,
@@ -147,7 +262,7 @@ async def list_clusters(
 
 
 @k8s_router.post("/", summary="创建K8s集群")
-async def create_cluster(
+def create_cluster(
     request: Request,
     body: K8sClusterCreate,
     db: Session = Depends(get_db),
@@ -187,6 +302,13 @@ async def create_cluster(
                 note="集群创建者自动授权",
                 created_by=current_user.id,
             )
+        record_audit_change(
+            request,
+            entity="k8s_cluster",
+            entity_id=cluster.id,
+            before=None,
+            after=_audit_cluster_snapshot(cluster),
+        )
         return {
             "code": 0,
             "message": "创建成功",
@@ -199,7 +321,7 @@ async def create_cluster(
 
 
 @k8s_router.post("/import-kubeconfig", summary="安全导入Kubeconfig创建集群")
-async def import_kubeconfig(
+def import_kubeconfig(
     request: Request,
     body: K8sKubeconfigImport,
     db: Session = Depends(get_db),
@@ -230,6 +352,13 @@ async def import_kubeconfig(
             db, cluster_id=cluster.id, namespace="*", user_id=current_user.id,
             role_id=None, expires_at=None, note="集群导入者自动授权", created_by=current_user.id,
         )
+    record_audit_change(
+        request,
+        entity="k8s_cluster",
+        entity_id=cluster.id,
+        before=None,
+        after=_audit_cluster_snapshot(cluster),
+    )
     return {"code": 0, "message": "Kubeconfig导入成功", "data": {
         "id": cluster.id,
         "name": cluster.name,
@@ -239,7 +368,7 @@ async def import_kubeconfig(
 
 
 @k8s_router.get("/{cluster_id}", summary="K8s集群详情")
-async def get_cluster(
+def get_cluster(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -277,7 +406,7 @@ async def get_cluster(
 
 
 @k8s_router.put("/{cluster_id}", summary="更新K8s集群")
-async def update_cluster(
+def update_cluster(
     cluster_id: int,
     request: Request,
     body: K8sClusterUpdate,
@@ -286,6 +415,10 @@ async def update_cluster(
 ):
     """Update Kubernetes cluster."""
     try:
+        existing = K8sService.get_cluster(db, cluster_id)
+        if not existing:
+            raise AppException("集群不存在", status_code=404)
+        before = _audit_cluster_snapshot(existing)
         data = body.model_dump(exclude_unset=True)
         if "api_server" in data and data["api_server"] is not None:
             data["api_server"] = str(data["api_server"])
@@ -293,6 +426,13 @@ async def update_cluster(
         cluster = K8sService.update_cluster(db, cluster_id, **data)
         if credential_changed:
             _credential_audit(db, cluster, current_user, request, action="rotated")
+        record_audit_change(
+            request,
+            entity="k8s_cluster",
+            entity_id=cluster.id,
+            before=before,
+            after=_audit_cluster_snapshot(cluster),
+        )
         return {
             "code": 0,
             "message": "更新成功",
@@ -305,14 +445,26 @@ async def update_cluster(
 
 
 @k8s_router.delete("/{cluster_id}", summary="删除K8s集群")
-async def delete_cluster(
+def delete_cluster(
     cluster_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Delete Kubernetes cluster."""
     try:
+        cluster = K8sService.get_cluster(db, cluster_id)
+        if not cluster:
+            raise AppException("集群不存在", status_code=404)
+        before = _audit_cluster_snapshot(cluster)
         K8sService.delete_cluster(db, cluster_id)
+        record_audit_change(
+            request,
+            entity="k8s_cluster",
+            entity_id=cluster_id,
+            before=before,
+            after={"deleted": True},
+        )
         return {"code": 0, "message": "删除成功"}
     except AppException as e:
         raise e
@@ -324,27 +476,49 @@ async def delete_cluster(
 async def sync_cluster(
     cluster_id: int,
     body: K8sClusterSync | None = None,
+    request: Request = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Synchronize resources from the real Kubernetes API server."""
     try:
+        existing = K8sService.get_cluster(db, cluster_id)
+        if not existing:
+            raise AppException("集群不存在", status_code=404)
+        before = _audit_cluster_snapshot(existing)
         if body and body.status != "unknown":
             cluster = K8sService.sync_cluster_status(db, cluster_id, body.status)
+            record_audit_change(
+                request,
+                entity="k8s_cluster_sync",
+                entity_id=cluster.id,
+                before=before,
+                after={**_audit_cluster_snapshot(cluster), "sync_mode": "status_override"},
+            )
             return {
                 "code": 0,
                 "message": "同步成功",
                 "data": {"id": cluster.id, "status": cluster.status},
             }
-        cluster = K8sService.get_cluster(db, cluster_id)
-        if not cluster:
-            raise AppException("集群不存在", status_code=404)
+        cluster = existing
         run = await KubernetesDiscoveryService.run(
             db,
             cluster,
             trigger="legacy_sync",
             initiated_by=current_user.id,
             timeout_seconds=cluster.discovery_timeout_seconds,
+        )
+        refreshed = K8sService.get_cluster(db, cluster_id) or cluster
+        record_audit_change(
+            request,
+            entity="k8s_cluster_sync",
+            entity_id=cluster.id,
+            before=before,
+            after={
+                **_audit_cluster_snapshot(refreshed),
+                "discovery_run_id": run.id,
+                "discovery_status": run.status,
+            },
         )
         return {
             "code": 0,
@@ -375,6 +549,7 @@ async def test_cluster_connection(
     cluster = K8sService.get_cluster(db, cluster_id)
     if not cluster:
         raise AppException("集群不存在", status_code=404)
+    before = _audit_cluster_snapshot(cluster)
     try:
         result = await K8sService.test_connection(cluster)
     except AppException as exc:
@@ -383,11 +558,25 @@ async def test_cluster_connection(
             action="connection_test", success=False,
             details={"error_code": exc.code, "status_code": exc.status_code},
         )
+        record_audit_change(
+            request,
+            entity="k8s_cluster_connection_test",
+            entity_id=cluster.id,
+            before=before,
+            after=_audit_cluster_snapshot(cluster),
+        )
         raise
     cluster = K8sService.sync_cluster_status(db, cluster_id, result["status"])
     _credential_audit(
         db, cluster, current_user, request,
         action="connection_test", details={"version": result.get("version")},
+    )
+    record_audit_change(
+        request,
+        entity="k8s_cluster_connection_test",
+        entity_id=cluster.id,
+        before=before,
+        after=_audit_cluster_snapshot(cluster),
     )
     return {
         "code": 0,
@@ -402,7 +591,7 @@ async def test_cluster_connection(
 
 
 @k8s_router.get("/{cluster_id}/credential-status", summary="K8s集群凭据状态")
-async def get_cluster_credential_status(
+def get_cluster_credential_status(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -414,7 +603,7 @@ async def get_cluster_credential_status(
 
 
 @k8s_router.get("/{cluster_id}/credential-audits", summary="K8s集群凭据轮换审计")
-async def list_cluster_credential_audits(
+def list_cluster_credential_audits(
     cluster_id: int,
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -443,7 +632,7 @@ async def list_cluster_credential_audits(
 
 
 @k8s_router.get("/{cluster_id}/workloads", summary="Workload列表")
-async def list_workloads(
+def list_workloads(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -479,7 +668,7 @@ async def list_workloads(
 
 
 @k8s_router.get("/{cluster_id}/namespaces", summary="命名空间列表")
-async def list_namespaces(
+def list_namespaces(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -513,15 +702,20 @@ async def list_namespaces(
 
 
 @k8s_router.post("/{cluster_id}/namespaces", summary="创建命名空间")
-async def create_namespace(
+def create_namespace(
     cluster_id: int,
     body: K8sNamespaceCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create or update a persisted Namespace record."""
     if not K8sService.get_cluster(db, cluster_id):
         raise AppException("集群不存在", status_code=404)
+    existing = db.scalar(select(K8sNamespace).where(
+        K8sNamespace.cluster_id == cluster_id, K8sNamespace.name == body.name,
+    ))
+    before = _audit_namespace_snapshot(existing) if existing else None
     labels = body.labels
     if isinstance(labels, str):
         parsed: dict[str, str] = {}
@@ -541,6 +735,10 @@ async def create_namespace(
         status=body.status,
         raw_data=body.raw_data,
     )
+    record_audit_change(
+        request, entity="k8s_namespace", entity_id=namespace.id,
+        before=before, after=_audit_namespace_snapshot(namespace),
+    )
     return {
         "code": 0,
         "message": "创建成功",
@@ -554,21 +752,32 @@ async def create_namespace(
 
 
 @k8s_router.delete("/{cluster_id}/namespaces/{namespace}", summary="删除命名空间")
-async def delete_namespace(
+def delete_namespace(
     cluster_id: int,
     namespace: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Delete a persisted Namespace record."""
     if not K8sService.get_cluster(db, cluster_id):
         raise AppException("集群不存在", status_code=404)
+    existing = db.scalar(select(K8sNamespace).where(
+        K8sNamespace.cluster_id == cluster_id, K8sNamespace.name == namespace,
+    ))
+    if not existing:
+        raise AppException("命名空间不存在", status_code=404)
+    before = _audit_namespace_snapshot(existing)
     K8sService.delete_namespace(db, cluster_id, namespace)
+    record_audit_change(
+        request, entity="k8s_namespace", entity_id=existing.id,
+        before=before, after={"deleted": True},
+    )
     return {"code": 0, "message": "删除成功", "data": {"name": namespace}}
 
 
 @k8s_router.get("/{cluster_id}/services", summary="Service列表")
-async def list_services(
+def list_services(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -608,12 +817,19 @@ async def list_services(
 
 
 @k8s_router.post("/{cluster_id}/services", summary="创建Service")
-async def create_service(
+def create_service(
     cluster_id: int,
     body: K8sServiceCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    existing = db.scalar(select(K8sServiceResource).where(
+        K8sServiceResource.cluster_id == cluster_id,
+        K8sServiceResource.namespace == body.namespace,
+        K8sServiceResource.name == body.name,
+    ))
+    before = _audit_service_snapshot(existing) if existing else None
     service = K8sService.create_service_resource(
         db=db,
         cluster_id=cluster_id,
@@ -627,13 +843,18 @@ async def create_service(
         status=body.status,
         raw_data=body.raw_data,
     )
+    record_audit_change(
+        request, entity="k8s_service", entity_id=service.id,
+        before=before, after=_audit_service_snapshot(service),
+    )
     return {"code": 0, "message": "创建成功", "data": {"id": service.id, "name": service.name}}
 
 
 @k8s_router.delete("/{cluster_id}/services/{service_name}", summary="删除Service")
-async def delete_service(
+def delete_service(
     cluster_id: int,
     service_name: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     namespace: str = Query("default"),
@@ -644,12 +865,17 @@ async def delete_service(
     service = next((item for item in services if item.name == service_name), None)
     if not service:
         raise AppException("Service不存在", status_code=404)
+    before = _audit_service_snapshot(service)
     K8sService.delete_service_resource(db, service.id)
+    record_audit_change(
+        request, entity="k8s_service", entity_id=service.id,
+        before=before, after={"deleted": True},
+    )
     return {"code": 0, "message": "删除成功", "data": {"name": service_name}}
 
 
 @k8s_router.get("/{cluster_id}/ingresses", summary="Ingress列表")
-async def list_ingresses(
+def list_ingresses(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -688,12 +914,19 @@ async def list_ingresses(
 
 
 @k8s_router.post("/{cluster_id}/ingresses", summary="创建Ingress")
-async def create_ingress(
+def create_ingress(
     cluster_id: int,
     body: K8sIngressCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    existing = db.scalar(select(K8sIngressResource).where(
+        K8sIngressResource.cluster_id == cluster_id,
+        K8sIngressResource.namespace == body.namespace,
+        K8sIngressResource.name == body.name,
+    ))
+    before = _audit_ingress_snapshot(existing) if existing else None
     ingress = K8sService.create_ingress_resource(
         db=db,
         cluster_id=cluster_id,
@@ -707,13 +940,18 @@ async def create_ingress(
         status=body.status,
         raw_data=body.raw_data,
     )
+    record_audit_change(
+        request, entity="k8s_ingress", entity_id=ingress.id,
+        before=before, after=_audit_ingress_snapshot(ingress),
+    )
     return {"code": 0, "message": "创建成功", "data": {"id": ingress.id, "name": ingress.name}}
 
 
 @k8s_router.delete("/{cluster_id}/ingresses/{ingress_name}", summary="删除Ingress")
-async def delete_ingress(
+def delete_ingress(
     cluster_id: int,
     ingress_name: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     namespace: str = Query("default"),
@@ -724,12 +962,17 @@ async def delete_ingress(
     ingress = next((item for item in ingresses if item.name == ingress_name), None)
     if not ingress:
         raise AppException("Ingress不存在", status_code=404)
+    before = _audit_ingress_snapshot(ingress)
     K8sService.delete_ingress_resource(db, ingress.id)
+    record_audit_change(
+        request, entity="k8s_ingress", entity_id=ingress.id,
+        before=before, after={"deleted": True},
+    )
     return {"code": 0, "message": "删除成功", "data": {"name": ingress_name}}
 
 
 @k8s_router.get("/{cluster_id}/helm-releases", summary="集群Helm发布列表")
-async def list_cluster_helm_releases(
+def list_cluster_helm_releases(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -766,13 +1009,21 @@ async def list_cluster_helm_releases(
 
 
 @k8s_router.post("/{cluster_id}/helm-install", summary="安装Helm Release")
-async def install_helm_release(
+def install_helm_release(
     cluster_id: int,
     body: ClusterHelmInstall,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     try:
+        release_name = body.name or body.release_name
+        existing = db.scalar(select(HelmRelease).where(
+            HelmRelease.cluster_id == cluster_id,
+            HelmRelease.namespace == (body.namespace or "default"),
+            HelmRelease.release_name == release_name,
+        ))
+        before = _audit_helm_release_snapshot(existing) if existing else None
         release = K8sService.create_helm_release(
             db=db,
             cluster_id=cluster_id,
@@ -783,6 +1034,10 @@ async def install_helm_release(
             values={"raw": body.values} if isinstance(body.values, str) else body.values,
             raw_data=body.raw_data,
         )
+        record_audit_change(
+            request, entity="k8s_helm_release", entity_id=release.id,
+            before=before, after=_audit_helm_release_snapshot(release),
+        )
         return {"code": 0, "message": "安装成功", "data": {"id": release.id}}
     except AppException as e:
         raise e
@@ -791,7 +1046,7 @@ async def install_helm_release(
 
 
 @k8s_router.get("/{cluster_id}/argocd-applications", summary="集群ArgoCD应用列表")
-async def list_cluster_argocd_apps(
+def list_cluster_argocd_apps(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -826,13 +1081,16 @@ async def list_cluster_argocd_apps(
 
 
 @k8s_router.post("/{cluster_id}/argocd-applications", summary="创建ArgoCD应用")
-async def create_cluster_argocd_app(
+def create_cluster_argocd_app(
     cluster_id: int,
     body: ArgoCDApplicationCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     try:
+        existing = db.scalar(select(ArgoCDApplication).where(ArgoCDApplication.name == body.name))
+        before = _audit_argocd_app_snapshot(existing) if existing else None
         app = K8sService.create_argocd_app(
             db=db,
             name=body.name,
@@ -841,6 +1099,10 @@ async def create_cluster_argocd_app(
             sync_policy=body.sync_policy or {"path": body.path, "destination": body.destination},
             cluster_id=cluster_id,
             raw_data=body.raw_data,
+        )
+        record_audit_change(
+            request, entity="k8s_argocd_application", entity_id=app.id,
+            before=before, after=_audit_argocd_app_snapshot(app),
         )
         return {"code": 0, "message": "创建成功", "data": {"id": app.id, "name": app.name}}
     except AppException as e:
@@ -851,7 +1113,7 @@ async def create_cluster_argocd_app(
 
 # Deployment Endpoints
 @k8s_router.get("/{cluster_id}/deployments", summary="部署列表")
-async def list_deployments(
+def list_deployments(
     cluster_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -886,14 +1148,21 @@ async def list_deployments(
 
 
 @k8s_router.post("/{cluster_id}/deployments", summary="创建部署")
-async def create_deployment(
+def create_deployment(
     cluster_id: int,
     body: K8sDeploymentCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new deployment."""
     try:
+        existing = db.scalar(select(K8sDeployment).where(
+            K8sDeployment.cluster_id == cluster_id,
+            K8sDeployment.namespace == body.namespace,
+            K8sDeployment.name == body.name,
+        ))
+        before = _audit_deployment_snapshot(existing) if existing else None
         deployment = K8sService.create_deployment(
             db=db,
             cluster_id=cluster_id,
@@ -904,6 +1173,10 @@ async def create_deployment(
             ready_replicas=body.ready_replicas,
             status=body.status,
             raw_data=body.raw_data,
+        )
+        record_audit_change(
+            request, entity="k8s_deployment", entity_id=deployment.id,
+            before=before, after=_audit_deployment_snapshot(deployment),
         )
         return {
             "code": 0,
@@ -917,7 +1190,7 @@ async def create_deployment(
 
 
 @k8s_router.get("/{cluster_id}/deployments/{deployment_id}", summary="部署详情")
-async def get_deployment(
+def get_deployment(
     cluster_id: int,
     deployment_id: int,
     db: Session = Depends(get_db),
@@ -947,10 +1220,11 @@ async def get_deployment(
 
 
 @k8s_router.put("/{cluster_id}/deployments/{deployment_id}", summary="更新部署")
-async def update_deployment(
+def update_deployment(
     cluster_id: int,
     deployment_id: int,
     body: K8sDeploymentUpdate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -959,8 +1233,12 @@ async def update_deployment(
         deployment = K8sService.get_deployment(db, deployment_id)
         if not deployment or deployment.cluster_id != cluster_id:
             raise AppException("部署不存在", status_code=404)
-
+        before = _audit_deployment_snapshot(deployment)
         deployment = K8sService.update_deployment(db, deployment_id, **body.model_dump(exclude_unset=True))
+        record_audit_change(
+            request, entity="k8s_deployment", entity_id=deployment.id,
+            before=before, after=_audit_deployment_snapshot(deployment),
+        )
         return {
             "code": 0,
             "message": "更新成功",
@@ -973,9 +1251,10 @@ async def update_deployment(
 
 
 @k8s_router.delete("/{cluster_id}/deployments/{deployment_id}", summary="删除部署")
-async def delete_deployment(
+def delete_deployment(
     cluster_id: int,
     deployment_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -984,8 +1263,12 @@ async def delete_deployment(
         deployment = K8sService.get_deployment(db, deployment_id)
         if not deployment or deployment.cluster_id != cluster_id:
             raise AppException("部署不存在", status_code=404)
-
+        before = _audit_deployment_snapshot(deployment)
         K8sService.delete_deployment(db, deployment_id)
+        record_audit_change(
+            request, entity="k8s_deployment", entity_id=deployment_id,
+            before=before, after={"deleted": True},
+        )
         return {"code": 0, "message": "删除成功"}
     except AppException as e:
         raise e
@@ -995,7 +1278,7 @@ async def delete_deployment(
 
 # Helm Release Endpoints
 @helm_router.get("/", summary="Helm发布列表")
-async def list_helm_releases(
+def list_helm_releases(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     cluster_id: int | None = Query(None),
@@ -1033,13 +1316,20 @@ async def list_helm_releases(
 
 
 @helm_router.post("/", summary="创建Helm发布")
-async def create_helm_release(
+def create_helm_release(
     body: HelmReleaseCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new Helm release."""
     try:
+        existing = db.scalar(select(HelmRelease).where(
+            HelmRelease.cluster_id == body.cluster_id,
+            HelmRelease.namespace == body.namespace,
+            HelmRelease.release_name == body.release_name,
+        ))
+        before = _audit_helm_release_snapshot(existing) if existing else None
         release = K8sService.create_helm_release(
             db=db,
             cluster_id=body.cluster_id,
@@ -1049,6 +1339,10 @@ async def create_helm_release(
             chart_version=body.chart_version,
             values=body.values,
             raw_data=body.raw_data,
+        )
+        record_audit_change(
+            request, entity="k8s_helm_release", entity_id=release.id,
+            before=before, after=_audit_helm_release_snapshot(release),
         )
         return {
             "code": 0,
@@ -1062,7 +1356,7 @@ async def create_helm_release(
 
 
 @helm_router.get("/{release_id}", summary="Helm发布详情")
-async def get_helm_release(
+def get_helm_release(
     release_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -1091,14 +1385,23 @@ async def get_helm_release(
 
 
 @helm_router.delete("/{release_id}", summary="删除Helm发布")
-async def delete_helm_release(
+def delete_helm_release(
     release_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Delete Helm release."""
     try:
+        release = K8sService.get_helm_release(db, release_id)
+        if not release:
+            raise AppException("Helm发布不存在", status_code=404)
+        before = _audit_helm_release_snapshot(release)
         K8sService.delete_helm_release(db, release_id)
+        record_audit_change(
+            request, entity="k8s_helm_release", entity_id=release_id,
+            before=before, after={"deleted": True},
+        )
         return {"code": 0, "message": "删除成功"}
     except AppException as e:
         raise e
@@ -1107,8 +1410,9 @@ async def delete_helm_release(
 
 
 @helm_router.post("/{release_id}/rollback", summary="回滚Helm发布")
-async def rollback_helm_release(
+def rollback_helm_release(
     release_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -1116,8 +1420,13 @@ async def rollback_helm_release(
     release = K8sService.get_helm_release(db, release_id)
     if not release:
         raise AppException("Helm发布不存在", status_code=404)
+    before = _audit_helm_release_snapshot(release)
     release.status = "deployed"
     db.commit()
+    record_audit_change(
+        request, entity="k8s_helm_release_rollback", entity_id=release.id,
+        before=before, after=_audit_helm_release_snapshot(release),
+    )
     return {
         "code": 0,
         "message": "回滚成功",
@@ -1127,7 +1436,7 @@ async def rollback_helm_release(
 
 # ArgoCD Application Endpoints
 @argocd_router.get("/", summary="ArgoCD应用列表")
-async def list_argocd_apps(
+def list_argocd_apps(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     cluster_id: int | None = Query(None),
@@ -1161,13 +1470,16 @@ async def list_argocd_apps(
 
 
 @argocd_router.post("/", summary="创建ArgoCD应用")
-async def create_argocd_app(
+def create_argocd_app(
     body: ArgoCDApplicationCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new ArgoCD application."""
     try:
+        existing = db.scalar(select(ArgoCDApplication).where(ArgoCDApplication.name == body.name))
+        before = _audit_argocd_app_snapshot(existing) if existing else None
         app = K8sService.create_argocd_app(
             db=db,
             name=body.name,
@@ -1176,6 +1488,10 @@ async def create_argocd_app(
             sync_policy=body.sync_policy,
             cluster_id=body.cluster_id,
             raw_data=body.raw_data,
+        )
+        record_audit_change(
+            request, entity="k8s_argocd_application", entity_id=app.id,
+            before=before, after=_audit_argocd_app_snapshot(app),
         )
         return {
             "code": 0,
@@ -1190,8 +1506,9 @@ async def create_argocd_app(
 
 @argocd_router.post("/{app_name}/sync", summary="同步ArgoCD应用")
 @argocd_compat_router.post("/{app_name}/sync", summary="同步ArgoCD应用")
-async def sync_argocd_app_by_name(
+def sync_argocd_app_by_name(
     app_name: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -1200,9 +1517,14 @@ async def sync_argocd_app_by_name(
     app = next((item for item in apps if item.name == app_name), None)
     if not app:
         raise AppException("ArgoCD应用不存在", status_code=404)
+    before = _audit_argocd_app_snapshot(app)
     app.sync_status = "Synced"
     app.health_status = "Healthy"
     db.commit()
+    record_audit_change(
+        request, entity="k8s_argocd_application_sync", entity_id=app.id,
+        before=before, after=_audit_argocd_app_snapshot(app),
+    )
     return {
         "code": 0,
         "message": "同步已启动",
@@ -1212,8 +1534,9 @@ async def sync_argocd_app_by_name(
 
 @argocd_router.post("/{app_name}/rollback", summary="回滚ArgoCD应用")
 @argocd_compat_router.post("/{app_name}/rollback", summary="回滚ArgoCD应用")
-async def rollback_argocd_app_by_name(
+def rollback_argocd_app_by_name(
     app_name: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -1222,8 +1545,13 @@ async def rollback_argocd_app_by_name(
     app = next((item for item in apps if item.name == app_name), None)
     if not app:
         raise AppException("ArgoCD应用不存在", status_code=404)
+    before = _audit_argocd_app_snapshot(app)
     app.sync_status = "OutOfSync"
     db.commit()
+    record_audit_change(
+        request, entity="k8s_argocd_application_rollback", entity_id=app.id,
+        before=before, after=_audit_argocd_app_snapshot(app),
+    )
     return {
         "code": 0,
         "message": "回滚已启动",
@@ -1232,7 +1560,7 @@ async def rollback_argocd_app_by_name(
 
 
 @argocd_router.get("/{app_id}", summary="ArgoCD应用详情")
-async def get_argocd_app(
+def get_argocd_app(
     app_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -1261,14 +1589,23 @@ async def get_argocd_app(
 
 
 @argocd_router.delete("/{app_id}", summary="删除ArgoCD应用")
-async def delete_argocd_app(
+def delete_argocd_app(
     app_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Delete ArgoCD application."""
     try:
+        app = K8sService.get_argocd_app(db, app_id)
+        if not app:
+            raise AppException("ArgoCD应用不存在", status_code=404)
+        before = _audit_argocd_app_snapshot(app)
         K8sService.delete_argocd_app(db, app_id)
+        record_audit_change(
+            request, entity="k8s_argocd_application", entity_id=app_id,
+            before=before, after={"deleted": True},
+        )
         return {"code": 0, "message": "删除成功"}
     except AppException as e:
         raise e

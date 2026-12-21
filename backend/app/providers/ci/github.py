@@ -19,10 +19,14 @@ class GitHubActionsProvider(PipelineProvider):
         else:
             self.api_base_url = self.base_url.rstrip("/")
 
+    def _request_base_url(self) -> str:
+        # github.com UI URLs are intentionally mapped to api.github.com.
+        return self.api_base_url
+
     async def test_connection(self) -> bool:
         """Test connection to GitHub."""
         try:
-            async with httpx.AsyncClient(timeout=10) as client:
+            async with self._client(timeout=10) as client:
                 response = await client.get(
                     f"{self.api_base_url}/user",
                     headers={
@@ -37,7 +41,7 @@ class GitHubActionsProvider(PipelineProvider):
     async def get_projects(self) -> List[Project]:
         """Get list of GitHub repositories."""
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.get(
                     f"{self.api_base_url}/user/repos?per_page=100",
                     headers={
@@ -66,7 +70,7 @@ class GitHubActionsProvider(PipelineProvider):
         """Get GitHub Actions workflows for a repository."""
         try:
             owner, repo = project_key.split("/")
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.get(
                     f"{self.api_base_url}/repos/{owner}/{repo}/actions/workflows",
                     headers={
@@ -109,7 +113,7 @@ class GitHubActionsProvider(PipelineProvider):
             if parameters:
                 payload["inputs"] = parameters
 
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.post(
                     f"{self.api_base_url}/repos/{owner}/{repo}/actions/workflows/{pipeline_key}/dispatches",
                     headers={
@@ -146,7 +150,7 @@ class GitHubActionsProvider(PipelineProvider):
         """Get status of a GitHub Actions workflow run."""
         try:
             owner, repo = project_key.split("/")
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.get(
                     f"{self.api_base_url}/repos/{owner}/{repo}/actions/runs/{build_number}",
                     headers={
@@ -193,7 +197,7 @@ class GitHubActionsProvider(PipelineProvider):
         """Get logs from GitHub Actions workflow run."""
         try:
             owner, repo = project_key.split("/")
-            async with httpx.AsyncClient(timeout=60) as client:
+            async with self._client(timeout=60) as client:
                 response = await client.get(
                     f"{self.api_base_url}/repos/{owner}/{repo}/actions/runs/{build_number}/attempts/1/logs",
                     headers={
@@ -216,7 +220,7 @@ class GitHubActionsProvider(PipelineProvider):
         """Cancel a GitHub Actions workflow run."""
         try:
             owner, repo = project_key.split("/")
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.post(
                     f"{self.api_base_url}/repos/{owner}/{repo}/actions/runs/{build_number}/cancel",
                     headers={

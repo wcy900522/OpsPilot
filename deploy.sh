@@ -152,8 +152,6 @@ fi
 # 读取最终端口
 HTTP_PORT=$(grep '^HTTP_PORT=' .env | cut -d= -f2 | tr -d ' "')
 HTTP_PORT=${HTTP_PORT:-80}
-ADMIN_PASS=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2 | tr -d ' "')
-ADMIN_PASS=${ADMIN_PASS:-未设置}
 
 # ── 步骤3: 构建镜像 ──────────────────────────────────────────────────────
 log_step "步骤 3/5  构建 Docker 镜像"
@@ -167,7 +165,10 @@ if [[ "$OPT_NO_BUILD" == "true" ]]; then
     log_info "跳过构建（--no-build）"
 else
     log_info "开始构建（首次构建约需 3-10 分钟，请耐心等待）..."
-    $DC build ${BUILD_ARGS} --progress=plain 2>&1 | grep -E "^(#[0-9]|Step|Successfully|ERROR|error)" || true
+    if ! $DC build ${BUILD_ARGS} --progress=plain; then
+        log_error "镜像构建失败"
+        exit 1
+    fi
     log_ok "镜像构建完成"
 fi
 
@@ -209,7 +210,7 @@ wait_healthy() {
 
         # 进度点
         printf "."
-        (( dots++ ))
+        (( dots += 1 ))
         if (( dots % 20 == 0 )); then echo " $(($(date +%s) - start))s"; fi
 
         if (( $(date +%s) - start > timeout )); then
@@ -222,13 +223,15 @@ wait_healthy() {
 }
 
 printf "  postgres  "
-wait_healthy opspilot_postgres "PostgreSQL" || true
+wait_healthy opspilot_postgres "PostgreSQL"
 printf "  redis     "
-wait_healthy opspilot_redis    "Redis"      || true
+wait_healthy opspilot_redis    "Redis"
 printf "  backend   "
-wait_healthy opspilot_backend  "Backend"    || true
+wait_healthy opspilot_backend  "Backend"
+printf "  scheduler "
+wait_healthy opspilot_scheduler "Scheduler"
 printf "  frontend  "
-wait_healthy opspilot_frontend "Frontend"   || true
+wait_healthy opspilot_frontend "Frontend"
 
 # ── 步骤5: 完成 ──────────────────────────────────────────────────────────
 log_step "步骤 5/5  部署完成"
@@ -236,13 +239,19 @@ log_step "步骤 5/5  部署完成"
 # 验证前端可达
 HEALTH_URL="http://localhost:${HTTP_PORT}/"
 RETRY=0
+READY=false
 while (( RETRY < 5 )); do
     if curl -sf --max-time 5 "$HEALTH_URL" >/dev/null 2>&1; then
+        READY=true
         break
     fi
     sleep 3
-    (( RETRY++ ))
+    (( RETRY += 1 ))
 done
+if [[ "$READY" != "true" ]]; then
+    log_error "入口健康检查失败: ${HEALTH_URL}"
+    exit 1
+fi
 
 echo ""
 echo -e "${GREEN}${BOLD}"
@@ -251,7 +260,6 @@ echo "  ║          🚀  OpsPilot 部署成功！            ║"
 echo "  ╠══════════════════════════════════════════════╣"
 printf "  ║  访问地址 %-35s║\n" "http://localhost:${HTTP_PORT}"
 printf "  ║  用户名   %-35s║\n" "admin"
-printf "  ║  密码     %-35s║\n" "${ADMIN_PASS}"
 echo "  ╠══════════════════════════════════════════════╣"
 echo "  ║  常用命令:                                   ║"
 printf "  ║    查看状态  %-31s║\n" "${DC} ps"

@@ -19,7 +19,7 @@ class ArgoCDProvider(PipelineProvider):
 
     async def test_connection(self) -> bool:
         try:
-            async with httpx.AsyncClient(timeout=10) as client:
+            async with self._client(timeout=10) as client:
                 response = await client.get(
                     f"{self.base_url}/api/v1/applications",
                     headers=self._headers(),
@@ -30,7 +30,7 @@ class ArgoCDProvider(PipelineProvider):
 
     async def get_projects(self) -> List[Project]:
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.get(
                     f"{self.base_url}/api/v1/applications",
                     headers=self._headers(),
@@ -88,7 +88,7 @@ class ArgoCDProvider(PipelineProvider):
             if parameters:
                 payload.update({key: value for key, value in parameters.items() if key not in {"revision"}})
             app_name = project_key or pipeline_key
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.post(
                     f"{self.base_url}/api/v1/applications/{app_name}/sync",
                     headers=self._headers(),
@@ -158,7 +158,7 @@ class ArgoCDProvider(PipelineProvider):
     ) -> bool:
         app_name = project_key or pipeline_key
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with self._client(timeout=30) as client:
                 response = await client.delete(
                     f"{self.base_url}/api/v1/applications/{app_name}/operation",
                     headers=self._headers(),
@@ -168,7 +168,7 @@ class ArgoCDProvider(PipelineProvider):
             raise AppException(f"取消 ArgoCD 同步失败: {exc}", status_code=400) from exc
 
     async def _get_application(self, app_name: str) -> dict[str, Any]:
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with self._client(timeout=30) as client:
             response = await client.get(
                 f"{self.base_url}/api/v1/applications/{app_name}",
                 headers=self._headers(),

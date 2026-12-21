@@ -1,17 +1,12 @@
 <template>
-  <div class="cloud-page cloud-overview" v-loading="loading">
-    <header class="page-head">
-      <div class="page-copy">
-        <span class="page-kicker">Cloud Resource Center</span>
-        <h2>云资源概览</h2>
-        <p>以统一资产库为准，聚合资源态势、覆盖范围和治理信号。</p>
-      </div>
-      <el-button type="primary" :icon="Refresh" @click="loadAll">刷新数据</el-button>
-    </header>
+  <div class="cloud-page cloud-overview ui-workbench" v-loading="loading">
+    <PageHeader :title="&quot;云资源概览&quot;" :description="&quot;仅展示运行中和可用的资源，数量与分布按同一范围统计。&quot;" icon="Document" accent="var(--color-primary)"><template #actions><span class="page-kicker">Cloud Resource Center</span>
+<el-button type="primary" :icon="Refresh" @click="loadAll">刷新数据</el-button></template></PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <MetricRail :items="headlineMetrics" class="headline-rail">
       <template #actions>
-        <span class="rail-note">统一资产库 · 不包含费用口径</span>
+        <span class="rail-note">运行中 / 可用 · 不包含费用口径</span>
       </template>
     </MetricRail>
 
@@ -43,11 +38,11 @@
             <div>
               <span class="panel-kicker">Inventory Mix</span>
               <h3>资源类型分布</h3>
-              <p>按当前纳管资源数量排序</p>
+              <p>按当前展示范围的资源数量排序</p>
             </div>
             <span class="panel-total">{{ typeChartData.length }} 类</span>
           </div>
-          <div ref="typeChartRef" class="chart chart--type"></div>
+          <BaseChart :option="typeOption" height="320px" :loading="pageQueryState.loading" :empty="!!pageQueryState.error || !typeChartData.length" :empty-text="pageQueryState.error ? '资源类型读取失败' : '暂无资源类型'" aria-label="云资源类型分布" />
         </section>
       </el-col>
       <el-col :xs="24" :lg="10">
@@ -56,11 +51,11 @@
             <div>
               <span class="panel-kicker">Provider Coverage</span>
               <h3>云厂商覆盖</h3>
-              <p>各云平台的资产占比</p>
+              <p>各云平台在当前范围内的资源占比</p>
             </div>
             <span class="panel-total">{{ cloudChartData.length }} 家</span>
           </div>
-          <div ref="cloudChartRef" class="chart chart--cloud"></div>
+          <BaseChart :option="cloudOption" height="320px" :loading="pageQueryState.loading" :empty="!!pageQueryState.error || !cloudChartData.length" :empty-text="pageQueryState.error ? '厂商覆盖读取失败' : '暂无厂商资源'" aria-label="云厂商资源覆盖" />
         </section>
       </el-col>
     </el-row>
@@ -72,7 +67,7 @@
             <div>
               <span class="panel-kicker">Regional Footprint</span>
               <h3>地域资源密度</h3>
-              <p>展示纳管资源最多的地域</p>
+              <p>展示运行中和可用资源最多的地域</p>
             </div>
             <span class="panel-total">{{ topRegions.length }} 个地域</span>
           </div>
@@ -90,7 +85,7 @@
               <strong>{{ region.value }}</strong>
             </button>
           </div>
-          <el-empty v-else description="暂无地域数据" :image-size="58" />
+          <el-empty v-else :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;暂无地域数据&quot;)" :image-size="58" />
         </section>
       </el-col>
       <el-col :xs="24" :lg="10">
@@ -99,7 +94,7 @@
             <div>
               <span class="panel-kicker">Lifecycle State</span>
               <h3>资源状态分布</h3>
-              <p>异常状态优先显示</p>
+              <p>仅统计运行中和可用的资源</p>
             </div>
             <span class="panel-total">{{ statusRows.length }} 项</span>
           </div>
@@ -117,7 +112,7 @@
               <strong>{{ state.value }}</strong>
             </button>
           </div>
-          <el-empty v-else description="暂无状态数据" :image-size="58" />
+          <el-empty v-else :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;暂无状态数据&quot;)" :image-size="58" />
         </section>
       </el-col>
     </el-row>
@@ -125,44 +120,48 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import BaseChart from '@/components/BaseChart.vue'
+
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import * as echarts from 'echarts'
 import {
   Camera,
   DataAnalysis,
   Monitor,
   PriceTag,
   Refresh,
-  VideoPause,
-  WarningFilled,
+  CircleCheck,
+  Picture,
 } from '@element-plus/icons-vue'
 import MetricRail from '@/components/common/MetricRail.vue'
-import { CHART_COLORS, chartTheme, cloudLabel, resourceStatusLabel, resourceTypeLabel } from '@/constants'
+import { chartColor, chartPalette, token } from '@/utils/chart-policy'
+import { cloudLabel, resourceStatusLabel, resourceTypeLabel } from '@/constants'
 import * as api from '@/api/cloudResourceCenter'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
 
 const router = useRouter()
-const loading = ref(false)
 const overview = ref({})
-const typeChartRef = ref(null)
-const cloudChartRef = ref(null)
-let typeChart
-let cloudChart
+const visibleStatus = (status) => ['running', 'available'].includes(String(status || '').toLowerCase())
+const availableCount = computed(() => (overview.value.by_status || [])
+  .filter((item) => String(item.name || '').toLowerCase() === 'available')
+  .reduce((sum, item) => sum + Number(item.value || 0), 0))
 
 const headlineMetrics = computed(() => [
-  { key: 'total', label: '纳管资源', value: overview.value.total_resources ?? 0, tone: 'accent' },
-  { key: 'new', label: '24h 新发现', value: overview.value.new_resources_24h ?? 0, tone: 'success' },
-  { key: 'accounts', label: '活跃账号', value: overview.value.active_accounts ?? 0, tone: 'success' },
+  { key: 'total', label: '展示资源', value: pageQueryState.display(overview.value.total_resources ?? 0), tone: 'accent' },
+  { key: 'new', label: '24h 新发现', value: pageQueryState.display(overview.value.new_resources_24h ?? 0), tone: 'success' },
+  { key: 'accounts', label: '活跃账号', value: pageQueryState.display(overview.value.active_accounts ?? 0), tone: 'success' },
 ])
 
 const operationalMetrics = computed(() => [
-  { key: 'running', label: '运行中资源', value: overview.value.running_resources ?? 0, hint: '稳定运行', icon: Monitor, color: '#45d6a1', tone: 'success', query: { status: 'Running' } },
-  { key: 'stopped', label: '停机资源', value: overview.value.stopped_resources ?? 0, hint: '等待处置', icon: VideoPause, color: '#f0b45a', tone: 'warning', query: { status: 'Stopped' } },
-  { key: 'abnormal', label: '异常资源', value: overview.value.abnormal_resources ?? 0, hint: '需要检查', icon: WarningFilled, color: '#ff667a', tone: 'danger' },
-  { key: 'missing', label: '失联资源', value: overview.value.missing_resources ?? 0, hint: '上游已不可见', icon: WarningFilled, color: '#e98194', tone: 'danger', query: { inventory_state: 'missing' } },
-  { key: 'drift', label: '配置漂移', value: overview.value.drifted_resources ?? 0, hint: overview.value.drift_observed_at ? '最新对账事实' : '尚未执行检查', icon: DataAnalysis, color: '#ff8f70', tone: 'danger', query: { drift_status: 'drifted' } },
-  { key: 'untagged', label: '未绑定标签', value: overview.value.untagged_resources ?? 0, hint: '治理待补充', icon: PriceTag, color: '#9b8afb', tone: 'violet', route: '/cloud-resource-center/tags' },
-  { key: 'snapshots', label: '快照数量', value: overview.value.snapshots ?? 0, hint: '恢复点库存', icon: Camera, color: '#77a9ff', tone: 'info', route: '/cloud-resource-center/snapshots' },
+  { key: 'running', label: '运行中资源', value: pageQueryState.display(overview.value.running_resources ?? 0), hint: '稳定运行', icon: Monitor, color: chartColor('green'), tone: 'success', query: { status: 'Running' } },
+  { key: 'available', label: '可用资源', value: pageQueryState.display(availableCount.value), hint: '已就绪', icon: CircleCheck, color: chartColor('green'), tone: 'success', query: { status: 'Available' } },
+  { key: 'drift', label: '配置漂移', value: pageQueryState.display(overview.value.drifted_resources ?? 0), hint: overview.value.drift_observed_at ? '最新对账事实' : '尚未执行检查', icon: DataAnalysis, color: chartColor('rose'), tone: 'danger', query: { drift_status: 'drifted' } },
+  { key: 'untagged', label: '未绑定标签', value: pageQueryState.display(overview.value.untagged_resources ?? 0), hint: '治理待补充', icon: PriceTag, color: chartColor('violet'), tone: 'violet', route: '/cloud-resource-center/tags' },
+  { key: 'snapshots', label: '快照数量', value: pageQueryState.display(overview.value.snapshots ?? 0), hint: '当前展示范围', icon: Camera, color: chartColor('blue'), tone: 'info', route: '/cloud-resource-center/snapshots' },
+  { key: 'images', label: '镜像数量', value: pageQueryState.display(overview.value.images ?? 0), hint: '当前展示范围', icon: Picture, color: chartColor('blue'), tone: 'info', route: '/cloud-resource-center/images' },
 ])
 
 const typeChartData = computed(() =>
@@ -185,26 +184,18 @@ const topRegions = computed(() => {
   }))
 })
 
-function statusTone(status) {
-  const key = String(status || '').toLowerCase()
-  if (key === 'running' || key === 'available') return 'success'
-  if (key === 'stopped') return 'info'
-  if (key === 'unknown' || key === 'missing') return 'danger'
-  return 'warning'
-}
-
 const statusRows = computed(() => {
-  const level = { danger: 0, warning: 1, info: 2, success: 3 }
   const total = Math.max(overview.value.total_resources || 0, 1)
   return (overview.value.by_status || [])
+    .filter((item) => visibleStatus(item.name))
     .map((item) => ({
       ...item,
       rawName: item.name,
       name: resourceStatusLabel(item.name),
-      tone: statusTone(item.name),
+      tone: 'success',
       percent: Math.round(((item.value || 0) / total) * 100),
     }))
-    .sort((a, b) => level[a.tone] - level[b.tone] || b.value - a.value)
+    .sort((a, b) => b.value - a.value)
 })
 
 function navigate(item) {
@@ -215,56 +206,41 @@ function navigate(item) {
   router.push({ path: '/cloud-resource-center/resources', query: item.query || {} })
 }
 
-function chartTooltip() {
-  return {
-    backgroundColor: '#101620',
-    borderColor: 'rgba(202, 216, 236, 0.16)',
-    borderWidth: 1,
-    textStyle: { color: '#f3f6fa' },
-  }
-}
+const palette = computed(chartPalette)
 
-function drawTypeChart() {
-  if (!typeChartRef.value) return
-  typeChart = typeChart || echarts.init(typeChartRef.value)
-  typeChart.setOption({
+const typeOption=computed(()=>({
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, ...chartTooltip() },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, borderWidth: 1 },
     grid: { top: 12, right: 24, bottom: 12, left: 10, containLabel: true },
-    xAxis: { type: 'value', axisLabel: chartTheme.axisLabel, splitLine: chartTheme.splitLine },
+    xAxis: { type: 'value' },
     yAxis: {
       type: 'category',
       data: typeChartData.value.map((item) => item.name).reverse(),
-      axisLine: chartTheme.axisLine,
       axisTick: { show: false },
-      axisLabel: { color: '#aab4c3', fontSize: 12 },
+      axisLabel: { color: token('--text-secondary'), fontSize: 12 },
     },
     series: [{
       type: 'bar',
       barMaxWidth: 18,
       data: typeChartData.value.map((item, index) => ({
         value: item.value,
-        itemStyle: { color: CHART_COLORS[index % CHART_COLORS.length], borderRadius: [0, 5, 5, 0] },
+        itemStyle: { color: palette.value[index % palette.value.length], borderRadius: [0, 5, 5, 0] },
       })).reverse(),
-      label: { show: true, position: 'right', color: '#aab4c3', fontSize: 11 },
+      label: { show: true, position: 'right', color: token('--text-secondary'), fontSize: 11 },
     }],
-  }, true)
-}
+  }))
 
-function drawCloudChart() {
-  if (!cloudChartRef.value) return
-  cloudChart = cloudChart || echarts.init(cloudChartRef.value)
-  cloudChart.setOption({
+const cloudOption=computed(()=>({
     backgroundColor: 'transparent',
-    color: CHART_COLORS,
-    tooltip: { trigger: 'item', ...chartTooltip(), formatter: '{b}<br/>{c} 个资源 ({d}%)' },
+    color: palette.value,
+    tooltip: { trigger: 'item', borderWidth: 1, formatter: '{b}<br/>{c} 个资源 ({d}%)' },
     title: {
       text: String(overview.value.total_resources ?? 0),
-      subtext: '纳管资源',
+      subtext: '展示资源',
       left: 'center',
       top: '39%',
-      textStyle: { color: '#f3f6fa', fontSize: 28, fontWeight: 700 },
-      subtextStyle: { color: '#707b8c', fontSize: 12 },
+      textStyle: { color: token('--text-primary'), fontSize: 28, fontWeight: 700 },
+      subtextStyle: { color: token('--text-secondary'), fontSize: 12 },
     },
     legend: {
       type: 'scroll',
@@ -272,7 +248,7 @@ function drawCloudChart() {
       icon: 'circle',
       itemWidth: 7,
       itemHeight: 7,
-      textStyle: { color: '#aab4c3', fontSize: 12 },
+      textStyle: { color: token('--text-secondary'), fontSize: 12 },
     },
     series: [{
       type: 'pie',
@@ -280,38 +256,23 @@ function drawCloudChart() {
       center: ['50%', '47%'],
       data: cloudChartData.value,
       label: { show: false },
-      itemStyle: { borderColor: '#0e131b', borderWidth: 3 },
+      itemStyle: { borderColor: token('--bg-container'), borderWidth: 3 },
     }],
-  }, true)
-}
+  }))
 
 async function loadAll() {
-  loading.value = true
-  try {
-    overview.value = await api.getOverview()
-    await nextTick()
-    drawTypeChart()
-    drawCloudChart()
-  } finally {
-    loading.value = false
-  }
-}
-
-function resizeCharts() {
-  typeChart?.resize()
-  cloudChart?.resize()
+  return pageQueryState.run('loadAll', async isCurrent => {
+    overview.value = {}
+    const data = await api.getOverview({ operational_only: true })
+    if (isCurrent()) overview.value = data || {}
+  })
 }
 
 onMounted(() => {
   loadAll()
-  window.addEventListener('resize', resizeCharts)
+
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', resizeCharts)
-  typeChart?.dispose()
-  cloudChart?.dispose()
-})
 </script>
 
 <style scoped>
@@ -435,7 +396,7 @@ onBeforeUnmount(() => {
 .footprint-rank { color: var(--text-tertiary); font-size: 11px; font-variant-numeric: tabular-nums; }
 .footprint-name { overflow: hidden; color: var(--text-primary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .footprint-bar { display: block; height: 5px; overflow: hidden; border-radius: 5px; background: var(--surface-hover); }
-.footprint-bar i { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); box-shadow: 0 0 10px rgba(77, 203, 255, 0.33); }
+.footprint-bar i { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
 .footprint-row strong { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
 
 .status-row {
@@ -455,10 +416,10 @@ onBeforeUnmount(() => {
   transition: background var(--motion-fast) var(--ease-out);
 }
 .status-indicator { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); }
-.status-indicator.is-success { background: var(--color-success); box-shadow: 0 0 8px rgba(69, 214, 161, 0.5); }
+.status-indicator.is-success { background: var(--color-success); }
 .status-indicator.is-info { background: var(--text-tertiary); }
 .status-indicator.is-warning { background: var(--color-warning); }
-.status-indicator.is-danger { background: var(--color-danger); box-shadow: 0 0 8px rgba(255, 102, 122, 0.42); }
+.status-indicator.is-danger { background: var(--color-danger); }
 .status-name { overflow: hidden; color: var(--text-primary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .status-share { color: var(--text-tertiary); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
 .status-row strong { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }

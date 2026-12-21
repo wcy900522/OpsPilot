@@ -22,6 +22,9 @@ class User(Base, TimestampMixin):
         String(32), default=UserRole.VIEWER.value, nullable=False
     )
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+    # Administrative password resets force the user through the self-service
+    # change-password flow before normal access is restored.
+    must_change_password: Mapped[bool] = mapped_column(default=False, nullable=False)
 
     def __repr__(self) -> str:  # pragma: no cover - debug helper
         return f"<User id={self.id} username={self.username!r} role={self.role}>"

@@ -1,0 +1,52 @@
+{
+  "verified_at": "2026-12-01T10:36:25.511924+00:00",
+  "source_sha256": {
+    "backend/app/services/cloud_resource_center_service.py": "42fface392f2c3eaaf783538b189062c6db619dcd127059a095fe51d8e4c5ec7",
+    "backend/app/services/automation_service.py": "5f55fd71602070afec7089b638afb90a403d5063b3d2804c3192a520a0dcadd7",
+    "backend/app/services/sync_task_service.py": "f44debaf98247a73d1b4ea49b9f5ee7ed7bf3f389d78fc3ea6bd14c3b439f947",
+    "backend/app/services/finops_service.py": "c58e7a8e22d2f8983bec31ac57357b52f6a082cddc26ed97e70bb04073c82f7d",
+    "backend/app/services/dashboard_service.py": "de22a0812afaaaeb81ff3b42bb4744bcf519aca651696fa6394e3a393826c5b5",
+    "backend/app/services/observation_window.py": "f9194e27a830bfefa04e1f62a1a25d69db175f6360a6ddcddac8d6913553f68d",
+    "backend/app/services/ci_service.py": "d1ec708fddb90b0f07e8d47cee982ef1ed4dba17506ae20f10c37b5dcb4327cf",
+    "backend/app/api/finops.py": "db780756e1d88bd2934a0985cb766ff01c72a0176e01471dacf3fa962365960c",
+    "backend/app/api/monitoring.py": "092b86c4ea37f256432b4d7bddeba3b6b67c60b0c1533981f975444475c323ef",
+    "backend/app/api/automation.py": "83e49b1c51d7ee438b94dc260652e4096fd422a27a5e636f35d9821573f0c435",
+    "backend/app/api/resources.py": "40d8038cbc182935596d889d7448170d6e5dafe9853814418b1106e0da5e35d9",
+    "backend/app/api/cicd_and_release.py": "0b385a7107096b00d1a11fec646ca73422a2bf4a5fd10cb07febbd14ea338540",
+    "backend/app/api/cloud_resource_center.py": "3a0cf15baaa272c13fa6f3251f06ca01e08e056ee1a91ad0e67009863ec7b55d",
+    "backend/app/api/sync_tasks.py": "571d9084f89dffb956f618e8927c73746c211c65b40f2ed10b1f8f9205358fcf",
+    "backend/app/schemas/dashboard.py": "ee453da08ad48ca24e2df65fdc47cbf11f7415ada6b9b56ed6e00df27c554034",
+    "backend/app/schemas/cloud_resource.py": "7c75f3e7ec6fd222ae23a2e4d60073d48231a86a3cfa9aa876b014f05944bcdd",
+    "backend/app/schemas/cicd.py": "68caeadbb8c8e89a881a10c826ca5d0e6bb00f5757486a13404bdf47fa6cb363"
+  },
+  "api_pid_before": 3639884,
+  "api_pid_after": 3531716,
+  "api_active_since": "Tue 2026-12-01 18:34:57 CST",
+  "scheduler_restarted_with_api": true,
+  "public_browser_anonymous_login_gate": true,
+  "production_asset_browser_mocked_api_viewports": 8,
+  "scheduler_pid": 3531717,
+  "heartbeat_age_seconds": 8.0,
+  "proxy_socks5": true,
+  "schema_current": true,
+  "in_flight": {
+    "sync_tasks": 0,
+    "cloud_resource_task": 0,
+    "finops_tasks": 0,
+    "automation_execution": 0,
+    "kubernetes_discovery_runs": 0,
+    "kubernetes_export_tasks": 0,
+    "ops_sessions": 0,
+    "ops_sessions_unified": 0,
+    "kubernetes_exec_sessions": 0
+  },
+  "readonly_database_comparison": {
+    "active": 0,
+    "critical": 0
+  },
+  "alerts_with_resource_key": 0,
+  "protected_alert_endpoint": 401,
+  "real_role_login": "verified",
+  "production_reader_report": "production-reader-20261202.json",
+  "backend_regression_tests_passed": 8
+}

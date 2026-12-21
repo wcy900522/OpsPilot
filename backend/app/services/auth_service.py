@@ -22,10 +22,15 @@ def authenticate(db: Session, username: str, password: str) -> User:
     return user
 
 
-def issue_token(user: User) -> str:
+def issue_token(user: User, *, admin_mfa: str | None = None) -> str:
     return create_access_token(
         user.id,
-        extra_claims={"username": user.username, "role": user.role},
+        extra_claims={
+            "username": user.username,
+            "role": user.role,
+            "must_change_password": bool(user.must_change_password),
+            "admin_mfa": admin_mfa,
+        },
     )
 
 

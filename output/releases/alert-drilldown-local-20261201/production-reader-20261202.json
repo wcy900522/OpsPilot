@@ -1,0 +1,21 @@
+{
+  "login": 200,
+  "profile": 200,
+  "active": 0,
+  "critical": 0,
+  "severity_drilldown": 200,
+  "allowed_asset": 200,
+  "forbidden_asset": 403,
+  "logout": 200,
+  "revoked_session": 401,
+  "bulk_actions_hidden": true,
+  "verified_at": "2026-12-02T03:15:56.607724+00:00",
+  "release_id": "alert-drilldown-local-20261201",
+  "released_index_sha256": "6b87557b79e8d61b1bcb24b5d908217193dce2be7798c82634bb862622f4e02b",
+  "source": "production_nginx_over_loopback",
+  "linked_production_alerts": 0,
+  "linked_alert_click_verified": false,
+  "temporary_user_deleted": true,
+  "temporary_role_deleted": true,
+  "temporary_grant_deleted": true
+}

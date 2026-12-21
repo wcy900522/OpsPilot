@@ -5,10 +5,13 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=root
+User=opspilot
+Group=opspilot
+UMask=0077
 WorkingDirectory=/work/my_cmdb/cloudcmdb/backend
 Environment=PYTHONPATH=.
 Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/work/my_cmdb/cloudcmdb/backend/data
 ExecStart=/work/my_cmdb/cloudcmdb/backend/.venv/bin/python scripts/kubernetes_port_forward.py --cluster-id 4 --namespace argocd --resource service/opspilot-argocd-server --remote-port 443 --local-port 18080
 Restart=always
 RestartSec=5

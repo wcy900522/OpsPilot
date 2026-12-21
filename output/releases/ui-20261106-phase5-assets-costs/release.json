@@ -1,0 +1,41 @@
+{
+  "release_id": "ui-20261106-phase5-assets-costs",
+  "stage": "phase5-assets-costs",
+  "previous_release_id": "ui-20261105-phase4-runtime",
+  "published_at": "2026-11-06T11:29:01.067912+08:00",
+  "public_url": "http://129.211.221.190/",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/ui-20261106-phase5-assets-costs",
+  "before_index_sha256": "92e6cf4d2c3b947652697a404d30038d090b306566008a058f3e832940f773fb",
+  "released_index_sha256": "ccdad62cb646e615ee12f1117f625ce1c272e0f83b32a8fbdbf8f7792214df28",
+  "released_file_count": 394,
+  "old_assets_retained": true,
+  "nginx_config_changed": false,
+  "backend_services_restarted": false,
+  "database_schema_changed": false,
+  "stage_validation": {
+    "checks_passed": 260,
+    "pages": 14,
+    "routes": 14,
+    "evidence": "output/playwright/ui-assets-costs-20261105",
+    "groups": {
+      "assets-check": 61,
+      "costs-check": 73,
+      "interaction-check": 26,
+      "legacy-fix-check": 37,
+      "prior-regression-check": 63
+    }
+  },
+  "deployment_complete": true,
+  "verification": {
+    "http_checks": 137,
+    "static_assets_verified": 393,
+    "api_ready": true,
+    "authenticated_business_flows_tested": false,
+    "browser_checks": 127,
+    "page_errors": [],
+    "resource_failures": [],
+    "rollback_prerequisites_verified": true
+  },
+  "verified_at": "2026-11-06T12:19:43.534017+08:00"
+}

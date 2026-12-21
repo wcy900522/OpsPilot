@@ -19,6 +19,7 @@ from app.services.providers.base import (
 )
 from app.services.providers.partial import PartialCloudProvider
 from app.services.providers.sdk_utils import as_dict, value
+from app.services.providers.billing import BillPages
 from app.services.providers.status import normalize_status
 from app.utils.parsing import join_ips, parse_datetime, to_tag_dict
 
@@ -88,8 +89,8 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
         code, message, service = self._api_error(exc)
         if code == "AccountPrivilegeInsufficient" and service == "rds_mysql":
             return (
-                "AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS "
-                "ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS"
+                "AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；"
+                "请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零"
             )
         if code or message:
             return f"{code or 'APIError'}: {message or '请求失败'}"
@@ -99,11 +100,9 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
         code, _message, service = self._api_error(exc)
         if code != "AccountPrivilegeInsufficient" or service != "rds_mysql":
             return False
-        # China-site personal accounts can see these regions in the common
-        # catalogue, while RDS in Hong Kong and AP regions requires enterprise
-        # verification. Preserve any old inventory but do not fail the task
-        # for a product the account is not eligible to activate.
-        return "hongkong" in region or not region.startswith("cn-")
+        # This error alone does not prove a product/region is unavailable.
+        # Never suppress an authentication or permission denial by geography.
+        return False
 
     def _configuration(self, region: str):
         if not _SDK_OK:
@@ -159,7 +158,10 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
             )
             items = []
             currency = "CNY"
-            for native in value(as_dict(response), "list", "List", default=[]) or []:
+            rows = value(as_dict(response), "list", "List")
+            if not isinstance(rows, list):
+                raise ValueError("火山引擎未返回可用的费用列表")
+            for native in rows:
                 row = as_dict(native)
                 items.append(
                     CostItem(
@@ -187,19 +189,23 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
             return CostLineItemsResult(supported=False, message=f"火山引擎账单 SDK 未安装: {_BILLING_ERR}")
         try:
             api, items = self._billing(), []
-            for offset in range(0, 100000, 100):
-                data = as_dict(api.list_bill_detail(ListBillDetailRequest(bill_period=billing_cycle, limit=100, offset=offset, need_record_num=1)))
-                rows = value(data, "list", "List", default=[]) or []
+            pages = BillPages(100)
+            while not pages.done:
+                data = as_dict(api.list_bill_detail(ListBillDetailRequest(
+                    bill_period=billing_cycle, limit=pages.size, offset=pages.offset, need_record_num=1,
+                )))
+                rows = value(data, "list", "List")
+                pages.advance(rows, value(data, "total", "Total"))
                 for native in rows:
                     row = as_dict(native); resource_id = value(row, "instance_no", "InstanceNo")
                     bill_id = "-".join(str(value(row, key, default="") or "") for key in ("bill_no", "BillNo", "instance_no", "expense_date", "ExpenseDate"))
-                    if not bill_id.strip("-"): continue
+                    if not bill_id.strip("-"):
+                        raise ValueError("火山引擎账单缺少明细标识")
                     amount = self._cost_amount(value(row, "pretax_real_value", "PretaxRealValue", "real_value", "RealValue"))
                     items.append(CostLineItem(provider_bill_id=bill_id, resource_identifier=resource_id, product_name=str(value(row, "product_name", "ProductName", "product", "Product") or "未分类产品"), amount=amount, payable_amount=amount, billing_date=value(row, "expense_date", "ExpenseDate"), region=value(row, "region", "Region"), currency=str(value(row, "currency", "Currency") or "CNY"), raw_data=row))
-                if len(rows) < 100: break
-            return CostLineItemsResult(supported=True, items=items)
+            return CostLineItemsResult(supported=True, items=items, complete=True)
         except Exception as exc:  # noqa: BLE001
-            return CostLineItemsResult(supported=False, message=str(exc))
+            return CostLineItemsResult(supported=False, failed=True, message=str(exc))
 
     def _tos(self, region: str):
         if not _TOS_OK:
@@ -216,6 +222,11 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
         response = self._ecs("cn-beijing").describe_regions(DescribeRegionsRequest())
         data = as_dict(response)
         rows = value(data, "regions", "Regions", default=[]) or []
+        self._region_names = {
+            str(value(as_dict(row), 'region_id', 'RegionId')):
+                str(value(as_dict(row), 'region_name', 'RegionName') or value(as_dict(row), 'region_id', 'RegionId'))
+            for row in rows if value(as_dict(row), 'region_id', 'RegionId')
+        }
         return [
             value(as_dict(row), "region_id", "RegionId")
             for row in rows
@@ -256,7 +267,7 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
         def scan(region: str):
             out = []
             token = None
-            for _ in range(20):
+            for _ in self._inventory_pages(region, range(20)):
                 response = self._ecs(region).describe_instances(
                     DescribeInstancesRequest(max_results=100, next_token=token)
                 )
@@ -287,7 +298,7 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
     def get_rds(self) -> List[NormalizedResource]:
         def scan(region: str):
             out = []
-            for page in range(_MAX_PAGES):
+            for page in self._inventory_pages(region, range(_MAX_PAGES)):
                 response = self._rds(region).list_db_instances(
                     ListDBInstancesRequest(region=region, limit=_PAGE_SIZE, offset=page * _PAGE_SIZE)
                 )
@@ -315,7 +326,7 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
     def get_redis(self) -> List[NormalizedResource]:
         def scan(region: str):
             out = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 response = self._redis(region).describe_db_instances(
                     DescribeDBInstancesRequest(
                         region_id=region, page_number=page, page_size=_PAGE_SIZE
@@ -347,7 +358,7 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
     def get_lb(self) -> List[NormalizedResource]:
         def scan(region: str):
             out = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 response = self._clb(region).describe_load_balancers(
                     DescribeLoadBalancersRequest(page_number=page, page_size=_PAGE_SIZE)
                 )
@@ -412,7 +423,7 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
     def get_k8s(self) -> List[NormalizedResource]:
         def scan(region: str):
             out = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 response = self._vke(region).list_clusters(
                     ListClustersRequest(page_number=page, page_size=_PAGE_SIZE)
                 )
@@ -441,7 +452,7 @@ class VolcengineProvider(PartialCloudProvider, CloudProvider):
         def scan(region: str):
             out = []
             token = None
-            for _ in range(20):
+            for _ in self._inventory_pages(region, range(20)):
                 response = getattr(self._vpc(region), method)(
                     request_cls(max_results=100, next_token=token)
                 )

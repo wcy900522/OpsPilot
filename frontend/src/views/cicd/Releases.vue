@@ -1,35 +1,37 @@
 <template>
-  <div class="page-container cicd-page">
-    <PageHeader title="发布管理" icon="Upload" accent="#f59e0b">
-      <template #actions>
-        <el-button :icon="Refresh" :loading="loading" @click="loadReleases">刷新</el-button>
-        <el-button type="primary" :icon="Plus" @click="openDialog">创建发布</el-button>
-      </template>
-    </PageHeader>
-
-    <div class="search-panel">
-      <el-select v-model="query.application_id" placeholder="应用" clearable filterable class="search-select" @change="applyFilters">
+  <ListWorkbench title="发布工作台" description="统一查看待处理、执行中及历史发布，追踪审批、执行和变更证据。" icon="Upload" :total="total" :count="releases.length" :loading="loading" :error="error" :observed-at="observedAt" @refresh="loadReleases">
+    <template #actions><el-button type="primary" :icon="Plus" v-if="canManage" @click="openDialog">创建发布</el-button></template>
+    <template #filters>
+      <el-tag v-if="query.observed_at" closable @close="syncView({observed_at:undefined})">截至 {{ formatTime(query.observed_at) }} 的 24 小时</el-tag>
+      <el-tag v-if="query.rollback_triggered === 'true'" closable @close="syncView({rollback_triggered:undefined})">已触发回滚</el-tag>
+      <el-select v-model="query.application_id" placeholder="应用" aria-label="应用" clearable filterable @change="applyFilters">
         <el-option v-for="app in applications" :key="app.id" :label="`${app.name} (${app.code})`" :value="app.id" />
       </el-select>
-      <el-select v-model="query.status" placeholder="发布状态" clearable class="search-select-xs" @change="applyFilters">
+      <el-select v-model="query.status" placeholder="发布状态" aria-label="发布状态" clearable @change="selectStatus">
         <el-option label="待发布" value="pending" />
         <el-option label="执行中" value="executing" />
         <el-option label="成功" value="success" />
         <el-option label="失败" value="failed" />
         <el-option label="已取消" value="cancelled" />
       </el-select>
-      <el-select v-model="query.approval_status" placeholder="审批状态" clearable class="search-select-xs" @change="applyFilters">
+      <el-select v-model="query.approval_status" placeholder="审批状态" aria-label="审批状态" clearable @change="applyFilters">
         <el-option label="待审批" value="pending" />
         <el-option label="已批准" value="approved" />
         <el-option label="已拒绝" value="rejected" />
       </el-select>
-      <el-input v-model="query.keyword" placeholder="版本 / 分支 / 构建号" clearable class="search-keyword" @keyup.enter="applyFilters" />
-      <el-button @click="applyFilters">查询</el-button>
-      <el-button @click="resetFilters">重置</el-button>
-    </div>
+      <el-input v-model="query.keyword" placeholder="版本 / 分支 / 构建号" aria-label="版本 / 分支 / 构建号" clearable class="list-filter-search" @keyup.enter="applyFilters" @clear="applyFilters" />
+      <div class="list-filter-actions"><el-button @click="resetFilters">重置</el-button>
+      <el-button type="primary" @click="applyFilters">查询</el-button></div>
+    </template>
+    <template #summary>
+      <QueryFeedback v-if="options.error" :state="options" />
+      <el-radio-group v-model="query.view" aria-label="发布视图" class="release-views" @change="selectView">
+        <el-radio-button value="all">全部发布</el-radio-button><el-radio-button value="pending">待处理</el-radio-button>
+        <el-radio-button value="running">执行中</el-radio-button><el-radio-button value="finished">已结束 / 历史</el-radio-button>
+      </el-radio-group>
+    </template>
 
-    <div class="table-panel">
-      <el-table :data="releases" stripe v-loading="loading">
+      <el-table class="list-data-table" :data="releases" stripe v-loading="loading">
         <el-table-column label="发布版本" min-width="190">
           <template #default="{ row }">
             <div class="strong">{{ row.version || row.build_number || `#${row.id}` }}</div>
@@ -42,40 +44,32 @@
             <div class="muted">{{ row.environment_name || row.environment_id }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="流水线" width="160" show-overflow-tooltip>
+        <el-table-column v-bind="listColumns.name" label="流水线">
           <template #default="{ row }">{{ row.pipeline_name || '-' }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" label="状态">
           <template #default="{ row }">
             <StatusTag :status="row.status" />
           </template>
         </el-table-column>
-        <el-table-column label="审批" width="110">
+        <el-table-column v-bind="listColumns.status" label="审批">
           <template #default="{ row }">
             <StatusTag :status="row.approval_status" />
           </template>
         </el-table-column>
-        <el-table-column prop="creator_name" label="发布人" width="120" />
-        <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.key" prop="creator_name" label="发布人" />
+        <el-table-column v-bind="listColumns.date" label="创建时间"><template #default="{ row }">{{ formatTime(row.created_at) }}</template></el-table-column>
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="releaseActions(row)" />
+            <TableActions :actions="releaseActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
-      <div class="pager">
-        <el-pagination
-          v-model:current-page="query.page"
-          v-model:page-size="query.page_size"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @change="loadReleases"
-        />
-      </div>
-    </div>
+      <template #empty><ListEmptyState :error="error" :loading="loading" :filtered="hasFilters" title="暂无发布记录" @retry="loadReleases" @reset="resetFilters" /></template></el-table>
+    <template #footer><ListPagination :page="query.page" :page-size="query.page_size" :total="total" :disabled="loading || !!error" @page-change="changePage" @size-change="changePageSize" /></template>
+    <template #overlays>
 
     <el-dialog v-model="dialogVisible" title="创建发布" width="680px" destroy-on-close>
+      <QueryFeedback v-if="options.error" :state="options" /><QueryFeedback v-if="formOptions.error || formOptions.loading" :state="formOptions" />
       <el-form :model="form" label-width="100px">
         <el-form-item label="应用" required>
           <el-select v-model="form.application_id" filterable class="w-full" @change="onFormAppChange">
@@ -83,12 +77,12 @@
           </el-select>
         </el-form-item>
         <el-form-item label="环境" required>
-          <el-select v-model="form.environment_id" filterable class="w-full" :disabled="!form.application_id">
+          <el-select v-model="form.environment_id" filterable class="w-full" :disabled="!form.application_id || formOptions.loading || !!formOptions.error">
             <el-option v-for="env in formEnvironments" :key="env.id" :label="`${env.name} (${envTypeLabel(env.env_type)})`" :value="env.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="流水线">
-          <el-select v-model="form.pipeline_id" clearable filterable class="w-full" :disabled="!form.application_id">
+          <el-select v-model="form.pipeline_id" clearable filterable class="w-full" :disabled="!form.application_id || formOptions.loading || !!formOptions.error">
             <el-option v-for="pipeline in formPipelines" :key="pipeline.id" :label="pipeline.name" :value="pipeline.id" />
           </el-select>
         </el-form-item>
@@ -107,63 +101,65 @@
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="createRelease">创建</el-button>
+        <el-button type="primary" :loading="saving" :disabled="formOptions.loading || !!formOptions.error" @click="createRelease">创建</el-button>
       </template>
     </el-dialog>
 
-    <el-drawer v-model="detailVisible" title="发布详情" size="720px">
-      <template v-if="releaseDetail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="应用">{{ releaseDetail.application_name || releaseDetail.application_id }}</el-descriptions-item>
-          <el-descriptions-item label="环境">{{ releaseDetail.environment_name || releaseDetail.environment_id }}</el-descriptions-item>
-          <el-descriptions-item label="版本">{{ releaseDetail.version || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="构建号">{{ releaseDetail.build_number || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="状态"><StatusTag :status="releaseDetail.status" /></el-descriptions-item>
-          <el-descriptions-item label="审批"><StatusTag :status="releaseDetail.approval_status" /></el-descriptions-item>
-          <el-descriptions-item label="流水线">{{ releaseDetail.pipeline_name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="耗时">{{ releaseDetail.duration_seconds ? `${releaseDetail.duration_seconds}s` : '-' }}</el-descriptions-item>
-        </el-descriptions>
-        <div class="history-title">操作历史</div>
-        <el-timeline>
-          <el-timeline-item v-for="item in releaseDetail.history" :key="item.id" :timestamp="item.created_at">
-            <div class="strong">{{ item.action }} / {{ item.status || '-' }}</div>
-            <div class="muted">{{ item.message || '-' }}</div>
-          </el-timeline-item>
-        </el-timeline>
-      </template>
-    </el-drawer>
-  </div>
+    <ReleaseDetailDrawer v-model="detailVisible" :release-id="detailId" title="发布详情" />
+    </template>
+  </ListWorkbench>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { listColumns } from '@/components/common/listColumns'
+import { usePermission } from '@/composables/usePermission'
+const {can}=usePermission()
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Refresh, CircleCheck, CircleClose, VideoPlay, View } from '@element-plus/icons-vue'
-import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import TableActions from '@/components/common/TableActions.vue'
 import * as appApi from '@/api/applications'
 import * as cicdApi from '@/api/cicd'
+import ListWorkbench from '@/components/common/ListWorkbench.vue'
+import { useListQuery } from '@/composables/useListQuery'
+import { useAsyncResource } from '@/composables/useAsyncResource'
+import ReleaseDetailDrawer from '@/components/cicd/ReleaseDetailDrawer.vue'
+import { useDeliveryActions } from '@/composables/useDeliveryActions'
+import { formatTime } from '@/utils/format'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+const route = useRoute(), router = useRouter()
+const defaults={application_id:null,status:'',approval_status:'',keyword:'',view:'all',observed_at:'',rollback_triggered:''}
+const { query, rows: releases, total, loading, error, observedAt, loadData: loadReleases, applyFilters, resetFilters:resetLocal, changePage, changePageSize } = useListQuery(cicdApi.listReleases, defaults, { routeKeys:Object.keys(defaults) })
+const hasFilters = computed(() => !!(query.keyword || query.application_id || query.ci_platform_id || query.status || query.approval_status || query.view !== 'all' || query.observed_at || query.rollback_triggered))
+function syncView(changes={}) {
+  const values = Object.fromEntries(Object.keys(defaults).map(key=>[key,query[key] || undefined]))
+  return router.replace({ path: route.path, query: { ...route.query, ...values, ...changes } })
+}
+function resetFilters(){return Object.keys(defaults).some(k=>route.query[k]!=null) ? syncView(Object.fromEntries(Object.keys(defaults).map(k=>[k,undefined]))) : resetLocal()}
+function selectView() { query.status = ''; return syncView() }
+function selectStatus() { query.view = 'all'; return syncView() }
+const options = useAsyncResource(()=>can('app:read')?appApi.listAllApplications():Promise.resolve({items:[]}), { items: [] })
+const applications = computed(() => options.data.items || [])
 
-const loading = ref(false)
 const saving = ref(false)
-const releases = ref([])
-const total = ref(0)
-const applications = ref([])
-const formEnvironments = ref([])
-const formPipelines = ref([])
+const formOptions = useAsyncResource(async () => {
+  if (!form.application_id) return { environments: [], pipelines: [] }
+  const appId = form.application_id
+  const [envs, pipes] = await Promise.all([
+    appApi.listApplicationEnvironments(appId, { page: 1, page_size: 200 }),
+    cicdApi.listPipelines({ application_id: appId, page: 1, page_size: 200 }),
+  ])
+  return { environments: envs.items || [], pipelines: pipes.items || [] }
+}, { environments: [], pipelines: [] })
+const formEnvironments = computed(() => formOptions.data.environments)
+const formPipelines = computed(() => formOptions.data.pipelines)
 const dialogVisible = ref(false)
 const detailVisible = ref(false)
-const releaseDetail = ref(null)
-
-const query = reactive({
-  page: 1,
-  page_size: 20,
-  application_id: null,
-  status: '',
-  approval_status: '',
-  keyword: '',
-})
+const detailId = ref(null)
 
 const form = reactive({
   application_id: null,
@@ -187,36 +183,6 @@ const envTypeLabel = (value) => ({
   custom: '自定义',
 }[value] || value || '-')
 
-const loadApplications = async () => {
-  const data = await appApi.listAllApplications()
-  applications.value = data.items || []
-}
-
-const loadReleases = async () => {
-  loading.value = true
-  try {
-    const data = await cicdApi.listReleases(cleanPayload({ ...query }))
-    releases.value = data.items || []
-    total.value = data.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
-const applyFilters = () => {
-  query.page = 1
-  loadReleases()
-}
-
-const resetFilters = () => {
-  query.application_id = null
-  query.status = ''
-  query.approval_status = ''
-  query.keyword = ''
-  query.page = 1
-  loadReleases()
-}
-
 const resetForm = () => {
   form.application_id = null
   form.environment_id = null
@@ -225,8 +191,7 @@ const resetForm = () => {
   form.branch = ''
   form.build_number = ''
   form.release_notes = ''
-  formEnvironments.value = []
-  formPipelines.value = []
+  formOptions.clear()
 }
 
 const openDialog = () => {
@@ -234,21 +199,14 @@ const openDialog = () => {
   dialogVisible.value = true
 }
 
-const onFormAppChange = async () => {
+const onFormAppChange = () => {
   form.environment_id = null
   form.pipeline_id = null
-  formEnvironments.value = []
-  formPipelines.value = []
-  if (!form.application_id) return
-  const [envPage, pipelinePage] = await Promise.all([
-    appApi.listApplicationEnvironments(form.application_id, { page: 1, page_size: 200 }),
-    cicdApi.listPipelines({ application_id: form.application_id, page: 1, page_size: 200 }),
-  ])
-  formEnvironments.value = envPage.items || []
-  formPipelines.value = pipelinePage.items || []
+  return formOptions.load()
 }
 
 const createRelease = async () => {
+  if (saving.value || formOptions.loading || formOptions.error) return
   if (!form.application_id || !form.environment_id) {
     ElMessage.warning('请选择应用和环境')
     return
@@ -259,107 +217,26 @@ const createRelease = async () => {
     ElMessage.success('发布已创建')
     dialogVisible.value = false
     await loadReleases()
-  } finally {
+  } catch { /* Request failure is reported by the API interceptor. */ } finally {
     saving.value = false
   }
 }
 
-const approve = async (release) => {
-  await cicdApi.approveRelease(release.id)
-  ElMessage.success('发布已批准')
-  await loadReleases()
-}
+const { busy, canManage, approve, reject, execute } = useDeliveryActions(loadReleases)
 
-const reject = async (release) => {
-  const result = await ElMessageBox.prompt('请输入拒绝原因', '拒绝发布', {
-    confirmButtonText: '拒绝',
-    cancelButtonText: '取消',
-    inputType: 'textarea',
-  }).catch(() => null)
-  if (!result) return
-  await cicdApi.rejectRelease(release.id, { message: result.value })
-  ElMessage.success('发布已拒绝')
-  await loadReleases()
-}
-
-const execute = async (release) => {
-  await cicdApi.executeRelease(release.id, {})
-  ElMessage.success(release.pipeline_id ? '发布已启动并触发流水线' : '发布已启动')
-  await loadReleases()
-}
-
-const openDetail = async (release) => {
-  releaseDetail.value = await cicdApi.getRelease(release.id)
-  detailVisible.value = true
-}
+const openDetail = (release) => { detailId.value = release.id; detailVisible.value = true }
 
 const releaseActions = (row) => [
   { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
-  { label: '批准', icon: CircleCheck, type: 'success', show: row.approval_status === 'pending', onClick: () => approve(row) },
-  { label: '拒绝', icon: CircleClose, type: 'danger', show: row.approval_status === 'pending', onClick: () => reject(row) },
-  { label: '执行', icon: VideoPlay, type: 'primary', show: row.approval_status === 'approved' && row.status === 'pending', onClick: () => execute(row) },
+  { label: '批准', icon: CircleCheck, type: 'success', disabled: busy.value != null, loading: busy.value === row.id, show: canManage.value && row.approval_status === 'pending', onClick: () => approve(row) },
+  { label: '拒绝', icon: CircleClose, type: 'danger', disabled: busy.value != null, loading: busy.value === row.id, show: canManage.value && row.approval_status === 'pending', onClick: () => reject(row) },
+  { label: '执行', icon: VideoPlay, type: 'primary', disabled: busy.value != null, loading: busy.value === row.id, show: canManage.value && row.approval_status === 'approved' && row.status === 'pending', onClick: () => execute(row) },
 ]
 
-onMounted(async () => {
-  await loadApplications()
-  await loadReleases()
-})
+onMounted(() => { void options.load(); void loadReleases() })
 </script>
 
 <style scoped>
-.cicd-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.search-panel,
-.table-panel {
-  padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-container);
-}
-.search-panel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.search-keyword {
-  width: 240px;
-}
-.search-select {
-  width: 220px;
-}
-.search-select-xs {
-  width: 150px;
-}
-.strong {
-  color: var(--txt-strong);
-  font-weight: 600;
-}
-.muted {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.w-full {
-  width: 100%;
-}
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
-}
-.history-title {
-  margin: 18px 0 12px;
-  color: var(--txt-strong);
-  font-weight: 700;
-}
-@media (max-width: 980px) {
-  .search-keyword,
-  .search-select,
-  .search-select-xs {
-    width: 100%;
-  }
-}
+.release-views{display:flex;flex-wrap:wrap;gap:6px}.release-views :deep(.el-radio-button__inner){border-radius:4px;border:1px solid var(--border-color)}
+.strong{color:var(--text-primary);font-weight:600}.muted{color:var(--text-tertiary);font-size:12px;line-height:1.6}.w-full{width:100%}.log-box{max-height:60dvh;overflow:auto;padding:16px;background:var(--bg-input);border:1px solid var(--border-color);border-radius:var(--radius-sm);color:var(--text-secondary);font:12px/1.8 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 </style>

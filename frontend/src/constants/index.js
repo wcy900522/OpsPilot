@@ -7,6 +7,8 @@
  * where a round-trip would be wasteful.
  */
 
+export const DASHBOARD_TITLE = '平台运营总览'
+
 // ---- Cloud vendors --------------------------------------------------------- #
 export const CLOUD_LABELS = {
   aliyun: '阿里云',
@@ -42,6 +44,8 @@ export const RESOURCE_TYPE_LABELS = {
   SECURITY_GROUP: '安全组',
   K8S: '容器集群',
   SUBNET: '子网',
+  DNS: 'DNS 托管域名',
+  DOMAIN: '注册域名',
 }
 
 // ---- Resource lifecycle status -------------------------------------------- #
@@ -50,6 +54,11 @@ export const RESOURCE_STATUS_LABELS = {
   Stopped: '已停止',
   Available: '可用',
   Unknown: '未知',
+  Unreported: '未提供状态',
+  Normal: '正常',
+  Expired: '已过期',
+  RenewalDue: '急需续费',
+  RedemptionDue: '急需赎回',
 }
 
 export const RESOURCE_STATUS_TAG_TYPE = {
@@ -57,6 +66,11 @@ export const RESOURCE_STATUS_TAG_TYPE = {
   Available: 'success',
   Stopped: 'info',
   Unknown: 'info',
+  Unreported: 'info',
+  Normal: 'success',
+  Expired: 'warning',
+  RenewalDue: 'warning',
+  RedemptionDue: 'danger',
 }
 
 // ---- Cloud account status -------------------------------------------------- #

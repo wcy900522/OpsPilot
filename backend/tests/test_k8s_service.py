@@ -10,24 +10,45 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from starlette.requests import Request
 
+from app.api import k8s_management
+from app.middleware.operation_log import OperationLogMiddleware
 from app.models.k8s import K8sCluster, K8sDeployment, HelmRelease, ArgoCDApplication
+from app.models.user import User
+from app.schemas.k8s_resource import (
+    K8sClusterCreate,
+    K8sClusterUpdate,
+    K8sDeploymentCreate,
+    K8sDeploymentUpdate,
+    K8sIngressCreate,
+    K8sNamespaceCreate,
+    K8sServiceCreate,
+    ArgoCDApplicationCreate,
+    HelmReleaseCreate,
+)
 from app.services.k8s_service import K8sService
 from app.core.exceptions import AppException
-from app.database.base import Base
 
 
-@pytest.fixture
-def db():
-    """Create a test database."""
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine)
-    session = Session()
-    yield session
-    session.close()
+@pytest.fixture(autouse=True)
+def allow_test_kubernetes_api_targets(monkeypatch):
+    """Keep test hostnames explicit while production remains fail-closed."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(
+        settings,
+        "kubernetes_api_allowed_targets",
+        ",".join([
+            "test.k8s.local",
+            "self-signed.k8s.local",
+            "expired.k8s.local",
+            "mtls.k8s.local",
+            "other.k8s.local",
+            "test1.k8s.local",
+            "test2.k8s.local",
+        ]),
+    )
 
 
 class TestK8sService:
@@ -47,6 +68,209 @@ class TestK8sService:
         assert cluster.api_server == "https://test.k8s.local"
         assert cluster.status == "unknown"
         assert cluster.verify_tls is True
+
+    def test_legacy_cluster_routes_audit_safe_committed_lifecycle(self, db):
+        admin = User(username="k8s-audit-admin", password_hash="hash", role="admin", is_active=True)
+        db.add(admin)
+        db.commit()
+        request = Request({
+            "type": "http", "method": "POST", "path": "/api/k8s-clusters/", "query_string": b"", "headers": [],
+        })
+        created = k8s_management.create_cluster(
+            request,
+            K8sClusterCreate(
+                name="audit-cluster",
+                api_server="https://test.k8s.local",
+                token="cluster-token-must-not-be-audited",
+                namespace_filter={"include": ["private-namespace"]},
+            ),
+            db=db,
+            current_user=admin,
+        )
+        cluster_id = created["data"]["id"]
+        k8s_management.update_cluster(
+            cluster_id,
+            request,
+            K8sClusterUpdate(discovery_enabled=False),
+            db=db,
+            current_user=admin,
+        )
+        k8s_management.delete_cluster(cluster_id, request=request, db=db, current_user=admin)
+
+        changes = request.scope["state"]["audit_changes"]
+        assert [change["entity"] for change in changes] == ["k8s_cluster", "k8s_cluster", "k8s_cluster"]
+        assert changes[0]["after"] == {
+            "id": cluster_id,
+            "name": "audit-cluster",
+            "cluster_type": "generic",
+            "auth_type": "token",
+            "verify_tls": True,
+            "status": "unknown",
+            "environment_id": None,
+            "cloud_account_id": None,
+            "credentials_configured": True,
+            "ca_configured": False,
+            "namespace_filter_configured": True,
+            "discovery_enabled": True,
+            "discovery_interval_minutes": 360,
+            "discovery_timeout_seconds": 300,
+            "maintenance_window_configured": False,
+            "has_last_sync": False,
+        }
+        assert changes[1]["after"]["discovery_enabled"] is False
+        assert changes[2]["after"] == {"deleted": True}
+        assert "cluster-token-must-not-be-audited" not in str(changes)
+        assert "private-namespace" not in str(changes)
+
+    def test_legacy_kubernetes_request_payloads_are_never_copied_to_generic_audit(self):
+        request = Request({
+            "type": "http", "method": "POST", "path": "/api/k8s-clusters/", "query_string": b"", "headers": [],
+        })
+        params = OperationLogMiddleware._params(
+            request,
+            b'{"api_server":"https://private.example.test","token":"secret","namespace_filter":{"x":"private"}}',
+        )
+
+        assert params == {"body": "***"}
+
+    def test_legacy_kubernetes_resource_routes_audit_safe_lifecycle(self, db):
+        admin = User(username="k8s-resource-audit-admin", password_hash="hash", role="admin", is_active=True)
+        db.add(admin)
+        db.commit()
+        cluster = K8sService.create_cluster(
+            db, name="resource-audit-cluster", api_server="https://test.k8s.local", token="test-token",
+        )
+        request = Request({
+            "type": "http", "method": "POST", "path": f"/api/k8s-clusters/{cluster.id}/resources", "query_string": b"", "headers": [],
+        })
+        namespace = k8s_management.create_namespace(
+            cluster.id,
+            K8sNamespaceCreate(name="audit", labels={"private": "label"}, raw_data={"secret": "raw"}),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        service = k8s_management.create_service(
+            cluster.id,
+            K8sServiceCreate(
+                namespace="audit", name="api", service_type="ClusterIP", cluster_ip="10.0.0.1",
+                ports=[{"port": 443}], selector={"private": "selector"}, raw_data={"secret": "raw"},
+            ),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        ingress = k8s_management.create_ingress(
+            cluster.id,
+            K8sIngressCreate(
+                namespace="audit", name="api", hosts=["private.example.test"],
+                paths=[{"path": "/private"}], address="10.0.0.2", tls={"secret": "private"}, raw_data={"secret": "raw"},
+            ),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        deployment = k8s_management.create_deployment(
+            cluster.id,
+            K8sDeploymentCreate(
+                namespace="audit", name="api", image="private.registry/api:1", replicas=2, raw_data={"secret": "raw"},
+            ),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        deployment_id = deployment["data"]["id"]
+        k8s_management.update_deployment(
+            cluster.id,
+            deployment_id,
+            K8sDeploymentUpdate(image="private.registry/api:2", replicas=3),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        k8s_management.delete_deployment(cluster.id, deployment_id, request=request, db=db, current_user=admin)
+        k8s_management.delete_service(cluster.id, "api", request=request, db=db, current_user=admin, namespace="audit")
+        k8s_management.delete_ingress(cluster.id, "api", request=request, db=db, current_user=admin, namespace="audit")
+        k8s_management.delete_namespace(cluster.id, "audit", request=request, db=db, current_user=admin)
+
+        changes = request.scope["state"]["audit_changes"]
+        assert [change["entity"] for change in changes] == [
+            "k8s_namespace", "k8s_service", "k8s_ingress", "k8s_deployment", "k8s_deployment",
+            "k8s_deployment", "k8s_service", "k8s_ingress", "k8s_namespace",
+        ]
+        assert changes[0]["after"] == {
+            "id": namespace["data"]["id"], "cluster_id": cluster.id, "name": "audit", "status": "Active",
+            "labels_configured": True, "raw_data_configured": True,
+        }
+        assert changes[1]["after"]["port_count"] == 1
+        assert changes[1]["after"]["selector_configured"] is True
+        assert changes[2]["after"]["host_count"] == 1
+        assert changes[2]["after"]["path_count"] == 1
+        assert changes[3]["after"]["image_configured"] is True
+        assert changes[4]["after"]["replicas"] == 3
+        assert all(change["after"] == {"deleted": True} for change in changes[5:])
+        for secret in ("private.example.test", "private.registry/api:1", "private.registry/api:2", "private"):
+            assert secret not in str(changes)
+
+    def test_legacy_helm_and_argocd_routes_audit_safe_lifecycle(self, db):
+        admin = User(username="k8s-delivery-audit-admin", password_hash="hash", role="admin", is_active=True)
+        db.add(admin)
+        db.commit()
+        cluster = K8sService.create_cluster(
+            db, name="delivery-audit-cluster", api_server="https://test.k8s.local", token="test-token",
+        )
+        request = Request({
+            "type": "http", "method": "POST", "path": "/api/helm-releases/", "query_string": b"", "headers": [],
+        })
+        helm = k8s_management.create_helm_release(
+            HelmReleaseCreate(
+                cluster_id=cluster.id, namespace="audit", release_name="api",
+                chart_name="private/chart", chart_version="private-version",
+                values={"secret": "private-values"}, raw_data={"secret": "private-raw"},
+            ),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        helm_id = helm["data"]["id"]
+        k8s_management.rollback_helm_release(helm_id, request=request, db=db, current_user=admin)
+        k8s_management.delete_helm_release(helm_id, request=request, db=db, current_user=admin)
+        argocd = k8s_management.create_argocd_app(
+            ArgoCDApplicationCreate(
+                name="audit-app", cluster_id=cluster.id, repo_url="https://private.example.test/repo",
+                target_revision="private-revision", sync_policy={"private": "policy"}, raw_data={"secret": "raw"},
+            ),
+            request=request,
+            db=db,
+            current_user=admin,
+        )
+        app_id = argocd["data"]["id"]
+        k8s_management.sync_argocd_app_by_name("audit-app", request=request, db=db, current_user=admin)
+        k8s_management.rollback_argocd_app_by_name("audit-app", request=request, db=db, current_user=admin)
+        k8s_management.delete_argocd_app(app_id, request=request, db=db, current_user=admin)
+
+        changes = request.scope["state"]["audit_changes"]
+        assert [change["entity"] for change in changes] == [
+            "k8s_helm_release", "k8s_helm_release_rollback", "k8s_helm_release",
+            "k8s_argocd_application", "k8s_argocd_application_sync", "k8s_argocd_application_rollback",
+            "k8s_argocd_application",
+        ]
+        assert changes[0]["after"] == {
+            "id": helm_id, "cluster_id": cluster.id, "namespace": "audit", "release_name": "api",
+            "status": "deployed", "chart_configured": True, "chart_version_configured": True,
+            "values_configured": True, "raw_data_configured": True,
+        }
+        assert changes[2]["after"] == {"deleted": True}
+        assert changes[3]["after"]["repo_configured"] is True
+        assert changes[3]["after"]["revision_configured"] is True
+        assert changes[4]["after"]["sync_status"] == "Synced"
+        assert changes[5]["after"]["sync_status"] == "OutOfSync"
+        assert changes[6]["after"] == {"deleted": True}
+        for secret in (
+            "private/chart", "private-version", "private-values", "private-raw",
+            "private.example.test", "private-revision",
+        ):
+            assert secret not in str(changes)
 
     def test_cluster_can_disable_tls_verification(self, db):
         """TLS verification can be disabled explicitly for a private test cluster."""
@@ -213,6 +437,16 @@ class TestK8sService:
                     token="test-token",
                 )
             assert error.value.status_code == 422
+
+    def test_cluster_api_server_requires_allowlist_in_protected_environment(self, monkeypatch):
+        from app.core.config import settings
+
+        monkeypatch.setattr(settings, "app_env", "staging")
+        monkeypatch.setattr(settings, "kubernetes_api_allowed_targets", "k8s.ops.example,10.20.0.0/16")
+        assert K8sService._validate_api_server("https://k8s.ops.example:6443") == "https://k8s.ops.example:6443"
+        assert K8sService._validate_api_server("https://10.20.1.4:6443") == "https://10.20.1.4:6443"
+        with pytest.raises(AppException, match="白名单"):
+            K8sService._validate_api_server("https://10.21.1.4:6443")
 
     def test_get_cluster(self, db):
         """Test getting cluster by ID."""

@@ -12,6 +12,7 @@ from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
 from app.models.cloud_resource_center import CloudRegion
 from app.services.providers import get_provider_class, provider_from_account
+from app.services.providers.inventory_api import safe_error
 
 logger = logging.getLogger("opspilot.regions")
 
@@ -23,6 +24,7 @@ def record_provider_regions(
     *,
     disable_missing: bool = False,
     authoritative: bool = True,
+    region_names: dict[str, str] | None = None,
 ) -> list[str]:
     """Upsert one provider's catalogue without sharing it with other clouds.
 
@@ -34,8 +36,12 @@ def record_provider_regions(
     assets into ``missing``. Authoritative catalogues (e.g. Aliyun) keep the
     original behaviour so genuinely retired regions are still disabled.
     """
+    try:
+        retired_regions = get_provider_class(provider_type).retired_regions
+    except ValueError:
+        retired_regions = frozenset()
     codes = list(dict.fromkeys(
-        str(region).strip() for region in regions if str(region).strip()
+        code for region in regions if (code := str(region).strip()) and code not in retired_regions
     ))
     if not codes:
         raise ValueError(f"{provider_type} 区域接口返回空列表")
@@ -45,6 +51,11 @@ def record_provider_regions(
     ).scalars().all()
     existing = {row.region_id: row for row in rows}
     active = set(codes)
+    names = region_names or {}
+
+    for code in retired_regions.intersection(existing):
+        existing[code].enabled = False
+        existing[code].is_deleted = True
 
     for code in codes:
         row = existing.get(code)
@@ -52,14 +63,15 @@ def record_provider_regions(
             db.add(CloudRegion(
                 provider_type=provider_type,
                 region_id=code,
-                region_name=code,
+                region_name=names.get(code) or code,
                 enabled=True,
                 is_deleted=False,
             ))
             continue
         row.enabled = True
         row.is_deleted = False
-        row.region_name = code
+        if names.get(code):
+            row.region_name = names[code]
 
     if disable_missing:
         protected: set[str] = set()
@@ -93,6 +105,7 @@ def refresh_account_regions(db: Session, account: CloudAccount) -> list[str]:
         regions,
         disable_missing=True,
         authoritative=provider.region_discovery_is_authoritative,
+        region_names=provider.region_names,
     )
     db.commit()
     logger.info(
@@ -114,17 +127,22 @@ def refresh_all_regions(db: Session) -> dict[str, dict]:
     result: dict[str, dict] = {}
     for provider_type, provider_accounts in by_provider.items():
         discovered: list[str] = []
+        names: dict[str, str] = {}
         errors: list[str] = []
         for account in provider_accounts:
+            provider = None
             try:
-                discovered.extend(provider_from_account(account).regions)
+                provider = provider_from_account(account)
+                discovered.extend(provider.regions)
+                names.update(provider.region_names)
             except Exception as exc:  # noqa: BLE001
-                errors.append(f"{account.name}: {exc}")
+                message = safe_error(provider, exc)
+                errors.append(f"{account.name}: {message}")
                 logger.warning(
                     "region refresh failed provider=%s account=%s: %s",
                     provider_type,
                     account.name,
-                    exc,
+                    message,
                 )
         if discovered:
             try:
@@ -137,8 +155,9 @@ def refresh_all_regions(db: Session) -> dict[str, dict]:
                 db,
                 provider_type,
                 discovered,
-                disable_missing=True,
+                disable_missing=not errors,
                 authoritative=authoritative,
+                region_names=names,
             )
             db.commit()
             result[provider_type] = {"regions": codes, "errors": errors}

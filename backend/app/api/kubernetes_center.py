@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import ssl
@@ -15,8 +16,10 @@ from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_permission
-from app.core.exceptions import AppException
+from app.api.deps import require_permission, client_ip
+from app.core.audit_change import record_audit_change
+from app.core.exceptions import AppException, AuthError
+from app.core.site_viewer import SITE_VIEWER
 from app.database.session import get_db
 from app.database.session import SessionLocal
 from app.models.k8s import K8sCluster
@@ -55,7 +58,10 @@ from app.services.kubernetes_helm_service import KubernetesHelmService
 from app.services.kubernetes_argocd_service import ArgoCDGateway, KubernetesArgoCDService
 from app.services.kubernetes_export_service import KubernetesExportService
 from app.services.rbac_service import RBACService
-from app.core.ws_auth import authenticate_websocket_message
+from app.core.ws_auth import (
+    authenticate_websocket_message, WebSocketSessionGuard, run_websocket_session,
+    run_sync_off_loop,
+)
 from datetime import datetime, timezone
 
 
@@ -85,6 +91,39 @@ def _argocd_server_data(server: KubernetesArgoCDServer) -> dict[str, Any]:
         "enabled": server.enabled,
         "created_at": server.created_at.isoformat() if server.created_at else None,
         "updated_at": server.updated_at.isoformat() if server.updated_at else None,
+    }
+
+
+def _audit_argocd_server_snapshot(server: KubernetesArgoCDServer) -> dict[str, Any]:
+    """Return auditable server configuration without credentials or CA content."""
+    return {
+        "id": server.id,
+        "name": server.name,
+        "base_url": server.base_url,
+        "verify_tls": server.verify_tls,
+        "custom_ca_configured": bool(server.ca_cert),
+        "cluster_id": server.cluster_id,
+        "status": server.status,
+        "version": server.version,
+        "last_tested_at": server.last_tested_at.isoformat() if server.last_tested_at else None,
+        "enabled": server.enabled,
+    }
+
+
+def _audit_argocd_operation_snapshot(record: KubernetesArgoCDOperation) -> dict[str, Any]:
+    """Link a completed ArgoCD mutation without copying application data."""
+    return {
+        "id": record.id,
+        "operation_id": record.operation_id,
+        "server_id": record.server_id,
+        "cluster_id": record.cluster_id,
+        "application": record.application,
+        "action": record.action,
+        "status": record.status,
+        "dry_run": record.dry_run,
+        "started_at": record.started_at.isoformat() if record.started_at else None,
+        "finished_at": record.finished_at.isoformat() if record.finished_at else None,
+        "duration_ms": record.duration_ms,
     }
 
 
@@ -130,10 +169,22 @@ def _require_resource_scope(
     return scope
 
 
-def _grant_data(db: Session, grant: KubernetesAccessGrant) -> dict[str, Any]:
-    user = db.get(User, grant.user_id) if grant.user_id else None
-    role = db.get(Role, grant.role_id) if grant.role_id else None
-    cluster = db.get(K8sCluster, grant.cluster_id)
+def _grant_data(
+    db: Session,
+    grant: KubernetesAccessGrant,
+    *,
+    users: dict[int, User] | None = None,
+    roles: dict[int, Role] | None = None,
+    clusters: dict[int, K8sCluster] | None = None,
+) -> dict[str, Any]:
+    """Serialize an access grant without per-row lookups when maps are given."""
+    user = users.get(grant.user_id) if users is not None and grant.user_id else (
+        db.get(User, grant.user_id) if grant.user_id else None
+    )
+    role = roles.get(grant.role_id) if roles is not None and grant.role_id else (
+        db.get(Role, grant.role_id) if grant.role_id else None
+    )
+    cluster = clusters.get(grant.cluster_id) if clusters is not None else db.get(K8sCluster, grant.cluster_id)
     return {
         "id": grant.id,
         "cluster_id": grant.cluster_id,
@@ -147,6 +198,104 @@ def _grant_data(db: Session, grant: KubernetesAccessGrant) -> dict[str, Any]:
         "expires_at": grant.expires_at.isoformat() if grant.expires_at else None,
         "note": grant.note,
         "created_at": grant.created_at.isoformat() if grant.created_at else None,
+    }
+
+
+def _audit_access_grant_snapshot(grant: KubernetesAccessGrant) -> dict[str, Any]:
+    """Return the security-relevant, non-free-text state of an access grant."""
+    return {
+        "id": grant.id,
+        "cluster_id": grant.cluster_id,
+        "namespace": grant.namespace,
+        "subject_type": "user" if grant.user_id else "role",
+        "user_id": grant.user_id,
+        "role_id": grant.role_id,
+        "enabled": grant.enabled,
+        "expires_at": grant.expires_at.isoformat() if grant.expires_at else None,
+        "created_by": grant.created_by,
+    }
+
+
+def _audit_helm_operation_snapshot(record: KubernetesHelmOperation) -> dict[str, Any]:
+    """Summarize a Helm mutation without values, command text or runner errors."""
+    return {
+        "id": record.id,
+        "operation_id": record.operation_id,
+        "cluster_id": record.cluster_id,
+        "namespace": record.namespace,
+        "release_name": record.release_name,
+        "action": record.action,
+        "chart": record.chart,
+        "chart_version": record.chart_version,
+        "requested_revision": record.requested_revision,
+        "status": record.status,
+        "dry_run": record.dry_run,
+        "values_sha256": record.values_sha256,
+        "started_at": record.started_at.isoformat() if record.started_at else None,
+        "finished_at": record.finished_at.isoformat() if record.finished_at else None,
+        "duration_ms": record.duration_ms,
+    }
+
+
+def _json_sha256(value: Any) -> str:
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _audit_kubernetes_resource_snapshot(
+    *,
+    cluster_id: int,
+    resource_key: str,
+    namespace: str | None,
+    name: str,
+    action: str,
+    dry_run: bool,
+    resource_version: str | None = None,
+    payload_sha256: str | None = None,
+    replicas: int | None = None,
+    propagation_policy: str | None = None,
+    grace_period_seconds: int | None = None,
+) -> dict[str, Any]:
+    """Stable mutation facts; never copy an arbitrary Kubernetes response body."""
+    snapshot: dict[str, Any] = {
+        "cluster_id": cluster_id,
+        "resource_key": resource_key,
+        "namespace": namespace,
+        "name": name,
+        "action": action,
+        "dry_run": dry_run,
+    }
+    if resource_version is not None:
+        snapshot["resource_version"] = resource_version
+    if payload_sha256 is not None:
+        snapshot["payload_sha256"] = payload_sha256
+    if replicas is not None:
+        snapshot["replicas"] = replicas
+    if propagation_policy is not None:
+        snapshot["propagation_policy"] = propagation_policy
+    if grace_period_seconds is not None:
+        snapshot["grace_period_seconds"] = grace_period_seconds
+    return snapshot
+
+
+def _audit_export_task_snapshot(task: KubernetesExportTask) -> dict[str, Any]:
+    """Export task state without free-form filters, file details or error text."""
+    return {
+        "id": task.id,
+        "task_no": task.task_no,
+        "cluster_id": task.cluster_id,
+        "resource_key": task.resource_key,
+        "namespace": task.namespace,
+        "retry_of_task_id": task.retry_of_task_id,
+        "status": task.status,
+        "scanned_items": task.scanned_items,
+        "exported_items": task.exported_items,
+        "created_by": task.created_by,
+        "cancelled_by": task.cancelled_by,
+        "cancel_requested_at": task.cancel_requested_at.isoformat() if task.cancel_requested_at else None,
+        "started_at": task.started_at.isoformat() if task.started_at else None,
+        "finished_at": task.finished_at.isoformat() if task.finished_at else None,
+        "expires_at": task.expires_at.isoformat() if task.expires_at else None,
     }
 
 
@@ -192,6 +341,34 @@ def _discovery_data(run, results=()) -> dict[str, Any]:
     }
 
 
+def _audit_discovery_run_snapshot(run: KubernetesDiscoveryRun) -> dict[str, Any]:
+    """Summarize a completed discovery without copying inventory or errors."""
+    counts = run.resource_counts or {}
+    return {
+        "id": run.id,
+        "cluster_id": run.cluster_id,
+        "trigger": run.trigger,
+        "status": run.status,
+        "duration_ms": run.duration_ms,
+        "resource_type_count": len(counts),
+        "resource_total": sum(value for value in counts.values() if isinstance(value, int)),
+        "error_type_count": len(run.errors or {}),
+    }
+
+
+def _audit_event_collection_snapshot(cluster_id: int, result: dict[str, Any]) -> dict[str, Any]:
+    """Keep bounded aggregate event-collection facts only."""
+    return {
+        "cluster_id": cluster_id,
+        "action": "event_history_collect",
+        **{
+            key: int(result.get(key, 0))
+            for key in ("observed", "inserted", "updated", "skipped", "pruned", "pages")
+            if isinstance(result.get(key), int)
+        },
+    }
+
+
 def _websocket_ssl(cluster: K8sCluster) -> ssl.SSLContext:
     verify = K8sService._k8s_verify(cluster)
     if isinstance(verify, ssl.SSLContext):
@@ -204,19 +381,11 @@ def _websocket_ssl(cluster: K8sCluster) -> ssl.SSLContext:
 
 
 def _client_ip(websocket: WebSocket) -> str | None:
-    forwarded = websocket.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",", 1)[0].strip()
-    real_ip = websocket.headers.get("x-real-ip")
-    return real_ip.strip() if real_ip else (websocket.client.host if websocket.client else None)
+    return client_ip(websocket)
 
 
 def _request_ip(request: Request) -> str | None:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",", 1)[0].strip()
-    real_ip = request.headers.get("x-real-ip")
-    return real_ip.strip() if real_ip else (request.client.host if request.client else None)
+    return client_ip(request)
 
 
 def _export_task(
@@ -239,7 +408,7 @@ def _export_task(
 
 
 @router.get("/resource-types", summary="支持的Kubernetes资源类型")
-async def resource_types(
+def resource_types(
     _: User = Depends(require_permission("k8s", "read")),
 ):
     return {
@@ -258,7 +427,7 @@ async def resource_types(
 
 
 @router.get("/access-grants", summary="Kubernetes集群与Namespace访问授权")
-async def list_access_grants(
+def list_access_grants(
     cluster_id: int | None = Query(None),
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("k8s", "scope_manage")),
@@ -267,11 +436,25 @@ async def list_access_grants(
     if cluster_id is not None:
         query = query.where(KubernetesAccessGrant.cluster_id == cluster_id)
     grants = db.scalars(query.order_by(KubernetesAccessGrant.id.desc())).all()
-    return {"code": 0, "message": "ok", "data": {"items": [_grant_data(db, item) for item in grants]}}
+    user_ids = {item.user_id for item in grants if item.user_id is not None}
+    role_ids = {item.role_id for item in grants if item.role_id is not None}
+    cluster_ids = {item.cluster_id for item in grants}
+    users = {
+        item.id: item for item in db.scalars(select(User).where(User.id.in_(user_ids))).all()
+    } if user_ids else {}
+    roles = {
+        item.id: item for item in db.scalars(select(Role).where(Role.id.in_(role_ids))).all()
+    } if role_ids else {}
+    clusters = {
+        item.id: item for item in db.scalars(select(K8sCluster).where(K8sCluster.id.in_(cluster_ids))).all()
+    } if cluster_ids else {}
+    return {"code": 0, "message": "ok", "data": {"items": [
+        _grant_data(db, item, users=users, roles=roles, clusters=clusters) for item in grants
+    ]}}
 
 
 @router.get("/access-subjects", summary="Kubernetes访问授权候选主体")
-async def list_access_subjects(
+def list_access_subjects(
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("k8s", "scope_manage")),
 ):
@@ -286,8 +469,9 @@ async def list_access_subjects(
 
 
 @router.post("/access-grants", summary="创建Kubernetes访问授权")
-async def create_access_grant(
+def create_access_grant(
     body: KubernetesAccessGrantCreate,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "scope_manage")),
 ):
@@ -296,21 +480,40 @@ async def create_access_grant(
         **body.model_dump(),
         created_by=user.id,
     )
+    record_audit_change(
+        request,
+        entity="kubernetes_access_grant",
+        entity_id=grant.id,
+        before=None,
+        after=_audit_access_grant_snapshot(grant),
+    )
     return {"code": 0, "message": "访问授权已创建", "data": _grant_data(db, grant)}
 
 
 @router.delete("/access-grants/{grant_id}", summary="删除Kubernetes访问授权")
-async def delete_access_grant(
+def delete_access_grant(
     grant_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("k8s", "scope_manage")),
 ):
+    grant = db.get(KubernetesAccessGrant, grant_id)
+    if grant is None:
+        raise AppException("访问授权不存在", status_code=404)
+    before = _audit_access_grant_snapshot(grant)
     KubernetesAccessService.delete_grant(db, grant_id)
+    record_audit_change(
+        request,
+        entity="kubernetes_access_grant",
+        entity_id=grant_id,
+        before=before,
+        after=None,
+    )
     return {"code": 0, "message": "访问授权已删除"}
 
 
 @router.get("/clusters/{cluster_id}/access-scope", summary="当前用户Kubernetes访问范围")
-async def current_access_scope(
+def current_access_scope(
     cluster_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
@@ -321,7 +524,7 @@ async def current_access_scope(
 
 
 @router.get("/argocd/servers", summary="ArgoCD Server配置列表")
-async def list_argocd_servers(
+def list_argocd_servers(
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
 ):
@@ -337,8 +540,9 @@ async def list_argocd_servers(
 
 
 @router.post("/argocd/servers", summary="新增ArgoCD Server")
-async def create_argocd_server(
+def create_argocd_server(
     body: ArgoCDServerCreateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
@@ -349,41 +553,67 @@ async def create_argocd_server(
         _cluster(db, body.cluster_id)
         KubernetesAccessService.require_cluster(db, user, body.cluster_id, cluster_scoped=True)
     server = KubernetesArgoCDService.create_server(db, **body.model_dump())
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_server",
+        entity_id=server.id,
+        before=None,
+        after=_audit_argocd_server_snapshot(server),
+    )
     return {"code": 0, "message": "ArgoCD Server已创建", "data": _argocd_server_data(server)}
 
 
 @router.put("/argocd/servers/{server_id}", summary="更新ArgoCD Server")
-async def update_argocd_server(
+def update_argocd_server(
     server_id: int,
     body: ArgoCDServerUpdateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
     server = _argocd_server(db, user, server_id)
+    before = _audit_argocd_server_snapshot(server)
     data = body.model_dump(exclude_unset=True)
     if data.get("cluster_id"):
         _cluster(db, data["cluster_id"])
         KubernetesAccessService.require_cluster(db, user, data["cluster_id"], cluster_scoped=True)
     server = KubernetesArgoCDService.update_server(db, server, **data)
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_server",
+        entity_id=server.id,
+        before=before,
+        after=_audit_argocd_server_snapshot(server),
+    )
     return {"code": 0, "message": "ArgoCD Server已更新", "data": _argocd_server_data(server)}
 
 
 @router.delete("/argocd/servers/{server_id}", summary="删除ArgoCD Server")
-async def delete_argocd_server(
+def delete_argocd_server(
     server_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
     server = _argocd_server(db, user, server_id)
+    before = _audit_argocd_server_snapshot(server)
     server.enabled = False
     server.status = "disabled"
     db.commit()
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_server",
+        entity_id=server.id,
+        before=before,
+        after=_audit_argocd_server_snapshot(server),
+    )
     return {"code": 0, "message": "ArgoCD Server已停用，操作审计已保留"}
 
 
 @router.post("/argocd/servers/{server_id}/test", summary="测试ArgoCD Server连接")
 async def test_argocd_server(
     server_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
@@ -400,6 +630,13 @@ async def test_argocd_server(
         raise
     server.last_tested_at = datetime.now(timezone.utc)
     db.commit()
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_server",
+        entity_id=server.id,
+        before=None,
+        after=_audit_argocd_server_snapshot(server),
+    )
     return {"code": 0, "message": "ArgoCD连接成功", "data": _argocd_server_data(server)}
 
 
@@ -470,6 +707,13 @@ async def refresh_argocd_application(
             client_ip=_request_ip(request), request_summary=body.model_dump(),
             operation=lambda: gateway.application(application, refresh=body.refresh_type),
         )
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_argocd_operation_snapshot(record),
+    )
     return {"code": 0, "message": "ArgoCD Application已刷新", "data": {"operation_id": record.operation_id, **result}}
 
 
@@ -492,6 +736,13 @@ async def sync_argocd_application_live(
                 dry_run=body.dry_run, strategy=body.strategy,
             ),
         )
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_argocd_operation_snapshot(record),
+    )
     return {"code": 0, "message": "ArgoCD同步请求已提交", "data": {"operation_id": record.operation_id, **result}}
 
 
@@ -511,11 +762,18 @@ async def rollback_argocd_application_live(
             client_ip=_request_ip(request), request_summary=body.model_dump(),
             operation=lambda: gateway.rollback(application, body.history_id),
         )
+    record_audit_change(
+        request,
+        entity="kubernetes_argocd_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_argocd_operation_snapshot(record),
+    )
     return {"code": 0, "message": "ArgoCD回滚请求已提交", "data": {"operation_id": record.operation_id, **result}}
 
 
 @router.get("/argocd/servers/{server_id}/operations", summary="ArgoCD操作审计")
-async def list_argocd_operations(
+def list_argocd_operations(
     server_id: int,
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -564,41 +822,98 @@ async def pod_exec_websocket(
         await websocket.close(code=1008, reason="Unsupported shell")
         return
 
-    with SessionLocal() as db:
-        if not RBACService.check_permission(db, user.id, "k8s", "exec"):
-            await websocket.close(code=1008, reason="Forbidden")
-            return
-        cluster = db.get(K8sCluster, cluster_id)
-        if not cluster:
-            await websocket.close(code=1008, reason="Cluster not found")
-            return
-        try:
-            KubernetesAccessService.require_cluster(db, user, cluster_id, namespace=namespace)
-        except Exception:  # authorization failures must not expose scope details on the socket
-            await websocket.close(code=1008, reason="Forbidden scope")
-            return
-        db.expunge(cluster)
+    def load_cluster() -> tuple[K8sCluster | None, str | None]:
+        with SessionLocal() as db:
+            if not RBACService.check_permission(db, user.id, "k8s", "exec"):
+                return None, "Forbidden"
+            cluster = db.get(K8sCluster, cluster_id)
+            if not cluster:
+                return None, "Cluster not found"
+            try:
+                KubernetesAccessService.require_cluster(db, user, cluster_id, namespace=namespace)
+            except Exception:  # authorization failures must not expose scope details on the socket
+                return None, "Forbidden scope"
+            db.expunge(cluster)
+            return cluster, None
+
+    cluster, denial = await run_sync_off_loop(load_cluster)
+    if denial:
+        await websocket.close(code=1008, reason=denial)
+        return
+
+    def authorized(db, current_user):
+        if not RBACService.check_permission(db, current_user.id, "k8s", "exec"):
+            return False
+        if db.get(K8sCluster, cluster_id) is None:
+            return False
+        KubernetesAccessService.require_cluster(db, current_user, cluster_id, namespace=namespace)
+        return True
+
+    guard = WebSocketSessionGuard(user, authorized)
 
     session_public_id = uuid4().hex
     started_at = datetime.now(timezone.utc)
-    with SessionLocal() as db:
-        record = KubernetesExecSession(
-            session_id=session_public_id,
-            cluster_id=cluster_id,
-            namespace=namespace,
-            pod=pod,
-            container=container,
-            shell=shell,
-            user_id=user.id,
-            username=user.username,
-            client_ip=_client_ip(websocket),
-            status="connecting",
-            started_at=started_at,
-        )
-        db.add(record)
-        db.commit()
-        db.refresh(record)
-        record_id = record.id
+    client_address = _client_ip(websocket)
+    created_record: dict[str, int] = {}
+
+    def create_record() -> int:
+        with SessionLocal() as db:
+            record = KubernetesExecSession(
+                session_id=session_public_id,
+                cluster_id=cluster_id,
+                namespace=namespace,
+                pod=pod,
+                container=container,
+                shell=shell,
+                user_id=user.id,
+                username=user.username,
+                client_ip=client_address,
+                status="connecting",
+                started_at=started_at,
+            )
+            db.add(record)
+            db.commit()
+            created_record["id"] = record.id
+            return record.id
+
+    try:
+        record_id = await run_sync_off_loop(create_record)
+    except BaseException:
+        # Cancellation waits for the worker's commit. If it completed, close
+        # the newly created audit row instead of leaving it "connecting".
+        try:
+            if "id" in created_record:
+                def close_pending_record() -> None:
+                    with SessionLocal() as db:
+                        session = db.get(KubernetesExecSession, created_record["id"])
+                        if session:
+                            session.status = "failed"
+                            session.error = "Session setup interrupted"
+                            session.ended_at = datetime.now(timezone.utc)
+                            session.duration_seconds = max(0, int((session.ended_at - started_at).total_seconds()))
+                            db.commit()
+
+                await run_sync_off_loop(close_pending_record)
+        except Exception:
+            logger.exception("Failed to close interrupted Pod Exec audit record")
+        finally:
+            try:
+                await websocket.close()
+            except RuntimeError:
+                pass
+        raise
+
+    def update_record(status: str, *, error: str | None = None, ended_at: datetime | None = None) -> None:
+        with SessionLocal() as db:
+            session = db.get(KubernetesExecSession, record_id)
+            if session is None:
+                return
+            session.status = status
+            if ended_at is not None:
+                session.error = error
+                session.ended_at = ended_at
+                session.duration_seconds = max(0, int((ended_at - started_at).total_seconds()))
+            db.commit()
 
     query: list[tuple[str, str]] = [
         ("command", shell),
@@ -619,11 +934,15 @@ async def pod_exec_websocket(
         command = command.strip()[:4096]
         if not command:
             return
-        with SessionLocal() as db:
-            db.add(KubernetesExecCommand(exec_session_id=record_id, command=command))
-            db.commit()
+        def save_command() -> None:
+            with SessionLocal() as db:
+                db.add(KubernetesExecCommand(exec_session_id=record_id, command=command))
+                db.commit()
+
+        await run_sync_off_loop(save_command)
 
     try:
+        await guard.check_async(force=True)
         headers = K8sService._k8s_headers(cluster)
         async with websockets.connect(
             upstream_url,
@@ -642,14 +961,13 @@ async def pod_exec_websocket(
             close_timeout=5,
             max_size=4 * 1024 * 1024,
         ) as upstream:
-            with SessionLocal() as db:
-                session = db.get(KubernetesExecSession, record_id)
-                session.status = "active"
-                db.commit()
+            await guard.check_async(force=True)
+            await run_sync_off_loop(update_record, "active")
             await websocket.send_json({"type": "connected", "session_id": session_public_id})
 
             async def upstream_to_browser() -> None:
                 async for frame in upstream:
+                    await guard.check_async()
                     payload = frame.encode() if isinstance(frame, str) else frame
                     if not payload:
                         continue
@@ -664,6 +982,7 @@ async def pod_exec_websocket(
                 nonlocal command_buffer
                 while True:
                     raw = await websocket.receive_text()
+                    await guard.check_async(force=True)
                     try:
                         message = json.loads(raw)
                     except json.JSONDecodeError:
@@ -689,15 +1008,12 @@ async def pod_exec_websocket(
                     elif message_type == "heartbeat":
                         await websocket.send_json({"type": "pong"})
 
-            tasks = [asyncio.create_task(upstream_to_browser()), asyncio.create_task(browser_to_upstream())]
-            done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            for task in pending:
-                task.cancel()
-            await asyncio.gather(*pending, return_exceptions=True)
-            for task in done:
-                exception = task.exception()
-                if exception and not isinstance(exception, WebSocketDisconnect):
-                    raise exception
+            await run_websocket_session(
+                upstream_to_browser(), browser_to_upstream(), guard.monitor(),
+            )
+    except AuthError:
+        failure = "Session authorization revoked"
+        await websocket.close(code=1008, reason=failure)
     except WebSocketDisconnect:
         pass
     except Exception as exc:  # noqa: BLE001
@@ -708,22 +1024,20 @@ async def pod_exec_websocket(
             pass
     finally:
         ended_at = datetime.now(timezone.utc)
-        with SessionLocal() as db:
-            session = db.get(KubernetesExecSession, record_id)
-            if session:
-                session.status = "failed" if failure else "closed"
-                session.error = failure
-                session.ended_at = ended_at
-                session.duration_seconds = max(0, int((ended_at - started_at).total_seconds()))
-                db.commit()
         try:
-            await websocket.close()
-        except RuntimeError:
-            pass
+            await run_sync_off_loop(
+                update_record, "failed" if failure else "closed",
+                error=failure, ended_at=ended_at,
+            )
+        finally:
+            try:
+                await websocket.close()
+            except RuntimeError:
+                pass
 
 
 @router.get("/exec-sessions", summary="Kubernetes Pod Exec审计")
-async def list_exec_sessions(
+def list_exec_sessions(
     cluster_id: int | None = Query(None),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -758,7 +1072,7 @@ async def list_exec_sessions(
 
 
 @router.get("/exec-sessions/{session_id}", summary="Kubernetes Pod Exec审计详情")
-async def get_exec_session(
+def get_exec_session(
     session_id: str,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "exec_audit")),
@@ -798,6 +1112,7 @@ async def get_exec_session(
 @router.post("/clusters/{cluster_id}/discovery", summary="立即执行Kubernetes资源发现")
 async def run_discovery(
     cluster_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "sync")),
 ):
@@ -811,11 +1126,18 @@ async def run_discovery(
         timeout_seconds=cluster.discovery_timeout_seconds,
     )
     results = KubernetesDiscoveryService.resource_results(db, [run.id]).get(run.id, [])
+    record_audit_change(
+        request,
+        entity="kubernetes_discovery_run",
+        entity_id=run.id,
+        before=None,
+        after=_audit_discovery_run_snapshot(run),
+    )
     return {"code": 0, "message": "资源发现完成", "data": _discovery_data(run, results)}
 
 
 @router.get("/clusters/{cluster_id}/discovery-runs", summary="Kubernetes资源发现历史")
-async def list_discovery_runs(
+def list_discovery_runs(
     cluster_id: int,
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
@@ -831,7 +1153,7 @@ async def list_discovery_runs(
 
 
 @router.get("/clusters/{cluster_id}/discovery-runs/{run_id}/changes", summary="Kubernetes资源发现变更明细")
-async def list_discovery_changes(
+def list_discovery_changes(
     cluster_id: int,
     run_id: int,
     resource_key: str | None = Query(None, max_length=64),
@@ -881,17 +1203,25 @@ async def list_discovery_changes(
 @router.post("/clusters/{cluster_id}/events/collect", summary="立即采集Kubernetes Events历史")
 async def collect_event_history(
     cluster_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "sync")),
 ):
     cluster = _cluster(db, cluster_id)
     KubernetesAccessService.require_cluster(db, user, cluster_id, cluster_scoped=True)
     result = await KubernetesEventService.collect(db, cluster)
+    record_audit_change(
+        request,
+        entity="kubernetes_event_collection",
+        entity_id=cluster_id,
+        before=None,
+        after=_audit_event_collection_snapshot(cluster_id, result),
+    )
     return {"code": 0, "message": "Events采集完成", "data": result}
 
 
 @router.get("/clusters/{cluster_id}/events/history", summary="查询Kubernetes Events历史")
-async def list_event_history(
+def list_event_history(
     cluster_id: int,
     hours: int = Query(24),
     namespace: str | None = Query(None, max_length=253),
@@ -922,14 +1252,22 @@ async def list_event_history(
     return {"code": 0, "message": "ok", "data": result}
 
 
-@router.get("/clusters/{cluster_id}/overview", summary="Kubernetes集群实时概览")
-async def cluster_overview(
+def _cluster_overview_target(
     cluster_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
-):
+) -> tuple[K8sCluster, dict[str, Any]]:
     cluster = _cluster(db, cluster_id)
     scope = KubernetesAccessService.require_cluster(db, user, cluster_id)
+    db.expunge(cluster)
+    return cluster, scope
+
+
+@router.get("/clusters/{cluster_id}/overview", summary="Kubernetes集群实时概览")
+async def cluster_overview(
+    target: tuple[K8sCluster, dict[str, Any]] = Depends(_cluster_overview_target),
+):
+    cluster, scope = target
 
     def count(page: dict[str, Any]) -> int | None:
         remaining = page.get("remaining_item_count")
@@ -976,17 +1314,37 @@ async def cluster_overview(
     }
 
 
-@router.get("/overview", summary="Kubernetes多集群实时态势")
-async def fleet_overview(
+def _fleet_overview_targets(
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
+) -> list[tuple[K8sCluster, dict[str, Any]]]:
+    """Resolve authorization in FastAPI's sync worker before live probes."""
+    inventory_only = user.role == SITE_VIEWER and user.is_active
+    scopes = KubernetesAccessService.scopes_for_user(db, user)
+    stmt = select(K8sCluster).order_by(K8sCluster.name, K8sCluster.id)
+    if scopes is not None and not inventory_only:
+        stmt = stmt.where(K8sCluster.id.in_(scopes))
+    clusters = list(db.execute(stmt).scalars().all())
+    targets = []
+    for cluster in clusters:
+        scope = (
+            {"allowed": True, "all_namespaces": True, "namespaces": []}
+            if scopes is None else scopes.get(cluster.id, {"allowed": False, "all_namespaces": False, "namespaces": []})
+        )
+        if inventory_only:
+            scope = {**scope, "inventory_only": True}
+        if scope["allowed"] or inventory_only:
+            # The async live probes must not use a request-scoped Session.
+            db.expunge(cluster)
+            targets.append((cluster, scope))
+    return targets
+
+
+@router.get("/overview", summary="Kubernetes多集群实时态势")
+async def fleet_overview(
+    targets: list[tuple[K8sCluster, dict[str, Any]]] = Depends(_fleet_overview_targets),
 ):
     """Return a permission-scoped, bounded live snapshot of every cluster."""
-    accessible_ids = KubernetesAccessService.accessible_cluster_ids(db, user)
-    stmt = select(K8sCluster).order_by(K8sCluster.name, K8sCluster.id)
-    if accessible_ids is not None:
-        stmt = stmt.where(K8sCluster.id.in_(accessible_ids))
-    clusters = list(db.execute(stmt).scalars().all())
     semaphore = asyncio.Semaphore(4)
 
     def count(page: dict[str, Any]) -> int | None:
@@ -995,8 +1353,7 @@ async def fleet_overview(
             return len(page.get("items") or []) + remaining
         return None if page.get("continue_token") else len(page.get("items") or [])
 
-    async def snapshot(cluster: K8sCluster) -> dict[str, Any]:
-        scope = KubernetesAccessService.scope_for_cluster(db, user, cluster.id)
+    async def snapshot(cluster: K8sCluster, scope: dict[str, Any]) -> dict[str, Any]:
         base = {
             "cluster_id": cluster.id,
             "name": cluster.name,
@@ -1017,7 +1374,7 @@ async def fleet_overview(
         try:
             async with semaphore:
                 async with KubernetesGateway(cluster) as gateway:
-                    if scope["all_namespaces"]:
+                    if scope["all_namespaces"] or scope.get("inventory_only"):
                         keys = ["nodes", "namespaces", "pods", "deployments", "statefulsets", "daemonsets", "services", "ingresses", "persistentvolumeclaims"]
                         results = await asyncio.gather(
                             gateway.version(),
@@ -1054,11 +1411,11 @@ async def fleet_overview(
                 "health": "unavailable",
                 "version": None,
                 "counts": {},
-                "error": str(exc),
+                "error": "集群状态暂不可用" if scope.get("inventory_only") else str(exc),
                 "observed_at": datetime.now(timezone.utc).isoformat(),
             }
 
-    items = await asyncio.gather(*(snapshot(cluster) for cluster in clusters))
+    items = await asyncio.gather(*(snapshot(cluster, scope) for cluster, scope in targets))
     totals: dict[str, int] = {}
     for key in ["nodes", "namespaces", "pods", "deployments", "statefulsets", "daemonsets", "services", "ingresses", "persistentvolumeclaims"]:
         values = [item.get("counts", {}).get(key) for item in items]
@@ -1148,7 +1505,7 @@ async def helm_release_values(
 
 
 @router.get("/clusters/{cluster_id}/helm/operations", summary="Helm操作审计")
-async def list_helm_operations(
+def list_helm_operations(
     cluster_id: int,
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -1194,6 +1551,13 @@ async def install_helm_release(
         + ["--values", "<redacted>"],
         operation=lambda: HelmRunner.install(cluster, body),
     )
+    record_audit_change(
+        request,
+        entity="kubernetes_helm_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_helm_operation_snapshot(record),
+    )
     return {"code": 0, "message": "Dry Run通过" if body.dry_run else "Helm Release安装成功", "data": KubernetesHelmService.serialize(record)}
 
 
@@ -1228,6 +1592,13 @@ async def upgrade_helm_release(
         + ["--values", "<redacted>"],
         operation=lambda: HelmRunner.upgrade(cluster, namespace, name, body),
     )
+    record_audit_change(
+        request,
+        entity="kubernetes_helm_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_helm_operation_snapshot(record),
+    )
     return {"code": 0, "message": "Dry Run通过" if body.dry_run else "Helm Release升级成功", "data": KubernetesHelmService.serialize(record)}
 
 
@@ -1256,6 +1627,13 @@ async def rollback_helm_release(
         command=["helm", "rollback", name, body.revision, "--namespace", namespace],
         operation=lambda: HelmRunner.rollback(cluster, namespace, name, body),
     )
+    record_audit_change(
+        request,
+        entity="kubernetes_helm_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_helm_operation_snapshot(record),
+    )
     return {"code": 0, "message": "Dry Run通过" if body.dry_run else "Helm Release回滚成功", "data": KubernetesHelmService.serialize(record)}
 
 
@@ -1281,6 +1659,13 @@ async def uninstall_helm_release(
         client_ip=_request_ip(request),
         command=["helm", "uninstall", name, "--namespace", namespace, "--keep-history" if body.keep_history else ""],
         operation=lambda: HelmRunner.uninstall(cluster, namespace, name, body),
+    )
+    record_audit_change(
+        request,
+        entity="kubernetes_helm_operation",
+        entity_id=record.id,
+        before=None,
+        after=_audit_helm_operation_snapshot(record),
     )
     return {"code": 0, "message": "Helm Release卸载成功", "data": KubernetesHelmService.serialize(record)}
 
@@ -1370,10 +1755,11 @@ async def list_resources(
     status_code=202,
     summary="创建Kubernetes资源全量CSV导出任务",
 )
-async def create_resource_export(
+def create_resource_export(
     cluster_id: int,
     resource_key: str,
     body: KubernetesExportRequest,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
 ):
@@ -1386,6 +1772,14 @@ async def create_resource_export(
         created_by=user.id,
         **body.model_dump(),
     )
+    if created:
+        record_audit_change(
+            request,
+            entity="kubernetes_export_task",
+            entity_id=task.id,
+            before=None,
+            after=_audit_export_task_snapshot(task),
+        )
     return {
         "code": 0,
         "message": "导出任务已创建" if created else "相同导出任务正在执行",
@@ -1394,7 +1788,7 @@ async def create_resource_export(
 
 
 @router.get("/exports", summary="查询Kubernetes资源导出任务")
-async def list_resource_exports(
+def list_resource_exports(
     cluster_id: int | None = Query(None, ge=1),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
@@ -1421,7 +1815,7 @@ async def list_resource_exports(
 
 
 @router.get("/exports/{task_no}", summary="查询Kubernetes资源导出任务状态")
-async def get_resource_export(
+def get_resource_export(
     task_no: str,
     response: Response,
     db: Session = Depends(get_db),
@@ -1433,13 +1827,22 @@ async def get_resource_export(
 
 
 @router.delete("/exports/{task_no}", status_code=202, summary="取消Kubernetes资源导出任务")
-async def cancel_resource_export(
+def cancel_resource_export(
     task_no: str,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
 ):
     task = _export_task(db, user, task_no)
+    before = _audit_export_task_snapshot(task)
     task = KubernetesExportService.cancel(db, task, cancelled_by=user.id)
+    record_audit_change(
+        request,
+        entity="kubernetes_export_task",
+        entity_id=task.id,
+        before=before,
+        after=_audit_export_task_snapshot(task),
+    )
     return {
         "code": 0,
         "message": "取消请求已提交" if task.status == "cancelling" else "导出任务已取消",
@@ -1448,13 +1851,22 @@ async def cancel_resource_export(
 
 
 @router.post("/exports/{task_no}/retry", status_code=202, summary="重试Kubernetes资源导出任务")
-async def retry_resource_export(
+def retry_resource_export(
     task_no: str,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
 ):
     source = _export_task(db, user, task_no)
     task, created = KubernetesExportService.retry(db, source, created_by=user.id)
+    if created:
+        record_audit_change(
+            request,
+            entity="kubernetes_export_task",
+            entity_id=task.id,
+            before=None,
+            after=_audit_export_task_snapshot(task),
+        )
     return {
         "code": 0,
         "message": "重试任务已创建" if created else "相同导出任务正在执行",
@@ -1463,7 +1875,7 @@ async def retry_resource_export(
 
 
 @router.get("/exports/{task_no}/download", summary="下载Kubernetes资源全量CSV")
-async def download_resource_export(
+def download_resource_export(
     task_no: str,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "read")),
@@ -1484,7 +1896,7 @@ async def download_resource_export(
             "Cache-Control": "no-store, no-cache, must-revalidate, private",
             "Pragma": "no-cache",
             "X-Content-Type-Options": "nosniff",
-            "X-OpsPilot-Content-SHA256": task.file_sha256 or "",
+            "X-InfraControlHub-Content-SHA256": task.file_sha256 or "",
         },
     )
 
@@ -1594,6 +2006,7 @@ async def reveal_secret(
     namespace: str,
     name: str,
     response: Response,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "secret_reveal")),
 ):
@@ -1601,6 +2014,17 @@ async def reveal_secret(
     KubernetesAccessService.require_cluster(db, user, cluster_id, namespace=namespace)
     async with KubernetesGateway(cluster) as gateway:
         result = await gateway.get_resource("secrets", name, namespace=namespace, reveal_secret=True)
+    # Secret data is intentionally returned only to the specifically
+    # authorized caller. The immutable operation audit proves that a reveal
+    # occurred, but must not become a second disclosure channel for its name,
+    # Namespace, keys or values.
+    record_audit_change(
+        request,
+        entity="kubernetes_secret_reveal",
+        entity_id=cluster_id,
+        before=None,
+        after={"cluster_id": cluster_id, "resource_key": "secrets", "revealed": True},
+    )
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
     response.headers["Pragma"] = "no-cache"
     return {"code": 0, "message": "ok", "data": result}
@@ -1611,6 +2035,7 @@ async def create_resource(
     cluster_id: int,
     resource_key: str,
     body: KubernetesManifestRequest,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
@@ -1631,6 +2056,23 @@ async def create_resource(
             namespace=body.namespace,
             dry_run=body.dry_run,
         )
+    summary = result.get("summary") or {}
+    record_audit_change(
+        request,
+        entity="kubernetes_resource",
+        entity_id=summary.get("uid") or f"{cluster_id}:{resource_key}:{target_namespace or ''}:{summary.get('name') or ''}",
+        before=None,
+        after=_audit_kubernetes_resource_snapshot(
+            cluster_id=cluster_id,
+            resource_key=resource_key,
+            namespace=summary.get("namespace") or target_namespace,
+            name=summary.get("name") or (manifest.get("metadata") or {}).get("name") or "<unnamed>",
+            action="create",
+            dry_run=body.dry_run,
+            resource_version=summary.get("resource_version"),
+            payload_sha256=_json_sha256(manifest),
+        ),
+    )
     return {"code": 0, "message": "校验通过" if body.dry_run else "创建成功", "data": result}
 
 
@@ -1642,6 +2084,7 @@ async def patch_resource(
     cluster_id: int,
     resource_key: str,
     name: str,
+    request: Request,
     body: KubernetesPatchRequest,
     namespace: str | None = Query(None, max_length=253),
     db: Session = Depends(get_db),
@@ -1665,6 +2108,33 @@ async def patch_resource(
             namespace=namespace,
             dry_run=body.dry_run,
         )
+    summary = result.get("summary") or {}
+    payload_sha256 = _json_sha256(patch)
+    record_audit_change(
+        request,
+        entity="kubernetes_resource",
+        entity_id=summary.get("uid") or f"{cluster_id}:{resource_key}:{namespace or ''}:{name}",
+        before=_audit_kubernetes_resource_snapshot(
+            cluster_id=cluster_id,
+            resource_key=resource_key,
+            namespace=namespace,
+            name=name,
+            action="patch_requested",
+            dry_run=body.dry_run,
+            resource_version=body.resource_version,
+            payload_sha256=payload_sha256,
+        ),
+        after=_audit_kubernetes_resource_snapshot(
+            cluster_id=cluster_id,
+            resource_key=resource_key,
+            namespace=summary.get("namespace") or namespace,
+            name=summary.get("name") or name,
+            action="patch",
+            dry_run=body.dry_run,
+            resource_version=summary.get("resource_version"),
+            payload_sha256=payload_sha256,
+        ),
+    )
     return {"code": 0, "message": "校验通过" if body.dry_run else "更新成功", "data": result}
 
 
@@ -1676,6 +2146,7 @@ async def delete_resource(
     cluster_id: int,
     resource_key: str,
     name: str,
+    request: Request,
     body: KubernetesDeleteRequest | None = None,
     namespace: str | None = Query(None, max_length=253),
     db: Session = Depends(get_db),
@@ -1696,6 +2167,23 @@ async def delete_resource(
             grace_period_seconds=body.grace_period_seconds,
             dry_run=body.dry_run,
         )
+    before = _audit_kubernetes_resource_snapshot(
+        cluster_id=cluster_id,
+        resource_key=resource_key,
+        namespace=namespace,
+        name=name,
+        action="delete_requested",
+        dry_run=body.dry_run,
+        propagation_policy=body.propagation_policy,
+        grace_period_seconds=body.grace_period_seconds,
+    )
+    record_audit_change(
+        request,
+        entity="kubernetes_resource",
+        entity_id=f"{cluster_id}:{resource_key}:{namespace or ''}:{name}",
+        before=before,
+        after={**before, "action": "delete", "deletion_requested": True},
+    )
     return {"code": 0, "message": "校验通过" if body.dry_run else "删除请求已提交", "data": result}
 
 
@@ -1709,6 +2197,7 @@ async def scale_workload(
     namespace: str,
     name: str,
     body: KubernetesScaleRequest,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
@@ -1716,6 +2205,21 @@ async def scale_workload(
     KubernetesAccessService.require_cluster(db, user, cluster_id, namespace=namespace)
     async with KubernetesGateway(cluster) as gateway:
         result = await gateway.scale_workload(resource_key, namespace, name, body.replicas)
+    record_audit_change(
+        request,
+        entity="kubernetes_resource",
+        entity_id=f"{cluster_id}:{resource_key}:{namespace}:{name}",
+        before=None,
+        after=_audit_kubernetes_resource_snapshot(
+            cluster_id=cluster_id,
+            resource_key=resource_key,
+            namespace=namespace,
+            name=name,
+            action="scale",
+            dry_run=False,
+            replicas=body.replicas,
+        ),
+    )
     return {"code": 0, "message": "扩缩容请求已提交", "data": result}
 
 
@@ -1728,6 +2232,7 @@ async def restart_workload(
     resource_key: str,
     namespace: str,
     name: str,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("k8s", "manage")),
 ):
@@ -1735,6 +2240,20 @@ async def restart_workload(
     KubernetesAccessService.require_cluster(db, user, cluster_id, namespace=namespace)
     async with KubernetesGateway(cluster) as gateway:
         result = await gateway.restart_workload(resource_key, namespace, name)
+    record_audit_change(
+        request,
+        entity="kubernetes_resource",
+        entity_id=f"{cluster_id}:{resource_key}:{namespace}:{name}",
+        before=None,
+        after=_audit_kubernetes_resource_snapshot(
+            cluster_id=cluster_id,
+            resource_key=resource_key,
+            namespace=namespace,
+            name=name,
+            action="restart",
+            dry_run=False,
+        ),
+    )
     return {"code": 0, "message": "滚动重启请求已提交", "data": result}
 
 

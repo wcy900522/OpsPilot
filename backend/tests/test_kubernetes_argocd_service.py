@@ -6,25 +6,12 @@ import json
 
 import httpx
 import pytest
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import select
 
-import app.models  # noqa: F401
 from app.core.crypto import encrypt
-from app.database.base import Base
 from app.models.kubernetes_argocd import KubernetesArgoCDOperation, KubernetesArgoCDServer
 from app.models.user import User
 from app.services.kubernetes_argocd_service import ArgoCDGateway, KubernetesArgoCDService
-
-
-@pytest.fixture
-def db():
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    yield session
-    session.close()
-
 
 def server() -> KubernetesArgoCDServer:
     return KubernetesArgoCDServer(

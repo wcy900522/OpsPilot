@@ -1,0 +1,138 @@
+diff --git a/frontend/src/components/charts/TrendChart.vue b/frontend/src/components/charts/TrendChart.vue
+index 8bf3ce1..ca90ddd 100644
+--- a/frontend/src/components/charts/TrendChart.vue
++++ b/frontend/src/components/charts/TrendChart.vue
+@@ -4,10 +4,10 @@
+     :height="height"
+     theme="opspilot"
+     :loading="loading"
+-    :empty="series.length === 0"
++    :empty="!samples.length"
+     empty-text="趋势数据尚未接入"
+     aria-label="最近二十四小时运营信号趋势"
+-    :summary="series.map(item => `${item.label}，合计 ${item.points.reduce((sum,p) => sum+p.value,0)} 项`).join('；')"
++    :summary="series.map((item,i) => `${item.label}，${samples.filter(row => row.values[i] != null).length} 个有效采样`).join('；')"
+   />
+ </template>
+ 
+@@ -15,9 +15,11 @@
+ import { computed } from 'vue'
+ import BaseChart from '@/components/BaseChart.vue'
+ import type { DashboardTrendSeries } from '@/types/dashboard'
++import type { alignSamples } from '@/utils/trend-samples'
+ 
+ const props = withDefaults(defineProps<{
+   series: DashboardTrendSeries[]
++  samples: ReturnType<typeof alignSamples>
+   height?: string
+   loading?: boolean
+ }>(), { height: '250px', loading: false })
+@@ -29,7 +31,7 @@ const toneArea: Record<string, string> = {
+   danger: 'rgba(255,102,122,.16)', warning: 'rgba(240,180,90,.14)', success: 'rgba(57,201,145,.14)', info: 'rgba(77,203,255,.15)', neutral: 'rgba(138,152,170,.1)',
+ }
+ 
+-const buckets = computed(() => props.series[0]?.points.map((point) => point.bucket) || [])
++const buckets = computed(() => props.samples.map(row => row.bucket))
+ const option = computed(() => ({
+   animationDuration: 700,
+   grid: { left: 44, right: 24, top: 48, bottom: 34, containLabel: true },
+@@ -37,7 +39,7 @@ const option = computed(() => ({
+   legend: { top: 10, right: 18, icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 16, textStyle: { fontSize: 13 } },
+   xAxis: { type: 'category', boundaryGap: false, data: buckets.value, axisLabel: { fontSize: 13, margin: 13, formatter: (value: string) => new Date(value).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}), hideOverlap: true } },
+   yAxis: { type: 'value', minInterval: 1, axisLabel: { fontSize: 13, margin: 12 }, splitLine: { lineStyle: { type: 'dashed' } } },
+-  series: props.series.map((item) => ({
++  series: props.series.map((item, i) => ({
+     name: item.label,
+     type: 'line',
+     smooth: .25,
+@@ -45,7 +47,7 @@ const option = computed(() => ({
+     connectNulls: false,
+     showSymbol: false,
+     symbolSize: 7,
+-    data: item.points.map((point) => point.value),
++    data: props.samples.map(row => row.values[i]),
+     lineStyle: { width: 2.3, color: toneColor[item.tone], shadowBlur: 8, shadowColor: `${toneColor[item.tone]}44` },
+     itemStyle: { color: toneColor[item.tone], shadowBlur: 8, shadowColor: `${toneColor[item.tone]}66` },
+     areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: toneArea[item.tone] }, { offset: 1, color: 'rgba(8,10,15,0)' }] } },
+diff --git a/frontend/src/components/dashboard/SignalTrend.vue b/frontend/src/components/dashboard/SignalTrend.vue
+index be544b3..30eead1 100644
+--- a/frontend/src/components/dashboard/SignalTrend.vue
++++ b/frontend/src/components/dashboard/SignalTrend.vue
+@@ -13,10 +13,17 @@
+     </div>
+     <div v-if="unavailable" class="trend-unavailable" role="status"><strong>{{ loading ? '正在读取运行数据' : '数据暂不可用' }}</strong><p>{{ unavailableNote }}</p></div>
+     <template v-else>
+-      <TrendChart :series="visibleSeries" :loading="loading" height="226px" />
++      <TrendChart :series="visibleSeries" :samples="samples" :loading="loading" height="226px" />
+       <p v-if="view === 'activity' && activity" class="trend-note">{{ formatTime(activity.window_start) }} — {{ formatTime(activity.window_end) }} · 每小时，当前小时未结束。{{ activityNote }}</p>
+       <p v-else class="trend-note">最近 24 小时事件数量；严重告警按发生时间统计，区别于活动告警库存。</p>
+-      <details class="trend-data"><summary>查看采样数据与口径</summary><p>成功执行包含云资源任务、自动化和发布；同步单独统计；取消及仍在执行的任务不计入。部分完成单独统计。成功率 = 成功 /（成功 + 失败 + 部分完成），仅代表任务口径。</p><div class="data-scroll"><table><caption>时间为当前浏览器本地时间</caption><thead><tr><th>时间桶起点</th><th v-for="item in visibleSeries" :key="item.key">{{ item.label }}</th></tr></thead><tbody><tr v-for="(point,index) in visibleSeries[0]?.points || []" :key="point.bucket"><th>{{ formatTime(point.bucket) }}</th><td v-for="item in visibleSeries" :key="item.key">{{ item.points[index]?.value ?? '—' }}</td></tr></tbody></table></div></details>
++      <details class="trend-data"><summary>查看采样数据与口径</summary>
++        <p v-if="view === 'activity'">成功执行包含云资源任务、自动化和发布；同步单独统计。取消及执行中的任务不计入；部分完成单独统计。</p>
++        <div class="data-scroll" tabindex="0" role="region" aria-label="趋势采样数值"><table>
++          <caption>本地时间 · 数量（项） · — 表示无有效采样</caption>
++          <thead><tr><th scope="col">时间桶起点</th><th v-for="item in visibleSeries" :key="item.key" scope="col">{{ item.label }}</th></tr></thead>
++          <tbody><tr v-for="row in samples" :key="row.bucket"><th scope="row">{{ formatTime(row.bucket) }}</th><td v-for="(value,i) in row.values" :key="visibleSeries[i].key">{{ value ?? '—' }}</td></tr></tbody>
++        </table></div>
++      </details>
+     </template>
+   </DashboardPanel>
+ </template>
+@@ -25,6 +32,7 @@ import { computed,ref } from 'vue'
+ import { useUiPreferences } from '@/composables/useUiPreferences'
+ const {now} = useUiPreferences()
+ import TrendChart from '@/components/charts/TrendChart.vue'
++import { alignSamples } from '@/utils/trend-samples'
+ import DashboardPanel from './DashboardPanel.vue'
+ import { formatTime } from '@/utils/format'
+ import type { DashboardTaskActivity,DashboardTrendSeries } from '@/types/dashboard'
+@@ -35,6 +43,7 @@ const valid = computed(() => !!props.activity && !props.activityError && Date.pa
+ const complete = computed(() => valid.value && props.activity.completeness === 'complete')
+ const unavailable = computed(() => view.value === 'activity' ? !valid.value : props.signalError || props.signalStale || !props.series.length)
+ const visibleSeries = computed(() => view.value === 'activity' ? valid.value ? props.activity.series : [] : props.series)
++const samples = computed(() => alignSamples(visibleSeries.value))
+ const stateLabel = computed(() => unavailable.value ? loading.value ? '正在读取' : '状态未知' : view.value === 'signals' ? '异常事件口径' : !complete.value ? '存在结束时间待补录任务' : props.activity.failed ? '存在失败任务' : props.activity.partial ? '存在部分完成任务' : props.activity.success ? '当前窗口无失败任务' : '当前窗口暂无任务')
+ const stateTone = computed(() => unavailable.value ? 'neutral' : view.value === 'signals' ? 'neutral' : !complete.value ? 'warning' : props.activity.failed ? 'danger' : props.activity.partial ? 'warning' : props.activity.success ? 'success' : 'neutral')
+ const unavailableNote = computed(() => {
+diff --git a/frontend/src/utils/trend-samples.ts b/frontend/src/utils/trend-samples.ts
+new file mode 100644
+index 0000000..b2d9f31
+--- /dev/null
++++ b/frontend/src/utils/trend-samples.ts
+@@ -0,0 +1,18 @@
++import type { DashboardTrendSeries } from '@/types/dashboard'
++
++export function alignSamples(series: DashboardTrendSeries[]) {
++  const times = new Set<number>()
++  const samples = series.map(item => {
++    const column = new Map<number, number | null>()
++    for (const {bucket, value} of item.points) {
++      const time = Date.parse(bucket)
++      if (!Number.isFinite(time)) continue
++      times.add(time)
++      column.set(time, column.has(time) || !Number.isFinite(value) ? null : value)
++    }
++    return column
++  })
++  return Array.from(times).sort((a,b) => a-b).map(time => ({
++    bucket: new Date(time).toISOString(), values: samples.map(column => column.get(time) ?? null),
++  }))
++}
+diff --git a/frontend/tests/components/trend-samples.cjs b/frontend/tests/components/trend-samples.cjs
+new file mode 100644
+index 0000000..e3f7e95
+--- /dev/null
++++ b/frontend/tests/components/trend-samples.cjs
+@@ -0,0 +1,12 @@
++const assert = require('node:assert/strict'), fs = require('node:fs'), vue = require('vue')
++const {transformSync} = require('esbuild'), {compile} = require('./dashboard-partitions.cjs')
++const m = {exports:{}}
++new Function('module','exports',transformSync(fs.readFileSync('src/utils/trend-samples.ts','utf8'),{loader:'ts',format:'cjs'}).code)(m,m.exports)
++const point = (bucket,value) => ({bucket,value}), one='2026-11-30T01:00:00Z', two='2026-11-30T02:00:00Z', three='2026-11-30T03:00:00Z'
++const series=[{points:[point(two,0),point(one,5)]},{points:[point('2026-11-30T10:00:00+08:00',3),point(three,8),point(three,9),point('invalid',1)]}]
++const samples=m.exports.alignSamples(series)
++assert.deepEqual(samples.map(s=>s.values),[[5,null],[0,3],[null,null]])
++const chart=compile('src/components/charts/TrendChart.vue',{vue}).setup({series,samples},{expose(){}})
++assert.deepEqual(chart.option.value.xAxis.data,samples.map(s=>s.bucket))
++assert.deepEqual(chart.option.value.series.map(s=>s.data),[[5,0,null],[null,3,null]])
++console.log('trend chart and samples: reordered, missing, duplicate, equivalent offsets and observed zero passed')

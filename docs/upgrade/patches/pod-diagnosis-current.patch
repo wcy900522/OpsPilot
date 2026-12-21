@@ -1,0 +1,89 @@
+diff --git a/frontend/src/components/kubernetes/PodDiagnosis.vue b/frontend/src/components/kubernetes/PodDiagnosis.vue
+new file mode 100644
+index 0000000..c684bd6
+--- /dev/null
++++ b/frontend/src/components/kubernetes/PodDiagnosis.vue
+@@ -0,0 +1,41 @@
++<template>
++  <section class="pod-diagnosis" aria-label="Pod 诊断摘要">
++    <h4>Pod 诊断摘要</h4>
++    <p>阶段：{{ status.phase || '未知' }} · Ready：{{ ready?.status ?? '未知' }}</p>
++    <p v-if="status.reason || ready?.reason">{{ status.reason || ready.reason }}</p>
++    <ul v-if="containers.length">
++      <li v-for="item in containers" :key="item.name">
++        <strong>{{ item.name }}</strong> · {{ stateLabel(item) }} · 重启 {{ item.restartCount ?? '未知' }}
++      </li>
++    </ul>
++    <p v-else>尚无容器状态样本。</p>
++    <div class="pod-actions">
++      <el-button link @click="$emit('inspect','conditions')">就绪条件</el-button>
++      <el-button link @click="$emit('inspect','events')">关联事件</el-button>
++      <el-button v-if="canLogs" link @click="$emit('inspect','logs')">容器日志</el-button>
++      <span v-else>当前角色无日志读取权限</span>
++    </div>
++  </section>
++</template>
++
++<script setup>
++import { computed } from 'vue'
++const props = defineProps({ manifest: { type: Object, required: true }, canLogs: Boolean })
++defineEmits(['inspect'])
++const status = computed(() => props.manifest.status || {})
++const ready = computed(() => status.value.conditions?.find(condition => condition.type === 'Ready'))
++const containers = computed(() => [
++  ...(status.value.initContainerStatuses || []), ...(status.value.containerStatuses || []),
++  ...(status.value.ephemeralContainerStatuses || []),
++])
++function stateLabel(item) {
++  const state = item.state || {}
++  if (state.waiting) return state.waiting.reason || '等待中'
++  if (state.terminated) return state.terminated.reason || '已终止'
++  return state.running ? '运行中' : '状态未知'
++}
++</script>
++
++<style scoped>
++.pod-diagnosis{padding-block:0 12px;overflow-wrap:anywhere}.pod-diagnosis h4{margin:0}.pod-diagnosis p,.pod-diagnosis ul{margin-block:8px}.pod-diagnosis ul{padding-inline-start:20px}.pod-actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.pod-actions .el-button{margin:0}
++</style>
+diff --git a/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue b/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
+index 52ae7c7..70a61d0 100644
+--- a/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
++++ b/frontend/src/views/kubernetes/KubernetesResourceExplorer.vue
+@@ -208,6 +208,7 @@
+       <el-skeleton v-if="detailLoading" :rows="10" animated />
+       <el-tabs v-else v-model="detailTab" @tab-change="handleDetailTab">
+         <el-tab-pane label="基本信息" name="basic">
++          <PodDiagnosis v-if="config.key === 'pods' && detail?.manifest" :manifest="detail.manifest" :can-logs="canLogs" @inspect="tab => detailTab = tab" />
+           <el-descriptions :column="2" border>
+             <el-descriptions-item v-for="column in detailColumns" :key="column.key" :label="column.label">
+               {{ displayValue(selected || {}, column) }}
+@@ -385,6 +386,7 @@ import { usePageQuery } from '@/composables/usePageQuery'
+ import QueryFeedback from '@/components/common/QueryFeedback.vue'
+ import ListEmptyState from '@/components/common/ListEmptyState.vue'
+ import StatusTag from '@/components/common/StatusTag.vue'
++import PodDiagnosis from '@/components/kubernetes/PodDiagnosis.vue'
+ const pageQueryState = usePageQuery()
+ 
+ 
+diff --git a/frontend/tests/components/pod-diagnosis.cjs b/frontend/tests/components/pod-diagnosis.cjs
+new file mode 100644
+index 0000000..ac4c2ae
+--- /dev/null
++++ b/frontend/tests/components/pod-diagnosis.cjs
+@@ -0,0 +1,16 @@
++const assert=require('node:assert/strict'),fs=require('node:fs'),vue=require('vue')
++const {parse,compileScript}=require('@vue/compiler-sfc'),{transformSync}=require('esbuild'),{renderToString}=require('vue/server-renderer')
++const {compile}=require('./dashboard-partitions.cjs')
++async function main(){
++  compile('src/views/kubernetes/KubernetesResourceExplorer.vue',{vue})
++  const filename='src/components/kubernetes/PodDiagnosis.vue',id='pod-diag'
++  const code=compileScript(parse(fs.readFileSync(filename,'utf8'),{filename}).descriptor,{id,inlineTemplate:true}).content
++  const mod={exports:{}};new Function('module','exports','require',transformSync(code,{format:'cjs'}).code)(mod,mod.exports,()=>vue)
++  const render=(manifest,canLogs)=>{const app=vue.createSSRApp(mod.exports.default,{manifest,canLogs});app.component('ElButton',{template:'<button><slot /></button>'});return renderToString(app)}
++  const h=await render({status:{phase:'Pending',conditions:[{type:'Ready',status:'False',reason:'ContainersNotReady'}],initContainerStatuses:[{name:'init',state:{terminated:{reason:'Completed'}},restartCount:0}],containerStatuses:[{name:'api',state:{waiting:{reason:'CrashLoopBackOff'}},restartCount:4}]}},false)
++  for(const value of ['Pending','False','ContainersNotReady','Completed','CrashLoopBackOff','重启 0','重启 4','无日志读取权限']) assert(h.includes(value))
++  assert(!h.includes('>容器日志<'))
++  const empty=await render({},true);assert(empty.includes('尚无容器状态样本'));assert(empty.includes('容器日志'));assert(!empty.includes('重启 0'))
++  console.log('pod diagnosis: known failures, init and regular containers, missing samples, zero and log visibility passed')
++}
++main().catch(e=>{console.error(e);process.exitCode=1})

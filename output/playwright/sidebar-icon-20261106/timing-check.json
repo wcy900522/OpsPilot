@@ -1,0 +1,963 @@
+{
+  "checks": [
+    {
+      "name": "/system/roles 图标节点在切换各帧中保持存在",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions 图标节点在切换各帧中保持存在",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods 图标节点在切换各帧中保持存在",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts 图标节点在切换各帧中保持存在",
+      "pass": true
+    }
+  ],
+  "traces": [
+    {
+      "path": "/system/roles",
+      "frames": [
+        {
+          "t": 14.700000002980232,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 70.20000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 184.1000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 196.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 240.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 251.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 269.40000000596046,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 284.30000001192093,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 303.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 317.30000001192093,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 334,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 353.40000000596046,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 368,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 527.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 554.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 592.7000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 600.7000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 623,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 638.7000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 650.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 667.2000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 684.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 701.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 717.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 734.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 751,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 767.4000000059605,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 785.1000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 801.4000000059605,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 817.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 834.2000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 850.7000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "changes": [
+        {
+          "t": 158.40000000596046,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 185.40000000596046,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 220.80000001192093,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 548.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 78.5,
+          "duration": 105
+        },
+        {
+          "start": 376.1000000089407,
+          "duration": 151
+        }
+      ],
+      "duration": 858.8000000119209
+    },
+    {
+      "path": "/system/permissions",
+      "frames": [
+        {
+          "t": 12.100000008940697,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 74.29999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 79.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 95.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 111.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 128.79999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 145.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 161.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 179.90000000596046,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 195,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 211.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 228.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 316.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 357.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 371.79999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 386.79999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 399.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 414.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 432.6000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 449.40000000596046,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 467.79999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 485.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 504.29999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 522,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 540.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 556.4000000059605,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 573.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 591.4000000059605,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 607.1000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 621.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 635,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 645.2000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 662.2999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 679.2000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 695.1000000089407,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 711.7999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 728.4000000059605,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 745.7000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 762.4000000059605,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "changes": [
+        {
+          "t": 68.79999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 20,
+          "duration": 53
+        },
+        {
+          "start": 234.40000000596046,
+          "duration": 82
+        }
+      ],
+      "duration": 769.1000000089407
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "frames": [
+        {
+          "t": 12.899999991059303,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 17.299999997019768,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 33.29999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 58.599999994039536,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 66.59999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 209.59999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 220.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 233.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 248,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 264.09999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 280.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 298.59999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 313.8999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 330.29999999701977,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 346.8999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 363.59999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 877,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 952.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "changes": [
+        {
+          "t": 186.09999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 68.3999999910593,
+          "duration": 140
+        },
+        {
+          "start": 379.79999999701977,
+          "duration": 497
+        },
+        {
+          "start": 876.8999999910593,
+          "duration": 69
+        }
+      ],
+      "duration": 982.0999999940395
+    },
+    {
+      "path": "/cmdb/accounts",
+      "frames": [
+        {
+          "t": 91.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 106.70000000298023,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 150.59999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 195.8999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 207.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 255.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 302.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 315,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 330.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 411,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 427,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 450.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 469.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 488.8999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 511.59999999403954,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 539.7999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 558.7999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 583.2999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 635.5999999940395,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 646.7999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 668.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 678.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 695.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 715.3999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 731.7999999970198,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 745.5,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 761.8999999910593,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        },
+        {
+          "t": 786.2000000029802,
+          "exists": true,
+          "sameNode": true,
+          "width": 18,
+          "visibility": "visible"
+        }
+      ],
+      "changes": [],
+      "longTasks": [
+        {
+          "start": -0.9000000059604645,
+          "duration": 91
+        },
+        {
+          "start": 336.5,
+          "duration": 72
+        },
+        {
+          "start": 581.2999999970198,
+          "duration": 53
+        }
+      ],
+      "duration": 790
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,137 @@
+﻿云账号,云厂商,资源类型,类型代码,实例ID,资源名称,区域,状态,公网IP,内网IP,本次确认状态,最近同步
+阿里云-TEST,阿里云,云安全中心 / 实例,ALIYUN::1B5CA5B62825CA312DEA,postpay-sas-c6iz6k4praj2,postpay-sas-c6iz6k4praj2,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299946+00:00
+阿里云-TEST,阿里云,数字证书管理服务 / SSL证书,ALIYUN::24AED37F9586F5C2DB58,27791384,cert-rxhv7,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299871+00:00
+阿里云-TEST,阿里云,数字证书管理服务 / SSL证书,ALIYUN::24AED37F9586F5C2DB58,27278550,cert-awv03,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299876+00:00
+阿里云-TEST,阿里云,大模型服务平台百炼 / 业务空间,ALIYUN::269C69F428B8168F25D7,ws-2gnfm5yxd3enp03e,默认业务空间,cn-beijing,Unknown,,,本次采集确认,2026-11-10T04:40:15.299866+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300544509502180481,AliyunServiceRoleForCloudMonitor,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299880+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300423249108507583,AliyunCSManagedArmsRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299885+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300472529950075924,AliyunCSManagedLogRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299889+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300231463358957293,AliyunCSManagedCsiPluginRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299893+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300490832867596378,AliyunCSManagedKubernetesRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299898+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300700414353003830,AliyunCISDefaultRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299902+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300473113530316382,AliyunCSKubernetesAuditRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299908+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300621394014886772,AliyunCSDefaultRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299912+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300745651472656044,AliyunCSManagedNetworkRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299916+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300590905015155364,AliyunCSManagedCsiProvisionerRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299920+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300410375742167160,AliyunCSServerlessKubernetesRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299924+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300667379563494342,AliyunCSManagedCmsRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299929+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300676204910349867,AliyunCSManagedCsiRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299933+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300587552618534012,AliyunCASDefaultRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299937+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300144053263909167,AliyunServiceRoleForHbrEcsBackup,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299950+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300853361927362718,AliyunServiceRoleForSasCspm,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299954+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300404171886755911,AliyunServiceRoleForSas,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299959+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300010940233313963,AliyunServiceRoleForECSWorkbench,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299963+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300795843169186691,AliyunServiceRoleForDNS,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299968+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300333055786991926,AliyunServiceRoleForSFMAccessSLS,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299972+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300582655996626138,AliyunServiceRoleForSFMAccessCMS,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299977+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,300713341862374503,AliyunServiceRoleForResourceMetaCenter,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299981+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,353156361487807781,AliyunECSImageExportDefaultRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299985+00:00
+阿里云-TEST,阿里云,访问控制 / 角色,ALIYUN::ACS::RAM::ROLE,302359202193508836,AliyunECSImageImportDefaultRole,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299990+00:00
+阿里云-TEST,阿里云,访问控制 / 用户,ALIYUN::ACS::RAM::USER,209035482354246970,cmdb_user,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299942+00:00
+阿里云-TEST,阿里云,专有网络 VPC / 路由表,ALIYUN::ACS::VPC::ROUTETABLE,vtb-2ze8du380q9d7szcrsp0p,vtb-2ze8du380q9d7szcrsp0p,cn-beijing,Unknown,,,本次采集确认,2026-11-10T04:40:15.299857+00:00
+阿里云-TEST,阿里云,云服务器 ECS / 弹性网卡,ALIYUN::EA16CD16FEB9A208E937,eni-2ze5hwsx713vdv9qy3vh,eni-2ze5hwsx713vdv9qy3vh,cn-beijing,Unknown,,,本次采集确认,2026-11-10T04:40:15.299862+00:00
+阿里云-TEST,阿里云,云盘,DISK,d-2ze1xxn0lm781uxfgcc0,d-2ze1xxn0lm781uxfgcc0,cn-beijing,Available,,i-2ze5hwsx713vdv9no041,本次采集确认,2026-11-10T04:40:15.299802+00:00
+阿里云-TEST,阿里云,DNS,DNS,a07a26dd055e4cacaebca776a9084c7f,ichctl.cn,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299807+00:00
+阿里云-TEST,阿里云,DNS,DNS,52830140e539444fa08ed9131b6c2cbb,ichctl.com,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299813+00:00
+阿里云-TEST,阿里云,DNS,DNS,ccd2b83b6b0e43cebc6bfc6ce28dedb0,anglerlog.cn,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299818+00:00
+阿里云-TEST,阿里云,DNS,DNS,15935f644a2549138da6d7cde6b5b5a0,anglrlog.cn,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299822+00:00
+阿里云-TEST,阿里云,DNS,DNS,cd0cccf623064945aeaeb155709bd76d,anglrlog.com,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299827+00:00
+阿里云-TEST,阿里云,注册域名,DOMAIN,S20267217LE72108,ichctl.cn,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299831+00:00
+阿里云-TEST,阿里云,注册域名,DOMAIN,S20267217K472050,ichctl.com,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299836+00:00
+阿里云-TEST,阿里云,注册域名,DOMAIN,S20264T1DKA60790,anglerlog.cn,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299842+00:00
+阿里云-TEST,阿里云,注册域名,DOMAIN,S20264T1C8260256,anglrlog.cn,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299846+00:00
+阿里云-TEST,阿里云,注册域名,DOMAIN,S20264T1C6X60251,anglrlog.com,global,Unknown,,,本次采集确认,2026-11-10T04:40:15.299851+00:00
+阿里云-TEST,阿里云,云服务器,ECS,i-2ze5hwsx713vdv9no041,iZ2ze5hwsx713vdv9no041Z,cn-beijing,Running,8.141.98.161,172.28.247.55,本次采集确认,2026-11-10T04:40:15.299769+00:00
+阿里云-TEST,阿里云,对象存储,OSS,mywcy,mywcy,cn-beijing,Available,,,本次采集确认,2026-11-10T04:40:15.299783+00:00
+阿里云-TEST,阿里云,安全组,SECURITY_GROUP,sg-2ze92djuz7gifrt5o2qt,sg-2ze92djuz7gifrt5o2qt,cn-beijing,Available,,,本次采集确认,2026-11-10T04:40:15.299795+00:00
+阿里云-TEST,阿里云,专有网络,VPC,vpc-2ze7h6dmhs7a3ugp4czvr,vpc-2ze7h6dmhs7a3ugp4czvr,cn-beijing,Running,,172.16.0.0/12,本次采集确认,2026-11-10T04:40:15.299790+00:00
+阿里云-TEST,阿里云,ecs,ecs,test-instance-001,集成测试-SSH服务器,local,running,127.0.0.1,127.0.0.1,历史保留（本次未确认）,2026-07-01T03:40:36.568588+00:00
+腾讯云-TEST,腾讯云,云盘,DISK,disk-qhc5vxf0,未命名_系统盘,ap-nanjing,Available,,,本次采集确认,2026-11-10T04:40:23.016765+00:00
+腾讯云-TEST,腾讯云,云服务器,ECS,ins-ndchupt0,AI-Tools,ap-nanjing,Running,129.211.221.190,10.206.16.4,本次采集确认,2026-11-10T04:40:23.016744+00:00
+腾讯云-TEST,腾讯云,镜像,IMAGE,img-p3g633d4,OpsPilot,ap-nanjing,Running,,Ubuntu Server 24.04 LTS 64位,本次采集确认,2026-11-10T04:40:23.016772+00:00
+腾讯云-TEST,腾讯云,对象存储,OSS,wang-77-1311804219,wang-77-1311804219,ap-nanjing,Available,,,本次采集确认,2026-11-10T04:40:23.016753+00:00
+腾讯云-TEST,腾讯云,安全组,SECURITY_GROUP,sg-24me4ug0,default,ap-nanjing,Available,,,本次采集确认,2026-11-10T04:40:23.016761+00:00
+腾讯云-TEST,腾讯云,快照,SNAPSHOT,snap-f387ahf9,OpsPilot,ap-nanjing,Running,,disk-qhc5vxf0,本次采集确认,2026-11-10T04:40:23.016768+00:00
+腾讯云-TEST,腾讯云,专有网络,VPC,vpc-qy7bvis7,Default-VPC,ap-nanjing,Available,,10.206.0.0/16,本次采集确认,2026-11-10T04:40:23.016757+00:00
+火山云-TEST,火山引擎,安全组,SECURITY_GROUP,sg-1vq1gqt32txc51j8e5s6sedt,Default,cn-beijing,Running,,,本次采集确认,2026-11-10T04:40:29.955217+00:00
+火山云-TEST,火山引擎,子网,SUBNET,subnet-3hid01nnuun7k3nkipj6u964f,Subnet-t5au,cn-beijing,Running,,192.168.0.0/24,本次采集确认,2026-11-10T04:40:29.955222+00:00
+火山云-TEST,火山引擎,专有网络,VPC,vpc-1vq1gkvzqo0051j8e6a1godv,VPC-mZm6,cn-beijing,Running,,,本次采集确认,2026-11-10T04:40:29.955189+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,4688f771-c6c7-4e9b-9070-da056c1d8dde,Sys-FullAccess,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:11.881547+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,bf951107-976f-41cc-806a-92b021d0cded,Sys-WebServer,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:11.881550+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,fdda6140-08e2-43a4-a536-dfbfe1036df9,Sys-default,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:11.881553+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,574bab73-6ab3-40cf-9c4a-ddb07dc4d3bf,Sys-default,cn-south-4,Available,,,历史保留（本次未确认）,2026-07-17T05:24:19.009428+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,07ca2227-c244-4ae7-9fd2-de80687f026a,default,af-north-1,Available,,,本次采集确认,2026-11-10T04:41:11.881512+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,a2d1cf7a-b65f-4e43-afad-20b88673c1b6,default,af-south-1,Available,,,本次采集确认,2026-11-10T04:41:11.881515+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,f97a0c0c-382a-4d0c-adf4-28aea2cda1b7,default,ap-southeast-1,Available,,,本次采集确认,2026-11-10T04:41:11.881518+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,627ac912-4471-46e3-91b1-7a6a5e438226,default,ap-southeast-2,Available,,,本次采集确认,2026-11-10T04:41:11.881521+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,8c47d089-a17c-4249-b0f1-78ae33b5e264,default,ap-southeast-3,Available,,,本次采集确认,2026-11-10T04:41:11.881524+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,96c951b2-896c-44a2-86dc-62ee4059f346,default,ap-southeast-4,Available,,,本次采集确认,2026-11-10T04:41:11.881527+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,b2a81b7e-22a8-4bd2-97a7-2b3bbca0df26,Sys-WebServer,cn-east-2,Available,,,本次采集确认,2026-11-10T04:41:11.881530+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,c4a4ccf2-6b78-4f77-9899-496ea64de3c8,Sys-default,cn-east-2,Available,,,本次采集确认,2026-11-10T04:41:11.881533+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,e577fec6-dcc1-42b0-90e8-2daffb8cdc6f,Sys-FullAccess,cn-east-2,Available,,,本次采集确认,2026-11-10T04:41:11.881536+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,a0cc8d14-93cc-469a-8b47-eef8537f56dc,Sys-default,cn-east-3,Available,,,本次采集确认,2026-11-10T04:41:11.881539+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,5275ceff-9604-4866-be16-03dd65c04dac,Sys-default,cn-east-4,Available,,,本次采集确认,2026-11-10T04:41:11.881541+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,32afaf3d-4008-4a73-a950-8dd94cddf020,default,cn-east-5,Available,,,本次采集确认,2026-11-10T04:41:11.881544+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,ea213577-62bd-4840-93c2-01b391663b86,default,cn-north-12,Available,,,本次采集确认,2026-11-10T04:41:11.881556+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,bbc54040-b3e1-4135-a0b6-3ce7d94dedd8,Sys-default,cn-north-4,Available,,,本次采集确认,2026-11-10T04:41:11.881559+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,505d69b3-5b3f-4065-a736-2c4c4fd5b829,Sys-default,cn-north-9,Available,,,本次采集确认,2026-11-10T04:41:11.881562+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,149bff40-e91a-48e5-a251-e78903f63ed3,Sys-WebServer,cn-south-1,Available,,,本次采集确认,2026-11-10T04:41:11.881565+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,689d11fd-eb44-4811-bea2-df24a0829860,Sys-default,cn-south-1,Available,,,本次采集确认,2026-11-10T04:41:11.881567+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,9fcb9578-40ff-46be-8d64-176f5cbcad11,Sys-FullAccess,cn-south-1,Available,,,本次采集确认,2026-11-10T04:41:11.881570+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,16bd21dd-0ec3-4373-8064-5a13dd1c48f1,Sys-default,cn-southwest-2,Available,,,本次采集确认,2026-11-10T04:41:11.881573+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,8f14740e-b8d7-41a9-9dfa-ee989eda75f7,Sys-default,la-north-2,Available,,,本次采集确认,2026-11-10T04:41:11.881576+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,1d521376-1aac-4c7b-b457-f575cb76b7a4,Sys-default,la-south-2,Available,,,本次采集确认,2026-11-10T04:41:11.881578+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,a8f7d35f-dc68-4610-95a8-e407e0e02f0f,default,me-east-1,Available,,,本次采集确认,2026-11-10T04:41:11.881581+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,895420ca-35de-46e4-b5fa-b19f2e8d4f71,default,na-mexico-1,Available,,,本次采集确认,2026-11-10T04:41:11.881584+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,7a4744fe-912f-4105-8f44-fad0722fc24e,default,sa-brazil-1,Available,,,本次采集确认,2026-11-10T04:41:11.881587+00:00
+华为云-TEST,华为云,安全组,SECURITY_GROUP,9527b503-9c5f-4ae7-819d-244a9099ace3,default,tr-west-1,Available,,,本次采集确认,2026-11-10T04:41:11.881590+00:00
+华为云-TEST,华为云,子网,SUBNET,d07c4849-a159-4217-95e1-bd572c322cc4,subnet-default,cn-north-1,Running,,192.168.0.0/24,本次采集确认,2026-11-10T04:41:11.881596+00:00
+华为云-TEST,华为云,子网,SUBNET,1412055b-c855-4d32-a591-d84178428082,subnet-default,cn-east-2,Running,,192.168.0.0/24,本次采集确认,2026-11-10T04:41:11.881592+00:00
+华为云-TEST,华为云,子网,SUBNET,9a78dc1d-e853-4eeb-9f1c-7e941b2485c8,subnet-default,cn-south-1,Running,,192.168.0.0/24,本次采集确认,2026-11-10T04:41:11.881598+00:00
+华为云-TEST,华为云,专有网络,VPC,8ebf0123-3524-4751-ab6f-f2f3b8ec0efd,vpc-default,cn-north-1,Available,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:11.881505+00:00
+华为云-TEST,华为云,专有网络,VPC,badd38d3-8d3c-4929-9f11-44531154f5f4,vpc-default,cn-east-2,Available,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:11.881496+00:00
+华为云-TEST,华为云,专有网络,VPC,ddc81dd6-f60f-4740-9e81-69e3f4e0988a,vpc-default,cn-south-1,Available,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:11.881509+00:00
+百度云-TEST,百度智能云,云盘,DISK,v-wwkwla6M,instance-he1s09sc_rootdisk,bj,Available,,,本次采集确认,2026-11-10T04:41:25.245255+00:00
+百度云-TEST,百度智能云,云服务器,ECS,i-g61Al9pl,监控测试,bj,Running,180.76.232.182,172.16.30.2,本次采集确认,2026-11-10T04:41:25.245167+00:00
+百度云-TEST,百度智能云,弹性公网IP,EIP,ip-a3vwatwr,EIP1784255894420,bj,Available,180.76.232.182,,本次采集确认,2026-11-10T04:41:25.245176+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-0skafhs2i7r8,默认安全组,bj,Available,,,本次采集确认,2026-11-10T04:41:25.245231+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-4cjn9uk67wqk,默认安全组,bd,Available,,,本次采集确认,2026-11-10T04:41:25.245237+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-n3cwyv5r94m0,默认安全组,gz,Available,,,本次采集确认,2026-11-10T04:41:25.245243+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-uwtf28n369s2,默认安全组,su,Available,,,本次采集确认,2026-11-10T04:41:25.245246+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-tmccuj1st7iz,默认安全组,fwh,Available,,,本次采集确认,2026-11-10T04:41:25.245249+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-tiv1wgwdpes1,默认安全组,hkg,Available,,,本次采集确认,2026-11-10T04:41:25.245252+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-byf6am85rfcw,默认安全组,cd,Available,,,本次采集确认,2026-11-10T04:41:25.245240+00:00
+百度云-TEST,百度智能云,安全组,SECURITY_GROUP,g-jtg9jvst6i1v,默认安全组,bj,Available,,,本次采集确认,2026-11-10T04:41:25.245234+00:00
+百度云-TEST,百度智能云,子网,SUBNET,sbn-w188wng3kcah,系统预定义子网D,bj,Available,,192.168.16.0/20,本次采集确认,2026-11-10T04:41:25.245261+00:00
+百度云-TEST,百度智能云,子网,SUBNET,sbn-eg87yjpwhnhk,my_vpc-01,bj,Available,,172.16.0.0/20,本次采集确认,2026-11-10T04:41:25.245258+00:00
+百度云-TEST,百度智能云,子网,SUBNET,sbn-x8jnqzseki64,my_vpc_02,bj,Available,,172.16.30.0/24,本次采集确认,2026-11-10T04:41:25.245265+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-itang4gcubpb,default,bj,Running,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:25.245183+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-061besaw1wmd,default,bd,Running,,172.16.0.0/16,本次采集确认,2026-11-10T04:41:25.245187+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-baqn4b7f9epw,default,gz,Running,,172.16.0.0/12,本次采集确认,2026-11-10T04:41:25.245214+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-fpc3qeict516,default,su,Running,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:25.245218+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-vb34ee272ues,default,fwh,Running,,172.18.0.0/16,本次采集确认,2026-11-10T04:41:25.245223+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-i7y1ipi9msxc,default,hkg,Running,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:25.245227+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-2fvhmt900b8a,default,cd,Running,,192.168.0.0/16,本次采集确认,2026-11-10T04:41:25.245190+00:00
+百度云-TEST,百度智能云,专有网络,VPC,vpc-9qxrc3tkg3uc,my_vpc,bj,Running,,172.16.0.0/16,本次采集确认,2026-11-10T04:41:25.245180+00:00
+京东云-TEST,京东云,云盘,DISK,vol-tor16m4q1d,我的系统盘,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:34.787501+00:00
+京东云-TEST,京东云,云服务器,ECS,lavm-fzbeuutcd2,K8S-SER,cn-north-1,Running,117.72.70.150,172.16.0.3,本次采集确认,2026-11-10T04:41:34.787442+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-xbpztfsg65,默认安全组开放全部端口,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:34.787464+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-swmkyjsk7f,Windows安全组开放3389端口,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:34.787467+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-6woejnq6od,Linux安全组开放22端口,cn-north-1,Available,,,本次采集确认,2026-11-10T04:41:34.787471+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-369mnkrsnk,默认安全组开放全部端口,cn-east-2,Available,,,本次采集确认,2026-11-10T04:41:34.787483+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-dvdsmr1dbm,Windows安全组开放3389端口,cn-east-2,Available,,,本次采集确认,2026-11-10T04:41:34.787486+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-6z5zb4ilf1,Linux安全组开放22端口,cn-east-2,Available,,,本次采集确认,2026-11-10T04:41:34.787488+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-rqz6x465u0,默认安全组开放全部端口,cn-south-1,Available,,,本次采集确认,2026-11-10T04:41:34.787491+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-9270jen3pg,Windows安全组开放3389端口,cn-south-1,Available,,,本次采集确认,2026-11-10T04:41:34.787494+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-igxxd5xasy,Linux安全组开放22端口,cn-south-1,Available,,,本次采集确认,2026-11-10T04:41:34.787497+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-wvnovhxud7,默认安全组开放全部端口,cn-east-1,Available,,,本次采集确认,2026-11-10T04:41:34.787474+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-peteyic6xx,Windows安全组开放3389端口,cn-east-1,Available,,,本次采集确认,2026-11-10T04:41:34.787477+00:00
+京东云-TEST,京东云,安全组,SECURITY_GROUP,sg-w7siw99wxk,Linux安全组开放22端口,cn-east-1,Available,,,本次采集确认,2026-11-10T04:41:34.787480+00:00
+京东云-TEST,京东云,子网,SUBNET,subnet-cg4mhnc1wx,默认子网,cn-north-1,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787504+00:00
+京东云-TEST,京东云,子网,SUBNET,subnet-qdqvvpvumh,默认子网,cn-east-2,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787510+00:00
+京东云-TEST,京东云,子网,SUBNET,subnet-hl5p0ueu6f,默认子网,cn-south-1,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787513+00:00
+京东云-TEST,京东云,子网,SUBNET,subnet-eztkgdu3xs,默认子网,cn-east-1,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787507+00:00
+京东云-TEST,京东云,专有网络,VPC,vpc-n0r1o5xzul,默认私有网络,cn-north-1,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787450+00:00
+京东云-TEST,京东云,专有网络,VPC,vpc-udtakzdddc,默认私有网络,cn-east-2,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787457+00:00
+京东云-TEST,京东云,专有网络,VPC,vpc-vxb5lbs0ym,默认私有网络,cn-south-1,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787461+00:00
+京东云-TEST,京东云,专有网络,VPC,vpc-df07edilyw,默认私有网络,cn-east-1,Available,,172.30.0.0/20,本次采集确认,2026-11-10T04:41:34.787454+00:00

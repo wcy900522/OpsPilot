@@ -18,7 +18,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useUiPreferences } from '@/composables/useUiPreferences'
 
 const props = defineProps({
   value: { type: Number, default: 0 },
@@ -28,7 +29,8 @@ const props = defineProps({
   index: { type: Number, default: 0 },
 })
 
-const display = ref(0)
+const { decorativeMotion } = useUiPreferences()
+const display = ref(props.value)
 
 // Stagger entrance per card index.
 const entranceStyle = computed(() => ({
@@ -37,7 +39,9 @@ const entranceStyle = computed(() => ({
 
 let raf = null
 function animateTo(target) {
-  cancelAnimationFrame(raf)
+  if (raf !== null) cancelAnimationFrame(raf)
+  raf = null
+  if (!decorativeMotion.value || target === display.value) {display.value=target;return}
   const from = display.value
   const duration = 900
   const start = performance.now()
@@ -51,8 +55,8 @@ function animateTo(target) {
   raf = requestAnimationFrame(step)
 }
 
-onMounted(() => animateTo(props.value))
-watch(() => props.value, (v) => animateTo(v))
+watch([() => props.value, decorativeMotion], ([value]) => animateTo(value))
+onBeforeUnmount(() => {if (raf !== null) cancelAnimationFrame(raf)})
 </script>
 
 <style scoped>
@@ -88,8 +92,9 @@ watch(() => props.value, (v) => animateTo(v))
   border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   opacity: 0.6;
-  animation: pulse-glow 2.6s ease-in-out infinite;
 }
+@media(prefers-reduced-motion:no-preference){html[data-decorative-motion="true"] .orb-ring{animation:pulse-glow 2.6s ease-in-out infinite}}
+@keyframes pulse-glow{50%{opacity:.25}}
 
 .stat-body {
   min-width: 0;

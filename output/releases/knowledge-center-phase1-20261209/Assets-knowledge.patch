@@ -1,0 +1,31 @@
+--- a/frontend/src/views/cmdb/Assets.vue
++++ b/frontend/src/views/cmdb/Assets.vue
+@@ -205,6 +205,9 @@
+                 <el-descriptions-item label="同步时间">{{ formatTime(detail.sync_time) }}</el-descriptions-item>
+               </el-descriptions>
+             </el-tab-pane>
++            <el-tab-pane v-if="canKnowledge('knowledge:read')" label="文档与知识" name="knowledge">
++              <KnowledgeRelated v-if="detailTab === 'knowledge'" kind="resource" :target-id="detail.id" />
++            </el-tab-pane>
+             <el-tab-pane label="所属应用" name="applications">
+               <AssetApplications v-if="detailTab === 'applications'" :key="detail.id" :resource-id="detail.id" />
+             </el-tab-pane>
+@@ -256,6 +259,9 @@
+ import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+ import { useRoute, useRouter } from 'vue-router'
+ import RecordIdentifier from '@/components/common/RecordIdentifier.vue'
++import KnowledgeRelated from '@/components/knowledge/KnowledgeRelated.vue'
++import { usePermission } from '@/composables/usePermission'
++const { can: canKnowledge } = usePermission()
+ import AssetApplications from '@/components/applications/AssetApplications.vue'
+ import { ElMessage } from 'element-plus'
+ import { Refresh, RefreshLeft, Search, View } from '@element-plus/icons-vue'
+@@ -460,7 +466,7 @@
+ }
+ watch(() => route.query.resource_id, raw => {
+   pageQueryState.clear('openDetail')
+-  detail.value = null; detailLoading.value = false; detailTab.value = 'basic'
++  detail.value = null; detailLoading.value = false; detailTab.value = route.query.tab === 'knowledge' ? 'knowledge' : 'basic'
+   detailVisible.value = raw !== undefined && route.path === '/cmdb/assets'
+   invalidId.value = false
+   if (!detailVisible.value) return

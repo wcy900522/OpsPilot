@@ -1,0 +1,73 @@
+{
+  "checked_at": "2026-11-06T07:22:58.514896+00:00",
+  "sdk_matches_official_signature_example": true,
+  "ucloud": {
+    "account_id": 11,
+    "account_updated_at": "2026-07-17T06:30:41.991388+00:00",
+    "sdk_and_independent_signatures_match": true,
+    "requests": [
+      {
+        "format": "json",
+        "http_status": 200,
+        "retcode": 171,
+        "message": "Signature VerifyAC Error",
+        "request_id": "54266774-677c-45c5-a4ea-fd934f1bb1c1"
+      },
+      {
+        "format": "form",
+        "http_status": 200,
+        "retcode": 171,
+        "message": "Signature VerifyAC Error",
+        "request_id": "4e7df010-c36f-47fd-95b9-c88065ae5059"
+      }
+    ]
+  },
+  "huawei": {
+    "account_id": 7,
+    "scanned_regions": [
+      "af-north-1",
+      "af-south-1",
+      "ap-southeast-1",
+      "ap-southeast-2",
+      "ap-southeast-3",
+      "ap-southeast-4",
+      "cn-east-2",
+      "cn-east-3",
+      "cn-east-4",
+      "cn-east-5",
+      "cn-north-1",
+      "cn-north-12",
+      "cn-north-4",
+      "cn-north-9",
+      "cn-south-1",
+      "cn-southwest-2",
+      "la-north-2",
+      "la-south-2",
+      "me-east-1",
+      "na-mexico-1",
+      "sa-brazil-1",
+      "tr-west-1"
+    ],
+    "security_groups_returned": 28,
+    "security_groups_stored_active": 39,
+    "confirmed_missing_security_groups": 10,
+    "confirmed_missing_by_region": {
+      "ap-southeast-1": 1,
+      "cn-east-2": 1,
+      "cn-east-3": 1,
+      "cn-east-4": 1,
+      "cn-east-5": 1,
+      "cn-north-12": 1,
+      "cn-north-4": 1,
+      "cn-north-9": 1,
+      "cn-south-1": 1,
+      "cn-southwest-2": 1
+    },
+    "unqueried_historical_security_groups": 1,
+    "unqueried_regions": [
+      "cn-south-4"
+    ],
+    "scan_failures": [],
+    "scan_skips": []
+  }
+}

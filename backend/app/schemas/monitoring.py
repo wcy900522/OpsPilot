@@ -311,8 +311,8 @@ class NotificationDispatchOut(BaseModel):
 
 class NotificationTestRequest(BaseModel):
     target: str | None = Field(None, max_length=512)
-    subject: str = Field("OpsPilot monitoring notification test", max_length=256)
-    message: str = Field("OpsPilot monitoring notification channel test.", max_length=2048)
+    subject: str = Field("InfraControlHub monitoring notification test", max_length=256)
+    message: str = Field("InfraControlHub monitoring notification channel test.", max_length=2048)
 
 
 class PromQueryRequest(BaseModel):

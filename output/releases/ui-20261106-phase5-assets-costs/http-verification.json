@@ -1,0 +1,692 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/configuration/secrets",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cmdb/assets",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cmdb/accounts",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cmdb/resources",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/ecs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/rds",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/redis",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/oss",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/lb",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/vpc",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/eip",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/dns",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/kubernetes",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/security-groups",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/disks",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/snapshots",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/images",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/tags",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/operations",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/tasks",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/providers",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/history",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/events",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/applications/environments",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/applications/topology",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/applications/architecture",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/cost-analysis",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/business-costs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/billing",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/efficiency",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/optimization",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/finops/governance",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/platforms",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/pipelines",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/releases",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/approvals",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/history",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/rollback",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/statistics",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/nodes",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/namespaces",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/helm",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/argocd",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/events",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/discovery",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/access-grants",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/kubernetes/exec-audit",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/hosts",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/kubernetes",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/applications",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/databases",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/middleware",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/custom",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/dashboards",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/alerts",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/alert-rules",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/notifications",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/sla",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/monitoring/settings",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/search",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/linux",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/windows",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/applications",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/audit",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/analysis",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/archives",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/settings",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/scripts",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/jobs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/templates",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/schedules",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/executions",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/approvals",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/resources",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/management",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/files",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/command-audit",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/login-audit",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/sessions",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/replay",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/permissions",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/statistics",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/windows-commands",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/windows-services",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/operations/windows-files",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/users",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/roles",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/permissions",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/dictionaries",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/audit-logs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/change-password",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/applications",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/health/ready",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/releases",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/pipelines",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/ci-platforms",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/automation/scripts",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/automation/executions",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/log-center/providers",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/users",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/roles",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/k8s-clusters/",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/monitoring/alerts",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/kubernetes/access-grants",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/assets/index-G51sCt29.js",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "asset_count": 393,
+  "asset_failures": [],
+  "passed": true
+}

@@ -1,0 +1,19 @@
+{
+  "guestRedirect": true,
+  "errors": [],
+  "report": {
+    "dashboard": true,
+    "admin": 110,
+    "viewer": 79,
+    "ordinaryRoles": 6,
+    "roleScopedSearch": true,
+    "applicationSamePath": true,
+    "nestedRefresh": true,
+    "breadcrumb": true,
+    "legacy": true,
+    "browserHistory": true,
+    "unauthorizedRedirect": true,
+    "desktopCollapse": true,
+    "mobile": true
+  }
+}

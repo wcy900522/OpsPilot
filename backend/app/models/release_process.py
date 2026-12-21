@@ -47,6 +47,9 @@ class ReleaseProcess(Base, TimestampMixin):
     strategy_id: Mapped[int | None] = mapped_column(nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False, index=True)
     approval_status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False, index=True)
+    approval_policy_snapshot: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
+    approval_step_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    approval_decisions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
     rollback_status: Mapped[str] = mapped_column(String(32), default="none", nullable=False, index=True)
     created_by: Mapped[int] = mapped_column(
         ForeignKey("users.id"),

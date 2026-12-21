@@ -1,0 +1,14 @@
+{
+  "backend/app/models/__init__.py": "3ba0f5dad638463edf51b9bf17b47664657e949cf021a68ea2844c4c7656cd86",
+  "backend/app/api/router.py": "d69af08a2f3645d47dd1fe362d30e7ca5eb0a25bc4ae90214c270d538c951120",
+  "backend/app/core/config.py": "9db0840518fe6103747c356cd5252ff87bcb3080a023a04e269f771fd20a38a6",
+  "backend/app/database/init_default_data.py": "c61377bcc56f0bc8cfc8d8848a4668961751afe5910c9e1fcb554636f43b63d7",
+  "backend/app/middleware/operation_log.py": "71fb878992cd4e99bb88b6a3cd7c6fe41f72e351f2f1e048fdcaa947c640ef18",
+  "frontend/package.json": "bee10c51f3874de8421189cc64a1dc218e0527fce5d50f840b1968f81c412829",
+  "frontend/package-lock.json": "d59036c2ad364f85488bd14d291b98601b5229871e30a696d1747b922aef9a45",
+  "frontend/vite.config.js": "36c7983fb31f5a9b088ea2d47e097566430175f416cb6d425270a2fadcf77f1b",
+  "frontend/src/router/index.ts": "07e7da8c73929674001f524c93b12e185143fd6afecd34eee7e7477f62f9c9ed",
+  "frontend/src/views/cmdb/Assets.vue": "ff25415f2a36fea00802f641d06deb2b6b4a5281b90c4ddf03df37235e103568",
+  "frontend/src/views/applications/ApplicationList.vue": "8da76c573666af434d3e965cbbbca322fa8bf084ec6ada4669949d33864983df",
+  "backend/app/main.py": "c24ba46e6459391d312f095c7920c58e92fa13c8867c5d708c039bc27b7c97a1"
+}

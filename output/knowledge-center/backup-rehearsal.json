@@ -1,0 +1,13 @@
+{
+  "backup_sha256": "b8d5e7ea4541e119d9f2834656d2b535da05622958640f8986fc27c266c8fd1d",
+  "backup_bytes": 2452901,
+  "restored": true,
+  "before_revision": "0012_shared_ssh_credentials",
+  "after_revision": "0013_knowledge_center_phase1",
+  "existing_tables_checked": 139,
+  "existing_rows_unchanged": true,
+  "knowledge_tables": 15,
+  "knowledge_columns_match_models": true,
+  "restore_test_database": "knowledge_phase1_restore_test",
+  "production_migrated": false
+}

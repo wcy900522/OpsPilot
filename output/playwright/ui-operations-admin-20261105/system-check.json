@@ -1,0 +1,552 @@
+{
+  "checks": [
+    {
+      "name": "/system/users 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/system/users 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/system/users 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/system/users 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/system/users 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/system/users 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/system/users 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/system/users empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/users error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/users error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/users forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/users forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/roles 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/system/roles 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/system/roles 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/system/roles 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/system/roles 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/system/roles 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/system/roles 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/system/roles empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/roles error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/roles error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/roles forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/roles forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/system/permissions 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/system/permissions 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/system/permissions 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/system/permissions 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/system/permissions empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/permissions forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/system/dictionaries 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/system/dictionaries 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/system/dictionaries 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/system/dictionaries 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/system/dictionaries empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/dictionaries forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/system/audit-logs 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/system/audit-logs 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/system/audit-logs 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/system/audit-logs 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/system/audit-logs empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/system/audit-logs forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/system/users",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/system/users",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/system/users",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/system/users",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/system/users",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/system/roles",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/system/roles",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/system/roles",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/system/roles",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/system/roles",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/system/permissions",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/system/permissions",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/system/permissions",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/system/permissions",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/system/permissions",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/system/dictionaries",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/system/dictionaries",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/system/dictionaries",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/system/dictionaries",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/system/dictionaries",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/system/audit-logs",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/system/audit-logs",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/system/audit-logs",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/system/audit-logs",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/system/audit-logs",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 5
+}

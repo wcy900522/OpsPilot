@@ -1,0 +1,62 @@
+[
+  {
+    "path": "frontend/src/views/Accounts.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/Resources.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/SyncTasks.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/cloud-resource-center/Costs.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/kubernetes/ArgoCD.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/kubernetes/Helm.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/kubernetes/Ingress.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/kubernetes/Namespaces.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/kubernetes/Services.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/kubernetes/Workloads.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/operations/SessionPlayback.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/operations/WindowsManagement.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/cicd/History.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/log-center/Analysis.vue",
+    "references": []
+  },
+  {
+    "path": "frontend/src/views/operations/ServerManagement.vue",
+    "references": []
+  }
+]

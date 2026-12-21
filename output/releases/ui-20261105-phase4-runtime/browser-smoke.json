@@ -1,0 +1,236 @@
+{
+  "checks": [
+    {
+      "name": "正式环境加载指定版本",
+      "pass": true
+    },
+    {
+      "name": "登录表单可用",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /dashboard 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/pods 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/deployments 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/statefulsets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/daemonsets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/replicasets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/jobs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/workloads/cronjobs 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/services 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/endpoints 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/endpointslices 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/ingresses 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/network/networkpolicies 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/storage/persistentvolumes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/storage/persistentvolumeclaims 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/storage/storageclasses 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/configuration/configmaps 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/configuration/secrets 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/clusters 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/nodes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/namespaces 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/helm 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/argocd 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/events 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/discovery 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/access-grants 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /kubernetes/exec-audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/hosts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/kubernetes 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/applications 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/databases 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/middleware 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/custom 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/dashboards 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/alerts 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/alert-rules 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/sla 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /monitoring/settings 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/resources 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/management 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/files 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/ssh-terminal 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/command-audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/login-audit 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/sessions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/replay 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/permissions 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/statistics 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/windows-commands 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/windows-services 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /operations/windows-files 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "正式页面无脚本异常",
+      "pass": true
+    },
+    {
+      "name": "正式页面无资源加载失败",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "mockedRequests": false,
+  "authenticatedBusinessFlowsTested": false
+}

@@ -7,7 +7,9 @@ and isolates per-account failures so one bad account never blocks the rest.
 from __future__ import annotations
 
 import logging
+import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -46,6 +48,13 @@ KUBERNETES_EVENT_JOB_ID = "collect_kubernetes_events"
 KUBERNETES_EXPORT_JOB_ID = "process_kubernetes_export_queue"
 AUTOMATION_SCHEDULE_JOB_ID = "process_automation_schedules"
 PLATFORM_HEALTH_JOB_ID = "refresh_platform_health"
+HEARTBEAT_JOB_ID = "scheduler_heartbeat"
+HEARTBEAT_PATH = Path("/tmp/opspilot-scheduler-heartbeat")
+
+
+def write_scheduler_heartbeat() -> None:
+    """Updated by APScheduler itself so a stalled scheduler stops the pulse."""
+    HEARTBEAT_PATH.write_text(str(time.time()), encoding="ascii")
 
 
 def _in_discovery_maintenance_window(cluster: K8sCluster, now: datetime) -> bool:
@@ -167,21 +176,45 @@ def process_automation_schedules() -> None:
 
 
 def enqueue_daily_finops_governance() -> None:
-    """Queue daily bill, metric, allocation and recommendation refreshes in order."""
+    """Queue daily FinOps work under an explicitly configured accountable actor."""
+    from app.services.finops_schedule_service import configured_actor, record_dispatch
+
     with SessionLocal() as db:
-        user_id = db.scalar(select(User.id).where(User.role == "admin").order_by(User.id))
-        if user_id is None:
-            logger.warning("daily FinOps jobs skipped: no administrator account")
+        actor, reason = configured_actor(db)
+        if actor is None:
+            record_dispatch(db, status="skipped", detail=reason)
+            logger.warning("daily FinOps jobs skipped: %s", reason)
             return
-        cycle = datetime.now(timezone.utc).strftime("%Y-%m")
-        for action, payload in (
-            ("cost_line_items_sync", {"billing_cycle": cycle, "cloud_types": []}),
-            ("resource_metrics_sync", {"hours": 24, "cloud_types": []}),
-            ("allocation_recalculate", {"billing_cycle": cycle, "note": "每日自动重算"}),
-            ("recommendation_generate", {}),
-            ("budget_notify", {"billing_cycle": cycle}),
-        ):
-            finops_task_service.enqueue_task(db, action=action, payload=payload, user_id=user_id)
+        today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+        cycle = today.strftime("%Y-%m")
+        cycles = [cycle]
+        if today.day <= 7:
+            cycles.append((today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m"))
+        actions = [("cost_line_items_sync", {
+            "billing_cycle": c, "cloud_types": [], "refresh_product_summary": c == cycle,
+        }) for c in cycles]
+        if actor.role == "admin":
+            actions.extend((
+                ("resource_metrics_sync", {"hours": 24, "cloud_types": []}),
+                ("allocation_recalculate", {"billing_cycle": cycle, "note": "每日自动重算"}),
+                ("recommendation_generate", {}),
+                ("budget_notify", {"billing_cycle": cycle}),
+            ))
+        tasks = []
+        try:
+            for action, payload in actions:
+                task, created = finops_task_service.enqueue_task(
+                    db, action=action,
+                    payload={**payload, "execution_source": "scheduler", "scheduled_actor_id": actor.id},
+                    user_id=actor.id,
+                )
+                tasks.append({"id": task.id, "action": action, "created": created})
+        except Exception:
+            db.rollback()
+            record_dispatch(db, status="failed", detail=f"每日计划入队未完成，已处理 {len(tasks)}/{len(actions)} 项；请核对后台任务。", tasks=tasks)
+            raise
+        created_count = sum(task["created"] for task in tasks)
+        record_dispatch(db, status="enqueued", detail=f"每日计划已触发：新增 {created_count} 项任务，复用 {len(tasks) - created_count} 项进行中的任务；执行结果请查看后台任务。", tasks=tasks)
 
 
 def refresh_cloud_region_catalogues() -> None:
@@ -200,20 +233,31 @@ def start_scheduler() -> None:
         return
 
     _scheduler = BackgroundScheduler(timezone="UTC")
+    from app.services.ssl_certificate_service import run_due_checks
+
+    _scheduler.add_job(
+        run_due_checks,
+        trigger=IntervalTrigger(minutes=1),
+        id="ssl_certificate_checks",
+        name="Inspect domain SSL certificates and send expiry reminders",
+        replace_existing=True,
+        coalesce=True,
+        max_instances=1,
+    )
     recovered = sync_service.recover_interrupted_tasks()
     if recovered:
-        logger.warning("requeued %d interrupted cloud sync task(s)", recovered)
+        logger.warning("marked %d interrupted cloud sync task(s) failed for reconciliation", recovered)
     lifecycle_recovered = CloudResourceCenterService.recover_interrupted_tasks()
     if lifecycle_recovered:
         logger.warning(
-            "requeued %d interrupted cloud lifecycle task(s)", lifecycle_recovered
+            "marked %d interrupted cloud lifecycle task(s) failed for reconciliation", lifecycle_recovered
         )
     finops_recovered = finops_task_service.recover_interrupted_tasks()
     if finops_recovered:
-        logger.warning("requeued %d interrupted FinOps task(s)", finops_recovered)
+        logger.warning("marked %d interrupted FinOps task(s) failed for reconciliation", finops_recovered)
     export_recovered = KubernetesExportService.recover_interrupted_tasks()
     if export_recovered:
-        logger.warning("requeued %d interrupted Kubernetes export task(s)", export_recovered)
+        logger.warning("marked %d interrupted Kubernetes export task(s) terminal for reconciliation", export_recovered)
     _scheduler.add_job(
         auto_sync_all_accounts,
         trigger=IntervalTrigger(hours=settings.sync_interval_hours),
@@ -264,6 +308,16 @@ def start_scheduler() -> None:
         trigger=IntervalTrigger(seconds=settings.platform_health_probe_interval_seconds),
         id=PLATFORM_HEALTH_JOB_ID,
         name="Refresh active platform health snapshots",
+        replace_existing=True,
+        coalesce=True,
+        max_instances=1,
+        next_run_time=datetime.now(timezone.utc),
+    )
+    _scheduler.add_job(
+        write_scheduler_heartbeat,
+        trigger=IntervalTrigger(seconds=10),
+        id=HEARTBEAT_JOB_ID,
+        name="Scheduler liveness heartbeat",
         replace_existing=True,
         coalesce=True,
         max_instances=1,

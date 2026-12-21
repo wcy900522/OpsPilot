@@ -1,0 +1,115 @@
+{
+  "release_id": "knowledge-governance-backup-search-20261210",
+  "previous_release_id": "knowledge-center-phase1-20261209",
+  "prepared_at": "2026-12-10T07:52:54.410706+00:00",
+  "candidate_directory": "/work/my_cmdb/cloudcmdb/output/releases/knowledge-governance-backup-search-20261210/candidate",
+  "rollback_backend_directory": "/work/my_cmdb/backups/knowledge-governance-backup-search-20261210/runtime-before/backend",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/knowledge-governance-backup-search-20261210",
+  "previous_index_sha256": "28c6c824f13ba7f3aaa0848a4b03fe970192703ade3282ddcc871b437c7b2556",
+  "deployment_complete": false,
+  "scoped_overlay": [
+    {
+      "path": "backend/.env.example",
+      "sha256": "803de004addeae8b7ea4962f249eb237f34250378c170ba553494dd1ecbdbe9f"
+    },
+    {
+      "path": "backend/app/api/knowledge.py",
+      "sha256": "992f478dc0d7a20663771be10f5893abd33db72d2269115f6526dcd224b8022e"
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "sha256": "16c5cd55fc353c104c65384f08cdbdc712957ab37949a2e95119f79575a838ad"
+    },
+    {
+      "path": "backend/app/models/knowledge.py",
+      "sha256": "507ceddef4e6584ab3582cbf66e8e4b8f6adebc197837a9c843be99e967a46bf"
+    },
+    {
+      "path": "backend/app/schemas/knowledge.py",
+      "sha256": "1a11d7633877f39f0d1d869aeef2dab900de51c24aeeb211201f6756418fab09"
+    },
+    {
+      "path": "backend/app/services/knowledge/seed.py",
+      "sha256": "36176a7222b6f785b8d2bab4ab7b92356ae014e553885a599e91b049b30fb712"
+    },
+    {
+      "path": "backend/app/services/knowledge/service.py",
+      "sha256": "30e9e2020c39f530765c7bbd3c0d9dfd681948b128efffa0c3bd1a4f3afdafcc"
+    },
+    {
+      "path": "backend/app/services/knowledge/storage.py",
+      "sha256": "087674fd1a4642449f8c373bd209716c33164411a1e2d01ad2a0e8237a355ec9"
+    },
+    {
+      "path": "backend/alembic/versions/0014_knowledge_governance_search.py",
+      "sha256": "03abb2536dbe851b7ebe71afa27d426ff6f0411e044083bc2a0c416e6be1f9ad"
+    },
+    {
+      "path": "backend/scripts/knowledge_acceptance_setup.py",
+      "sha256": "860148850df8e5de071778b0830ff9e55d9693b86bceb43d8cfd2563bf357367"
+    },
+    {
+      "path": "backend/scripts/knowledge_backup.py",
+      "sha256": "027519a2791d82c5807ba6769d113f70d9d31905dad80996d51f5b18c7bde325"
+    },
+    {
+      "path": "backend/scripts/knowledge_backup_acceptance.py",
+      "sha256": "3b4492b90b17a4cad9329df4f1be3b50e1cca5fbbe1bfe47a4ff2dffdad386e6"
+    },
+    {
+      "path": "backend/scripts/knowledge_browser_acceptance.sh",
+      "sha256": "66ca438b5bbb3106cf1f47b32ed67c6a5e6b06c4bff344d60628c6c8040ba071"
+    },
+    {
+      "path": "backend/scripts/knowledge_maintenance.py",
+      "sha256": "aec9d6cdc4e309f654b51a7447733e5c35bc89dc1b1b8e88aae9354e955d19c2"
+    },
+    {
+      "path": "backend/scripts/knowledge_pg_validation.py",
+      "sha256": "7e8a87b263b81d2c9bfc569067d92923b2ddf75cc3abd462e54b5444939b7694"
+    },
+    {
+      "path": "backend/scripts/knowledge_verify.sh",
+      "sha256": "4a94a8b7569f89580d9a0c994ac62918444ae722f3c6d7e54d18487984f41dec"
+    },
+    {
+      "path": "backend/tests/test_knowledge_center.py",
+      "sha256": "e6a1964200b23eb74a1f6213f21d5c9543245c8bd027fc671f8ecb5e8039bdb5"
+    },
+    {
+      "path": "backend/tests/test_knowledge_backup.py",
+      "sha256": "89a784edcee6ff8dc58c761f3fd2373e84004bbf8740215e7b6d9822efd32a8f"
+    },
+    {
+      "path": "frontend/src/api/knowledge.js",
+      "sha256": "5e1ccca573fdec5f7ce6086980f4ddb99181c9f2403bd01122ff61338e845823"
+    },
+    {
+      "path": "frontend/src/views/knowledge/KnowledgeDocument.vue",
+      "sha256": "494e5e2357884bb552c2d296b5ecb25712433c4cd2688885bcea3663098e3281"
+    },
+    {
+      "path": "frontend/src/views/knowledge/KnowledgeDocuments.vue",
+      "sha256": "048a0f4a3c7a41fc895be27c8e699fe85ccea30c305463158492197158c99741"
+    },
+    {
+      "path": "frontend/src/views/knowledge/KnowledgeSpaces.vue",
+      "sha256": "04556d664c4ce1c13272ff3be8e179079be10d85c98aff150f7a784693b9eedd"
+    },
+    {
+      "path": "frontend/tests/e2e/knowledge-phase1.mjs",
+      "sha256": "a439e27d4cc2ebbf7f23d9a2610ca3db4d3f263c8cc9cea90d757f30a7f0ae76"
+    },
+    {
+      "path": "backend/app/models/__init__.py",
+      "sha256": "d3243b2328f4e830b6d5adc1fb2ffec3b460a35fe18ff656652f429c8a93935d"
+    }
+  ],
+  "candidate_patches": [
+    {
+      "path": "frontend/src/router/index.ts",
+      "change": "added KnowledgeReview route to frozen release router"
+    }
+  ]
+}

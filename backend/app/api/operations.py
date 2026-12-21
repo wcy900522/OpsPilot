@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_permission
+from app.core.audit_change import record_audit_change
 from app.database.session import get_db
+from app.models.operations import OpsHostCredential
 from app.models.user import User
 from app.schemas.common import ApiResponse, Page, ok
 from app.schemas.operations import (
@@ -25,6 +27,30 @@ from app.services.operations_service import OperationsService
 from app.services.rbac_service import RBACService
 
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+
+def _audit_credential_snapshot(credential: OpsHostCredential) -> dict:
+    """Return credential metadata suitable for an immutable audit trail.
+
+    A host credential is intentionally more restrictive than an ordinary
+    configuration object: its value, encrypted value and free-form remark can
+    all contain secrets.  Retain only the fields needed to establish which
+    host identity and connection method changed.
+    """
+    return {
+        "id": credential.id,
+        "resource_id": credential.resource_id,
+        "username": credential.username,
+        "auth_type": credential.auth_type,
+        "protocol": credential.protocol,
+        "domain": credential.domain,
+        "port": credential.port,
+        "ssh_port": credential.ssh_port,
+        "rdp_port": credential.rdp_port,
+        "status": credential.status,
+        "password_configured": bool(credential.password_encrypted),
+        "private_key_configured": bool(credential.private_key_encrypted),
+    }
 
 
 def get_operations_service(db: Session = Depends(get_db)) -> OperationsService:
@@ -63,13 +89,14 @@ def _require_credential_access(
     summary="创建主机凭据",
 )
 def create_credential(
-    request: HostCredentialCreate,
+    body: HostCredentialCreate,
     resource_id: Optional[int] = Query(None),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
+    request: Request = None,
 ):
-    target_resource_id = resource_id or request.resource_id
+    target_resource_id = resource_id or body.resource_id
     if not target_resource_id:
         from app.core.exceptions import AppException
         raise AppException("resource_id is required", status_code=422)
@@ -78,15 +105,25 @@ def create_credential(
 
     credential = service.create_credential(
         resource_id=target_resource_id,
-        username=request.username,
-        auth_type=request.auth_type,
-        password=request.password,
-        private_key=request.private_key,
-        protocol=request.protocol,
-        domain=request.domain,
-        port=request.port,
-        remark=request.remark,
+        username=body.username,
+        auth_type=body.auth_type,
+        password=body.password,
+        private_key=body.private_key,
+        protocol=body.protocol,
+        domain=body.domain,
+        port=body.port,
+        winrm_https=body.winrm_https,
+        remark=body.remark,
     )
+    stored = db.get(OpsHostCredential, credential.id)
+    if stored:
+        record_audit_change(
+            request,
+            entity="ops_host_credential",
+            entity_id=stored.id,
+            before=None,
+            after=_audit_credential_snapshot(stored),
+        )
     return ok(credential)
 
 
@@ -97,7 +134,7 @@ def create_credential(
 )
 def list_credentials(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "credential_manage")),
+    user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
@@ -105,10 +142,16 @@ def list_credentials(
     keyword: Optional[str] = Query(None, description="搜索用户名"),
     status: Optional[str] = Query(None, description="凭据状态"),
 ):
+    if resource_id is not None:
+        RBACService.require_resource_access(db, user, resource_id, "view")
+        resource_ids: set[int] | None = {resource_id}
+    else:
+        resource_ids = RBACService.accessible_resource_ids(db, user, "view")
     result = service.list_credentials(
         page=page,
         page_size=page_size,
         resource_id=resource_id,
+        resource_ids=resource_ids,
         keyword=keyword,
         status=status,
     )
@@ -138,25 +181,39 @@ def get_credential(
 )
 def update_credential(
     credential_id: int,
-    request: HostCredentialUpdate,
+    body: HostCredentialUpdate,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
+    request: Request = None,
 ):
     _require_credential_access(db, user, credential_id, "admin")
+    existing = db.get(OpsHostCredential, credential_id)
+    # _require_credential_access above has already established existence.
+    before = _audit_credential_snapshot(existing)
     credential = service.update_credential(
         credential_id=credential_id,
-        username=request.username,
-        auth_type=request.auth_type,
-        protocol=request.protocol,
-        domain=request.domain,
-        port=request.port,
-        ssh_port=request.ssh_port,
-        rdp_port=request.rdp_port,
-        password=request.password,
-        private_key=request.private_key,
-        remark=request.remark,
+        username=body.username,
+        auth_type=body.auth_type,
+        protocol=body.protocol,
+        domain=body.domain,
+        port=body.port,
+        ssh_port=body.ssh_port,
+        winrm_https=body.winrm_https,
+        rdp_port=body.rdp_port,
+        password=body.password,
+        private_key=body.private_key,
+        remark=body.remark,
     )
+    stored = db.get(OpsHostCredential, credential_id)
+    if stored:
+        record_audit_change(
+            request,
+            entity="ops_host_credential",
+            entity_id=stored.id,
+            before=before,
+            after=_audit_credential_snapshot(stored),
+        )
     return ok(credential)
 
 
@@ -170,9 +227,19 @@ def delete_credential(
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
+    request: Request = None,
 ):
     _require_credential_access(db, user, credential_id, "admin")
+    existing = db.get(OpsHostCredential, credential_id)
+    before = _audit_credential_snapshot(existing)
     service.delete_credential(credential_id)
+    record_audit_change(
+        request,
+        entity="ops_host_credential",
+        entity_id=credential_id,
+        before=before,
+        after={"deleted": True},
+    )
     return ok({})
 
 
@@ -186,9 +253,26 @@ def test_connection(
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "credential_manage")),
     service: OperationsService = Depends(get_operations_service),
+    request: Request = None,
 ):
+    credential = db.get(OpsHostCredential, credential_id)
     _require_credential_access(db, user, credential_id, "admin")
+    if credential.protocol in {"rdp", "winrm"}:
+        if not RBACService.check_permission(db, user.id, "ops", "windows_manage"):
+            from app.core.exceptions import PermissionDeniedError
+            raise PermissionDeniedError("缺少 Windows 管理权限")
     result = service.test_connection(credential_id)
+    record_audit_change(
+        request,
+        entity="ops_host_credential_connection_test",
+        entity_id=credential_id,
+        before=None,
+        after={
+            "resource_id": credential.resource_id if credential else None,
+            "connection_tested": True,
+            "success": bool(result.get("success")),
+        },
+    )
     return ok(HostCredentialTestResult(**result))
 
 
@@ -204,7 +288,7 @@ def test_connection(
 )
 def list_resources(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "read")),
+    user: User = Depends(require_permission("ops", "read")),
     service: OperationsService = Depends(get_operations_service),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
@@ -219,9 +303,11 @@ def list_resources(
     order: str = Query("desc", pattern="^(asc|desc)$"),
 ):
     cloud_type = cloud_type or cloud
+    resource_ids = RBACService.accessible_resource_ids(db, user, "view")
     result = service.list_resources(
         page=page,
         page_size=page_size,
+        resource_ids=resource_ids,
         keyword=keyword,
         cloud_type=cloud_type,
         resource_type=resource_type,
@@ -241,7 +327,7 @@ def list_resources(
 )
 def list_servers_compat(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "read")),
+    user: User = Depends(require_permission("ops", "read")),
     service: OperationsService = Depends(get_operations_service),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
@@ -253,9 +339,11 @@ def list_servers_compat(
     sort_by: str = Query("sync_time"),
     order: str = Query("desc", pattern="^(asc|desc)$"),
 ):
+    resource_ids = RBACService.accessible_resource_ids(db, user, "view")
     result = service.list_resources(
         page=page,
         page_size=page_size,
+        resource_ids=resource_ids,
         keyword=keyword,
         cloud_type=cloud_type,
         region=region,
@@ -280,10 +368,11 @@ def list_servers_compat(
 )
 def get_server_statistics_compat(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "read")),
+    user: User = Depends(require_permission("ops", "read")),
     service: OperationsService = Depends(get_operations_service),
 ):
-    return ok(service.get_server_statistics())
+    resource_ids = RBACService.accessible_resource_ids(db, user, "view")
+    return ok(service.get_server_statistics(resource_ids=resource_ids))
 
 
 @router.get(

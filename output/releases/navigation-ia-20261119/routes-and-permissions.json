@@ -1,0 +1,38 @@
+{
+  "pageCount": 110,
+  "sourceRoutesAndGuardPreserved": true,
+  "protectedDashboardUnchanged": true,
+  "uniqueMenuIds": true,
+  "matchesAuditPlan": true,
+  "legacyRoutes": 32,
+  "roles": {
+    "admin": {
+      "groups": 12,
+      "pages": 110
+    },
+    "operator": {
+      "groups": 12,
+      "pages": 102
+    },
+    "developer": {
+      "groups": 10,
+      "pages": 86
+    },
+    "viewer": {
+      "groups": 9,
+      "pages": 79
+    },
+    "customEmpty": {
+      "groups": 1,
+      "pages": 5
+    },
+    "customCloud": {
+      "groups": 4,
+      "pages": 27
+    },
+    "customK8s": {
+      "groups": 2,
+      "pages": 30
+    }
+  }
+}

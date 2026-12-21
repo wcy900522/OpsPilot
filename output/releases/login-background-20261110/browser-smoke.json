@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "正式环境加载指定版本",
+      "pass": true
+    },
+    {
+      "name": "科技拓扑背景已加载",
+      "pass": true
+    },
+    {
+      "name": "登录表单可用",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "正式登录页 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/resources 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/domains 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "未登录访问 /cloud-resource-center/dns 保留登录守卫",
+      "pass": true
+    },
+    {
+      "name": "正式页面无脚本异常",
+      "pass": true
+    },
+    {
+      "name": "正式页面无资源加载失败",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "mockedRequests": false,
+  "authenticatedBusinessFlowsTested": false
+}

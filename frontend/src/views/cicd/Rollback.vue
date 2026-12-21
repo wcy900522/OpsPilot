@@ -1,59 +1,65 @@
 <template>
-  <div class="page-container cicd-page">
-    <PageHeader title="回滚中心" icon="RefreshLeft" accent="#ef4444">
+  <div class="page-container cicd-page ui-workbench">
+    <PageHeader description="选择已成功发布的目标版本，通过现有审批与执行流程提交回滚。" title="回滚中心" icon="RefreshLeft" accent="var(--color-primary)">
       <template #actions>
         <el-button :icon="Refresh" :loading="loading || candidateLoading" @click="loadAll">刷新</el-button>
       </template>
     </PageHeader>
+    <QueryFeedback v-if="options.error" :state="options" /><QueryFeedback v-if="envOptions.error || envOptions.loading" :state="envOptions" />
 
-    <div class="search-panel">
-      <el-select v-model="query.application_id" placeholder="应用" clearable filterable class="search-select" @change="onAppChange">
+    <ListFilterBar>
+      <el-select v-model="query.application_id" placeholder="应用" aria-label="应用" clearable filterable @change="onAppChange">
         <el-option v-for="app in applications" :key="app.id" :label="`${app.name} (${app.code})`" :value="app.id" />
       </el-select>
-      <el-select v-model="query.environment_id" placeholder="环境" clearable filterable class="search-select" :disabled="!query.application_id" @change="applyFilters">
+      <el-select v-model="query.environment_id" placeholder="环境" aria-label="环境" clearable filterable :disabled="!query.application_id || envOptions.loading || !!envOptions.error" @change="applyFilters">
         <el-option v-for="env in environments" :key="env.id" :label="`${env.name} (${envTypeLabel(env.env_type)})`" :value="env.id" />
       </el-select>
-      <el-select v-model="query.status" placeholder="回滚状态" clearable class="search-select-xs" @change="applyFilters">
+      <el-select v-model="query.status" placeholder="回滚状态" aria-label="回滚状态" clearable @change="applyFilters">
         <el-option label="待审批" value="pending" />
         <el-option label="执行中" value="executing" />
         <el-option label="成功" value="success" />
         <el-option label="失败" value="failed" />
         <el-option label="已取消" value="cancelled" />
       </el-select>
-      <el-input v-model="query.keyword" placeholder="版本 / 构建号 / 流水线" clearable class="search-keyword" @keyup.enter="applyFilters" />
-      <el-button @click="applyFilters">查询</el-button>
-      <el-button @click="resetFilters">重置</el-button>
-    </div>
+      <el-input v-model="query.keyword" placeholder="版本 / 构建号 / 流水线" aria-label="版本 / 构建号 / 流水线" clearable class="list-filter-search" @keyup.enter="applyFilters" @clear="applyFilters" />
+      <template #actions>
+        <el-button @click="resetFilters">重置</el-button>
+      <el-button type="primary" @click="applyFilters">查询</el-button>
+      </template>
+    </ListFilterBar>
 
     <div class="summary-grid">
       <div class="summary-item">
-        <div class="summary-value">{{ candidateTotal }}</div>
-        <div class="summary-label">可选版本</div>
+        <div class="summary-value">{{ candidateState.error || candidateState.loading ? '—' : candidateTotal ?? '—' }}</div>
+        <div class="summary-label">可选版本 · 全部结果</div>
       </div>
       <div class="summary-item">
-        <div class="summary-value">{{ rollbackTotal }}</div>
-        <div class="summary-label">回滚单</div>
+        <div class="summary-value">{{ rollbackState.error || rollbackState.loading ? '—' : rollbackTotal ?? '—' }}</div>
+        <div class="summary-label">回滚单 · 全部结果</div>
       </div>
       <div class="summary-item">
         <div class="summary-value">{{ pendingCount }}</div>
-        <div class="summary-label">待处理</div>
+        <div class="summary-label">待处理 · 当前页</div>
       </div>
       <div class="summary-item">
         <div class="summary-value">{{ completedCount }}</div>
-        <div class="summary-label">已完成</div>
+        <div class="summary-label">已完成 · 当前页</div>
       </div>
     </div>
 
     <div class="content-grid">
-      <div class="table-panel">
-        <div class="panel-head">
+      <DataTableCard>
+        <template #header>
+          <div class="panel-head">
           <div>
             <div class="panel-title">可回滚版本</div>
             <div class="muted">仅展示成功发布，当前版本不可作为目标版本</div>
           </div>
           <el-button :loading="candidateLoading" @click="loadCandidates">刷新版本</el-button>
         </div>
-        <el-table :data="candidates" stripe v-loading="candidateLoading">
+        </template>
+        <QueryFeedback v-if="candidateState.error" :state="candidateState" />
+        <el-table class="list-data-table" :data="candidates" stripe v-loading="candidateLoading">
           <el-table-column label="版本" min-width="180">
             <template #default="{ row }">
               <div class="version-line">
@@ -69,39 +75,35 @@
               <div class="muted">{{ row.environment_name || row.environment_id }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="流水线" width="150" show-overflow-tooltip>
+          <el-table-column v-bind="listColumns.name" label="流水线">
             <template #default="{ row }">{{ row.pipeline_name || '-' }}</template>
           </el-table-column>
-          <el-table-column label="发布时间" width="170">
-            <template #default="{ row }">{{ row.completed_at || row.created_at || '-' }}</template>
+          <el-table-column v-bind="listColumns.date" label="发布时间">
+            <template #default="{ row }">{{ formatTime(row.completed_at || row.created_at) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="120" fixed="right">
+          <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
             <template #default="{ row }">
-              <TableActions :max="1" :actions="candidateActions(row)" />
+              <TableActions :actions="candidateActions(row)" />
             </template>
           </el-table-column>
-        </el-table>
-        <div class="pager">
-          <el-pagination
-            v-model:current-page="candidateQuery.page"
-            v-model:page-size="candidateQuery.page_size"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="candidateTotal"
-            layout="total, sizes, prev, pager, next"
-            @change="loadCandidates"
-          />
-        </div>
-      </div>
+        <template #empty><ListEmptyState :error="candidateState.error" :loading="candidateLoading" :filtered="!!(query.application_id || query.keyword)" title="暂无可回滚版本" @retry="loadCandidates" @reset="resetFilters" /></template></el-table>
+        <template #footer>
+          <ListPagination :page="candidateQuery.page" :page-size="candidateQuery.page_size" :total="candidateTotal" :page-sizes="[10, 20, 50, 100]" :disabled="candidateLoading || !!candidateState.error" show-total @page-change="value => { candidateQuery.page = value; loadCandidates() }" @size-change="value => { candidateQuery.page_size = value; candidateQuery.page = 1; loadCandidates() }" />
+        </template>
+      </DataTableCard>
 
-      <div class="table-panel">
-        <div class="panel-head">
+      <DataTableCard>
+        <template #header>
+          <div class="panel-head">
           <div>
             <div class="panel-title">回滚单</div>
             <div class="muted">回滚请求复用发布审批与执行流程</div>
           </div>
           <el-button :loading="loading" @click="loadRollbacks">刷新回滚单</el-button>
         </div>
-        <el-table :data="rollbacks" stripe v-loading="loading">
+        </template>
+        <QueryFeedback v-if="rollbackState.error" :state="rollbackState" />
+        <el-table class="list-data-table" :data="rollbacks" stripe v-loading="loading">
           <el-table-column label="版本变更" min-width="180">
             <template #default="{ row }">
               <div class="strong">{{ row.from_version || '-' }}</div>
@@ -114,29 +116,22 @@
               <div class="muted">{{ row.environment_name || row.environment_id }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="120">
-            <template #default="{ row }"><StatusTag :status="row.status || 'pending'" /></template>
+          <el-table-column v-bind="listColumns.status" label="状态">
+            <template #default="{ row }"><StatusTag :status="row.status || 'unknown'" /></template>
           </el-table-column>
-          <el-table-column label="审批" width="105">
-            <template #default="{ row }"><StatusTag :status="row.approval_status || 'pending'" /></template>
+          <el-table-column v-bind="listColumns.status" label="审批">
+            <template #default="{ row }"><StatusTag :status="row.approval_status || 'unknown'" /></template>
           </el-table-column>
-          <el-table-column label="操作" width="120" fixed="right">
+          <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
             <template #default="{ row }">
-              <TableActions :max="1" :actions="rollbackActions(row)" />
+              <TableActions :actions="rollbackActions(row)" />
             </template>
           </el-table-column>
-        </el-table>
-        <div class="pager">
-          <el-pagination
-            v-model:current-page="rollbackQuery.page"
-            v-model:page-size="rollbackQuery.page_size"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="rollbackTotal"
-            layout="total, sizes, prev, pager, next"
-            @change="loadRollbacks"
-          />
-        </div>
-      </div>
+        <template #empty><ListEmptyState :error="rollbackState.error" :loading="loading" :filtered="!!(query.application_id || query.keyword || query.status)" title="暂无回滚单" @retry="loadRollbacks" @reset="resetFilters" /></template></el-table>
+        <template #footer>
+          <ListPagination :page="rollbackQuery.page" :page-size="rollbackQuery.page_size" :total="rollbackTotal" :page-sizes="[10, 20, 50, 100]" :disabled="loading || !!rollbackState.error" show-total @page-change="value => { rollbackQuery.page = value; loadRollbacks() }" @size-change="value => { rollbackQuery.page_size = value; rollbackQuery.page = 1; loadRollbacks() }" />
+        </template>
+      </DataTableCard>
     </div>
 
     <el-dialog v-model="rollbackVisible" title="提交回滚" width="620px" destroy-on-close>
@@ -165,55 +160,39 @@
       </template>
     </el-dialog>
 
-    <el-drawer v-model="detailVisible" title="回滚详情" size="720px">
-      <template v-if="releaseDetail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="应用">{{ releaseDetail.application_name || releaseDetail.application_id }}</el-descriptions-item>
-          <el-descriptions-item label="环境">{{ releaseDetail.environment_name || releaseDetail.environment_id }}</el-descriptions-item>
-          <el-descriptions-item label="目标版本">{{ releaseDetail.version || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="构建号">{{ releaseDetail.build_number || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="回滚来源">{{ releaseDetail.config?.source_release_id || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="回滚目标">{{ releaseDetail.config?.target_release_id || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="状态"><StatusTag :status="releaseDetail.status" /></el-descriptions-item>
-          <el-descriptions-item label="审批"><StatusTag :status="releaseDetail.approval_status" /></el-descriptions-item>
-          <el-descriptions-item label="流水线">{{ releaseDetail.pipeline_name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ releaseDetail.created_at || '-' }}</el-descriptions-item>
-        </el-descriptions>
-        <div class="history-title">操作历史</div>
-        <el-timeline>
-          <el-timeline-item v-for="item in releaseDetail.history" :key="item.id" :timestamp="item.created_at">
-            <div class="strong">{{ item.action }} / {{ item.status || '-' }}</div>
-            <div class="muted">{{ item.message || '-' }}</div>
-          </el-timeline-item>
-        </el-timeline>
-      </template>
-    </el-drawer>
+    <ReleaseDetailDrawer v-model="detailVisible" :release-id="detailId" title="回滚详情" />
   </div>
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
+import { usePermission } from '@/composables/usePermission'
+const {can}=usePermission()
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { Refresh, RefreshLeft, CircleCheck, CircleClose, VideoPlay, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import TableActions from '@/components/common/TableActions.vue'
 import * as appApi from '@/api/applications'
 import * as cicdApi from '@/api/cicd'
+import { useAsyncResource } from '@/composables/useAsyncResource'
+import { useDeliveryActions } from '@/composables/useDeliveryActions'
+import ReleaseDetailDrawer from '@/components/cicd/ReleaseDetailDrawer.vue'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+import { formatTime } from '@/utils/format'
 
-const loading = ref(false)
-const candidateLoading = ref(false)
+
+
 const saving = ref(false)
-const applications = ref([])
-const environments = ref([])
-const rollbacks = ref([])
-const candidates = ref([])
-const rollbackTotal = ref(0)
-const candidateTotal = ref(0)
 const rollbackVisible = ref(false)
 const detailVisible = ref(false)
 const selectedCandidate = ref(null)
-const releaseDetail = ref(null)
+const detailId = ref(null)
 
 const query = reactive({
   application_id: null,
@@ -236,8 +215,24 @@ const rollbackForm = reactive({
   reason: '',
 })
 
-const pendingCount = computed(() => rollbacks.value.filter((item) => ['pending', 'executing'].includes(item.status)).length)
-const completedCount = computed(() => rollbacks.value.filter((item) => ['success', 'failed', 'cancelled', 'rolled_back'].includes(item.status)).length)
+const candidateState = useAsyncResource(params => cicdApi.listRollbackCandidates(params), { items: [], total: null })
+const rollbackState = useAsyncResource(params => cicdApi.listRollbacks(params), { items: [], total: null })
+const options = useAsyncResource(()=>can('app:read')?appApi.listAllApplications():Promise.resolve({items:[]}), { items: [] })
+const applications = computed(() => options.data.items || [])
+const envOptions = useAsyncResource(async () => {
+  if (!query.application_id) return []
+  const result = await appApi.listApplicationEnvironments(query.application_id, { page: 1, page_size: 200 })
+  return result.items || []
+}, [])
+const environments = computed(() => envOptions.data)
+const candidates = computed(() => candidateState.data.items)
+const rollbacks = computed(() => rollbackState.data.items)
+const candidateTotal = computed(() => candidateState.data.total)
+const rollbackTotal = computed(() => rollbackState.data.total)
+const candidateLoading = computed(() => candidateState.loading)
+const loading = computed(() => rollbackState.loading)
+const pendingCount = computed(() => rollbackState.loading || rollbackState.error ? '—' : rollbacks.value.filter(item => ['pending', 'executing'].includes(item.status)).length)
+const completedCount = computed(() => rollbackState.loading || rollbackState.error ? '—' : rollbacks.value.filter(item => ['success', 'failed', 'cancelled', 'rolled_back'].includes(item.status)).length)
 
 const envTypeLabel = (value) => ({
   dev: '开发',
@@ -252,52 +247,10 @@ const envTypeLabel = (value) => ({
 const cleanPayload = (payload) => Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== '' && value !== null && value !== undefined))
 const versionLabel = (row) => row?.version || row?.build_number || `#${row?.id}`
 
-const loadApplications = async () => {
-  const data = await appApi.listAllApplications()
-  applications.value = data.items || []
-}
-
-const loadEnvironments = async () => {
-  if (!query.application_id) {
-    environments.value = []
-    query.environment_id = null
-    return
-  }
-  const data = await appApi.listApplicationEnvironments(query.application_id, { page: 1, page_size: 200 })
-  environments.value = data.items || []
-}
-
-const baseParams = () => cleanPayload({
-  application_id: query.application_id,
-  environment_id: query.environment_id,
-  keyword: query.keyword,
-})
-
-const loadCandidates = async () => {
-  candidateLoading.value = true
-  try {
-    const data = await cicdApi.listRollbackCandidates(cleanPayload({ ...baseParams(), ...candidateQuery }))
-    candidates.value = data.items || []
-    candidateTotal.value = data.total || 0
-  } finally {
-    candidateLoading.value = false
-  }
-}
-
-const loadRollbacks = async () => {
-  loading.value = true
-  try {
-    const data = await cicdApi.listRollbacks(cleanPayload({ ...baseParams(), status: query.status, ...rollbackQuery }))
-    rollbacks.value = data.items || []
-    rollbackTotal.value = data.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
-const loadAll = async () => {
-  await Promise.all([loadCandidates(), loadRollbacks()])
-}
+const baseParams = () => cleanPayload({ application_id: query.application_id, environment_id: query.environment_id, keyword: query.keyword })
+const loadCandidates = () => candidateState.load({ ...baseParams(), ...candidateQuery })
+const loadRollbacks = () => rollbackState.load(cleanPayload({ ...baseParams(), status: query.status, ...rollbackQuery }))
+const loadAll = () => Promise.all([loadCandidates(), loadRollbacks()])
 
 const applyFilters = async () => {
   candidateQuery.page = 1
@@ -310,13 +263,13 @@ const resetFilters = async () => {
   query.environment_id = null
   query.status = ''
   query.keyword = ''
-  environments.value = []
+  envOptions.clear()
   await applyFilters()
 }
 
 const onAppChange = async () => {
   query.environment_id = null
-  await loadEnvironments()
+  void envOptions.load()
   await applyFilters()
 }
 
@@ -327,6 +280,7 @@ const openRollback = (candidate) => {
 }
 
 const submitRollback = async () => {
+  if (saving.value) return
   if (!selectedCandidate.value) return
   if (!rollbackForm.reason.trim()) {
     ElMessage.warning('请输入回滚原因')
@@ -344,85 +298,41 @@ const submitRollback = async () => {
     ElMessage.success('回滚请求已提交')
     rollbackVisible.value = false
     await loadAll()
-  } finally {
+  } catch { /* API interceptor reports errors. */ } finally {
     saving.value = false
   }
 }
 
-const approve = async (rollback) => {
-  await cicdApi.approveRelease(rollback.release_id)
-  ElMessage.success('回滚已批准')
-  await loadRollbacks()
-}
-
-const reject = async (rollback) => {
-  const result = await ElMessageBox.prompt('请输入拒绝原因', '拒绝回滚', {
-    confirmButtonText: '拒绝',
-    cancelButtonText: '取消',
-    inputType: 'textarea',
-  }).catch(() => null)
-  if (!result) return
-  await cicdApi.rejectRelease(rollback.release_id, { message: result.value })
-  ElMessage.success('回滚已拒绝')
-  await loadRollbacks()
-}
-
-const execute = async (rollback) => {
-  await cicdApi.executeRelease(rollback.release_id, {})
-  ElMessage.success(rollback.pipeline_id ? '回滚已启动并触发流水线' : '回滚已启动')
-  await loadRollbacks()
-}
-
-const openDetail = async (rollback) => {
-  releaseDetail.value = await cicdApi.getRelease(rollback.release_id)
-  detailVisible.value = true
-}
+const { busy, canManage, approve, reject, execute } = useDeliveryActions(loadRollbacks, { rollback: true })
+const openDetail = row => { detailId.value = row.release_id; detailVisible.value = true }
 
 const candidateActions = (row) => [
-  { label: '回滚', icon: RefreshLeft, type: 'danger', pinned: true, disabled: row.is_current, onClick: () => openRollback(row) },
+  { label: '回滚', show: canManage.value, icon: RefreshLeft, type: 'danger', pinned: true, disabled: row.is_current, onClick: () => openRollback(row) },
 ]
 
 const rollbackActions = (row) => [
   { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
-  { label: '批准', icon: CircleCheck, type: 'success', show: row.approval_status === 'pending', onClick: () => approve(row) },
-  { label: '拒绝', icon: CircleClose, type: 'danger', show: row.approval_status === 'pending', onClick: () => reject(row) },
-  { label: '执行', icon: VideoPlay, type: 'primary', show: row.approval_status === 'approved' && row.status === 'pending', onClick: () => execute(row) },
+  { label: '批准', icon: CircleCheck, type: 'success', disabled: busy.value != null, loading: busy.value === row.id, show: canManage.value && row.approval_status === 'pending', onClick: () => approve(row) },
+  { label: '拒绝', icon: CircleClose, type: 'danger', disabled: busy.value != null, loading: busy.value === row.id, show: canManage.value && row.approval_status === 'pending', onClick: () => reject(row) },
+  { label: '执行', icon: VideoPlay, type: 'primary', disabled: busy.value != null, loading: busy.value === row.id, show: canManage.value && row.approval_status === 'approved' && row.status === 'pending', onClick: () => execute(row) },
 ]
 
-onMounted(async () => {
-  await loadApplications()
-  await loadAll()
-})
+onMounted(() => { void options.load(); void loadAll() })
 </script>
 
 <style scoped>
 .cicd-page {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.search-panel,
-.table-panel,
 .summary-item {
+  min-width: 0;
   padding: 14px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-container);
-}
-.search-panel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.search-select {
-  width: 220px;
-}
-.search-select-xs {
-  width: 140px;
-}
-.search-keyword {
-  width: 230px;
 }
 .summary-grid {
   display: grid;
@@ -443,9 +353,11 @@ onMounted(async () => {
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: start;
   gap: 14px;
 }
 .panel-head {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -467,11 +379,6 @@ onMounted(async () => {
   gap: 8px;
   min-width: 0;
 }
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
-}
 .rollback-alert {
   margin-bottom: 16px;
 }
@@ -488,11 +395,6 @@ onMounted(async () => {
 @media (max-width: 760px) {
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .search-select,
-  .search-select-xs,
-  .search-keyword {
-    width: 100%;
   }
 }
 </style>

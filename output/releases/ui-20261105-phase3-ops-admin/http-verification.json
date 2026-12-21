@@ -1,0 +1,187 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/scripts",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/jobs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/templates",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/schedules",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/executions",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/automation/approvals",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/overview",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/search",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/linux",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/windows",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/applications",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/audit",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/analysis",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/archives",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/log-center/settings",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/users",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/roles",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/permissions",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/dictionaries",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/system/audit-logs",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/health/ready",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/releases",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/pipelines",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/ci-platforms",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/automation/scripts",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/automation/executions",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/log-center/providers",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/users",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/roles",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/assets/index-DeCo4Sq9.js",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "asset_count": 516,
+  "asset_failures": [],
+  "passed": true
+}

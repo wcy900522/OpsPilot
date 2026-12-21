@@ -1,23 +1,22 @@
 <template>
-  <div class="command-audit">
-    <el-page-header :icon="DataAnalysis" title="命令审计" content="运维中心" />
+  <div class="command-audit ui-workbench">
+    <PageHeader :title="&quot;命令审计&quot;" icon="Monitor" accent="var(--color-primary)" />
+<el-alert v-if="route.query.resource_id" :title="`当前主机 #${route.query.resource_id} 的审计记录；统计卡片为全部授权主机范围`" type="info" :closable="false"/>
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>命令执行记录</span>
-          <div class="header-actions">
-            <el-input
+    <DataTableCard>
+      <template #header><span>命令执行记录</span></template>
+      <template #filters>
+        <ListFilterBar>
+            <el-input class="list-filter-search"
               v-model="searchKeyword"
               placeholder="搜索命令"
-              style="width: 200px"
               clearable
               @keyup.enter="loadLogs"
             />
             <el-select
               v-model="filterRiskLevel"
               placeholder="高危程度"
-              style="width: 150px"
               clearable
               @change="loadLogs"
             >
@@ -29,8 +28,7 @@
             <el-button @click="loadLogs">搜索</el-button>
             <el-button @click="exportLogs">导出</el-button>
             <el-button @click="refreshLogs">刷新</el-button>
-          </div>
-        </div>
+          </ListFilterBar>
       </template>
 
       <!-- 统计卡片 -->
@@ -39,31 +37,31 @@
           <template #header>
             <div class="stat-header">总命令数</div>
           </template>
-          <div class="stat-value">{{ statistics.total_commands }}</div>
+          <div class="stat-value">{{ pageQueryState.display(statistics.total_commands) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">高危命令</div>
           </template>
-          <div class="stat-value danger">{{ statistics.danger_commands }}</div>
+          <div class="stat-value danger">{{ pageQueryState.display(statistics.danger_commands) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">警告命令</div>
           </template>
-          <div class="stat-value warning">{{ statistics.risky_commands }}</div>
+          <div class="stat-value warning">{{ pageQueryState.display(statistics.risky_commands) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">正常率</div>
           </template>
-          <div class="stat-value">{{ statistics.normal_percentage.toFixed(1) }}%</div>
+          <div class="stat-value">{{ pageQueryState.display(statistics.normal_percentage.toFixed(1)) }}%</div>
         </el-card>
       </div>
 
       <!-- 命令日志表格 -->
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="logList"
         stripe
         style="width: 100%; margin-top: 20px"
@@ -72,7 +70,7 @@
         <el-table-column prop="command" label="命令" min-width="160" show-overflow-tooltip />
         <el-table-column prop="user_id" label="用户ID" width="80" />
         <el-table-column prop="resource_id" label="资源ID" width="80" />
-        <el-table-column prop="risk_level" label="高危程度" width="110">
+        <el-table-column v-bind="listColumns.status" prop="risk_level" label="高危程度">
           <template #default="{ row }">
             <el-tag
               :type="
@@ -89,23 +87,18 @@
         </el-table-column>
         <el-table-column prop="risk_reason" label="风险原因" min-width="160" show-overflow-tooltip />
         <el-table-column prop="exit_code" label="返回码" width="100" />
-        <el-table-column prop="created_at" label="执行时间" width="170" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="执行时间" />
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination v-model:page="currentPage" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]" :total="total" show-total jumper />
+      </template>
 
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; text-align: right"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 详情对话框 -->
     <el-dialog v-model="detailsVisible" title="命令详情" width="700px">
@@ -128,11 +121,23 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
+import { useRoute } from 'vue-router'
+const route=useRoute()
+import { ref, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { DataAnalysis, View, Warning, Close } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const logList = ref([])
@@ -154,31 +159,46 @@ const detailsVisible = ref(false)
 const currentLog = ref(null)
 
 const loadLogs = async () => {
+  return pageQueryState.run("loadLogs", async (_isCurrentQuery) => {
+logList.value=[]
+
+
   loading.value = true
   try {
     const response = await axios.get('/api/ops/command-logs', {
       params: {
+        resource_id: route.query.resource_id || undefined,
         page: currentPage.value,
         page_size: pageSize.value,
         keyword: searchKeyword.value || undefined,
         risk_level: filterRiskLevel.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
 
     logList.value = response.data.data.items
     total.value = response.data.data.total
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadLogs", error);
+
     ElMessage.error('加载数据失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const loadStatistics = async () => {
+  return pageQueryState.run("loadStatistics", async (_isCurrentQuery) => {
+
   try {
     const response = await axios.get('/api/ops/command-logs/statistics', {
       params: { days: 30 },
     })
+ if (!_isCurrentQuery()) return;
+
     const data = response.data.data || {}
     const total = data.total_commands || 0
     const risky = data.risky_commands || 0
@@ -190,8 +210,12 @@ const loadStatistics = async () => {
       normal_percentage: data.normal_percentage ?? (total > 0 ? ((total - risky) / total) * 100 : 0),
     }
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadStatistics", error);
+
     console.error('加载统计失败:', error)
   }
+
+  })
 }
 
 const refreshLogs = () => {
@@ -222,6 +246,8 @@ const downloadCsv = (filename, headers, rows) => {
 }
 
 const fetchAllLogsForExport = async () => {
+  return pageQueryState.run("fetchAllLogsForExport", async (_isCurrentQuery) => {
+
   const pageSize = 200
   let page = 1
   let totalCount = 0
@@ -230,12 +256,15 @@ const fetchAllLogsForExport = async () => {
   do {
     const response = await axios.get('/api/ops/command-logs', {
       params: {
+        resource_id: route.query.resource_id || undefined,
         page,
         page_size: pageSize,
         keyword: searchKeyword.value || undefined,
         risk_level: filterRiskLevel.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
     const data = response.data.data || {}
     const pageItems = data.items || []
     totalCount = data.total || pageItems.length
@@ -244,6 +273,8 @@ const fetchAllLogsForExport = async () => {
   } while (items.length < totalCount && page <= 100)
 
   return items
+
+  })
 }
 
 const exportLogs = async () => {
@@ -306,6 +337,7 @@ const riskLevelType = (level) => {
   return level === 'danger' ? 'danger' : level === 'warning' ? 'warning' : 'success'
 }
 
+watch(()=>route.query.resource_id,()=>{currentPage.value=1;loadLogs()})
 onMounted(() => {
   loadLogs()
   loadStatistics()
@@ -323,12 +355,6 @@ onMounted(() => {
   align-items: center;
 }
 
-.header-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
 .statistics-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -343,21 +369,21 @@ onMounted(() => {
 .stat-header {
   text-align: center;
   font-size: 12px;
-  color: #666;
+  color: var(--text-tertiary);
 }
 
 .stat-value {
   font-size: 28px;
   font-weight: bold;
-  color: #1677ff;
+  color: var(--color-primary-light);
   padding: 20px 0;
 }
 
 .stat-value.danger {
-  color: #f56c6c;
+  color: var(--color-danger);
 }
 
 .stat-value.warning {
-  color: #e6a23c;
+  color: var(--color-warning);
 }
 </style>

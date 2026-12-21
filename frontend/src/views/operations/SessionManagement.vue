@@ -1,16 +1,15 @@
 <template>
-  <div class="session-management">
-    <el-page-header :icon="DataAnalysis" title="会话管理" content="运维中心" />
+  <div class="session-management ui-workbench">
+    <PageHeader :title="&quot;会话管理&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>在线会话</span>
-          <div class="header-actions">
+    <DataTableCard>
+      <template #header><span>在线会话</span></template>
+      <template #filters>
+        <ListFilterBar>
             <el-select
               v-model="filterStatus"
               placeholder="会话状态"
-              style="width: 120px"
               clearable
               @change="loadData"
             >
@@ -18,9 +17,10 @@
               <el-option label="在线" value="online" />
               <el-option label="离线" value="offline" />
             </el-select>
-            <el-button @click="loadData">刷新</el-button>
-          </div>
-        </div>
+            <template #actions>
+              <el-button @click="loadData">刷新</el-button>
+            </template>
+          </ListFilterBar>
       </template>
 
       <!-- 统计卡片 -->
@@ -29,59 +29,54 @@
           <template #header>
             <div class="stat-header">总会话数</div>
           </template>
-          <div class="stat-value">{{ statistics.total_sessions }}</div>
+          <div class="stat-value">{{ pageQueryState.display(statistics.total_sessions) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">在线会话</div>
           </template>
-          <div class="stat-value online">{{ statistics.online_sessions }}</div>
+          <div class="stat-value online">{{ pageQueryState.display(statistics.online_sessions) }}</div>
         </el-card>
         <el-card class="stat-card">
           <template #header>
             <div class="stat-header">平均时长</div>
           </template>
-          <div class="stat-value">{{ statistics.avg_duration }}秒</div>
+          <div class="stat-value">{{ pageQueryState.display(statistics.avg_duration) }}秒</div>
         </el-card>
       </div>
 
       <!-- 会话列表 -->
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="sessionList"
         stripe
         style="width: 100%; margin-top: 20px"
       >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="session_id" label="会话ID" min-width="180" show-overflow-tooltip />
+        <el-table-column v-bind="listColumns.key" prop="session_id" label="会话ID" />
         <el-table-column prop="user_id" label="用户ID" width="80" />
         <el-table-column prop="resource_id" label="资源ID" width="80" />
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.status === 'online' ? 'success' : 'info'">
               {{ row.status === 'online' ? '在线' : '离线' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="started_at" label="开始时间" width="170" />
-        <el-table-column prop="ended_at" label="结束时间" width="170" />
+        <el-table-column v-bind="listColumns.date" prop="started_at" label="开始时间" />
+        <el-table-column v-bind="listColumns.date" prop="ended_at" label="结束时间" />
         <el-table-column prop="duration_seconds" label="时长(秒)" width="100" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination v-model:page="currentPage" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]" :total="total" show-total jumper />
+      </template>
 
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; text-align: right"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 详情对话框 -->
     <el-dialog v-model="detailsVisible" title="会话详情" width="700px">
@@ -116,11 +111,21 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { DataAnalysis, View, SwitchButton } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const sessionList = ref([])
@@ -142,6 +147,10 @@ const terminatingSession = ref(false)
 const currentSession = ref(null)
 
 const loadData = async () => {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+sessionList.value=[]
+
+
   loading.value = true
   try {
     const response = await axios.get('/api/ops/terminal/sessions', {
@@ -151,6 +160,8 @@ const loadData = async () => {
         status: filterStatus.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
 
     sessionList.value = response.data.data.items
     total.value = response.data.data.total
@@ -166,10 +177,14 @@ const loadData = async () => {
       avg_duration: avgDuration,
     }
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadData", error);
+
     ElMessage.error('加载数据失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const viewDetails = (row) => {
@@ -230,12 +245,6 @@ onMounted(() => {
   align-items: center;
 }
 
-.header-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
 .statistics-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -250,17 +259,17 @@ onMounted(() => {
 .stat-header {
   text-align: center;
   font-size: 12px;
-  color: #666;
+  color: var(--text-tertiary);
 }
 
 .stat-value {
   font-size: 28px;
   font-weight: bold;
-  color: #1677ff;
+  color: var(--color-primary-light);
   padding: 20px 0;
 }
 
 .stat-value.online {
-  color: #67c23a;
+  color: var(--color-success);
 }
 </style>

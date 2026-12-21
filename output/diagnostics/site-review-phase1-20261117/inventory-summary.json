@@ -1,0 +1,87 @@
+{
+  "counts": {
+    "routeRecords": 163,
+    "leafRoutes": 147,
+    "visibleLeaves": 111,
+    "visibleSections": 12,
+    "viewFiles": 96,
+    "routedViewFiles": 82,
+    "unroutedViewFiles": 14,
+    "hiddenLeaves": 35,
+    "redirects": 30
+  },
+  "sections": {
+    "运维驾驶舱": 1,
+    "CMDB": 3,
+    "云资源": 22,
+    "应用与业务": 4,
+    "FinOps 云成本": 7,
+    "交付中心": 6,
+    "容器平台": 27,
+    "监控与告警": 14,
+    "日志与审计": 6,
+    "自动化": 7,
+    "主机运维": 9,
+    "平台管理": 5
+  },
+  "unrouted": [
+    {
+      "file": "frontend/src/views/Accounts.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/Resources.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/SyncTasks.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/cicd/History.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/cloud-resource-center/Costs.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/ArgoCD.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Helm.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Ingress.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Namespaces.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Services.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/kubernetes/Workloads.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/log-center/Analysis.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/operations/SessionPlayback.vue",
+      "references": []
+    },
+    {
+      "file": "frontend/src/views/operations/WindowsManagement.vue",
+      "references": []
+    }
+  ],
+  "duplicateNames": [],
+  "duplicatePaths": []
+}

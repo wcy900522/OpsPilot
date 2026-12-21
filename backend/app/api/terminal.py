@@ -6,10 +6,11 @@ import json
 import asyncio
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, Query, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_permission
+from app.core.audit_change import record_audit_change
 from app.database.session import get_db
 from app.models.operations import OpsHostCredential, OpsLoginLog, OpsSession
 from app.models.user import User
@@ -20,15 +21,32 @@ from app.schemas.operations import (
 )
 from app.services.credential_encryption import CredentialEncryptionService
 from app.services.ssh_connection import SSHConnectionManager
+from app.services.rbac_service import RBACService
 from app.core.ws_terminal_manager import WebSocketManager, TerminalSession
-from app.core.exceptions import AppException
-from app.core.ws_auth import authenticate_websocket_message
+from app.core.exceptions import AppException, AuthError
+from app.core.ws_auth import (
+    authenticate_websocket_message, WebSocketSessionGuard, run_websocket_session,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
 
 # Global WebSocket manager
 ws_manager = WebSocketManager()
+
+
+def _audit_terminal_snapshot(session: OpsSession) -> dict:
+    """Allowlist terminal lifecycle metadata without terminal content."""
+    return {
+        "id": session.id,
+        "session_id": session.session_id,
+        "user_id": session.user_id,
+        "resource_id": session.resource_id,
+        "credential_id": session.credential_id,
+        "protocol": session.protocol,
+        "status": session.status,
+        "duration_seconds": session.duration_seconds,
+    }
 
 
 class TerminalConnectRequest:
@@ -56,6 +74,17 @@ def get_terminal_session_record(db: Session, session_identifier: str) -> OpsSess
     if session or not session_identifier.isdigit():
         return session
     return db.query(OpsSession).filter_by(id=int(session_identifier)).first()
+
+
+def _terminal_session_with_access(
+    db: Session, user: User, session_identifier: str, permission: str = "terminal"
+) -> OpsSession:
+    """Resolve a terminal session and enforce its resource-level boundary."""
+    session = get_terminal_session_record(db, session_identifier)
+    if not session:
+        raise AppException("会话不存在或已清理", status_code=404)
+    RBACService.require_resource_access(db, user, session.resource_id, permission)
+    return session
 
 
 def elapsed_seconds(start, end) -> int:
@@ -125,6 +154,7 @@ def create_terminal_connection(
     credential_id: int = Query(...),
     cols: int = Query(120, description="终端宽度"),
     rows: int = Query(40, description="终端高度"),
+    request: Request = None,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "terminal_connect")),
 ):
@@ -160,10 +190,10 @@ def create_terminal_connection(
     try:
         # Decrypt credential
         encryption_service = CredentialEncryptionService()
-        ssh_port = credential.ssh_port or 22
+        ssh_port = credential.resolve_ssh_port()
 
         if credential.auth_type == "password":
-            password = encryption_service.decrypt(credential.password_encrypted)
+            password = encryption_service.decrypt(credential.secret_source.password_encrypted)
             ssh_manager = SSHConnectionManager(
                 host=host,
                 host_candidates=host_candidates,
@@ -172,7 +202,7 @@ def create_terminal_connection(
                 password=password,
             )
         else:
-            private_key = encryption_service.decrypt(credential.private_key_encrypted)
+            private_key = encryption_service.decrypt(credential.secret_source.private_key_encrypted)
             ssh_manager = SSHConnectionManager(
                 host=host,
                 host_candidates=host_candidates,
@@ -187,6 +217,18 @@ def create_terminal_connection(
             resource_id=resource_id,
             credential_id=credential_id,
             ssh_manager=ssh_manager,
+        )
+        record_audit_change(
+            request,
+            entity="terminal_connection",
+            entity_id=session_id,
+            before=None,
+            after={
+                "resource_id": resource_id,
+                "credential_id": credential_id,
+                "protocol": "ssh",
+                "status": "created",
+            },
         )
 
         return ok({
@@ -221,26 +263,60 @@ async def websocket_terminal(
         await websocket.close(code=1008, reason="Forbidden")
         return
 
-    # Connect WebSocket and SSH
-    if not await session.connect(websocket, accepted=True):
-        await session.disconnect()
-        ws_manager.remove_session(session_id)
+    def authorized(db, current_user):
+        from app.models.cloud_resource import CloudResource
+        from app.services.rbac_service import RBACService
+
+        return (
+            (session.user_id == current_user.id or current_user.role == "admin")
+            and db.get(CloudResource, session.resource_id) is not None
+            and RBACService.check_permission(db, current_user.id, "ops", "terminal_connect")
+            and RBACService.check_resource_access(db, current_user, session.resource_id, "terminal")
+        )
+
+    guard = WebSocketSessionGuard(user, authorized)
+    try:
+        await guard.check_async(force=True)
+    except AuthError:
+        await websocket.close(code=1008, reason="Forbidden")
         return
 
+    # One session owns one SSH shell and one audit stream.
+    if session.ws is not None:
+        await websocket.close(code=1008, reason="Session already connected")
+        return
+
+    try:
+        connected = await session.connect(websocket, accepted=True)
+    except BaseException:
+        try:
+            await session.disconnect()
+        finally:
+            ws_manager.remove_session(session_id)
+        raise
+    if not connected:
+        try:
+            await session.disconnect()
+        finally:
+            ws_manager.remove_session(session_id)
+        return
+
+    # The WebSocket transport is accepted before the remote SSH handshake.
+    # Tell clients about SSH success only after both the connection and shell
+    # have been opened, so the terminal status is not misleading.
+    await session.send_message("connected", "SSH connection established")
+
     async def output_pump() -> None:
-        while True:
+        while session.is_active:
+            await guard.check_async()
             await session.poll_output()
             await asyncio.sleep(0.03)
 
-    output_task = asyncio.create_task(output_pump())
-
-    try:
-        # 用于检测完整命令的缓冲区
+    async def input_pump() -> None:
         command_buffer = ""
-
         while True:
-            # Receive from WebSocket
             data = await websocket.receive_text()
+            await guard.check_async(force=True)
             if data.startswith("{"):
                 try:
                     message = json.loads(data)
@@ -296,19 +372,20 @@ async def websocket_terminal(
             elif msg_type == "heartbeat":
                 await session.send_message("pong", "")
 
+    try:
+        await run_websocket_session(output_pump(), input_pump(), guard.monitor())
+    except AuthError:
+        await websocket.close(code=1008, reason="Session authorization revoked")
     except WebSocketDisconnect:
-        logger.info(f"WebSocket disconnected: {session_id}")
+        logger.info("WebSocket disconnected: %s", session_id)
     except Exception as e:
-        logger.error(f"WebSocket error: {e}")
+        logger.error("WebSocket error: %s", e)
         await session.send_message("error", str(e))
     finally:
-        output_task.cancel()
         try:
-            await output_task
-        except asyncio.CancelledError:
-            pass
-        await session.disconnect()
-        ws_manager.remove_session(session_id)
+            await session.disconnect()
+        finally:
+            ws_manager.remove_session(session_id)
 
 
 @router.get(
@@ -318,7 +395,7 @@ async def websocket_terminal(
 )
 def list_terminal_sessions(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "session_manage")),
+    user: User = Depends(require_permission("ops", "session_manage")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     user_id: Optional[int] = Query(None),
@@ -328,7 +405,15 @@ def list_terminal_sessions(
     """List terminal sessions."""
     from sqlalchemy import select, func
 
+    if resource_id is not None:
+        RBACService.require_resource_access(db, user, resource_id, "terminal")
+        resource_ids: set[int] | None = {resource_id}
+    else:
+        resource_ids = RBACService.accessible_resource_ids(db, user, "terminal")
+
     query = select(OpsSession).where(OpsSession.status == status)
+    if resource_ids is not None:
+        query = query.where(OpsSession.resource_id.in_(resource_ids))
 
     if user_id:
         query = query.where(OpsSession.user_id == user_id)
@@ -337,6 +422,8 @@ def list_terminal_sessions(
 
     # Count total
     count_query = select(func.count()).select_from(OpsSession).where(OpsSession.status == status)
+    if resource_ids is not None:
+        count_query = count_query.where(OpsSession.resource_id.in_(resource_ids))
     if user_id:
         count_query = count_query.where(OpsSession.user_id == user_id)
     if resource_id:
@@ -365,12 +452,10 @@ def list_terminal_sessions(
 def get_terminal_session(
     session_id: str,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "session_manage")),
+    user: User = Depends(require_permission("ops", "session_manage")),
 ):
     """Get terminal session details."""
-    session = get_terminal_session_record(db, session_id)
-    if not session:
-        raise AppException("会话不存在或已清理", status_code=404)
+    session = _terminal_session_with_access(db, user, session_id)
     return ok(ResourceSessionListItem.from_orm(session))
 
 
@@ -382,8 +467,9 @@ def get_terminal_session(
 async def close_terminal_session(
     session_id: str,
     reason: Optional[str] = Query(None),
+    request: Request = None,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "session_manage")),
+    user: User = Depends(require_permission("ops", "session_manage")),
 ):
     """Close terminal session."""
     session = get_terminal_session_record(db, session_id)
@@ -393,6 +479,7 @@ async def close_terminal_session(
             "message": "会话已断开或不存在",
             "already_closed": True,
         })
+    RBACService.require_resource_access(db, user, session.resource_id, "terminal")
 
     # Close WebSocket session if it is still tracked (disconnect also releases
     # the session's dedicated DB session, so run it even when not active).
@@ -402,8 +489,13 @@ async def close_terminal_session(
         ws_manager.remove_session(session.session_id)
 
     # Update database
+    before = _audit_terminal_snapshot(session)
     mark_terminal_session_closed(db, session)
     db.commit()
+    record_audit_change(
+        request, entity="terminal_session", entity_id=session.session_id,
+        before=before, after=_audit_terminal_snapshot(session),
+    )
 
     return ok({"message": "会话已断开", "already_closed": False})
 
@@ -416,11 +508,12 @@ async def close_terminal_session(
 async def terminate_terminal_session(
     session_id: str,
     reason: Optional[str] = Query(None),
+    request: Request = None,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "session_manage")),
+    user: User = Depends(require_permission("ops", "session_manage")),
 ):
     """Forcefully terminate session."""
-    return await close_terminal_session(session_id, reason, db, _)
+    return await close_terminal_session(session_id, reason, request, db, user)
 
 
 @router.get(
@@ -429,12 +522,18 @@ async def terminate_terminal_session(
     summary="会话统计",
 )
 def get_terminal_stats(
-    _: User = Depends(require_permission("ops", "read")),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission("ops", "read")),
 ):
     """Get terminal session statistics."""
+    resource_ids = RBACService.accessible_resource_ids(db, user, "terminal")
+    sessions = [
+        session for session in ws_manager.sessions.values()
+        if resource_ids is None or session.resource_id in resource_ids
+    ]
     return ok({
-        "active_sessions": ws_manager.count_active_sessions(),
-        "total_sessions": len(ws_manager.sessions),
+        "active_sessions": sum(bool(session.is_active) for session in sessions),
+        "total_sessions": len(sessions),
     })
 
 
@@ -445,7 +544,7 @@ def get_terminal_stats(
 )
 def list_command_audit(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     session_id: Optional[str] = Query(None),
@@ -457,10 +556,23 @@ def list_command_audit(
     from app.models.operations import OpsCommandLog, OpsSession
     from sqlalchemy import select, func
 
-    query = select(OpsCommandLog)
+    if resource_id is not None:
+        RBACService.require_resource_access(db, user, resource_id, "audit")
+        resource_ids: set[int] | None = {resource_id}
+    else:
+        resource_ids = RBACService.accessible_resource_ids(db, user, "audit")
 
+    session_row = None
     if session_id:
         session_row = db.query(OpsSession).filter_by(session_id=session_id).first()
+        if session_row:
+            RBACService.require_resource_access(db, user, session_row.resource_id, "audit")
+
+    query = select(OpsCommandLog)
+    if resource_ids is not None:
+        query = query.where(OpsCommandLog.resource_id.in_(resource_ids))
+
+    if session_id:
         query = query.where(OpsCommandLog.session_id == (session_row.id if session_row else -1))
     if user_id:
         query = query.where(OpsCommandLog.user_id == user_id)
@@ -471,8 +583,9 @@ def list_command_audit(
 
     # Count total
     count_query = select(func.count()).select_from(OpsCommandLog)
+    if resource_ids is not None:
+        count_query = count_query.where(OpsCommandLog.resource_id.in_(resource_ids))
     if session_id:
-        session_row = db.query(OpsSession).filter_by(session_id=session_id).first()
         count_query = count_query.where(OpsCommandLog.session_id == (session_row.id if session_row else -1))
     if user_id:
         count_query = count_query.where(OpsCommandLog.user_id == user_id)

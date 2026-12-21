@@ -1,0 +1,81 @@
+{
+  "verified_at": "2026-11-17T03:21:45.347333+00:00",
+  "migration_revision": "0010_ssl_certificates",
+  "resource_count": 154,
+  "services": [
+    {
+      "key": "cloud_sync",
+      "status": "degraded",
+      "freshness": "fresh",
+      "observed_at": "2026-11-17T03:21:31.602986+00:00",
+      "checks": [
+        {
+          "key": "coverage",
+          "label": "同步完整性",
+          "status": "degraded",
+          "detail": "部分成功、未完成和过期结果不计入健康账号；查看同步详情核对权限与采集范围。",
+          "observed_at": null
+        }
+      ]
+    },
+    {
+      "key": "monitoring",
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-17T03:21:31.602986+00:00",
+      "checks": []
+    },
+    {
+      "key": "kubernetes",
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-17T03:21:31.602986+00:00",
+      "checks": []
+    },
+    {
+      "key": "delivery",
+      "status": "unavailable",
+      "freshness": "fresh",
+      "observed_at": "2026-11-17T03:21:31.602986+00:00",
+      "checks": []
+    },
+    {
+      "key": "automation",
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-17T03:21:31.602986+00:00",
+      "checks": []
+    },
+    {
+      "key": "finops",
+      "status": "unconfigured",
+      "freshness": "fresh",
+      "observed_at": "2026-11-17T03:21:31.602986+00:00",
+      "checks": [
+        {
+          "key": "actor",
+          "label": "执行配置",
+          "status": "unconfigured",
+          "detail": "尚未配置 FinOps 每日任务的专用执行账号，请由管理员配置。",
+          "observed_at": null
+        },
+        {
+          "key": "dispatch",
+          "label": "最近计划触发",
+          "status": "unknown",
+          "detail": "尚未观测到本轮每日计划触发记录；不代表已成功执行。",
+          "observed_at": null
+        },
+        {
+          "key": "notifications",
+          "label": "外部提醒",
+          "status": "unconfigured",
+          "detail": "未配置通知渠道，预算与到期风险暂不能发送邮件或 Webhook。",
+          "observed_at": null
+        }
+      ]
+    }
+  ],
+  "finops_snapshot_ready": true,
+  "schedule_dispatch_record_count": 0
+}

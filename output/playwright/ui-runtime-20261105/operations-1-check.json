@@ -1,0 +1,876 @@
+{
+  "checks": [
+    {
+      "name": "/operations/resources 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/resources 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/resources 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/resources 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/resources 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/resources empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/resources forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/management 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/management 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/management 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/management 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/management 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/management 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/management 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/management empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/management error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/management error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/management forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/management forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/files 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/files 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/files 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/files 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/files 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/files 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/files 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/files empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/files error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/files error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/files forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/files forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/ssh-terminal 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/ssh-terminal 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/ssh-terminal 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/ssh-terminal 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/ssh-terminal empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/ssh-terminal forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/command-audit 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/command-audit 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/command-audit 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/command-audit 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/command-audit empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/command-audit forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/login-audit 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/login-audit 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/login-audit 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/login-audit 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/login-audit empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/login-audit forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/sessions 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/sessions 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/sessions 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/sessions 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/sessions empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/sessions forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/operations/replay 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/operations/replay 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/operations/replay 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/operations/replay 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/operations/replay empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/operations/replay forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/operations/resources",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/resources",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/resources",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/resources",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/resources",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/management",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/management",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/management",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/management",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/management",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/files",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/files",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/files",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/files",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/files",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/ssh-terminal",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/command-audit",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/command-audit",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/command-audit",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/command-audit",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/command-audit",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/login-audit",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/login-audit",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/login-audit",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/login-audit",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/login-audit",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/sessions",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/sessions",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/sessions",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/sessions",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/sessions",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/operations/replay",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/operations/replay",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/operations/replay",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/operations/replay",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/operations/replay",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 8
+}

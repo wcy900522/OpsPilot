@@ -1,0 +1,15 @@
+{
+  "verified_at": "2026-12-09T03:26:19.145941+00:00",
+  "database_mode": "read_only",
+  "raw_active_inventory": 130,
+  "hidden_unreported_or_empty": 43,
+  "management_visible_inventory": 87,
+  "operational_only": 82,
+  "nonzero_products": 17,
+  "nonzero_resource_types": 42,
+  "pages_verified": 2,
+  "list_overview_dashboard_account_totals_agree": true,
+  "status_filter_removed": true,
+  "hidden_only_types_excluded": true,
+  "topology_excludes_hidden": true
+}

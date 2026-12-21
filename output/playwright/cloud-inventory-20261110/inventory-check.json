@@ -1,0 +1,119 @@
+{
+  "checks": [
+    {
+      "name": "注册域名单独入口可访问",
+      "pass": true
+    },
+    {
+      "name": "注册域名专用筛选传到后端",
+      "pass": true
+    },
+    {
+      "name": "注册域名5项完整显示",
+      "pass": true
+    },
+    {
+      "name": "类型列显示中文注册域名",
+      "pass": true
+    },
+    {
+      "name": "DNS托管域名与注册域名分开查询",
+      "pass": true
+    },
+    {
+      "name": "DNS托管5项完整显示",
+      "pass": true
+    },
+    {
+      "name": "类型目录保留零资源类型",
+      "pass": true
+    },
+    {
+      "name": "类型目录解释授权与未开通的区别",
+      "pass": true
+    },
+    {
+      "name": "目录首批分页为50项",
+      "pass": true
+    },
+    {
+      "name": "支持搜索厂商原始类型",
+      "pass": true
+    },
+    {
+      "name": "原始类型对应资源已发现",
+      "pass": true
+    },
+    {
+      "name": "目录可跳转到对应云厂商和类型",
+      "pass": true
+    },
+    {
+      "name": "目录跳转保留云账号范围",
+      "pass": true
+    },
+    {
+      "name": "扩展资源列表有真实返回",
+      "pass": true
+    },
+    {
+      "name": "扩展类型显示中文厂商名称",
+      "pass": true
+    },
+    {
+      "name": "目录包含大量零资源类型",
+      "pass": true
+    },
+    {
+      "name": "真实空结果显示0",
+      "pass": true
+    },
+    {
+      "name": "未开通服务的类型依然保留",
+      "pass": true
+    },
+    {
+      "name": "未开通数量为未知不是0",
+      "pass": true
+    },
+    {
+      "name": "未开通状态准确",
+      "pass": true
+    },
+    {
+      "name": "目录 980px无整页横向溢出",
+      "pass": true
+    },
+    {
+      "name": "目录 390px无整页横向溢出",
+      "pass": true
+    },
+    {
+      "name": "官方SDK服务目录显示尚未接入",
+      "pass": true
+    },
+    {
+      "name": "未接入的目录不伪造资源跳转",
+      "pass": true
+    },
+    {
+      "name": "未接入目录数量保持未知",
+      "pass": true
+    },
+    {
+      "name": "目录读取失败显示真实错误",
+      "pass": true
+    },
+    {
+      "name": "失败不会沿用旧目录",
+      "pass": true
+    },
+    {
+      "name": "无页面脚本异常",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "mockedRequests": true
+}

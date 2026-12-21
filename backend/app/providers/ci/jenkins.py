@@ -72,7 +72,7 @@ class JenkinsProvider(PipelineProvider):
 
     async def _request(self, method: str, url: str, action: str, **kwargs) -> httpx.Response:
         try:
-            async with httpx.AsyncClient(timeout=kwargs.pop("timeout", 30)) as client:
+            async with self._client(timeout=kwargs.pop("timeout", 30)) as client:
                 response = await client.request(
                     method,
                     url,

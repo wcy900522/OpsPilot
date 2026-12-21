@@ -3,6 +3,10 @@ from abc import ABC, abstractmethod
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass
 
+import httpx
+
+from app.services.notification_sender import external_async_http_client
+
 
 @dataclass
 class Project:
@@ -47,6 +51,13 @@ class PipelineProvider(ABC):
         self.base_url = base_url.rstrip('/')
         self.api_token = api_token
         self.extra_config = kwargs
+
+    def _request_base_url(self) -> str:
+        return self.base_url
+
+    def _client(self, *, timeout: float) -> httpx.AsyncClient:
+        """Use the checked origin for every credential-bearing provider call."""
+        return external_async_http_client(self._request_base_url(), timeout=timeout)
 
     @abstractmethod
     async def test_connection(self) -> bool:

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily local knowledge backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=10m
+Unit=opspilot-knowledge-backup.service
+
+[Install]
+WantedBy=timers.target

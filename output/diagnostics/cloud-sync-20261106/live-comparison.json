@@ -1,0 +1,813 @@
+[
+  {
+    "account_id": 1,
+    "cloud_type": "aliyun",
+    "regions": [
+      "cn-qingdao",
+      "cn-beijing",
+      "cn-zhangjiakou",
+      "cn-huhehaote",
+      "cn-wulanchabu",
+      "cn-hangzhou",
+      "cn-shanghai",
+      "cn-nanjing",
+      "cn-shenzhen",
+      "cn-heyuan",
+      "cn-guangzhou",
+      "cn-fuzhou",
+      "cn-wuhan-lr",
+      "cn-zhongwei",
+      "cn-chengdu",
+      "cn-hongkong"
+    ],
+    "count": 5,
+    "errors": {},
+    "notices": {},
+    "incomplete_types": [],
+    "region_names": {
+      "cn-qingdao": "华北1（青岛）",
+      "cn-beijing": "华北2（北京）",
+      "cn-zhangjiakou": "华北3（张家口）",
+      "cn-huhehaote": "华北5（呼和浩特）",
+      "cn-wulanchabu": "华北6（乌兰察布）",
+      "cn-hangzhou": "华东1（杭州）",
+      "cn-shanghai": "华东2（上海）",
+      "cn-nanjing": "华东5（南京-本地地域）",
+      "cn-shenzhen": "华南1（深圳）",
+      "cn-heyuan": "华南2（河源）",
+      "cn-guangzhou": "华南3（广州）",
+      "cn-fuzhou": "华东6（福州-本地地域）",
+      "cn-wuhan-lr": "华中1（武汉-本地地域）",
+      "cn-zhongwei": "西北2（中卫）",
+      "cn-chengdu": "西南1（成都）",
+      "cn-hongkong": "中国香港",
+      "ap-northeast-1": "日本（东京）",
+      "ap-northeast-2": "韩国（首尔）",
+      "ap-southeast-1": "新加坡",
+      "ap-southeast-8": "马来西亚（柔佛州）",
+      "ap-southeast-3": "马来西亚（吉隆坡）",
+      "ap-southeast-6": "菲律宾（马尼拉）",
+      "ap-southeast-5": "印度尼西亚（雅加达）",
+      "ap-southeast-7": "泰国（曼谷）",
+      "us-east-1": "美国（弗吉尼亚）",
+      "us-west-1": "美国（硅谷）",
+      "na-south-1": "墨西哥",
+      "sa-east-1": "巴西（圣保罗）",
+      "eu-west-1": "英国（伦敦）",
+      "eu-west-2": "法国（巴黎）",
+      "eu-west-3": "荷兰（阿姆斯特丹）",
+      "me-east-1": "阿联酋（迪拜）",
+      "eu-central-1": "德国（法兰克福）"
+    },
+    "duplicate_resource_identities": [],
+    "type_region_counts": [
+      {
+        "type": "DISK",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "ECS",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "OSS",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "ecs",
+        "region": "local",
+        "collected": 0,
+        "stored_active": 1
+      }
+    ],
+    "count_differences": [
+      {
+        "type": "ecs",
+        "region": "local",
+        "collected": 0,
+        "stored_active": 1
+      }
+    ],
+    "elapsed_seconds": 10.29
+  },
+  {
+    "account_id": 2,
+    "cloud_type": "tencent",
+    "regions": [
+      "ap-shanghai",
+      "ap-nanjing",
+      "ap-guangzhou",
+      "ap-beijing",
+      "ap-chengdu",
+      "ap-chongqing",
+      "ap-hongkong"
+    ],
+    "count": 7,
+    "errors": {},
+    "notices": {},
+    "incomplete_types": [],
+    "region_names": {
+      "ap-shanghai": "华东地区(上海)",
+      "ap-nanjing": "华东地区(南京)",
+      "ap-guangzhou": "华南地区(广州)",
+      "ap-beijing": "华北地区(北京)",
+      "ap-chengdu": "西南地区(成都)",
+      "ap-chongqing": "西南地区(重庆)",
+      "ap-hongkong": "港澳台地区(中国香港)",
+      "ap-johorbahru": "亚太东南(新山)",
+      "ap-singapore": "亚太东南(新加坡)",
+      "ap-bangkok": "亚太东南(曼谷)",
+      "ap-jakarta": "亚太东南(雅加达)",
+      "ap-seoul": "亚太东北(首尔)",
+      "ap-tokyo": "亚太东北(东京)",
+      "ap-osaka": "亚太东北(大阪)",
+      "me-saudi-arabia": "中东地区(利雅得)",
+      "eu-frankfurt": "欧洲地区(法兰克福)",
+      "na-queretaro": "北美地区(克雷塔罗)",
+      "na-siliconvalley": "美国西部(硅谷)",
+      "na-ashburn": "美国东部(弗吉尼亚)",
+      "sa-saopaulo": "南美地区(圣保罗)"
+    },
+    "duplicate_resource_identities": [],
+    "type_region_counts": [
+      {
+        "type": "DISK",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "ECS",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "IMAGE",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "OSS",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SNAPSHOT",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "ap-nanjing",
+        "collected": 1,
+        "stored_active": 1
+      }
+    ],
+    "count_differences": [],
+    "elapsed_seconds": 5.85
+  },
+  {
+    "account_id": 6,
+    "cloud_type": "volcengine",
+    "regions": [
+      "cn-beijing",
+      "cn-guangzhou",
+      "cn-shanghai",
+      "ap-southeast-1",
+      "cn-hongkong",
+      "ap-southeast-3"
+    ],
+    "count": 3,
+    "errors": {
+      "RDS": "部分地域同步失败: ap-southeast-1: AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零; ap-southeast-3: AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零; cn-beijing: AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零; cn-guangzhou: AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零; cn-hongkong: AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零; cn-shanghai: AccountPrivilegeInsufficient: 火山引擎拒绝 RDS ListDBInstances 查询（账号权限不足）；请在云控制台核对该账号的 RDS 服务开通状态、账号资质及只读权限，不能据此认定资源为零；请管理员在云厂商控制台开通对应资源区/服务权限"
+    },
+    "notices": {},
+    "incomplete_types": [],
+    "region_names": {
+      "cn-beijing": "cn-beijing",
+      "cn-guangzhou": "cn-guangzhou",
+      "cn-shanghai": "cn-shanghai",
+      "ap-southeast-1": "ap-southeast-1",
+      "cn-hongkong": "cn-hongkong",
+      "ap-southeast-3": "ap-southeast-3"
+    },
+    "duplicate_resource_identities": [],
+    "type_region_counts": [
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-beijing",
+        "collected": 1,
+        "stored_active": 1
+      }
+    ],
+    "count_differences": [],
+    "elapsed_seconds": 6.0
+  },
+  {
+    "account_id": 7,
+    "cloud_type": "huawei",
+    "regions": [
+      "af-north-1",
+      "af-south-1",
+      "ap-southeast-1",
+      "ap-southeast-2",
+      "ap-southeast-3",
+      "ap-southeast-4",
+      "cn-east-2",
+      "cn-east-3",
+      "cn-east-4",
+      "cn-east-5",
+      "cn-north-1",
+      "cn-north-12",
+      "cn-north-4",
+      "cn-north-9",
+      "cn-south-1",
+      "cn-southwest-2",
+      "la-north-2",
+      "la-south-2",
+      "me-east-1",
+      "na-mexico-1",
+      "sa-brazil-1",
+      "tr-west-1"
+    ],
+    "count": 34,
+    "errors": {},
+    "notices": {
+      "REDIS": "部分范围未扫描，保留该类型历史库存: af-north-1: 当前产品 SDK 未提供该区域端点，未查询",
+      "未开通区域": "IAM 区域目录中以下区域未返回已启用项目，未扫描且未认定其资源为零: ap-southeast-5(亚太-马尼拉), cn-south-4(华南-广州-友好用户环境)"
+    },
+    "incomplete_types": [
+      "REDIS"
+    ],
+    "region_names": {
+      "af-north-1": "非洲-开罗",
+      "af-south-1": "非洲-约翰内斯堡",
+      "ap-southeast-1": "中国-香港",
+      "ap-southeast-2": "亚太-曼谷",
+      "ap-southeast-3": "亚太-新加坡",
+      "ap-southeast-4": "亚太-雅加达",
+      "ap-southeast-5": "亚太-马尼拉",
+      "cn-east-2": "华东-上海二",
+      "cn-east-3": "华东-上海一",
+      "cn-east-4": "华东二",
+      "cn-east-5": "华东-青岛",
+      "cn-north-1": "华北-北京一",
+      "cn-north-12": "华北三",
+      "cn-north-4": "华北-北京四",
+      "cn-north-9": "华北-乌兰察布一",
+      "cn-south-1": "华南-广州",
+      "cn-south-4": "华南-广州-友好用户环境",
+      "cn-southwest-2": "西南-贵阳一",
+      "la-north-2": "拉美-墨西哥城二",
+      "la-south-2": "拉美-圣地亚哥",
+      "me-east-1": "中东-利雅得",
+      "na-mexico-1": "拉美-墨西哥城一",
+      "sa-brazil-1": "拉美-圣保罗一",
+      "tr-west-1": "土耳其-伊斯坦布尔"
+    },
+    "duplicate_resource_identities": [],
+    "type_region_counts": [
+      {
+        "type": "SECURITY_GROUP",
+        "region": "af-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "af-south-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "ap-southeast-1",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "ap-southeast-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "ap-southeast-3",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "ap-southeast-4",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-2",
+        "collected": 3,
+        "stored_active": 4
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-3",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-4",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-5",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-1",
+        "collected": 3,
+        "stored_active": 3
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-12",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-4",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-9",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-south-1",
+        "collected": 3,
+        "stored_active": 4
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-south-4",
+        "collected": 0,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-southwest-2",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "la-north-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "la-south-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "me-east-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "na-mexico-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "sa-brazil-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "tr-west-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-east-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-south-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-east-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-south-1",
+        "collected": 1,
+        "stored_active": 1
+      }
+    ],
+    "count_differences": [
+      {
+        "type": "SECURITY_GROUP",
+        "region": "ap-southeast-1",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-2",
+        "collected": 3,
+        "stored_active": 4
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-3",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-4",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-5",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-12",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-4",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-9",
+        "collected": 1,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-south-1",
+        "collected": 3,
+        "stored_active": 4
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-south-4",
+        "collected": 0,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-southwest-2",
+        "collected": 1,
+        "stored_active": 2
+      }
+    ],
+    "elapsed_seconds": 42.89
+  },
+  {
+    "account_id": 9,
+    "cloud_type": "baidu",
+    "regions": [
+      "bj",
+      "bd",
+      "cd",
+      "gz",
+      "su",
+      "fwh",
+      "hkg"
+    ],
+    "count": 22,
+    "errors": {},
+    "notices": {},
+    "incomplete_types": [],
+    "region_names": {
+      "bj": "华北-北京",
+      "bd": "华北-保定",
+      "cd": "西南-成都",
+      "gz": "华南-广州",
+      "su": "华东-苏州",
+      "fsh": "华东-上海",
+      "fwh": "金融华中-武汉",
+      "hkg": "中国香港"
+    },
+    "duplicate_resource_identities": [],
+    "type_region_counts": [
+      {
+        "type": "DISK",
+        "region": "bj",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "ECS",
+        "region": "bj",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "EIP",
+        "region": "bj",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "bd",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "bj",
+        "collected": 2,
+        "stored_active": 2
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cd",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "fwh",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "gz",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "hkg",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "su",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "bj",
+        "collected": 3,
+        "stored_active": 3
+      },
+      {
+        "type": "VPC",
+        "region": "bd",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "bj",
+        "collected": 2,
+        "stored_active": 2
+      },
+      {
+        "type": "VPC",
+        "region": "cd",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "fwh",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "gz",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "hkg",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "su",
+        "collected": 1,
+        "stored_active": 1
+      }
+    ],
+    "count_differences": [],
+    "elapsed_seconds": 12.84
+  },
+  {
+    "account_id": 10,
+    "cloud_type": "jdcloud",
+    "regions": [
+      "cn-north-1",
+      "cn-east-1",
+      "cn-east-2",
+      "cn-south-1"
+    ],
+    "count": 22,
+    "errors": {},
+    "notices": {
+      "ECS": "部分范围未扫描，保留该类型历史库存: cn-east-2: 400: Invalid RegionId 'cn-east-2'",
+      "OSS": "部分范围未扫描，保留该类型历史库存: cn-east-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-2: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-north-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-south-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]",
+      "DISK": "部分范围未扫描，保留该类型历史库存: cn-east-2: 400: Invalid RegionId 'cn-east-2'"
+    },
+    "incomplete_types": [
+      "DISK",
+      "ECS",
+      "OSS"
+    ],
+    "region_names": {},
+    "duplicate_resource_identities": [],
+    "type_region_counts": [
+      {
+        "type": "DISK",
+        "region": "cn-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "ECS",
+        "region": "cn-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-1",
+        "collected": 3,
+        "stored_active": 3
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-east-2",
+        "collected": 3,
+        "stored_active": 3
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-north-1",
+        "collected": 3,
+        "stored_active": 3
+      },
+      {
+        "type": "SECURITY_GROUP",
+        "region": "cn-south-1",
+        "collected": 3,
+        "stored_active": 3
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-east-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-east-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "SUBNET",
+        "region": "cn-south-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-east-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-east-2",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-north-1",
+        "collected": 1,
+        "stored_active": 1
+      },
+      {
+        "type": "VPC",
+        "region": "cn-south-1",
+        "collected": 1,
+        "stored_active": 1
+      }
+    ],
+    "count_differences": [],
+    "elapsed_seconds": 9.43
+  },
+  {
+    "account_id": 11,
+    "cloud_type": "ucloud",
+    "discovery_error": "UCloud全部资源区获取失败: UCloud 171: 官方接口签名校验失败；请核对 UAPI 的 Public Key / Private Key 配对、启用状态及账号站点。该错误发生在区域读取前，不能判断区域或资源为空",
+    "elapsed_seconds": 0.08
+  }
+]

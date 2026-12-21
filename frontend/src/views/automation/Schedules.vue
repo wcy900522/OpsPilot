@@ -1,26 +1,27 @@
 <template>
-  <section class="schedule-page">
+  <section class="schedule-page ui-workbench">
     <PageHeader
       title="调度计划"
-      description="以数据库计划为事实源，按 Cron 与时区触发真实作业；每次触发都会生成自动化执行记录"
+      description="按 Cron 与时区安排作业执行；每次触发生成可追溯的执行记录"
       icon="Clock"
-      accent="#4dcbff"
+      accent="var(--color-primary)"
     >
       <template #actions>
         <el-button :icon="Refresh" :loading="loading" @click="loadData">刷新</el-button>
         <el-button v-if="canEdit" type="primary" :icon="Plus" @click="openDialog()">新增计划</el-button>
       </template>
     </PageHeader>
+    <QueryFeedback :state="pageQueryState" />
 
     <section class="schedule-rail" aria-label="调度状态摘要">
-      <article><span>计划总数</span><strong>{{ total }}</strong><small>数据库有效记录</small></article>
-      <article><span>当前页启用</span><strong>{{ enabledOnPage }}</strong><small>进入到期扫描队列</small></article>
-      <article><span>当前页停用</span><strong>{{ disabledOnPage }}</strong><small>不会产生执行记录</small></article>
-      <article class="next-run"><span>最近一次待执行</span><strong>{{ formatTime(nearestRun) }}</strong><small>按各计划时区计算后保存为 UTC</small></article>
+      <article><span>计划总数</span><strong>{{ pageQueryState.display(total) }}</strong><small>数据库有效记录</small></article>
+      <article><span>当前页启用</span><strong>{{ pageQueryState.display(enabledOnPage) }}</strong><small>进入到期扫描队列</small></article>
+      <article><span>当前页停用</span><strong>{{ pageQueryState.display(disabledOnPage) }}</strong><small>不会产生执行记录</small></article>
+      <article class="next-run"><span>最近一次待执行</span><strong>{{ pageQueryState.display(formatTime(nearestRun)) }}</strong><small>依据各计划配置的时区</small></article>
     </section>
 
-    <section class="control-strip" aria-label="调度计划筛选">
-      <el-input
+    <ListFilterBar label="调度计划筛选">
+      <el-input class="list-filter-search"
         v-model="query.keyword"
         :prefix-icon="Search"
         clearable
@@ -33,9 +34,11 @@
         <el-option label="已停用" :value="false" />
       </el-select>
       <span class="scan-note"><i />调度器每 30 秒扫描一次到期计划</span>
-      <el-button @click="resetFilters">重置</el-button>
+      <template #actions>
+        <el-button @click="resetFilters">重置</el-button>
       <el-button type="primary" @click="applyFilters">查询</el-button>
-    </section>
+      </template>
+    </ListFilterBar>
 
     <div v-if="loadError" class="inline-error" role="alert">
       <el-icon><WarningFilled /></el-icon>
@@ -43,12 +46,12 @@
       <el-button text @click="loadData">重试</el-button>
     </div>
 
-    <section class="schedule-table">
+    <DataTableCard>
       <header>
         <div><span class="eyebrow">SCHEDULE REGISTRY</span><h3>执行时间表</h3></div>
-        <p>停用、删除和立即执行均调用真实后端，不在浏览器模拟状态。</p>
+        <p>核对作业、下次执行时间与最近结果后管理计划。</p>
       </header>
-      <el-table v-loading="loading" :data="rows" stripe>
+      <el-table class="list-data-table" v-loading="(loading) || pageQueryState.loading" :data="rows" stripe>
         <el-table-column label="计划" min-width="190">
           <template #default="{ row }">
             <strong class="schedule-name">{{ row.name }}</strong>
@@ -71,28 +74,19 @@
         <el-table-column label="启用" width="90" align="center">
           <template #default="{ row }"><el-switch v-model="row.enabled" :disabled="!canEdit" :loading="row.toggling" @change="toggleEnabled(row)" /></template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }"><TableActions :max="1" :actions="rowActions(row)" /></template>
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
+          <template #default="{ row }"><TableActions :actions="rowActions(row)" /></template>
         </el-table-column>
-        <template #empty>
+        <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else>
           <el-empty description="没有符合条件的调度计划">
             <el-button v-if="canEdit" type="primary" @click="openDialog()">创建第一个计划</el-button>
           </el-empty>
-        </template>
+        </template></template>
       </el-table>
-      <footer class="pager">
-        <el-pagination
-          v-model:current-page="query.page"
-          v-model:page-size="query.page_size"
-          :page-sizes="[20, 50, 100, 200]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-          @current-change="loadData"
-          @size-change="handleSizeChange"
-        />
-      </footer>
-    </section>
+      <template #footer>
+        <ListPagination :page="query.page" :page-size="query.page_size" :total="pageQueryState.error ? null : (total)" :page-sizes="[20, 50, 100, 200]" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { query.page = value; loadData() }" @size-change="value => { query.page_size = value; query.page = 1; handleSizeChange() }" />
+      </template>
+    </DataTableCard>
 
     <el-dialog v-model="dialogVisible" :title="form.id ? '编辑调度计划' : '新增调度计划'" width="640px" destroy-on-close>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
@@ -105,7 +99,7 @@
         </el-form-item>
         <el-form-item label="Cron" prop="cron_expr">
           <el-input v-model="form.cron_expr" class="cron-input" placeholder="*/5 * * * *" />
-          <span class="form-hint">五段式：分钟 小时 日 月 星期。服务端会再次校验并计算下一执行时间。</span>
+          <span class="form-hint">五段式：分钟 小时 日 月 星期。保存后计算下一次执行时间。</span>
         </el-form-item>
         <div class="cron-presets" aria-label="Cron 快捷选择">
           <button v-for="preset in cronPresets" :key="preset.value" type="button" @click="form.cron_expr = preset.value"><strong>{{ preset.label }}</strong><code>{{ preset.value }}</code></button>
@@ -126,6 +120,9 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete, Edit, Plus, Refresh, Search, VideoPlay, WarningFilled } from '@element-plus/icons-vue'
@@ -134,6 +131,12 @@ import TableActions from '@/components/common/TableActions.vue'
 import * as api from '@/api/automation'
 import { formatTime } from '@/utils/format'
 import { useAuthStore } from '@/stores/auth'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+const pageQueryState = usePageQuery()
+
 
 const auth = useAuthStore()
 const rows = ref([])
@@ -190,6 +193,10 @@ function openDialog(row) {
 }
 
 async function loadData() {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+  rows.value=[];jobs.value=[];total.value=null
+
+
   loading.value = true
   loadError.value = ''
   try {
@@ -200,14 +207,20 @@ async function loadData() {
       api.listSchedules(filters),
       api.listJobs({ page: 1, page_size: 200 }),
     ])
+ if (!_isCurrentQuery()) return;
+
     rows.value = (schedulePage?.items || []).map(row => ({ ...row, toggling: false }))
     total.value = schedulePage?.total || 0
     jobs.value = jobPage?.items || []
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadData", error);
+
     loadError.value = error.response?.data?.message || error.message || '调度计划读取失败'
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 async function save() {
@@ -270,6 +283,6 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.schedule-page{display:flex;flex-direction:column;gap:16px;min-width:0}.eyebrow{color:var(--color-primary);font:650 10px var(--font-mono);letter-spacing:.14em}.schedule-rail{display:grid;grid-template-columns:.7fr .7fr .7fr 1.45fr;gap:1px;border:1px solid var(--border-color);background:var(--divider)}.schedule-rail article{display:flex;min-height:116px;flex-direction:column;justify-content:center;padding:18px 20px;background:var(--bg-container)}.schedule-rail span,.schedule-rail small{color:var(--text-tertiary);font-size:10px}.schedule-rail strong{margin:7px 0 4px;color:var(--text-primary);font:650 28px var(--font-mono);font-variant-numeric:tabular-nums}.schedule-rail .next-run{background:radial-gradient(circle at 92% 12%,rgba(77,203,255,.11),transparent 42%),var(--bg-container)}.schedule-rail .next-run strong{font-size:17px}.control-strip{display:grid;grid-template-columns:minmax(220px,1fr) 150px minmax(250px,1fr) auto auto;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-color);background:var(--bg-container)}.scan-note{display:flex;align-items:center;gap:8px;color:var(--text-tertiary);font-size:11px}.scan-note i{width:6px;height:6px;border-radius:50%;background:var(--color-success);box-shadow:0 0 8px var(--color-success)}.inline-error{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--color-danger) 35%,transparent);background:color-mix(in srgb,var(--color-danger) 7%,var(--bg-container));color:var(--color-danger)}.inline-error span{flex:1}.schedule-table{border:1px solid var(--border-color);background:var(--bg-container)}.schedule-table>header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:17px 18px 13px;border-bottom:1px solid var(--divider)}.schedule-table h3{margin:4px 0 0;font-size:17px}.schedule-table header p{max-width:55ch;margin:0;color:var(--text-tertiary);font-size:11px}.schedule-name,.schedule-id,.job-id{display:block}.schedule-name{color:var(--text-primary);font-weight:600}.schedule-id,.job-id{margin-top:4px;color:var(--text-tertiary);font:9px var(--font-mono);letter-spacing:.06em}.schedule-table code,.cron-presets code,.cron-input :deep(input){font-family:var(--font-mono)}.schedule-table code{padding:4px 7px;border:1px solid var(--divider);background:var(--surface-hover);color:var(--color-primary);font-size:11px}.muted{color:var(--text-disabled)}.pager{display:flex;justify-content:flex-end;padding:13px 16px;border-top:1px solid var(--divider)}.form-hint{display:block;margin-top:5px;color:var(--text-tertiary);font-size:10px;line-height:1.5}.form-hint.warning{color:var(--color-warning)}.switch-copy{margin-left:10px;color:var(--text-tertiary);font-size:11px}.cron-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:-4px 0 18px 96px;background:var(--divider)}.cron-presets button{display:grid;gap:5px;padding:10px;border:0;background:var(--surface-hover);color:inherit;text-align:left;cursor:pointer;transition:background var(--motion),transform var(--motion)}.cron-presets button:hover{background:var(--bg-container-strong)}.cron-presets button:active{transform:translateY(1px)}.cron-presets strong{font-size:10px}.cron-presets code{color:var(--color-primary);font-size:9px}.option-meta{float:right;margin-left:24px;color:var(--text-tertiary)}
-@media(max-width:1100px){.schedule-rail{grid-template-columns:repeat(2,1fr)}.control-strip{grid-template-columns:1fr 150px}.scan-note{grid-column:1/-1}.cron-presets{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.schedule-rail{grid-template-columns:1fr}.control-strip{grid-template-columns:1fr}.cron-presets{margin-left:0}}
+.schedule-page{display:flex;flex-direction:column;gap:16px;min-width:0}.eyebrow{color:var(--color-primary);font:650 10px var(--font-mono);letter-spacing:.14em}.schedule-rail{display:grid;grid-template-columns:.7fr .7fr .7fr 1.45fr;gap:1px;border:1px solid var(--border-color);background:var(--divider)}.schedule-rail article{display:flex;min-height:116px;flex-direction:column;justify-content:center;padding:18px 20px;background:var(--bg-container)}.schedule-rail span,.schedule-rail small{color:var(--text-tertiary);font-size:10px}.schedule-rail strong{margin:7px 0 4px;color:var(--text-primary);font:650 28px var(--font-mono);font-variant-numeric:tabular-nums}.schedule-rail .next-run{background:radial-gradient(circle at 92% 12%,rgba(77,203,255,.11),transparent 42%),var(--bg-container)}.schedule-rail .next-run strong{font-size:17px}.scan-note{display:flex;align-items:center;gap:8px;color:var(--text-tertiary);font-size:11px}.scan-note i{width:6px;height:6px;border-radius:50%;background:var(--color-success);box-shadow:0 0 8px var(--color-success)}.inline-error{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--color-danger) 35%,transparent);background:color-mix(in srgb,var(--color-danger) 7%,var(--bg-container));color:var(--color-danger)}.inline-error span{flex:1}.schedule-name,.schedule-id,.job-id{display:block}.schedule-name{color:var(--text-primary);font-weight:600}.schedule-id,.job-id{margin-top:4px;color:var(--text-tertiary);font:9px var(--font-mono);letter-spacing:.06em}.cron-presets code,.cron-input :deep(input){font-family:var(--font-mono)}.muted{color:var(--text-disabled)}.form-hint{display:block;margin-top:5px;color:var(--text-tertiary);font-size:10px;line-height:1.5}.form-hint.warning{color:var(--color-warning)}.switch-copy{margin-left:10px;color:var(--text-tertiary);font-size:11px}.cron-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:-4px 0 18px 96px;background:var(--divider)}.cron-presets button{display:grid;gap:5px;padding:10px;border:0;background:var(--surface-hover);color:inherit;text-align:left;cursor:pointer;transition:background var(--motion),transform var(--motion)}.cron-presets button:hover{background:var(--bg-container-strong)}.cron-presets button:active{transform:translateY(1px)}.cron-presets strong{font-size:10px}.cron-presets code{color:var(--color-primary);font-size:9px}.option-meta{float:right;margin-left:24px;color:var(--text-tertiary)}
+@media(max-width:1100px){.schedule-rail{grid-template-columns:repeat(2,1fr)}.scan-note{grid-column:1/-1}.cron-presets{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.schedule-rail{grid-template-columns:1fr}.cron-presets{margin-left:0}}
 </style>

@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 import logging
+import os
+import tempfile
+from pathlib import PurePosixPath
 from typing import Optional
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_permission
@@ -15,10 +20,38 @@ from app.schemas.common import ApiResponse, ok
 from app.services.ssh_connection import SSHConnectionManager
 from app.services.sftp_service import SFTPService
 from app.core.exceptions import AppException
+from app.core.audit_change import record_audit_change
+from app.core.config import settings
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+
+class _PrivateDownloadResponse(FileResponse):
+    """Remove the temporary copy even when a client disconnects mid-send."""
+
+    async def __call__(self, scope, receive, send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            try:
+                os.unlink(self.path)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                logger.exception("Failed to remove private SFTP download file")
+
+
+def _record_file_action(request: Request, *, resource_id: int, action: str, **details: object) -> None:
+    """Record an external file action without retaining path or file content."""
+    record_audit_change(
+        request,
+        entity="ops_file_action",
+        entity_id=resource_id,
+        before=None,
+        after={"action": action, "resource_id": resource_id, **details},
+    )
 
 
 def get_sftp_service(resource_id: int, credential_id: int, db: Session, user: User) -> SFTPService:
@@ -52,18 +85,18 @@ def get_sftp_service(resource_id: int, credential_id: int, db: Session, user: Us
     # Create SSH manager and SFTP service
     encryption_service = CredentialEncryptionService()
     if credential.auth_type == "password":
-        password = encryption_service.decrypt(credential.password_encrypted)
+        password = encryption_service.decrypt(credential.secret_source.password_encrypted)
         ssh_manager = SSHConnectionManager(
             host=host,
-            port=credential.ssh_port or credential.port or 22,
+            port=credential.resolve_ssh_port(),
             username=credential.username,
             password=password,
         )
     else:
-        private_key = encryption_service.decrypt(credential.private_key_encrypted)
+        private_key = encryption_service.decrypt(credential.secret_source.private_key_encrypted)
         ssh_manager = SSHConnectionManager(
             host=host,
-            port=credential.ssh_port or credential.port or 22,
+            port=credential.resolve_ssh_port(),
             username=credential.username,
             private_key=private_key,
         )
@@ -127,9 +160,9 @@ def list_files(
         })
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Error listing files: {e}")
-        raise AppException(f"Failed to list files: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP list failed (%s)", type(exc).__name__)
+        raise AppException("文件列表读取失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -140,26 +173,41 @@ def list_files(
     response_model=ApiResponse[dict],
     summary="上传文件",
 )
-async def upload_file(
+def upload_file(
     resource_id: int = Query(...),
     credential_id: int = Query(...),
     path: str = Query("/", description="目标目录"),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Upload file."""
     sftp_service = None
     try:
+        # FastAPI runs this synchronous endpoint in its worker pool, including
+        # the SQLAlchemy and SFTP calls below. UploadFile is already backed by
+        # a bounded in-memory/disk spool; inspect its size without copying it
+        # into one large Python bytes object.
+        file.file.seek(0, os.SEEK_END)
+        file_size = file.file.tell()
+        file.file.seek(0)
+        if file_size > settings.sftp_max_transfer_bytes:
+            raise AppException("文件超过允许的传输大小", status_code=413)
+        # Reject an oversized body before decrypting credentials or opening a
+        # remote connection.  This keeps a trivial oversized upload from being
+        # used to consume a scarce SSH connection slot.
         sftp_service = get_sftp_service(resource_id, credential_id, db, user)
-        file_content = await file.read()
         remote_path = f"{path.rstrip('/')}/{file.filename}"
 
-        size = sftp_service.upload_file(remote_path, file_content)
+        size = sftp_service.upload_fileobj(
+            remote_path, file.file, max_bytes=settings.sftp_max_transfer_bytes,
+        )
 
         log_file_operation(
             db, user.id, resource_id, "upload", remote_path
         )
+        _record_file_action(request, resource_id=resource_id, action="upload", size=size)
 
         return ok({
             "name": file.filename,
@@ -168,9 +216,12 @@ async def upload_file(
         })
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Upload failed: {e}")
-        raise AppException(f"Upload failed: {str(e)}", status_code=500)
+    except ValueError:
+        logger.warning("SFTP upload rejected by transfer limit")
+        raise AppException("文件超过允许的传输大小", status_code=413)
+    except Exception as exc:
+        logger.exception("SFTP upload failed (%s)", type(exc).__name__)
+        raise AppException("文件上传失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -186,29 +237,52 @@ def download_file(
     path: str = Query(..., description="文件路径"),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Download file."""
     sftp_service = None
+    temp_path = None
+    response_ready = False
     try:
         sftp_service = get_sftp_service(resource_id, credential_id, db, user)
-        content = sftp_service.download_file(path)
+        temp_fd, temp_path = tempfile.mkstemp(prefix="opspilot-sftp-download-")
+        os.close(temp_fd)
+        size = sftp_service.download_file_to_path(path, temp_path, max_bytes=settings.sftp_max_transfer_bytes)
 
         log_file_operation(
             db, user.id, resource_id, "download", path
         )
+        _record_file_action(request, resource_id=resource_id, action="download", size=size)
 
-        return {
-            "content": content.decode("utf-8", errors="replace"),
-            "size": len(content),
-        }
+        filename = PurePosixPath(path).name or "download"
+        response = _PrivateDownloadResponse(
+            path=temp_path,
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename, safe='')}",
+                "Cache-Control": "no-store",
+            },
+        )
+        response_ready = True
+        return response
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Download failed: {e}")
-        raise AppException(f"Download failed: {str(e)}", status_code=500)
+    except ValueError as exc:
+        # ValueError is used for the explicit transfer ceiling as well as
+        # invalid remote paths.  Never reflect path or transport details.
+        logger.warning("SFTP download rejected (%s)", type(exc).__name__)
+        raise AppException("文件下载请求不被允许", status_code=413)
+    except Exception as exc:
+        logger.exception("SFTP download failed (%s)", type(exc).__name__)
+        raise AppException("文件下载失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
+        if not response_ready and temp_path is not None:
+            try:
+                os.unlink(temp_path)
+            except FileNotFoundError:
+                pass
 
 
 @router.post(
@@ -223,6 +297,7 @@ def delete_file(
     recursive: bool = Query(False, description="递归删除"),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Delete file or directory."""
     sftp_service = None
@@ -233,13 +308,14 @@ def delete_file(
         log_file_operation(
             db, user.id, resource_id, "delete", path
         )
+        _record_file_action(request, resource_id=resource_id, action="delete", recursive=recursive)
 
         return ok({"message": "File deleted"})
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Delete failed: {e}")
-        raise AppException(f"Delete failed: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP delete failed (%s)", type(exc).__name__)
+        raise AppException("文件删除失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -257,6 +333,7 @@ def move_file(
     target: str = Query(...),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Move or rename file."""
     sftp_service = None
@@ -267,13 +344,14 @@ def move_file(
         log_file_operation(
             db, user.id, resource_id, "move", f"{source} -> {target}"
         )
+        _record_file_action(request, resource_id=resource_id, action="move")
 
         return ok({"message": "File moved"})
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Move failed: {e}")
-        raise AppException(f"Move failed: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP move failed (%s)", type(exc).__name__)
+        raise AppException("文件移动失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -291,6 +369,7 @@ def mkdir(
     mode: int = Query(493, description="权限 (755 = 493)"),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Create directory."""
     sftp_service = None
@@ -301,13 +380,14 @@ def mkdir(
         log_file_operation(
             db, user.id, resource_id, "mkdir", path
         )
+        _record_file_action(request, resource_id=resource_id, action="mkdir", mode=mode)
 
         return ok({"message": "Directory created"})
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"mkdir failed: {e}")
-        raise AppException(f"mkdir failed: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP mkdir failed (%s)", type(exc).__name__)
+        raise AppException("创建目录失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -325,6 +405,7 @@ def compress_files(
     fmt: str = Query("tar.gz", description="压缩格式"),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Compress file or directory."""
     sftp_service = None
@@ -335,13 +416,14 @@ def compress_files(
         log_file_operation(
             db, user.id, resource_id, "compress", f"{path} -> {archive_path}"
         )
+        _record_file_action(request, resource_id=resource_id, action="compress", format=fmt)
 
         return ok({"path": archive_path})
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Compress failed: {e}")
-        raise AppException(f"Compress failed: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP compress failed (%s)", type(exc).__name__)
+        raise AppException("文件压缩失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -359,6 +441,7 @@ def extract_files(
     output: Optional[str] = Query(None, description="解压目录"),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Extract archive."""
     sftp_service = None
@@ -369,13 +452,14 @@ def extract_files(
         log_file_operation(
             db, user.id, resource_id, "extract", path
         )
+        _record_file_action(request, resource_id=resource_id, action="extract", extracted_count=count)
 
         return ok({"extracted_count": count})
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"Extract failed: {e}")
-        raise AppException(f"Extract failed: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP extract failed (%s)", type(exc).__name__)
+        raise AppException("文件解压失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()
@@ -394,6 +478,7 @@ def chmod_file(
     recursive: bool = Query(False, description="递归修改目录权限"),
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "file_manage")),
+    request: Request = None,
 ):
     """Change remote file or directory permissions."""
     sftp_service = None
@@ -405,13 +490,17 @@ def chmod_file(
         log_file_operation(
             db, user.id, resource_id, "chmod", f"{path} -> {normalized_mode}"
         )
+        _record_file_action(
+            request, resource_id=resource_id, action="chmod",
+            mode=normalized_mode, recursive=recursive,
+        )
 
         return ok({"message": "Permissions updated", "mode": normalized_mode})
     except AppException:
         raise
-    except Exception as e:
-        logger.error(f"chmod failed: {e}")
-        raise AppException(f"chmod failed: {str(e)}", status_code=500)
+    except Exception as exc:
+        logger.exception("SFTP chmod failed (%s)", type(exc).__name__)
+        raise AppException("文件权限修改失败", status_code=500)
     finally:
         if sftp_service is not None:
             sftp_service.close()

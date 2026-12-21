@@ -199,6 +199,8 @@ class FinOpsAllocationRun(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     billing_cycle: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    # Null marks historical snapshots whose source currency cannot be proven.
+    currency: Mapped[str | None] = mapped_column(String(16), nullable=True)
     calculation_version: Mapped[int] = mapped_column(Integer, nullable=False)
     source_line_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     source_product_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -245,6 +247,7 @@ class FinOpsTask(Base, TimestampMixin):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued", index=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     started_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    lease_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     ended_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
     retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 

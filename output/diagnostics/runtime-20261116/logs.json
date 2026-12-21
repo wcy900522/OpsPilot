@@ -1,0 +1,193 @@
+{
+  "checked_at": "2026-11-16T10:13:21.658248+00:00",
+  "journals": {
+    "infracontrolhub-api": {
+      "sample_count": 8,
+      "events": [
+        {
+          "time": "2026-11-16T10:09:35.418494+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T10:09:35.418240Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"b68ff6fea45142bfa29c8c61d170d44a\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/monitoring/certificates/{certificate_id}\",\"status_code\":401,\"latency_ms\":2.37,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T10:08:19.631747+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T10:08:19.631558Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"307559e7f9964315a8eb2eae09b9166f\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/monitoring/certificates/{certificate_id}\",\"status_code\":401,\"latency_ms\":1.48,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T10:08:19.628718+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T10:08:19.628550Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"b8c5dff749324408b781d161e2de55d3\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/monitoring/certificates\",\"status_code\":401,\"latency_ms\":82.31,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T09:23:01.140396+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:23:01.140325Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"4e5bf7b5671b46e79179cf9ca63f8c94\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/dashboard/governance-summary\",\"status_code\":401,\"latency_ms\":5.47,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T09:23:01.140121+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:23:01.140051Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"4b4d68e11efb46a2b9eed6f5765e91da\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/dashboard/governance-summary\",\"status_code\":401,\"latency_ms\":4.81,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T09:23:01.139243+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:23:01.139057Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"b4c97bfbec9347909c7cbd2339236f11\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/dashboard/signal-trends\",\"status_code\":401,\"latency_ms\":8.62,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T09:23:01.138643+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:23:01.138550Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"cb9e43ad28dc4de387db81a24a4635df\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/dashboard/signal-trends\",\"status_code\":401,\"latency_ms\":7.71,\"error_code\":\"unauthorized\"}"
+        },
+        {
+          "time": "2026-11-16T09:19:15.236674+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:19:15.236596Z\",\"level\":\"INFO\",\"service\":\"opspilot-api\",\"logger\":\"opspilot.http\",\"message\":\"http_request\",\"request_id\":\"f66b1094676848c1a478ebf909de430f\",\"event\":\"http_request\",\"method\":\"GET\",\"path\":\"/api/dashboard/task-activity\",\"status_code\":401,\"latency_ms\":28.36,\"error_code\":\"unauthorized\"}"
+        }
+      ]
+    },
+    "infracontrolhub-scheduler": {
+      "sample_count": 5,
+      "events": [
+        {
+          "time": "2026-11-16T09:32:51.271070+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:32:51.270028Z\",\"level\":\"WARNING\",\"service\":\"opspilot-api\",\"logger\":\"apscheduler.executors.default\",\"message\":\"Run time of job \\\"Process persisted FinOps tasks (trigger: interval[0:00:15], next run at: 2026-11-16 17:32:52 CST)\\\" was missed by 0:00:13.708158\",\"request_id\":\"-\"}"
+        },
+        {
+          "time": "2026-11-16T09:32:51.270019+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:32:51.269935Z\",\"level\":\"WARNING\",\"service\":\"opspilot-api\",\"logger\":\"apscheduler.executors.default\",\"message\":\"Run time of job \\\"Process persisted cloud sync tasks (trigger: interval[0:00:15], next run at: 2026-11-16 17:32:52 CST)\\\" was missed by 0:00:13.708288\",\"request_id\":\"-\"}"
+        },
+        {
+          "time": "2026-11-16T09:32:51.270019+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:32:51.269853Z\",\"level\":\"WARNING\",\"service\":\"opspilot-api\",\"logger\":\"apscheduler.executors.default\",\"message\":\"Run time of job \\\"Process persisted cloud lifecycle tasks (trigger: interval[0:00:10], next run at: 2026-11-16 17:32:52 CST)\\\" was missed by 0:00:08.708093\",\"request_id\":\"-\"}"
+        },
+        {
+          "time": "2026-11-16T09:32:51.270019+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:32:51.269764Z\",\"level\":\"WARNING\",\"service\":\"opspilot-api\",\"logger\":\"apscheduler.executors.default\",\"message\":\"Run time of job \\\"Scheduler liveness heartbeat (trigger: interval[0:00:10], next run at: 2026-11-16 17:32:52 CST)\\\" was missed by 0:00:08.708214\",\"request_id\":\"-\"}"
+        },
+        {
+          "time": "2026-11-16T09:32:51.270019+00:00",
+          "priority": "6",
+          "message": "{\"timestamp\":\"2026-11-16T09:32:51.269602Z\",\"level\":\"WARNING\",\"service\":\"opspilot-api\",\"logger\":\"apscheduler.executors.default\",\"message\":\"Run time of job \\\"Process Kubernetes resource export queue (trigger: interval[0:00:05], next run at: 2026-11-16 17:32:52 CST)\\\" was missed by 0:00:03.708352\",\"request_id\":\"-\"}"
+        }
+      ]
+    },
+    "kernel": {
+      "sample_count": 0,
+      "events": []
+    }
+  },
+  "nginx": {
+    "error_log_today_tail": [
+      "2026/11/16 00:02:57 [error] 1078#1078: *21729 access forbidden by rule, client: 45.144.212.158, server: 129.211.221.190, request: \"GET /.git/refs/heads/ HTTP/1.1\", host: \"129.211.221.190\"",
+      "2026/11/16 07:38:03 [error] 1079#1079: *22388 access forbidden by rule, client: 66.245.172.13, server: 129.211.221.190, request: \"GET /.git/config HTTP/1.1\", host: \"129.211.221.190\"",
+      "2026/11/16 13:41:20 [error] 1079#1079: *22480 access forbidden by rule, client: 45.144.212.158, server: 129.211.221.190, request: \"GET /.git/refs/tags/ HTTP/1.1\", host: \"129.211.221.190\"",
+      "2026/11/16 18:04:18 [error] 1079#1079: *26386 access forbidden by rule, client: 94.102.49.190, server: 129.211.221.190, request: \"GET /.well-known/security.txt HTTP/1.1\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:04 [error] 1079#1079: *26395 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:05 [error] 1079#1079: *26397 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:06 [error] 1079#1079: *26399 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:07 [error] 1079#1079: *26401 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:08 [error] 1079#1079: *26403 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:09 [error] 1079#1079: *26405 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:10 [error] 1078#1078: *26407 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:11 [error] 1078#1078: *26409 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:12 [error] 1078#1078: *26411 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:13 [error] 1078#1078: *26413 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:14 [error] 1078#1078: *26415 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:15 [error] 1078#1078: *26417 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:16 [error] 1078#1078: *26419 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:17 [error] 1078#1078: *26421 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\"",
+      "2026/11/16 18:08:18 [error] 1078#1078: *26423 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: 129.211.221.190, request: \"GET /api/health/ready HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/health/ready\", host: \"129.211.221.190\""
+    ],
+    "access_last_hour_in_last_1MiB": 418,
+    "status_counts": {
+      "405": 2,
+      "200": 384,
+      "401": 6,
+      "499": 5,
+      "403": 6,
+      "502": 15
+    },
+    "server_errors": [
+      {
+        "time": "2026-11-16T18:08:04+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:05+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:06+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:07+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:08+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:09+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:10+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:11+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:12+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:13+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:14+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:15+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:16+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:17+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      },
+      {
+        "time": "2026-11-16T18:08:18+08:00",
+        "status": "502",
+        "path": "/api/health/ready"
+      }
+    ]
+  }
+}

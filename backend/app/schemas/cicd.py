@@ -157,15 +157,12 @@ class ReleaseCreate(BaseModel):
 
 
 class ReleaseUpdate(BaseModel):
-    status: Optional[ReleaseStatus] = None
-    approval_status: Optional[Literal["pending", "approved", "rejected"]] = None
+    model_config = ConfigDict(extra="forbid")
+
     release_notes: Optional[str] = Field(None, max_length=2000)
     version: Optional[str] = Field(None, max_length=64)
     branch: Optional[str] = Field(None, max_length=128)
     build_number: Optional[str] = Field(None, max_length=128)
-    started_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-    duration_seconds: Optional[int] = Field(None, ge=0)
     config: Optional[dict[str, Any]] = None
 
     @field_validator("version", "branch", "build_number", mode="before")
@@ -298,6 +295,7 @@ class ReleaseItem(BaseModel):
 
 
 class ReleaseDetailItem(ReleaseItem):
+    build_id: Optional[int] = None
     history: list[ReleaseHistoryItem] = Field(default_factory=list)
 
 

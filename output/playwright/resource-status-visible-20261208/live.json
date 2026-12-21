@@ -1,0 +1,13 @@
+{
+  "browser_api_data": "synthetic",
+  "operational_only_default": true,
+  "no_unreported_ui": true,
+  "status_filter_labels": true,
+  "drilldown_and_reset": true,
+  "old_link_scoped": true,
+  "empty_scope": true,
+  "mobile_width": 390,
+  "errors": [],
+  "surface": "published_site",
+  "verified_at": "2026-12-08T10:03:10.272700+00:00"
+}

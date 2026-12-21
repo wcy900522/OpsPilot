@@ -10,6 +10,7 @@ minor SDK releases.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, List, Optional
 
 from app.models.enums import CloudType, ResourceType
+from app.services.providers.billing import BillPages
 from app.services.providers.base import (
     CloudProvider,
     ConnectionTestResult,
@@ -72,6 +74,7 @@ except Exception as exc:  # noqa: BLE001
 # the V2 resource SDKs above. Guarded so a missing billing SDK never blocks sync.
 try:
     from aliyunsdkcore.client import AcsClient
+    from aliyunsdkcore.http import protocol_type
     from aliyunsdkbssopenapi.request.v20171214.QueryBillOverviewRequest import (
         QueryBillOverviewRequest,
     )
@@ -87,6 +90,21 @@ except Exception as exc:  # noqa: BLE001
 _MAX_PAGES = 20  # safety cap: <= 2000 items per resource type per region
 
 
+def instance_bill_id(row: dict) -> str:
+    # QueryInstanceBill returns separate Item values (e.g. usage and discount)
+    # for the same instance and date. Amounts can change on a later read.
+    dimensions = (
+        row.get("BillAccountID") or row.get("BillAccountName"),
+        row.get("InstanceID") or row.get("InstanceId"),
+        row.get("BillingDate"), row.get("ProductCode"), row.get("ProductType"),
+        row.get("SubscriptionType"), row.get("BillingItemCode") or row.get("BillingItem"),
+        row.get("Item"), row.get("Currency"),
+    )
+    if not any(dimensions):
+        raise ValueError("阿里云账单缺少明细标识")
+    return "ali-bss:" + hashlib.sha256(json.dumps(dimensions, ensure_ascii=False).encode()).hexdigest()
+
+
 def _err_text(exc: Exception) -> str:
     code = getattr(exc, "code", None)
     message = getattr(exc, "message", None)
@@ -97,6 +115,8 @@ def _err_text(exc: Exception) -> str:
 
 class AliyunProvider(CloudProvider):
     cloud_type = CloudType.ALIYUN
+    # https://help.aliyun.com/zh/user-center/product-overview/regional-name-change-announcement
+    retired_regions = frozenset({"cn-fuzhou", "cn-nanjing"})
 
     def _format_error(self, exc: Exception) -> str:
         return _err_text(exc)
@@ -142,6 +162,20 @@ class AliyunProvider(CloudProvider):
     def _vpc(self, region: str):
         return VpcClient(self._config(f"vpc.{region}.aliyuncs.com"))
 
+    def _network_regions(self, product_type: str) -> List[str]:
+        """Intersect the account scan scope with the network product catalogue."""
+        regions = self.regions
+        request = vpc_models.DescribeRegionsRequest(product_type=product_type)
+        body = self._vpc("cn-hangzhou").describe_regions(request).body.to_map()
+        rows = (body.get("Regions") or {}).get("Region") or []
+        supported = {row["RegionId"] for row in rows if row.get("RegionId")}
+        if not supported:
+            raise RuntimeError(f"阿里云 {product_type} 地域目录未返回有效地域")
+        for region in regions:
+            if region not in supported:
+                self._region_scan_skips.append((region, f"阿里云 {product_type} 地域目录未列出，未查询"))
+        return [region for region in regions if region in supported]
+
     def _cs(self, region: str):
         return CsClient(self._config(f"cs.{region}.aliyuncs.com"))
 
@@ -170,6 +204,8 @@ class AliyunProvider(CloudProvider):
         client = self._ecs("cn-hangzhou")
         body = client.describe_regions(ecs_models.DescribeRegionsRequest()).body.to_map()
         rows = (body.get("Regions") or {}).get("Region") or []
+        self._region_names = {str(row['RegionId']): str(row.get('LocalName') or row['RegionId'])
+                              for row in rows if row.get('RegionId')}
         # Alibaba assigns the cn-* namespace to its China-site catalogue,
         # including China Hong Kong. The API also returns international-site
         # regions for China accounts, so those must not enter inventory scans.
@@ -182,7 +218,15 @@ class AliyunProvider(CloudProvider):
     def _billing_client(self):
         if not _BSS_OK:
             raise RuntimeError(f"阿里云账单 SDK 未安装: {_BSS_ERR}")
-        return AcsClient(self.access_key, self.secret_key, "cn-hangzhou")
+        return AcsClient(self.access_key, self.secret_key, "cn-hangzhou", verify=True)
+
+    @staticmethod
+    def _billing_call(client, request):
+        request.set_protocol_type(protocol_type.HTTPS)
+        payload = json.loads(client.do_action_with_exception(request))
+        if str(payload.get("Success")).lower() == "false":
+            raise ValueError(payload.get("Code") or "阿里云账单读取失败")
+        return payload
 
     @staticmethod
     def _cost_amount(value: object) -> float:
@@ -201,8 +245,10 @@ class AliyunProvider(CloudProvider):
         try:
             request = QueryBillOverviewRequest()
             request.set_BillingCycle(cycle)
-            payload = json.loads(self._billing_client().do_action_with_exception(request))
-            rows = ((payload.get("Data") or {}).get("Items") or {}).get("Item") or []
+            payload = self._billing_call(self._billing_client(), request)
+            rows = payload["Data"]["Items"]["Item"]
+            if not isinstance(rows, list):
+                raise ValueError("阿里云未返回可用的费用列表")
             items = [
                 CostItem(
                     name=str(row.get("ProductName") or row.get("ProductCode") or "未分类产品"),
@@ -230,20 +276,26 @@ class AliyunProvider(CloudProvider):
             return CostLineItemsResult(supported=False, message=f"阿里云账单 SDK 未安装: {_BSS_ERR}")
         try:
             client, items = self._billing_client(), []
-            for page in range(1, 1001):
-                request = QueryInstanceBillRequest(); request.set_BillingCycle(billing_cycle); request.set_PageNum(page); request.set_PageSize(100)
-                data = json.loads(client.do_action_with_exception(request))
-                rows = (((data.get("Data") or {}).get("Items") or {}).get("Item")) or []
+            pages = BillPages(100)
+            while not pages.done:
+                request = QueryInstanceBillRequest()
+                request.set_BillingCycle(billing_cycle)
+                request.set_PageNum(pages.number)
+                request.set_PageSize(pages.size)
+                payload = self._billing_call(client, request)
+                data = payload["Data"]
+                rows = (data.get("Items") or {}).get("Item")
+                if rows is None and str(data.get("TotalCount")) == "0":
+                    rows = []
+                pages.advance(rows, data.get("TotalCount"))
                 for row in rows:
                     resource_id = row.get("InstanceID") or row.get("InstanceId")
-                    bill_id = "-".join(str(row.get(key) or "") for key in ("BillAccountName", "InstanceID", "BillingDate", "BillingItem"))
-                    if not bill_id.strip("-"): continue
+                    bill_id = instance_bill_id(row)
                     amount = self._cost_amount(row.get("PretaxAmount"))
                     items.append(CostLineItem(provider_bill_id=bill_id, resource_identifier=resource_id, product_name=str(row.get("ProductName") or row.get("ProductCode") or "未分类产品"), amount=amount, payable_amount=amount, paid_amount=self._cost_amount(row.get("PaymentAmount")), discount_amount=self._cost_amount(row.get("InvoiceDiscount")), billing_date=row.get("BillingDate"), region=row.get("Region"), raw_data=row))
-                if len(rows) < 100: break
-            return CostLineItemsResult(supported=True, items=items)
+            return CostLineItemsResult(supported=True, items=items, complete=True)
         except Exception as exc:  # noqa: BLE001
-            return CostLineItemsResult(supported=False, message=_err_text(exc))
+            return CostLineItemsResult(supported=False, failed=True, message=_err_text(exc))
 
     # ------------------------------------------------------------------ #
     # ECS lifecycle actions
@@ -307,8 +359,7 @@ class AliyunProvider(CloudProvider):
             for month in recent_months(months):
                 req = QueryBillOverviewRequest()
                 req.set_BillingCycle(month)
-                resp = client.do_action_with_exception(req)
-                data = json.loads(resp)
+                data = self._billing_call(client, req)
                 items = (
                     ((data.get("Data") or {}).get("Items") or {}).get("Item")
                 ) or []
@@ -335,7 +386,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._ecs(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = ecs_models.DescribeInstancesRequest(
                     region_id=region, page_size=100, page_number=page
                 )
@@ -343,7 +394,7 @@ class AliyunProvider(CloudProvider):
                 rows = (body.get("Instances") or {}).get("Instance") or []
                 for r in rows:
                     items.append(self._map_ecs(region, r))
-                if len(rows) < 100:
+                if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -380,7 +431,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._rds(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = rds_models.DescribeDBInstancesRequest(
                     region_id=region, page_size=100, page_number=page
                 )
@@ -403,7 +454,7 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < 100:
+                if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -416,7 +467,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._rkv(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = rkv_models.DescribeInstancesRequest(
                     region_id=region, page_size=50, page_number=page
                 )
@@ -438,7 +489,7 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < 50:
+                if self._inventory_page_complete((page - 1) * 50, 50, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -451,7 +502,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._slb(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = slb_models.DescribeLoadBalancersRequest(
                     region_id=region, page_size=100, page_number=page
                 )
@@ -475,7 +526,7 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreateTime")),
                         )
                     )
-                if len(rows) < 100:
+                if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -488,7 +539,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._vpc(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = vpc_models.DescribeEipAddressesRequest(
                     region_id=region, page_size=100, page_number=page
                 )
@@ -510,11 +561,11 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("AllocationTime")),
                         )
                     )
-                if len(rows) < 100:
+                if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                     break
             return items
 
-        return self._scan_regions(self.regions, scan)
+        return self._scan_regions(self._network_regions("EIP"), scan)
 
     # ------------------------------------------------------------------ #
     # OSS (object storage) — global listing via oss2
@@ -557,7 +608,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._vpc(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = vpc_models.DescribeVpcsRequest(
                     region_id=region, page_size=50, page_number=page
                 )
@@ -579,11 +630,11 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreationTime")),
                         )
                     )
-                if len(rows) < 50:
+                if self._inventory_page_complete((page - 1) * 50, 50, len(rows), body.get("TotalCount")):
                     break
             return items
 
-        return self._scan_regions(self.regions, scan)
+        return self._scan_regions(self._network_regions("VPC"), scan)
 
     # ------------------------------------------------------------------ #
     # Security Group
@@ -592,7 +643,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._ecs(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = ecs_models.DescribeSecurityGroupsRequest(
                     region_id=region, page_size=50, page_number=page
                 )
@@ -615,7 +666,7 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreationTime")),
                         )
                     )
-                if len(rows) < 50:
+                if self._inventory_page_complete((page - 1) * 50, 50, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -628,7 +679,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._ecs(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = ecs_models.DescribeDisksRequest(
                     region_id=region, page_size=100, page_number=page
                 )
@@ -658,7 +709,7 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreationTime")),
                         )
                     )
-                if len(rows) < 100:
+                if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -671,7 +722,7 @@ class AliyunProvider(CloudProvider):
         def scan(region: str) -> List[NormalizedResource]:
             client = self._ecs(region)
             items: List[NormalizedResource] = []
-            for page in range(1, _MAX_PAGES + 1):
+            for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                 req = ecs_models.DescribeSnapshotsRequest(
                     region_id=region, page_size=100, page_number=page
                 )
@@ -693,7 +744,7 @@ class AliyunProvider(CloudProvider):
                             created_time=parse_datetime(r.get("CreationTime")),
                         )
                     )
-                if len(rows) < 100:
+                if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                     break
             return items
 
@@ -708,7 +759,7 @@ class AliyunProvider(CloudProvider):
             items: List[NormalizedResource] = []
             seen_ids: set[str] = set()
             for owner_alias, image_scope in (("self", "custom"), ("others", "shared")):
-                for page in range(1, _MAX_PAGES + 1):
+                for page in self._inventory_pages(region, range(1, _MAX_PAGES + 1)):
                     req = ecs_models.DescribeImagesRequest(
                         region_id=region,
                         page_size=100,
@@ -738,7 +789,7 @@ class AliyunProvider(CloudProvider):
                                 created_time=parse_datetime(r.get("CreationTime")),
                             )
                         )
-                    if len(rows) < 100:
+                    if self._inventory_page_complete((page - 1) * 100, 100, len(rows), body.get("TotalCount")):
                         break
             return items
 

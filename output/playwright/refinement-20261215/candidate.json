@@ -1,0 +1,312 @@
+{
+  "report": {
+    "loginOverflow": 0,
+    "assetsOverflow": 0,
+    "assets": {
+      "button": [
+        "#071b30",
+        "#65b6ff",
+        8.02
+      ],
+      "placeholder": [
+        "#8e9bae",
+        "#12161c",
+        6.44
+      ],
+      "active": [
+        "#90ccff",
+        "#21303f",
+        7.87
+      ],
+      "description": [
+        "#9aa7b9",
+        "#0e1013",
+        7.8
+      ],
+      "normal": [
+        "#eef1f6",
+        "#1b1e23",
+        14.76
+      ],
+      "success": [
+        "#5ed9ab",
+        "#1c322a",
+        7.79
+      ],
+      "danger": [
+        "#ff8b91",
+        "#352227",
+        6.64
+      ],
+      "warning": [
+        "#fac16c",
+        "#362d20",
+        8.31
+      ],
+      "stripe": [
+        "#eef1f6",
+        "#212429",
+        13.75
+      ],
+      "fixed": [
+        "#eef1f6",
+        "#212429",
+        13.75
+      ]
+    },
+    "buttons": {
+      "probe-primary-solid": [
+        "#071b30",
+        "#65b6ff",
+        8.02
+      ],
+      "probe-primary-plain": [
+        "#65b6ff",
+        "#222d39",
+        6.45
+      ],
+      "probe-primary-link": [
+        "#90ccff",
+        "#1b1e23",
+        9.76
+      ],
+      "probe-primary-disabled": [
+        "#727e90",
+        "#21242a",
+        3.78
+      ],
+      "probe-danger-solid": [
+        "#071b30",
+        "#ff8b91",
+        7.74
+      ],
+      "probe-danger-plain": [
+        "#ff8b91",
+        "#32292e",
+        6.27
+      ],
+      "probe-danger-link": [
+        "#ff8b91",
+        "#1b1e23",
+        7.44
+      ],
+      "probe-danger-disabled": [
+        "#727e90",
+        "#21242a",
+        3.78
+      ],
+      "probe-warning-solid": [
+        "#071b30",
+        "#fac16c",
+        10.68
+      ],
+      "probe-warning-plain": [
+        "#fac16c",
+        "#312e2a",
+        8.3
+      ],
+      "probe-warning-link": [
+        "#fac16c",
+        "#1b1e23",
+        10.27
+      ],
+      "probe-warning-disabled": [
+        "#727e90",
+        "#21242a",
+        3.78
+      ],
+      "probe-success-solid": [
+        "#071b30",
+        "#5ed9ab",
+        9.92
+      ],
+      "probe-success-plain": [
+        "#5ed9ab",
+        "#223131",
+        7.73
+      ],
+      "probe-success-link": [
+        "#5ed9ab",
+        "#1b1e23",
+        9.54
+      ],
+      "probe-success-disabled": [
+        "#727e90",
+        "#21242a",
+        3.78
+      ],
+      "probe-info-solid": [
+        "#071b30",
+        "#bcc5d2",
+        9.98
+      ],
+      "probe-info-plain": [
+        "#bcc5d2",
+        "#2b2f34",
+        7.73
+      ],
+      "probe-info-link": [
+        "#bcc5d2",
+        "#1b1e23",
+        9.59
+      ],
+      "probe-info-disabled": [
+        "#727e90",
+        "#21242a",
+        3.78
+      ]
+    },
+    "dangerHover": {
+      "danger": [
+        "#071b30",
+        "#ffa0a5",
+        8.96
+      ]
+    },
+    "hover": {
+      "stripe": [
+        "#eef1f6",
+        "#222d39",
+        12.35
+      ],
+      "fixed": [
+        "#eef1f6",
+        "#222d39",
+        12.35
+      ]
+    },
+    "dropdown": {
+      "option": [
+        "#bcc5d2",
+        "#21262f",
+        8.72
+      ]
+    },
+    "drawerOverflow": 0,
+    "drawer": {
+      "title": [
+        "#eef1f6",
+        "#21252e",
+        13.55
+      ],
+      "label": [
+        "#bcc5d2",
+        "#21252e",
+        8.81
+      ],
+      "value": [
+        "#eef1f6",
+        "#21252e",
+        13.55
+      ]
+    },
+    "searchOverflow": 0,
+    "assets-collapsedOverflow": 0,
+    "assets-1280Overflow": 0,
+    "assets-1920Overflow": 0,
+    "assets-390Overflow": 0,
+    "assets-emptyOverflow": 0,
+    "filteredOverflow": 0,
+    "account-emptyOverflow": 0,
+    "validation": {
+      "error": [
+        "#ff8b91",
+        "#1b1e23",
+        7.44
+      ]
+    },
+    "account-formOverflow": 0,
+    "empty": {
+      "title": [
+        "#eef1f6",
+        "#1b1e23",
+        14.76
+      ],
+      "description": [
+        "#9aa7b9",
+        "#1b1e23",
+        6.85
+      ]
+    },
+    "account-1366Overflow": 0,
+    "account-390Overflow": 0,
+    "cluster-emptyOverflow": 0,
+    "cluster-formOverflow": 0,
+    "cluster-1366Overflow": 0,
+    "cluster-390Overflow": 0,
+    "application-emptyOverflow": 0,
+    "application-formOverflow": 0,
+    "application-1366Overflow": 0,
+    "application-390Overflow": 0,
+    "dashboardOverflow": 0,
+    "dashboard": {
+      "title": [
+        "#eef1f6",
+        "#0e1013",
+        16.83
+      ],
+      "meta": [
+        "#9aa7b9",
+        "#1b1e23",
+        6.85
+      ],
+      "heading": [
+        "#eef1f6",
+        "#1b1e23",
+        14.76
+      ]
+    },
+    "chart": 9956,
+    "trend-hoverOverflow": 0,
+    "dashboard-390Overflow": 0,
+    "monitoringOverflow": 0,
+    "motion-hoverOverflow": 0,
+    "monitoring-390Overflow": 0,
+    "finopsOverflow": 0,
+    "finops": {
+      "amount": [
+        "#eef1f6",
+        "#1b1e23",
+        14.76
+      ],
+      "hint": [
+        "#9aa7b9",
+        "#1b1e23",
+        6.85
+      ],
+      "copy": [
+        "#bcc5d2",
+        "#1b1e23",
+        9.59
+      ]
+    },
+    "finops-390Overflow": 0,
+    "readerOverflow": 0,
+    "reader": {
+      "body": [
+        "#eef1f6",
+        "#0e1013",
+        16.83
+      ],
+      "heading": [
+        "#eef1f6",
+        "#0e1013",
+        16.83
+      ]
+    },
+    "light": {
+      "body": [
+        "#172c3d",
+        "#f4f7fa",
+        13.34
+      ],
+      "heading": [
+        "#172c3d",
+        "#f4f7fa",
+        13.34
+      ]
+    },
+    "reader-390Overflow": 0
+  },
+  "errors": []
+}

@@ -1,0 +1,641 @@
+{
+  "checks": [
+    {
+      "name": "platforms 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "platforms 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "platforms 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "platforms 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "platforms 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "platforms 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "platforms 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "platforms 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "platforms 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "platforms 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "platforms 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "platforms 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "pipelines 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "pipelines 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "pipelines 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "pipelines 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "pipelines 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "pipelines 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "pipelines 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "pipelines 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "pipelines 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "pipelines 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "pipelines 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "pipelines 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "releases 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "releases 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "releases 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "releases 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "releases 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "releases 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "releases 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "releases 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "releases 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "releases 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "releases 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "releases 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "approvals 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "approvals 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "approvals 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "approvals 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "approvals 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "approvals 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "approvals 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "approvals 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "approvals 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "approvals 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "approvals 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "approvals 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "history 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "history 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "history 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "history 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "history 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "history 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "history 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "history 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "history 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "history 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "history 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "history 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "rollback 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "rollback 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "rollback 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "rollback 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "rollback 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "rollback 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "rollback 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "rollback 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "rollback 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "rollback 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "rollback 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "rollback 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "statistics 1920px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "statistics 1920px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "statistics 1440px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "statistics 1440px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "statistics 1280px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "statistics 1280px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "statistics 980px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "statistics 980px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "statistics 760px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "statistics 760px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "statistics 390px 无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "statistics 390px 保留内容留白",
+      "pass": true
+    },
+    {
+      "name": "布局无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "key": "platforms",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "platforms",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "platforms",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "platforms",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "platforms",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "platforms",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "key": "pipelines",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "pipelines",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "pipelines",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "pipelines",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "pipelines",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "pipelines",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "key": "releases",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "releases",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "releases",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "releases",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "releases",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "releases",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "key": "approvals",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "approvals",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "approvals",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "approvals",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "approvals",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "approvals",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "key": "history",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "history",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "history",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "history",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "history",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "history",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "key": "rollback",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "rollback",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "rollback",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "rollback",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "rollback",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "rollback",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "key": "statistics",
+      "width": 1920,
+      "document": 1920,
+      "content": 1696,
+      "client": 1696
+    },
+    {
+      "key": "statistics",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "key": "statistics",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "key": "statistics",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "key": "statistics",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "key": "statistics",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": []
+}

@@ -2,6 +2,7 @@
 import base64
 import binascii
 import hashlib
+import ipaddress
 import json
 import os
 import tempfile
@@ -27,6 +28,7 @@ from app.models.k8s import (
 )
 from app.models.helm_management import HelmRelease
 from app.core.exceptions import AppException
+from app.core.config import settings
 from app.core.crypto import encrypt, decrypt
 
 
@@ -48,7 +50,30 @@ class K8sService:
                 "Kubernetes API Server必须是无内嵌凭据、无查询参数的HTTPS地址",
                 status_code=422,
             )
+        K8sService._validate_api_target(parsed.hostname)
         return value.rstrip("/")
+
+    @staticmethod
+    def _validate_api_target(hostname: str) -> None:
+        allowed = [value.strip().lower().rstrip(".") for value in settings.kubernetes_api_allowed_targets.split(",") if value.strip()]
+        if not allowed and settings.app_env.lower() in {"dev", "development", "local", "test", "testing", "ci"}:
+            return
+        if not allowed:
+            raise AppException("Kubernetes API 地址未配置允许目标白名单", status_code=422)
+        host = hostname.lower().rstrip(".")
+        if host in allowed:
+            return
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            raise AppException("Kubernetes API 主机名不在允许目标白名单中", status_code=422)
+        for target in allowed:
+            try:
+                if address in ipaddress.ip_network(target, strict=False):
+                    return
+            except ValueError:
+                continue
+        raise AppException("Kubernetes API 地址不在允许 CIDR 白名单中", status_code=422)
 
     @staticmethod
     def _k8s_headers(cluster: K8sCluster) -> dict[str, str]:

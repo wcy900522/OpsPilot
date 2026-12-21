@@ -1,0 +1,247 @@
+{
+  "checks": [
+    {
+      "name": "image-attachment-task-table-code-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "xss-sanitization-source-visual-reading",
+      "status": "passed"
+    },
+    {
+      "name": "concurrent-editor-conflict-and-navigation-protection",
+      "status": "passed"
+    },
+    {
+      "name": "screenshots-loaded-and-light-theme",
+      "status": "passed"
+    },
+    {
+      "name": "console-clean-and-no-unexpected-server-errors",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 401
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/publish",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/overview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/attachments/4821bb4f463340f6bc62a10b46fb3765",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+--- a/frontend/src/views/monitoring/Alerts.vue
++++ b/frontend/src/views/monitoring/Alerts.vue
+@@ -3,7 +3,7 @@
+     <PageHeader :title="&quot;告警中心&quot;" :description="&quot;展示从 Prometheus 或 AlertManager 同步的真实告警事件&quot;" icon="Monitor" accent="var(--color-primary)" />
+     <ListFilterBar>
+         <el-input class="list-filter-search" v-model="keyword" clearable placeholder="搜索告警名称或摘要" :prefix-icon="Search" @keyup.enter="loadData" />
+-        <el-select v-model="status" clearable placeholder="状态">
++        <el-select :model-value="status" clearable aria-label="状态" placeholder="状态" @change="setFilter('status', $event)">
+           <el-option label="全部活动告警" value="firing,active" />
+           <el-option label="firing" value="firing" />
+           <el-option label="active" value="active" />
+@@ -11,7 +11,7 @@
+           <el-option label="resolved" value="resolved" />
+           <el-option label="closed" value="closed" />
+         </el-select>
+-        <el-select v-model="severity" clearable placeholder="等级">
++        <el-select :model-value="severity" clearable aria-label="等级" placeholder="等级" @change="setFilter('severity', $event)">
+           <el-option label="全部严重等级（critical / fatal）" value="critical,fatal" />
+           <el-option label="critical" value="critical" />
+           <el-option label="fatal" value="fatal" />
+@@ -52,6 +52,9 @@
+     <RecordDrawer v-model="detailOpen" title="告警详情" :record="detail" identity="name" :fields="evidenceFields">
+       <section v-if="detail" aria-label="事件指纹"><h3>事件指纹</h3><RecordIdentifier :value="detail.fingerprint" label="事件指纹" /></section>
+       <p v-if="detail">CMDB 档案：<AssetReference :resource-id="detail.resource_id" /></p>
++      <nav v-if="relatedLinks.length" aria-label="关联对象" class="related-links">
++        <router-link v-for="link in relatedLinks" :key="link.to.name" :to="link.to">{{ link.label }}</router-link>
++      </nav>
+     </RecordDrawer>
+   </div>
+ </template>
+@@ -62,8 +65,9 @@
+ import ListFilterBar from '@/components/common/ListFilterBar.vue'
+ import { ElMessage } from 'element-plus'
+ import { useBusyAction } from '@/composables/useBusyAction'
+-import { ref, watch } from 'vue'
+-import { useRoute } from 'vue-router'
++import { computed, ref, watch } from 'vue'
++import { useRoute, useRouter } from 'vue-router'
++import { usePermission } from '@/composables/usePermission'
+ import { Refresh, Search } from '@element-plus/icons-vue'
+ import * as api from '@/api/monitoring'
+ import { usePageQuery } from '@/composables/usePageQuery'
+@@ -80,6 +84,18 @@
+ 
+ 
+ const detailOpen = ref(false), detail = ref(null)
++const { can } = usePermission()
++const relatedLinks = computed(() => {
++  const {application_id: app, cluster_id: cluster} = detail.value || {}
++  const links = []
++  if (Number.isSafeInteger(app) && app > 0 && can('app:read')) {
++    links.push({label: `应用 #${app} 的环境`, to: {name:'Environments', query:{app_id:String(app)}}})
++  }
++  if (Number.isSafeInteger(cluster) && cluster > 0 && can('k8s:read')) {
++    links.push({label: `集群 #${cluster} 的事件`, to: {name:'K8sEvents', query:{cluster_id:String(cluster)}}})
++  }
++  return links
++})
+ const evidenceFields = [
+   {key:'id', label:'告警 ID'}, {key:'severity', label:'等级'}, {key:'source', label:'来源'},
+   {key:'summary', label:'摘要'}, {key:'description', label:'说明'},
+@@ -99,15 +115,20 @@
+ const keyword = ref('')
+ const status = ref('')
+ const route = useRoute()
++const router = useRouter()
+ const severity = ref('')
+ 
++function setFilter(key, value) {
++  return router.replace({ path:route.path, query:{...route.query, [key]:value || undefined}, hash:route.hash })
++}
++
+ function severityType(value) {
+   return ['critical', 'fatal'].includes(value) ? 'danger' : value === 'warning' ? 'warning' : 'info'
+ }
+ 
+ async function loadData() {
+   return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+-    selected.value = []; rows.value = []; detailOpen.value = false; detail.value = null
++    selected.value = []; rows.value = []; total.value = null; detailOpen.value = false; detail.value = null
+     const data = await api.listAlerts({
+       page: page.value,
+       page_size: pageSize.value,
+@@ -116,8 +137,9 @@
+       severity: severity.value || undefined,
+     })
+     if (!_isCurrentQuery()) return
+-    rows.value = data?.items || []
+-    total.value = data?.total || 0
++    if (!Array.isArray(data?.items) || !Number.isSafeInteger(data.total) || data.total < 0) throw new Error('Invalid alert page')
++    rows.value = data.items
++    total.value = data.total
+   })
+ }
+ 
+@@ -134,8 +156,8 @@
+  })
+ }
+ 
+-watch([keyword,status,severity],()=>{page.value=1})
+-watch(() => [route.query.status,route.query.severity], ([state,level]) => {
++watch(keyword,()=>{page.value=1})
++watch([() => route.query.status, () => route.query.severity], ([state,level]) => {
+   status.value = typeof state === 'string' ? state : ''
+   severity.value = typeof level === 'string' ? level : ''
+   page.value = 1
+@@ -152,6 +174,7 @@
+ .actions .el-input { width: 260px; }
+ .actions .el-select { width: 140px; }
+ .bulk { display: flex; gap: 10px; margin-bottom: 12px; }
++.related-links { display: flex; flex-wrap: wrap; gap: 12px; }
+ :deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
+ @media (max-width: 760px) {
+   .page-head, .actions { flex-direction: column; align-items: stretch; }
+--- a/frontend/tests/components/alert-drilldown.cjs
++++ b/frontend/tests/components/alert-drilldown.cjs
+@@ -4,15 +4,21 @@
+ const vue = require('vue')
+ const sfc = require('@vue/compiler-sfc')
+ const {transformSync} = require('esbuild')
++const {createRouter,createMemoryHistory} = require('vue-router')
+ 
+ async function main() {
+   const filename='src/views/monitoring/Alerts.vue'
+   const {descriptor,errors}=sfc.parse(fs.readFileSync(filename,'utf8'),{filename}); assert.deepEqual(errors,[])
+   const template=sfc.compileTemplate({source:descriptor.template.content,id:'alerts',filename}); assert.deepEqual(template.errors,[])
+   assert(template.code.includes('firing,active'))
+-  const query=vue.reactive({status:'firing,active',severity:'critical,fatal'}), reads=[]
+-  const modules={vue,'vue-router':{useRoute:()=>({query})},'@/api/monitoring':{listAlerts:async params=>{reads.push(params);return {items:[],total:0}}},
+-    '@/composables/usePageQuery':{usePageQuery:()=>({run:(_key,cb)=>cb(()=>true)})},'@/composables/useBusyAction':{useBusyAction:()=>({})}}
++  const router=createRouter({history:createMemoryHistory(),routes:['alerts','environments','events'].map((p,i)=>({path:'/'+p,name:['Alerts','Environments','K8sEvents'][i],component:{}}))})
++  await router.push({name:'Alerts',query:{status:'firing,active',severity:'critical,fatal',origin:'dashboard'},hash:'#list'})
++  const route=new Proxy({},{get:(_,k)=>router.currentRoute.value[k]}), reads=[], pending=[], perms=vue.ref([])
++  const runtime={...vue,onBeforeUnmount(){}}, pq={exports:{}}
++  new Function('module','exports','require',transformSync(fs.readFileSync('src/composables/usePageQuery.js','utf8'),{format:'cjs'}).code)(pq,pq.exports,()=>runtime)
++  const modules={vue:runtime,'vue-router':{useRoute:()=>route,useRouter:()=>router},'@/api/monitoring':{listAlerts:params=>{reads.push(params);return new Promise(resolve=>pending.push(resolve))}},
++    '@/composables/usePermission':{usePermission:()=>({can:key=>perms.value.includes(key)})}, '@/composables/usePageQuery':pq.exports,'@/composables/useBusyAction':{useBusyAction:()=>({})}}
++  const settle=()=>new Promise(setImmediate)
+   const mod={exports:{}}
+   new Function('module','exports','require',transformSync(sfc.compileScript(descriptor,{id:'alerts'}).content,{format:'cjs'}).code)(mod,mod.exports,key=>modules[key]??{})
+   const scope=vue.effectScope()
+@@ -20,11 +26,21 @@
+     const state=scope.run(()=>mod.exports.default.setup({}, {expose(){}}))
+     assert.equal(state.status.value,'firing,active');assert.equal(reads.length,1);assert.equal(reads[0].status,'firing,active')
+     assert.equal(reads[0].severity,'critical,fatal')
+-    state.page.value=3;query.status='closed';delete query.severity;await vue.nextTick()
+-    assert.equal(reads[1].severity,undefined)
++    const row={id:1,application_id:9,cluster_id:7};state.inspectAlert(row);state.selected.value=[row];state.page.value=3
++    assert.deepEqual(state.relatedLinks.value,[]);perms.value=['app:read'];assert.deepEqual(state.relatedLinks.value.map(l=>router.resolve(l.to).fullPath),['/environments?app_id=9'])
++    perms.value=['k8s:read'];assert.deepEqual(state.relatedLinks.value.map(l=>router.resolve(l.to).fullPath),['/events?cluster_id=7'])
++    perms.value=['app:read','k8s:read'];state.inspectAlert({id:2,application_id:-1,cluster_id:null,labels:{application_id:9,cluster_id:7}});assert.deepEqual(state.relatedLinks.value,[])
++    await state.setFilter('status','closed');await vue.nextTick()
++    assert.equal(route.hash,'#list');assert.equal(route.query.origin,'dashboard');assert.equal(state.detail.value,null);assert.deepEqual(state.selected.value,[])
++    assert.equal(reads[1].severity,'critical,fatal')
+     assert.equal(reads[1].page,1);assert.equal(reads[1].status,'closed')
+-    delete query.status;await vue.nextTick();assert.equal(reads[2].status,undefined);assert.equal(reads.length,3)
++    await state.setFilter('severity','');await vue.nextTick();assert.equal(reads[2].severity,undefined);assert.equal(reads.length,3)
++    pending[2]({items:[{id:4}],total:1});pending[0]({items:[row],total:8});pending[1]({});await settle()
++    assert.deepEqual(state.rows.value,[{id:4}]);assert.equal(state.total.value,1);assert.equal(state.pageQueryState.error,'')
++    const invalid=state.loadData();pending[3]({items:[],total:null});await invalid;assert.ok(state.pageQueryState.error);assert.equal(state.total.value,null)
++    const retry=state.pageQueryState.retry();pending[4]({items:[],total:0});await retry;assert.equal(state.total.value,0);assert.equal(state.pageQueryState.error,'')
++    await state.setFilter('status',undefined);assert.equal(reads[5].status,undefined);pending[5]({items:[],total:0});await settle()
+   } finally {scope.stop()}
+-  console.log('Mounted and reused view: 3 URL states, 3 first-page reads')
++  console.log('Alert filters, stale reads, exact permitted links, invalid response and zero-result retry passed')
+ }
+ main().catch(e=>{console.error(e);process.exitCode=1})
+--- a/frontend/tests/components/list-identity.cjs
++++ b/frontend/tests/components/list-identity.cjs
+@@ -9,7 +9,7 @@
+ 
+ async function main() {
+   const reads = []
+-  const modules = {vue, 'vue-router': {useRoute:()=>({query:{}})}, '@/api/monitoring':{listAlerts: async params => {reads.push(params);return {items:[],total:0}}},
++  const modules = {vue, 'vue-router': {useRoute:()=>({query:{}}), useRouter:()=>({})}, '@/composables/usePermission':{usePermission:()=>({can:()=>false})}, '@/api/monitoring':{listAlerts: async params => {reads.push(params);return {items:[],total:0}}},
+     '@/composables/usePageQuery':{usePageQuery:()=>({run:(_k,f)=>f(()=>true)})}, '@/composables/useBusyAction':{useBusyAction:()=>({})}}
+   compile('src/views/cloud-resource-center/Resources.vue',modules)
+   const scope=vue.effectScope()

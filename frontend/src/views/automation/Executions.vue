@@ -1,53 +1,57 @@
 <template>
-  <div class="page">
-    <div class="head">
-      <div>
-        <h2>{{ pageTitle }}</h2>
-        <p>{{ pageDescription }}</p>
-      </div>
-      <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
-    </div>
+  <div class="page ui-workbench">
+    <PageHeader :title="(pageTitle)" :description="(pageDescription)" icon="Operation" accent="var(--color-primary)"><template #actions><el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button></template></PageHeader>
+<el-alert v-if="route.query.job_id" :title="`当前查看作业 #${route.query.job_id} 的执行结果`" type="info" :closable="false"/>
+    <QueryFeedback :state="pageQueryState" />
 
-    <section class="panel">
-      <div class="title">执行记录</div>
-      <el-table
-        v-loading="loading"
+    <DataTableCard>
+      <template #header>执行记录</template>
+      <ListFilterBar>
+        <el-tag v-if="route.query.observed_at" closable @close="router.replace({query:{...route.query, status:statusFilter || undefined, observed_at:undefined}})">截至 {{ formatTime(route.query.observed_at) }} 的 24 小时</el-tag>
+        <el-select v-model="statusFilter" placeholder="全部状态" clearable aria-label="执行记录状态" style="width:180px" @change="applyFilters"><el-option v-for="item in [{value:'success',label:'成功'},{value:'failed',label:'失败'},{value:'running',label:'执行中'},{value:'pending_approval',label:'待审批'}]" :key="item.value" :label="item.label" :value="item.value" /></el-select>
+      </ListFilterBar>
+      <el-table class="list-data-table"
+        v-loading="pageQueryState.panel('loadData').loading"
         :data="rows"
         empty-text="暂无执行记录"
         highlight-current-row
         @row-click="loadLogs"
       >
-        <el-table-column prop="execution_id" label="执行ID" min-width="190" />
+        <el-table-column v-bind="listColumns.key" prop="execution_id" label="执行ID" />
         <el-table-column prop="script_id" label="脚本" width="90" />
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
-            <el-tag :type="statusType(row.status)">{{ row.status }}</el-tag>
+            <StatusTag :status="row.status" />
           </template>
         </el-table-column>
-        <el-table-column prop="approval_status" label="审批" width="120" />
+        <el-table-column prop="approval_status" label="审批" width="120"><template #default="{row}"><StatusTag :status="row.approval_status" /></template></el-table-column>
         <el-table-column prop="duration_ms" label="耗时(ms)" width="110" />
         <el-table-column label="错误摘要" min-width="260">
           <template #default="{ row }">
             <span class="single-line">{{ row.error_message || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" min-width="180" />
-      </el-table>
-    </section>
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="创建时间" />
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无执行记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination :page="page" :page-size="pageSize" :total="total" :disabled="pageQueryState.loading || !!pageQueryState.panel('loadData').error" show-total @page-change="value => {page=value;loadData()}" @size-change="value => {pageSize=value;page=1;loadData()}" />
+      </template>
+    </DataTableCard>
 
     <section class="panel">
+      <QueryFeedback :state="pageQueryState.panel('loadLogs')" />
       <div class="title">
         <span>日志明细</span>
         <small v-if="selectedExecution">当前执行：{{ selectedExecution.execution_id }}</small>
       </div>
-      <el-table :data="logs" empty-text="选择执行记录查看日志">
+      <el-table :data="logs" v-loading="pageQueryState.panel('loadLogs').loading" empty-text="选择执行记录查看日志">
         <el-table-column prop="created_at" label="时间" min-width="180" />
         <el-table-column prop="stream" label="流" width="100">
           <template #default="{ row }">
             <el-tag :type="streamType(row.stream)" effect="plain">{{ row.stream }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="120" />
+        <el-table-column prop="status" label="状态" width="120"><template #default="{row}"><StatusTag :status="row.status" /></template></el-table-column>
         <el-table-column label="内容" min-width="260">
           <template #default="{ row }">
             <div class="log-cell">
@@ -56,7 +60,7 @@
             </div>
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;选择执行记录查看日志&quot;" @retry="pageQueryState.retry" /></template></el-table>
     </section>
 
     <el-dialog v-model="detailVisible" title="日志详情" width="760px" class="log-dialog">
@@ -74,12 +78,26 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { formatTime } from '@/utils/format'
 import { Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/automation'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+import StatusTag from '@/components/common/StatusTag.vue'
+const pageQueryState = usePageQuery()
+
 
 const route = useRoute()
+const router = useRouter()
+const page=ref(1),pageSize=ref(20),total=ref(null)
+const statusFilter = ref(String(route.query.status || ''))
 const currentView = computed(() => String(route.query.view || 'history'))
 const loading = ref(false)
 const rows = ref([])
@@ -114,22 +132,40 @@ function compact(content) {
 }
 
 async function loadData() {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+  rows.value=[];total.value=null;logs.value=[];selectedExecution.value=null;pageQueryState.clear('loadLogs')
+
+
   loading.value = true
   try {
-    const data = await api.listExecutions({ page_size: 100 })
-    rows.value = data?.items || []
+    const data = await api.listExecutions({ page:page.value,page_size:pageSize.value, job_id:route.query.job_id||undefined,status: statusFilter.value || undefined,observed_at:route.query.observed_at || undefined })
+ if (!_isCurrentQuery()) return;
+
+    rows.value = data?.items || [];total.value=data?.total??null
+    if(selectedExecution.value && !rows.value.some(row=>row.id===selectedExecution.value.id)){selectedExecution.value=null;logs.value=[]}
     if (currentView.value === 'logs' && rows.value.length && !selectedExecution.value) {
       await loadLogs(rows.value[0])
+ if (!_isCurrentQuery()) return;
+
     }
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 async function loadLogs(row) {
+  return pageQueryState.run("loadLogs", async (_isCurrentQuery) => {
+
   selectedExecution.value = row
+  logs.value = []
   const data = await api.listExecutionLogs(row.id, { page_size: 200 })
+ if (!_isCurrentQuery()) return;
+
   logs.value = data?.items || []
+
+  })
 }
 
 function openDetail(row) {
@@ -137,6 +173,8 @@ function openDetail(row) {
   detailVisible.value = true
 }
 
+function applyFilters(){page.value=1;loadData()}
+watch(()=>[route.query.status,route.query.job_id,route.query.observed_at],()=>{statusFilter.value=String(route.query.status||'');applyFilters()})
 onMounted(loadData)
 </script>
 

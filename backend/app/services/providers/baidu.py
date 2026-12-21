@@ -23,6 +23,7 @@ from app.services.providers.base import (
 )
 from app.services.providers.catalog import CatalogProvider
 from app.services.providers.sdk_utils import as_dict, value
+from app.services.providers.billing import BillPages
 from app.services.providers.status import normalize_status
 from app.utils.parsing import join_ips, parse_datetime, to_tag_dict
 
@@ -149,7 +150,8 @@ class BaiduProvider(CatalogProvider, CloudProvider):
             flags=re.DOTALL,
         )
         pairs = re.findall(
-            r'text:\w+\.getText\("([^"]+)"\),value:"([^"]+)"',
+            r'text:\s*(?:[\w$]+\.getText|\(\s*0\s*,\s*[\w$]+\.getText\s*\))'
+            r'\(\s*"([^"]+)"\s*\)\s*,\s*value:\s*"([^"]+)"',
             enum.group(1) if enum else "",
         )
 
@@ -162,7 +164,8 @@ class BaiduProvider(CatalogProvider, CloudProvider):
             # The framework can retain internal compatibility aliases after
             # the public entry. Its first entry is the code shown by the
             # China-site console, so later aliases must not overwrite it.
-            codes_by_name.setdefault(normalized(name), code)
+            if self.REGION_CODE_RE.fullmatch(code):
+                codes_by_name.setdefault(normalized(name), code)
         regions = [codes_by_name.get(normalized(name)) for name in region_names]
         missing = [name for name, code in zip(region_names, regions) if not code]
         if missing:
@@ -170,6 +173,7 @@ class BaiduProvider(CatalogProvider, CloudProvider):
                 "百度智能云官方区域目录与控制台代码映射不一致: "
                 + ", ".join(missing)
             )
+        self._region_names = {str(code): name for name, code in zip(region_names, regions) if code}
         discovered = list(dict.fromkeys(str(code) for code in regions if code))
         excluded = {
             str(code).strip()
@@ -182,42 +186,40 @@ class BaiduProvider(CatalogProvider, CloudProvider):
         if not _SDK_OK:
             raise RuntimeError(f"百度智能云 SDK 未安装: {_SDK_ERR}")
         endpoint = self.provider_config.get("endpoint") or self._endpoint("bcc", region, "bcc")
-        config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()), endpoint=endpoint, region=region
+        return BccClient(self._signed_config(endpoint, region=region))
+
+    def _signed_config(self, endpoint: str, *, region: str | None = None, **options):
+        endpoint = endpoint.strip()
+        target = urlsplit(endpoint if "://" in endpoint else "https://" + endpoint)
+        host = target.hostname or ""
+        if (
+            target.scheme != "https"
+            or not host.endswith((".baidubce.com", ".bcebos.com"))
+            or target.username is not None or target.password is not None
+            or target.path not in {"", "/"} or target.query or target.fragment
+        ):
+            raise ValueError("百度智能云 API 仅允许官方 HTTPS 服务端点")
+        return BceClientConfiguration(
+            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()),
+            endpoint=target.netloc, protocol=protocol.HTTPS, region=region, **options,
         )
-        return BccClient(config)
 
     def _vpc(self, region: str):
         # BCE VPC is served by the BCC regional gateway. There is no
         # vpc.<region>.baidubce.com DNS endpoint.
         endpoint = self._endpoint("vpc", region, "bcc")
-        config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()), endpoint=endpoint, region=region
-        )
-        return VpcClient(config)
+        return VpcClient(self._signed_config(endpoint, region=region))
 
     def _rds(self, region: str):
-        config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()),
-            endpoint=self._endpoint("rds", region, "rds"),
-            region=region,
-        )
-        return RDSClient(config)
+        return self._service_client(RDSClient, "rds", region)
 
     def _bos(self):
-        config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()), endpoint=self.provider_config.get("bos_endpoint") or "bj.bcebos.com"
-        )
-        return BosClient(config)
+        endpoint = self.provider_config.get("bos_endpoint") or "bj.bcebos.com"
+        return BosClient(self._signed_config(endpoint))
 
     def _service_client(self, client_cls, service: str, region: str, endpoint_prefix: Optional[str] = None):
         endpoint = self._endpoint(service, region, endpoint_prefix or service)
-        config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()),
-            endpoint=endpoint,
-            region=region,
-        )
-        return client_cls(config)
+        return client_cls(self._signed_config(endpoint, region=region))
 
     def _scs(self, region: str):
         return self._service_client(ScsClient, "scs", region, "redis")
@@ -234,20 +236,12 @@ class BaiduProvider(CatalogProvider, CloudProvider):
 
     def _dns(self):
         endpoint = self.provider_config.get("dns_endpoint") or "dns.baidubce.com"
-        config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()),
-            endpoint=endpoint,
-        )
-        return DnsClient(config)
+        return DnsClient(self._signed_config(endpoint))
 
     def _billing_config(self):
         """Official BCE configuration for the global Billing API."""
-        return BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()),
-            endpoint=str(
-                self.provider_config.get("billing_endpoint") or "billing.baidubce.com"
-            ).strip(),
-            protocol=protocol.HTTPS,
+        return self._signed_config(
+            self.provider_config.get("billing_endpoint") or "billing.baidubce.com",
             connection_timeout_in_mills=10000,
         )
 
@@ -287,9 +281,11 @@ class BaiduProvider(CatalogProvider, CloudProvider):
         product_costs: dict[str, float] = {}
         try:
             for product_type in ("prepay", "postpay"):
-                for page_no in range(1, 1001):
-                    data = self._billing_month_page(cycle, product_type, page_no)
-                    bills = value(data, "bills", "Bills", default=[]) or []
+                pages = BillPages(100)
+                while not pages.done:
+                    data = self._billing_month_page(cycle, product_type, pages.number)
+                    bills = value(data, "bills", "Bills")
+                    pages.advance(bills, value(data, "totalCount", "total_count"))
                     for native in bills:
                         bill = as_dict(native)
                         name = (
@@ -302,11 +298,6 @@ class BaiduProvider(CatalogProvider, CloudProvider):
                         product_costs[str(name)] = product_costs.get(str(name), 0.0) + self._cost_amount(
                             value(bill, "financePrice", "finance_price")
                         )
-                    total_count = value(data, "totalCount", "total_count")
-                    if not bills or len(bills) < 100 or (
-                        total_count is not None and page_no * 100 >= int(total_count)
-                    ):
-                        break
             items = [CostItem(name=name, amount=amount) for name, amount in product_costs.items()]
             return CostResult(
                 supported=True,
@@ -327,15 +318,17 @@ class BaiduProvider(CatalogProvider, CloudProvider):
         try:
             items = []
             for product_type in ("prepay", "postpay"):
-                for page_no in range(1, 1001):
-                    data = self._billing_month_page(billing_cycle, product_type, page_no)
-                    bills = value(data, "bills", "Bills", default=[]) or []
+                pages = BillPages(100)
+                while not pages.done:
+                    data = self._billing_month_page(billing_cycle, product_type, pages.number)
+                    bills = value(data, "bills", "Bills")
+                    pages.advance(bills, value(data, "totalCount", "total_count"))
                     for native in bills:
                         row = as_dict(native)
                         resource_id = value(row, "instanceId", "instance_id")
                         provider_bill_id = "-".join(str(value(row, key, default="") or "") for key in ("orderId", "instanceId", "chargeItem", "startTime"))
                         if not provider_bill_id.strip("-"):
-                            continue
+                            raise ValueError("百度云账单缺少明细标识")
                         payable = self._cost_amount(value(row, "financePrice", "finance_price"))
                         items.append(CostLineItem(
                             provider_bill_id=provider_bill_id,
@@ -345,24 +338,18 @@ class BaiduProvider(CatalogProvider, CloudProvider):
                             payable_amount=payable,
                             paid_amount=self._cost_amount(value(row, "cash")),
                             discount_amount=self._cost_amount(value(row, "noPaidPrice", "discountPrice")),
-                            billing_date=value(row, "startTime"),
+                            # The monthly bill startTime is the start of its charge interval.
+                            billing_date=None,
                             region=value(row, "region"),
                             raw_data=row,
                         ))
-                    total = value(data, "totalCount", "total_count")
-                    if not bills or len(bills) < 100 or (total is not None and page_no * 100 >= int(total)):
-                        break
-            return CostLineItemsResult(supported=True, items=items)
+            return CostLineItemsResult(supported=True, items=items, complete=True)
         except Exception as exc:  # noqa: BLE001
-            return CostLineItemsResult(supported=False, message=str(exc))
+            return CostLineItemsResult(supported=False, failed=True, message=str(exc))
 
     def _cce_list_clusters(self, region: str, page_no: int) -> dict:
         """Call CCE v2 using BCE SDK signing (official Go SDK parity)."""
-        raw_config = BceClientConfiguration(
-            credentials=BceCredentials(self.access_key.strip(), self.secret_key.strip()),
-            endpoint=self._endpoint("cce", region, "cce"),
-            region=region,
-        )
+        raw_config = self._signed_config(self._endpoint("cce", region, "cce"), region=region)
         # Direct bce_http_client usage must receive the protocol/timeouts that
         # normal SDK clients merge from DEFAULT_CONFIG in their constructor.
         config = BccClient(raw_config).config
@@ -382,17 +369,23 @@ class BaiduProvider(CatalogProvider, CloudProvider):
     def _marker_pages(self, fetch, *row_keys: str) -> list[dict]:
         """Consume every BCE marker page, including the final short page."""
         marker, rows = None, []
+        seen_markers = set()
         for _ in range(1000):
             data = self._response_body(fetch(marker))
-            batch = value(data, *row_keys, default=[]) or []
+            batch = value(data, *row_keys)
+            if not isinstance(batch, list):
+                raise ValueError("百度智能云响应缺少资源列表")
             rows.extend(as_dict(item) for item in batch)
             next_marker = value(data, "nextMarker", "next_marker")
             is_truncated = value(data, "isTruncated", "is_truncated")
             if is_truncated is True and not next_marker:
                 raise RuntimeError("百度智能云分页响应标记为未结束但缺少 nextMarker")
-            if not next_marker or next_marker == marker:
+            if not next_marker:
                 return rows
             marker = str(next_marker)
+            if marker in seen_markers:
+                raise RuntimeError("百度智能云分页响应重复返回 nextMarker")
+            seen_markers.add(marker)
         raise RuntimeError("百度智能云列表分页超过安全上限")
 
     @staticmethod

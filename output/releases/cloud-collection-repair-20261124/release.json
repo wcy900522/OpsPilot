@@ -1,0 +1,238 @@
+{
+  "release_id": "cloud-collection-repair-20261124",
+  "deployment_complete": true,
+  "published": true,
+  "backup": "/work/my_cmdb/backups/cloud-collection-repair-20261124",
+  "started_at": "2026-11-24T09:43:25.473767+00:00",
+  "before": {
+    "ready": true,
+    "heartbeat": true,
+    "anonymous": {
+      "/api/auth/me": 401,
+      "/api/accounts": 401,
+      "/api/log-center/audit": 401,
+      "/api/log-center/providers": 401,
+      "/api/cloud-resource-center/audit-views": 401,
+      "/api/dashboard/summary": 401,
+      "/api/finops/cost-line-items/export": 401
+    },
+    "processes": {
+      "infracontrolhub-api": 3034935,
+      "infracontrolhub-scheduler": 3444439
+    },
+    "admin_controls": {
+      "mfa": false,
+      "network_allowlist": false
+    },
+    "database": {
+      "revision": "0011_cloud_product_catalog",
+      "active_work": {
+        "sync_tasks": 0,
+        "cloud_resource_task": 0,
+        "finops_tasks": 0,
+        "automation_execution": 0,
+        "ops_sessions": 0,
+        "ops_sessions_unified": 0,
+        "kubernetes_exec_sessions": 0
+      },
+      "admin_users": 1,
+      "cost_export_permission": 1,
+      "cloud_accounts": 6,
+      "bound_fields": 12
+    },
+    "credentials": {
+      "accounts": 6,
+      "bound": 12,
+      "legacy_encrypted": 0,
+      "legacy_plaintext": 0,
+      "converted": 0
+    }
+  },
+  "source_sha256": {
+    "backend/app/services/providers/baidu.py": {
+      "before": "dd3046b379cd99728b13ee8df0acbef46854466d285638bfe4d8c334a307bdf5",
+      "after": "d89a40dcb346b3c6a2a355c8c4fe976bbfeb3d2b0aa3564b3ddaddacf898c7a9"
+    },
+    "backend/app/services/providers/base.py": {
+      "before": "73011e015ad02c17cae12234b9217aad4c1c061a6aba0ba67a208916d9995f94",
+      "after": "00c33fd27814d9e97b675b2b9156336f35b1e01ce7a69af903739a330cf1c52c"
+    },
+    "backend/app/services/providers/huawei.py": {
+      "before": "b288c9af8e51cc2087959f4528e2e5285bc9921ea01437453372421038ab18f5",
+      "after": "d7cd49e03c9a6c998f89a037056c3159837a8ee658290d13c477b3b020f6a8e0"
+    },
+    "backend/app/services/providers/jdcloud.py": {
+      "before": "051f1674002fdebfee7b408b1c9d1b82f1a32a80240af2aaae64249f9909dffa",
+      "after": "87a0a7234051ac25d42a488640238508e0a3fbf78fa0ac9ace34d37fb3502681"
+    },
+    "backend/app/services/providers/native_inventory.py": {
+      "before": "e27521a5a93094faebae98ad82ce55e0a844ad3cfd82e1715e809dd77a5b8a47",
+      "after": "31af8d6b78e78f46799fb7827ea596d274e6856c2d8966d7263e2b9c3145edb9"
+    },
+    "backend/requirements.txt": {
+      "before": "2a79700453f448bbf732d57099b6a075ad25441df95e48ebf8cf73b195b3564d",
+      "after": "85fc0f5df7f8061ec6274e5b64892b203590ccebc17ebec6b14682d832193e3b"
+    },
+    "backend/tests/test_cloud_providers.py": {
+      "before": "6b0244ca636b5dc095c084c1cd51ca0062c385c2ba017fbc6fd1c467916f268c",
+      "after": "de5e511d4250eaa24d5aba6a49cf0c12db4582d83fdec717cd5f1c7db55e1aa8"
+    },
+    "backend/tests/test_cloud_sync_scope.py": {
+      "before": "02047b10470c140420a5f27443abdc3380c0235aa616ad4623ba75b906e6a600",
+      "after": "dc893c198228ce94df432032a48aa911642cc5751dea47453a1af00dd08b12ea"
+    }
+  },
+  "sdk_wheel_sha256": {
+    "huaweicloudsdkevs-3.1.204-py3-none-any.whl": "9118ac4c576e54aa7eaa926949e2b6824c5f038a2274b51d9a304d37fc0d7e2f",
+    "huaweicloudsdkims-3.1.204-py3-none-any.whl": "08570b01bc32e293b734c972ad6657f40bb6caae0caa446e264beaff9732c2ba"
+  },
+  "sdk_versions": {
+    "huaweicloudsdkevs": "3.1.204",
+    "huaweicloudsdkims": "3.1.204"
+  },
+  "published_at": "2026-11-24T09:44:08.092608+00:00",
+  "after": {
+    "ready": true,
+    "heartbeat": true,
+    "anonymous": {
+      "/api/auth/me": 401,
+      "/api/accounts": 401,
+      "/api/log-center/audit": 401,
+      "/api/log-center/providers": 401,
+      "/api/cloud-resource-center/audit-views": 401,
+      "/api/dashboard/summary": 401,
+      "/api/finops/cost-line-items/export": 401
+    },
+    "processes": {
+      "infracontrolhub-api": 3622054,
+      "infracontrolhub-scheduler": 3622055
+    },
+    "admin_controls": {
+      "mfa": false,
+      "network_allowlist": false
+    },
+    "database": {
+      "revision": "0011_cloud_product_catalog",
+      "active_work": {
+        "sync_tasks": 0,
+        "cloud_resource_task": 0,
+        "finops_tasks": 0,
+        "automation_execution": 0,
+        "ops_sessions": 0,
+        "ops_sessions_unified": 0,
+        "kubernetes_exec_sessions": 0
+      },
+      "admin_users": 1,
+      "cost_export_permission": 1,
+      "cloud_accounts": 6,
+      "bound_fields": 12
+    },
+    "credentials": {
+      "accounts": 6,
+      "bound": 12,
+      "legacy_encrypted": 0,
+      "legacy_plaintext": 0,
+      "converted": 0
+    }
+  },
+  "readonly_vendor_probes": [
+    {
+      "sdk_versions": {
+        "huaweicloudsdkevs": "3.1.204",
+        "huaweicloudsdkims": "3.1.204"
+      }
+    },
+    {
+      "cloud": "baidu",
+      "regions": [
+        "bj",
+        "bd",
+        "cd",
+        "gz",
+        "su",
+        "fwh",
+        "hkg"
+      ],
+      "catalogue_regions": [
+        "bd",
+        "bj",
+        "cd",
+        "fsh",
+        "fwh",
+        "gz",
+        "hkg",
+        "su"
+      ],
+      "configured_excluded_regions": [
+        "fsh"
+      ]
+    },
+    {
+      "cloud": "huawei",
+      "region_count": 22,
+      "unopened_project_regions": [
+        "ap-southeast-5",
+        "cn-south-4"
+      ],
+      "disk": {
+        "count": 0,
+        "errors": [],
+        "unscanned_regions": []
+      },
+      "snapshot": {
+        "count": 0,
+        "errors": [],
+        "unscanned_regions": [
+          "af-north-1",
+          "ap-southeast-3",
+          "cn-east-2",
+          "cn-east-5",
+          "cn-north-1",
+          "me-east-1",
+          "na-mexico-1"
+        ]
+      },
+      "image": {
+        "count": 0,
+        "errors": [],
+        "unscanned_regions": []
+      },
+      "redis": {
+        "count": 0,
+        "errors": [],
+        "unscanned_regions": []
+      }
+    },
+    {
+      "cloud": "jdcloud",
+      "oss": {
+        "count": 0,
+        "errors": [],
+        "unscanned_regions": [
+          "cn-north-1"
+        ]
+      }
+    },
+    {
+      "cloud": "volcengine",
+      "rds": {
+        "count": 0,
+        "errors": [
+          [
+            "cn-beijing",
+            "AccountPrivilegeInsufficient"
+          ]
+        ],
+        "unscanned_regions": []
+      },
+      "resource_center": {
+        "count": 0,
+        "errors": [],
+        "unscanned_regions": [
+          "全部区域"
+        ]
+      }
+    }
+  ],
+  "verified_at": "2026-11-24T09:49:08.352443+00:00"
+}

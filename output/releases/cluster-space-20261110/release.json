@@ -1,0 +1,34 @@
+{
+  "release_id": "cluster-space-20261110",
+  "previous_release_id": "login-background-20261110",
+  "published_at": "2026-11-10T15:31:52.970335+08:00",
+  "public_url": "http://129.211.221.190",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/cluster-space-20261110",
+  "before_index_sha256": "ae78ff218473f081675ff6f3162082ffe59368fcb011c385021768e003f668d9",
+  "released_index_sha256": "4c189e6570890be2bd7678fe7d30b98c793cc099399424f297c4749beb33e260",
+  "changed_frontend_sources": [
+    "src/components/kubernetes/ClusterSpace.vue",
+    "src/views/kubernetes/KubernetesOverview.vue"
+  ],
+  "old_assets_retained": true,
+  "backend_services_restarted": false,
+  "database_schema_changed": false,
+  "auth_logic_changed": false,
+  "stage_validation": {
+    "browser_checks": 30,
+    "build_passed": true
+  },
+  "rollback_script": "output/releases/cluster-space-20261110/rollback.py",
+  "verification": {
+    "http_checks": 6,
+    "static_assets_verified": 277,
+    "api_ready": true,
+    "browser_checks": 10,
+    "page_errors": [],
+    "resource_failures": [],
+    "authenticated_business_flows_tested": false
+  },
+  "deployment_complete": true,
+  "completion_document": "docs/product/ui/CLUSTER_SPACE_2026_11_10.md"
+}

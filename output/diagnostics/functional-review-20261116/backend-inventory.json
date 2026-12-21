@@ -1,0 +1,4331 @@
+{
+  "scope": "Declarations in routers included by app/api/router.py; excludes main.py health and standalone websocket router",
+  "total": 477,
+  "modules": {
+    "accounts.py": 6,
+    "applications.py": 36,
+    "audit.py": 14,
+    "auth.py": 5,
+    "automation.py": 20,
+    "cicd_and_release.py": 31,
+    "cloud_resource_center.py": 22,
+    "dashboard.py": 15,
+    "file_manager.py": 9,
+    "finops.py": 55,
+    "k8s_management.py": 42,
+    "kubernetes_center.py": 56,
+    "log_center.py": 17,
+    "monitoring.py": 45,
+    "operations.py": 12,
+    "permissions.py": 5,
+    "rbac.py": 11,
+    "resources.py": 5,
+    "server_management.py": 14,
+    "session_recording_api.py": 6,
+    "sessions_replay.py": 3,
+    "ssl_certificates.py": 6,
+    "statistics.py": 6,
+    "sync_tasks.py": 1,
+    "system.py": 5,
+    "terminal.py": 8,
+    "users.py": 10,
+    "windows_management.py": 12
+  },
+  "compatibility_declarations": 6,
+  "duplicate_method_paths": [],
+  "endpoints": [
+    {
+      "file": "backend/app/api/accounts.py",
+      "line": 42,
+      "router": "router",
+      "method": "GET",
+      "path": "/accounts",
+      "function": "list_accounts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/accounts.py",
+      "line": 49,
+      "router": "router",
+      "method": "POST",
+      "path": "/accounts",
+      "function": "create_account",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/accounts.py",
+      "line": 68,
+      "router": "router",
+      "method": "PUT",
+      "path": "/accounts/{account_id}",
+      "function": "update_account",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/accounts.py",
+      "line": 85,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/accounts/{account_id}",
+      "function": "delete_account",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/accounts.py",
+      "line": 105,
+      "router": "router",
+      "method": "POST",
+      "path": "/accounts/{account_id}/test",
+      "function": "test_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/accounts.py",
+      "line": 126,
+      "router": "router",
+      "method": "POST",
+      "path": "/accounts/{account_id}/sync",
+      "function": "sync_account",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 207,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications",
+      "function": "list_applications",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 253,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/",
+      "function": "list_applications_compat",
+      "compatibility": true
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 294,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications",
+      "function": "create_application",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 321,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/",
+      "function": "create_application_compat",
+      "compatibility": true
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 335,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/environments",
+      "function": "list_all_environments",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 369,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/resource-candidates",
+      "function": "list_resource_candidates",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 401,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/audit-logs",
+      "function": "list_audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 437,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}",
+      "function": "get_application",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 451,
+      "router": "router",
+      "method": "PUT",
+      "path": "/applications/{app_id}",
+      "function": "update_application",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 482,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/applications/{app_id}",
+      "function": "delete_application",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 507,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/pipelines",
+      "function": "list_application_pipelines",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 536,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/pipelines/{pipeline_id}/attach",
+      "function": "attach_application_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 581,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/applications/{app_id}/pipelines/{pipeline_id}/attach",
+      "function": "detach_application_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 613,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/releases",
+      "function": "list_application_releases",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 642,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/releases",
+      "function": "create_application_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 671,
+      "router": "router",
+      "method": "PATCH",
+      "path": "/applications/{app_id}/releases/{release_id}",
+      "function": "update_application_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 705,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/releases/{release_id}/rollback",
+      "function": "request_application_release_rollback",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 747,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/monitoring",
+      "function": "get_application_monitoring",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 766,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/monitoring/metrics",
+      "function": "get_application_monitoring_metrics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 793,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/monitoring/integrations",
+      "function": "list_monitoring_integrations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 807,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/monitoring/integrations",
+      "function": "create_monitoring_integration",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 838,
+      "router": "router",
+      "method": "PUT",
+      "path": "/applications/{app_id}/monitoring/integrations/{integration_id}",
+      "function": "update_monitoring_integration",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 873,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/applications/{app_id}/monitoring/integrations/{integration_id}",
+      "function": "delete_monitoring_integration",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 905,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/monitoring/integrations/{integration_id}/test",
+      "function": "test_monitoring_integration",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 958,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/environments",
+      "function": "list_environments",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 989,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/environments",
+      "function": "create_environment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1019,
+      "router": "router",
+      "method": "PUT",
+      "path": "/applications/{app_id}/environments/{env_id}",
+      "function": "update_environment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1047,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/applications/{app_id}/environments/{env_id}",
+      "function": "delete_environment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1072,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/environments/{env_id}/resources",
+      "function": "list_environment_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1093,
+      "router": "router",
+      "method": "POST",
+      "path": "/applications/{app_id}/environments/{env_id}/resources",
+      "function": "bind_environment_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1126,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/applications/{app_id}/environments/{env_id}/resources/{binding_id}",
+      "function": "unbind_environment_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1168,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/topology",
+      "function": "get_application_topology",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1183,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/cost-overview",
+      "function": "get_application_cost_overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1194,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/resource-reconciliation",
+      "function": "get_application_resource_reconciliation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1204,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/efficiency",
+      "function": "get_application_efficiency",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/applications.py",
+      "line": 1214,
+      "router": "router",
+      "method": "GET",
+      "path": "/applications/{app_id}/recommendations",
+      "function": "get_application_recommendations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 61,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs-v2",
+      "function": "list_command_logs_v2",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 142,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs/statistics",
+      "function": "get_command_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 179,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs/risky-rules",
+      "function": "get_risky_rules",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 196,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs-v2/risky-rules",
+      "function": "get_v2_risky_rules",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 214,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs-v2/statistics",
+      "function": "get_v2_command_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 236,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs-v2/{log_id}",
+      "function": "get_command_log",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 260,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/login-logs",
+      "function": "list_login_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 341,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/login-logs/detect-anomalies",
+      "function": "detect_login_anomalies",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 416,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs/statistics-legacy",
+      "function": "get_legacy_command_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 453,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/login-logs/statistics",
+      "function": "get_login_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 494,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs",
+      "function": "list_command_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 568,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/command-logs/{log_id}",
+      "function": "get_command_log",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 599,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/command-logs-v2/{log_id}/mark-risky",
+      "function": "mark_risky",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/audit.py",
+      "line": 629,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/command-logs-v2/{log_id}/unmark-risky",
+      "function": "unmark_risky",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/auth.py",
+      "line": 33,
+      "router": "router",
+      "method": "POST",
+      "path": "/auth/login",
+      "function": "login",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/auth.py",
+      "line": 48,
+      "router": "router",
+      "method": "GET",
+      "path": "/auth/me",
+      "function": "me",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/auth.py",
+      "line": 61,
+      "router": "router",
+      "method": "POST",
+      "path": "/auth/refresh",
+      "function": "refresh",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/auth.py",
+      "line": 76,
+      "router": "router",
+      "method": "POST",
+      "path": "/auth/change-password",
+      "function": "change_password",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/auth.py",
+      "line": 113,
+      "router": "router",
+      "method": "POST",
+      "path": "/auth/logout",
+      "function": "logout",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 111,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/overview",
+      "function": "overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 121,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/scripts",
+      "function": "list_scripts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 127,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/scripts",
+      "function": "create_script",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 134,
+      "router": "router",
+      "method": "PUT",
+      "path": "/automation/scripts/{script_id}",
+      "function": "update_script",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 142,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/automation/scripts/{script_id}",
+      "function": "delete_script",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 150,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/jobs",
+      "function": "list_jobs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 155,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/jobs",
+      "function": "create_job",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 162,
+      "router": "router",
+      "method": "PUT",
+      "path": "/automation/jobs/{job_id}",
+      "function": "update_job",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 170,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/automation/jobs/{job_id}",
+      "function": "delete_job",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 178,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/schedules",
+      "function": "list_schedules",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 196,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/schedules",
+      "function": "create_schedule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 209,
+      "router": "router",
+      "method": "PUT",
+      "path": "/automation/schedules/{schedule_id}",
+      "function": "update_schedule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 224,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/automation/schedules/{schedule_id}",
+      "function": "delete_schedule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 237,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/schedules/{schedule_id}/run",
+      "function": "run_schedule_now",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 246,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/execute",
+      "function": "execute",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 253,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/executions",
+      "function": "list_executions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 260,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/executions/{execution_id}/logs",
+      "function": "execution_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 266,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/executions/{execution_id}/approve",
+      "function": "approve_execution",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 274,
+      "router": "router",
+      "method": "GET",
+      "path": "/automation/templates",
+      "function": "list_templates",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/automation.py",
+      "line": 279,
+      "router": "router",
+      "method": "POST",
+      "path": "/automation/templates",
+      "function": "create_template",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 364,
+      "router": "ci_router",
+      "method": "GET",
+      "path": "/ci-platforms/",
+      "function": "list_platforms",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 389,
+      "router": "ci_router",
+      "method": "POST",
+      "path": "/ci-platforms/",
+      "function": "create_platform",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 415,
+      "router": "ci_router",
+      "method": "PUT",
+      "path": "/ci-platforms/{platform_id}",
+      "function": "update_platform",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 441,
+      "router": "ci_router",
+      "method": "DELETE",
+      "path": "/ci-platforms/{platform_id}",
+      "function": "delete_platform",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 463,
+      "router": "ci_router",
+      "method": "POST",
+      "path": "/ci-platforms/{platform_id}/test-connection",
+      "function": "test_platform_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 500,
+      "router": "ci_router",
+      "method": "GET",
+      "path": "/ci-platforms/{platform_id}/projects",
+      "function": "list_remote_projects",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 514,
+      "router": "ci_router",
+      "method": "GET",
+      "path": "/ci-platforms/{platform_id}/remote-pipelines",
+      "function": "list_remote_pipelines",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 529,
+      "router": "ci_router",
+      "method": "POST",
+      "path": "/ci-platforms/{platform_id}/webhook",
+      "function": "receive_webhook",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 581,
+      "router": "pipeline_router",
+      "method": "GET",
+      "path": "/pipelines/",
+      "function": "list_pipelines",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 611,
+      "router": "pipeline_router",
+      "method": "GET",
+      "path": "/pipelines/{pipeline_id}",
+      "function": "get_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 624,
+      "router": "pipeline_router",
+      "method": "POST",
+      "path": "/pipelines/",
+      "function": "create_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 651,
+      "router": "pipeline_router",
+      "method": "PUT",
+      "path": "/pipelines/{pipeline_id}",
+      "function": "update_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 674,
+      "router": "pipeline_router",
+      "method": "DELETE",
+      "path": "/pipelines/{pipeline_id}",
+      "function": "delete_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 696,
+      "router": "pipeline_router",
+      "method": "POST",
+      "path": "/pipelines/{pipeline_id}/trigger",
+      "function": "trigger_pipeline",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 746,
+      "router": "pipeline_router",
+      "method": "GET",
+      "path": "/pipelines/{pipeline_id}/builds",
+      "function": "list_builds",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 770,
+      "router": "pipeline_router",
+      "method": "POST",
+      "path": "/pipelines/{pipeline_id}/builds/{build_id}/sync",
+      "function": "sync_build",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 807,
+      "router": "pipeline_router",
+      "method": "POST",
+      "path": "/pipelines/{pipeline_id}/sync-latest",
+      "function": "sync_latest_build",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 850,
+      "router": "pipeline_router",
+      "method": "GET",
+      "path": "/pipelines/{pipeline_id}/builds/{build_id}/logs",
+      "function": "get_build_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 877,
+      "router": "pipeline_router",
+      "method": "POST",
+      "path": "/pipelines/{pipeline_id}/builds/{build_id}/cancel",
+      "function": "cancel_build",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 922,
+      "router": "release_router",
+      "method": "GET",
+      "path": "/releases/statistics",
+      "function": "release_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 933,
+      "router": "release_router",
+      "method": "GET",
+      "path": "/releases/approvals",
+      "function": "list_release_approvals",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 954,
+      "router": "release_router",
+      "method": "GET",
+      "path": "/releases/rollback-candidates",
+      "function": "list_rollback_candidates",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1040,
+      "router": "release_router",
+      "method": "GET",
+      "path": "/releases/rollbacks",
+      "function": "list_rollbacks",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1105,
+      "router": "release_router",
+      "method": "POST",
+      "path": "/releases/rollback",
+      "function": "create_rollback",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1224,
+      "router": "release_router",
+      "method": "GET",
+      "path": "/releases/",
+      "function": "list_releases",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1256,
+      "router": "release_router",
+      "method": "POST",
+      "path": "/releases/",
+      "function": "create_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1287,
+      "router": "release_router",
+      "method": "GET",
+      "path": "/releases/{release_id}",
+      "function": "get_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1300,
+      "router": "release_router",
+      "method": "PATCH",
+      "path": "/releases/{release_id}",
+      "function": "update_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1351,
+      "router": "release_router",
+      "method": "POST",
+      "path": "/releases/{release_id}/approve",
+      "function": "approve_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1373,
+      "router": "release_router",
+      "method": "POST",
+      "path": "/releases/{release_id}/reject",
+      "function": "reject_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cicd_and_release.py",
+      "line": 1396,
+      "router": "release_router",
+      "method": "POST",
+      "path": "/releases/{release_id}/execute",
+      "function": "execute_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 58,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/overview",
+      "function": "overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 65,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/resources",
+      "function": "list_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 102,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/resources/{resource_id}",
+      "function": "get_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 108,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/resources/{resource_id}/lifecycle",
+      "function": "lifecycle",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 133,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/batch/lifecycle",
+      "function": "batch_lifecycle",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 170,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/tasks",
+      "function": "list_tasks",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 189,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/tasks/{task_id}/retry",
+      "function": "retry_task",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 217,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/operations",
+      "function": "list_operations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 238,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/providers",
+      "function": "list_providers",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 243,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/providers/check",
+      "function": "provider_check",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 271,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/regions",
+      "function": "list_regions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 280,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/regions/refresh",
+      "function": "refresh_regions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 299,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/costs",
+      "function": "list_costs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 314,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/costs/sync",
+      "function": "sync_costs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 341,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/tags",
+      "function": "tags",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 348,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/history",
+      "function": "history",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 368,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/drift",
+      "function": "drift",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 389,
+      "router": "router",
+      "method": "POST",
+      "path": "/cloud-resource-center/resources/{resource_id}/reconcile",
+      "function": "reconcile",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 399,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/topology",
+      "function": "topology",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 406,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/cost-summary",
+      "function": "cost_summary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 418,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/events",
+      "function": "events",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/cloud_resource_center.py",
+      "line": 448,
+      "router": "router",
+      "method": "GET",
+      "path": "/cloud-resource-center/audit-views",
+      "function": "audit_views",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 37,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/task-activity",
+      "function": "task_activity",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 46,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/summary",
+      "function": "summary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 51,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/operations-summary",
+      "function": "operations_summary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 59,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/activity-feed",
+      "function": "activity_feed",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 68,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/service-health",
+      "function": "service_health",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 80,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/governance-summary",
+      "function": "governance_summary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 93,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/signal-trends",
+      "function": "signal_trends",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 109,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/cloud",
+      "function": "cloud_distribution",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 120,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/types",
+      "function": "type_stats",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 129,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/regions",
+      "function": "region_stats",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 138,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/regions/operations",
+      "function": "region_operations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 151,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/governance",
+      "function": "governance",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 164,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/trends",
+      "function": "trends",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 177,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/cost",
+      "function": "cost",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/dashboard.py",
+      "line": 188,
+      "router": "router",
+      "method": "GET",
+      "path": "/dashboard/products",
+      "function": "products",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 140,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/files/list",
+      "function": "list_files",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 176,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/upload",
+      "function": "upload_file",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 234,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/files/download",
+      "function": "download_file",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 293,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/remove",
+      "function": "delete_file",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 329,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/move",
+      "function": "move_file",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 365,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/mkdir",
+      "function": "mkdir",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 401,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/compress",
+      "function": "compress_files",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 437,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/extract",
+      "function": "extract_files",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/file_manager.py",
+      "line": 473,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/files/chmod",
+      "function": "chmod_file",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 217,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/executive-summary",
+      "function": "executive_summary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 263,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/cost-analytics/summary",
+      "function": "cost_analytics_summary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 291,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/cost-analytics/providers",
+      "function": "provider_cost_matrix",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 309,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/cost-flow",
+      "function": "cost_flow",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 360,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/business-systems",
+      "function": "list_business_systems",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 370,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/business-systems",
+      "function": "create_business_system",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 385,
+      "router": "router",
+      "method": "PUT",
+      "path": "/finops/business-systems/{system_id}",
+      "function": "update_business_system",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 403,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/business-costs",
+      "function": "business_costs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 414,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/business-systems/{system_id}/costs",
+      "function": "business_system_costs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 429,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/cost-line-items/sync",
+      "function": "sync_cost_line_items",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 429,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/costs/sync",
+      "function": "sync_cost_line_items",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 449,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/resource-metrics/sync",
+      "function": "sync_resource_metrics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 469,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/tasks",
+      "function": "list_finops_tasks",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 477,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/tasks/{task_id}/retry",
+      "function": "retry_finops_task",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 497,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/cost-line-items",
+      "function": "list_cost_line_items",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 519,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/cost-line-items/export",
+      "function": "export_cost_line_items",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 550,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/billing-reconciliation",
+      "function": "billing_reconciliation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 559,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/data-quality",
+      "function": "data_quality",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 567,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/unit-costs",
+      "function": "unit_costs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 577,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/business-metrics",
+      "function": "upsert_business_metric",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 598,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/cloud-cost-comparison",
+      "function": "cloud_cost_comparison",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 608,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/allocation-rules",
+      "function": "allocation_rules",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 616,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/allocation-rules",
+      "function": "create_allocation_rule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 631,
+      "router": "router",
+      "method": "PUT",
+      "path": "/finops/allocation-rules/{rule_id}",
+      "function": "update_allocation_rule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 649,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/allocation-runs",
+      "function": "allocation_runs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 658,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/allocation-runs/{run_id}/results",
+      "function": "allocation_run_results",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 667,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/allocations/recalculate",
+      "function": "recalculate_allocations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 687,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/budgets",
+      "function": "list_budgets",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 696,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/budgets",
+      "function": "create_budget",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 711,
+      "router": "router",
+      "method": "PUT",
+      "path": "/finops/budgets/{budget_id}",
+      "function": "update_budget",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 729,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/budgets/notify",
+      "function": "notify_budgets",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 750,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/efficiency/findings",
+      "function": "efficiency_findings",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 759,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/recommendations",
+      "function": "list_recommendations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 768,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/recommendations/generate",
+      "function": "generate_recommendations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 786,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/recommendations/{recommendation_id}/approve",
+      "function": "approve_recommendation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 805,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/recommendations/{recommendation_id}/execute",
+      "function": "execute_recommendation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 824,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/recommendations/{recommendation_id}/auto-execute",
+      "function": "auto_execute_recommendation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 843,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/recommendations/{recommendation_id}/rollback",
+      "function": "rollback_recommendation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 862,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/recommendations/{recommendation_id}/verify-savings",
+      "function": "verify_recommendation_savings",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 881,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/audit-logs",
+      "function": "list_audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 890,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/applications/{application_id}/components",
+      "function": "list_components",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 901,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/applications/{application_id}/components",
+      "function": "create_component",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 919,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/finops/applications/{application_id}/components/{component_id}",
+      "function": "delete_component",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 939,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/applications/{application_id}/resource-requirements",
+      "function": "list_requirements",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 950,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/applications/{application_id}/resource-requirements",
+      "function": "create_requirement",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 968,
+      "router": "router",
+      "method": "PUT",
+      "path": "/finops/applications/{application_id}/resource-requirements/{requirement_id}",
+      "function": "update_requirement",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 991,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/finops/applications/{application_id}/resource-requirements/{requirement_id}",
+      "function": "delete_requirement",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1011,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/applications/{application_id}/resource-bindings",
+      "function": "list_bindings",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1022,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/applications/{application_id}/resource-bindings",
+      "function": "create_binding",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1040,
+      "router": "router",
+      "method": "PUT",
+      "path": "/finops/applications/{application_id}/resource-bindings/{binding_id}",
+      "function": "update_binding",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1063,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/applications/resource-bindings/auto-match",
+      "function": "auto_match_resource_bindings",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1094,
+      "router": "router",
+      "method": "POST",
+      "path": "/finops/applications/{application_id}/resource-bindings/{binding_id}/confirm",
+      "function": "confirm_binding",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1114,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/finops/applications/{application_id}/resource-bindings/{binding_id}",
+      "function": "close_binding",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1134,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/applications/{application_id}/resource-reconciliation",
+      "function": "resource_reconciliation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/finops.py",
+      "line": 1145,
+      "router": "router",
+      "method": "GET",
+      "path": "/finops/applications/{application_id}/cost-overview",
+      "function": "application_cost_overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 216,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/",
+      "function": "list_clusters",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 265,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/",
+      "function": "create_cluster",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 324,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/import-kubeconfig",
+      "function": "import_kubeconfig",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 371,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}",
+      "function": "get_cluster",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 409,
+      "router": "k8s_router",
+      "method": "PUT",
+      "path": "/k8s-clusters/{cluster_id}",
+      "function": "update_cluster",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 448,
+      "router": "k8s_router",
+      "method": "DELETE",
+      "path": "/k8s-clusters/{cluster_id}",
+      "function": "delete_cluster",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 476,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/sync",
+      "function": "sync_cluster",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 542,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/test-connection",
+      "function": "test_cluster_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 594,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/credential-status",
+      "function": "get_cluster_credential_status",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 606,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/credential-audits",
+      "function": "list_cluster_credential_audits",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 635,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/workloads",
+      "function": "list_workloads",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 671,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/namespaces",
+      "function": "list_namespaces",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 705,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/namespaces",
+      "function": "create_namespace",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 755,
+      "router": "k8s_router",
+      "method": "DELETE",
+      "path": "/k8s-clusters/{cluster_id}/namespaces/{namespace}",
+      "function": "delete_namespace",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 780,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/services",
+      "function": "list_services",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 820,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/services",
+      "function": "create_service",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 854,
+      "router": "k8s_router",
+      "method": "DELETE",
+      "path": "/k8s-clusters/{cluster_id}/services/{service_name}",
+      "function": "delete_service",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 878,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/ingresses",
+      "function": "list_ingresses",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 917,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/ingresses",
+      "function": "create_ingress",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 951,
+      "router": "k8s_router",
+      "method": "DELETE",
+      "path": "/k8s-clusters/{cluster_id}/ingresses/{ingress_name}",
+      "function": "delete_ingress",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 975,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/helm-releases",
+      "function": "list_cluster_helm_releases",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1012,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/helm-install",
+      "function": "install_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1049,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/argocd-applications",
+      "function": "list_cluster_argocd_apps",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1084,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/argocd-applications",
+      "function": "create_cluster_argocd_app",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1116,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/deployments",
+      "function": "list_deployments",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1151,
+      "router": "k8s_router",
+      "method": "POST",
+      "path": "/k8s-clusters/{cluster_id}/deployments",
+      "function": "create_deployment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1193,
+      "router": "k8s_router",
+      "method": "GET",
+      "path": "/k8s-clusters/{cluster_id}/deployments/{deployment_id}",
+      "function": "get_deployment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1223,
+      "router": "k8s_router",
+      "method": "PUT",
+      "path": "/k8s-clusters/{cluster_id}/deployments/{deployment_id}",
+      "function": "update_deployment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1254,
+      "router": "k8s_router",
+      "method": "DELETE",
+      "path": "/k8s-clusters/{cluster_id}/deployments/{deployment_id}",
+      "function": "delete_deployment",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1281,
+      "router": "helm_router",
+      "method": "GET",
+      "path": "/helm-releases/",
+      "function": "list_helm_releases",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1319,
+      "router": "helm_router",
+      "method": "POST",
+      "path": "/helm-releases/",
+      "function": "create_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1359,
+      "router": "helm_router",
+      "method": "GET",
+      "path": "/helm-releases/{release_id}",
+      "function": "get_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1388,
+      "router": "helm_router",
+      "method": "DELETE",
+      "path": "/helm-releases/{release_id}",
+      "function": "delete_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1413,
+      "router": "helm_router",
+      "method": "POST",
+      "path": "/helm-releases/{release_id}/rollback",
+      "function": "rollback_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1439,
+      "router": "argocd_router",
+      "method": "GET",
+      "path": "/argocd-apps/",
+      "function": "list_argocd_apps",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1473,
+      "router": "argocd_router",
+      "method": "POST",
+      "path": "/argocd-apps/",
+      "function": "create_argocd_app",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1509,
+      "router": "argocd_router",
+      "method": "POST",
+      "path": "/argocd-apps/{app_name}/sync",
+      "function": "sync_argocd_app_by_name",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1509,
+      "router": "argocd_compat_router",
+      "method": "POST",
+      "path": "/argocd-applications/{app_name}/sync",
+      "function": "sync_argocd_app_by_name",
+      "compatibility": true
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1537,
+      "router": "argocd_router",
+      "method": "POST",
+      "path": "/argocd-apps/{app_name}/rollback",
+      "function": "rollback_argocd_app_by_name",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1537,
+      "router": "argocd_compat_router",
+      "method": "POST",
+      "path": "/argocd-applications/{app_name}/rollback",
+      "function": "rollback_argocd_app_by_name",
+      "compatibility": true
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1563,
+      "router": "argocd_router",
+      "method": "GET",
+      "path": "/argocd-apps/{app_id}",
+      "function": "get_argocd_app",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/k8s_management.py",
+      "line": 1592,
+      "router": "argocd_router",
+      "method": "DELETE",
+      "path": "/argocd-apps/{app_id}",
+      "function": "delete_argocd_app",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 410,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/resource-types",
+      "function": "resource_types",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 429,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/access-grants",
+      "function": "list_access_grants",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 456,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/access-subjects",
+      "function": "list_access_subjects",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 471,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/access-grants",
+      "function": "create_access_grant",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 493,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/kubernetes/access-grants/{grant_id}",
+      "function": "delete_access_grant",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 515,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/access-scope",
+      "function": "current_access_scope",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 526,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/argocd/servers",
+      "function": "list_argocd_servers",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 542,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/argocd/servers",
+      "function": "create_argocd_server",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 566,
+      "router": "router",
+      "method": "PUT",
+      "path": "/kubernetes/argocd/servers/{server_id}",
+      "function": "update_argocd_server",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 591,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/kubernetes/argocd/servers/{server_id}",
+      "function": "delete_argocd_server",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 613,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/argocd/servers/{server_id}/test",
+      "function": "test_argocd_server",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 643,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/argocd/servers/{server_id}/applications",
+      "function": "list_argocd_applications_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 657,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/argocd/servers/{server_id}/applications/{application}",
+      "function": "get_argocd_application_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 670,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/argocd/servers/{server_id}/projects",
+      "function": "list_argocd_projects_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 682,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/argocd/servers/{server_id}/repositories",
+      "function": "list_argocd_repositories_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 694,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/argocd/servers/{server_id}/applications/{application}/refresh",
+      "function": "refresh_argocd_application",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 720,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/argocd/servers/{server_id}/applications/{application}/sync",
+      "function": "sync_argocd_application_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 749,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/argocd/servers/{server_id}/applications/{application}/rollback",
+      "function": "rollback_argocd_application_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 775,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/argocd/servers/{server_id}/operations",
+      "function": "list_argocd_operations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 806,
+      "router": "router",
+      "method": "WEBSOCKET",
+      "path": "/kubernetes/ws/clusters/{cluster_id}/pods/{namespace}/{pod}/exec",
+      "function": "pod_exec_websocket",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1039,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/exec-sessions",
+      "function": "list_exec_sessions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1074,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/exec-sessions/{session_id}",
+      "function": "get_exec_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1112,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/discovery",
+      "function": "run_discovery",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1139,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/discovery-runs",
+      "function": "list_discovery_runs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1155,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/discovery-runs/{run_id}/changes",
+      "function": "list_discovery_changes",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1203,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/events/collect",
+      "function": "collect_event_history",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1223,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/events/history",
+      "function": "list_event_history",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1266,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/overview",
+      "function": "cluster_overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1340,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/overview",
+      "function": "fleet_overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1440,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases",
+      "function": "list_helm_releases_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1461,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases/{namespace}/{name}/history",
+      "function": "helm_release_history_live",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1483,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases/{namespace}/{name}/values",
+      "function": "helm_release_values",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1504,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/operations",
+      "function": "list_helm_operations",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1523,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases",
+      "function": "install_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1561,
+      "router": "router",
+      "method": "PUT",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases/{namespace}/{name}",
+      "function": "upgrade_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1602,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases/{namespace}/{name}/rollback",
+      "function": "rollback_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1637,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/kubernetes/clusters/{cluster_id}/helm/releases/{namespace}/{name}",
+      "function": "uninstall_helm_release",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1670,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}",
+      "function": "list_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1754,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}/exports",
+      "function": "create_resource_export",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1787,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/exports",
+      "function": "list_resource_exports",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1814,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/exports/{task_no}",
+      "function": "get_resource_export",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1826,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/kubernetes/exports/{task_no}",
+      "function": "cancel_resource_export",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1850,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/exports/{task_no}/retry",
+      "function": "retry_resource_export",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1874,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/exports/{task_no}/download",
+      "function": "download_resource_export",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1901,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/watch/{resource_key}",
+      "function": "watch_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1957,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}/{name}/related",
+      "function": "get_related_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 1976,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}/{name}",
+      "function": "get_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2000,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/secrets/{namespace}/{name}/reveal",
+      "function": "reveal_secret",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2030,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}",
+      "function": "create_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2079,
+      "router": "router",
+      "method": "PATCH",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}/{name}",
+      "function": "patch_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2141,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/kubernetes/clusters/{cluster_id}/resources/{resource_key}/{name}",
+      "function": "delete_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2190,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/workloads/{resource_key}/{namespace}/{name}/scale",
+      "function": "scale_workload",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2226,
+      "router": "router",
+      "method": "POST",
+      "path": "/kubernetes/clusters/{cluster_id}/workloads/{resource_key}/{namespace}/{name}/restart",
+      "function": "restart_workload",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2260,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/pods/{namespace}/{pod}/logs",
+      "function": "pod_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2291,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/pods/{namespace}/{pod}/logs/stream",
+      "function": "stream_pod_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/kubernetes_center.py",
+      "line": 2358,
+      "router": "router",
+      "method": "GET",
+      "path": "/kubernetes/clusters/{cluster_id}/pods/{namespace}/{pod}/logs/download",
+      "function": "download_pod_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 80,
+      "router": "router",
+      "method": "GET",
+      "path": "/log-center/overview",
+      "function": "overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 88,
+      "router": "router",
+      "method": "GET",
+      "path": "/log-center/providers",
+      "function": "list_providers",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 93,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/providers",
+      "function": "create_provider",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 103,
+      "router": "router",
+      "method": "PUT",
+      "path": "/log-center/providers/{provider_id}",
+      "function": "update_provider",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 113,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/log-center/providers/{provider_id}",
+      "function": "delete_provider",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 122,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/providers/{provider_id}/test",
+      "function": "test_provider",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 132,
+      "router": "router",
+      "method": "GET",
+      "path": "/log-center/sources",
+      "function": "list_sources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 138,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/sources",
+      "function": "create_source",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 150,
+      "router": "router",
+      "method": "PUT",
+      "path": "/log-center/sources/{source_id}",
+      "function": "update_source",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 164,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/log-center/sources/{source_id}",
+      "function": "delete_source",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 173,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/search",
+      "function": "search_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 178,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/tail",
+      "function": "tail_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 184,
+      "router": "router",
+      "method": "GET",
+      "path": "/log-center/audit",
+      "function": "audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 189,
+      "router": "router",
+      "method": "GET",
+      "path": "/log-center/archives",
+      "function": "list_archives",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 194,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/archives",
+      "function": "create_archive",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 206,
+      "router": "router",
+      "method": "GET",
+      "path": "/log-center/saved-queries",
+      "function": "list_saved_queries",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/log_center.py",
+      "line": 228,
+      "router": "router",
+      "method": "POST",
+      "path": "/log-center/saved-queries",
+      "function": "create_saved_query",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 215,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/overview",
+      "function": "overview",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 223,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/objects/hosts",
+      "function": "host_objects",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 234,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/objects/kubernetes",
+      "function": "k8s_objects",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 245,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/objects/applications",
+      "function": "application_objects",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 256,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/datasources",
+      "function": "list_datasources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 269,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/datasources",
+      "function": "create_datasource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 284,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/datasources/{datasource_id}",
+      "function": "get_datasource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 293,
+      "router": "router",
+      "method": "PUT",
+      "path": "/monitoring/datasources/{datasource_id}",
+      "function": "update_datasource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 311,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/monitoring/datasources/{datasource_id}",
+      "function": "delete_datasource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 325,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/datasources/{datasource_id}/test",
+      "function": "test_datasource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 337,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/datasources/{datasource_id}/sync-targets",
+      "function": "sync_targets",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 349,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/datasources/{datasource_id}/sync-metrics",
+      "function": "sync_metrics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 361,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/datasources/{datasource_id}/sync-alerts",
+      "function": "sync_alerts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 373,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/targets",
+      "function": "list_targets",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 391,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/metrics",
+      "function": "list_metrics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 404,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/prometheus/query",
+      "function": "prometheus_query",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 413,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/prometheus/query-range",
+      "function": "prometheus_range_query",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 422,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/prometheus/validate",
+      "function": "validate_promql",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 431,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/dashboards",
+      "function": "list_dashboards",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 442,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/dashboards",
+      "function": "create_dashboard",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 460,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/dashboards/{dashboard_id}",
+      "function": "get_dashboard",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 469,
+      "router": "router",
+      "method": "PUT",
+      "path": "/monitoring/dashboards/{dashboard_id}",
+      "function": "update_dashboard",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 490,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/monitoring/dashboards/{dashboard_id}",
+      "function": "delete_dashboard",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 504,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/dashboards/{dashboard_id}/widgets",
+      "function": "list_widgets",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 517,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/dashboards/{dashboard_id}/widgets",
+      "function": "create_widget",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 537,
+      "router": "router",
+      "method": "PUT",
+      "path": "/monitoring/widgets/{widget_id}",
+      "function": "update_widget",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 558,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/monitoring/widgets/{widget_id}",
+      "function": "delete_widget",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 572,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/alerts",
+      "function": "list_alerts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 590,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/alerts/converged",
+      "function": "list_converged_alerts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 603,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/alerts/ack",
+      "function": "acknowledge_alerts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 613,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/alerts/recover",
+      "function": "recover_alerts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 623,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/alerts/close",
+      "function": "close_alerts",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 633,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/alerts/dispatch",
+      "function": "dispatch_alert_notifications",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 651,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/alert-rules",
+      "function": "list_alert_rules",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 662,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/alert-rules",
+      "function": "create_alert_rule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 679,
+      "router": "router",
+      "method": "PUT",
+      "path": "/monitoring/alert-rules/{rule_id}",
+      "function": "update_alert_rule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 699,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/alert-rules/{rule_id}/test",
+      "function": "test_alert_rule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 718,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/monitoring/alert-rules/{rule_id}",
+      "function": "delete_alert_rule",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 732,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/notifications",
+      "function": "list_notifications",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 744,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/notifications",
+      "function": "create_notification",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 763,
+      "router": "router",
+      "method": "PUT",
+      "path": "/monitoring/notifications/{notification_id}",
+      "function": "update_notification",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 783,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/notifications/{notification_id}/test",
+      "function": "test_notification",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 810,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/monitoring/notifications/{notification_id}",
+      "function": "delete_notification",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 824,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/sla",
+      "function": "list_sla",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/monitoring.py",
+      "line": 836,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/sla/compute",
+      "function": "compute_sla",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 91,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/credentials",
+      "function": "create_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 134,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/credentials",
+      "function": "list_credentials",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 165,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/credentials/{credential_id}",
+      "function": "get_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 181,
+      "router": "router",
+      "method": "PUT",
+      "path": "/ops/credentials/{credential_id}",
+      "function": "update_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 223,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/ops/credentials/{credential_id}",
+      "function": "delete_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 249,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/credentials/{credential_id}/test-connection",
+      "function": "test_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 283,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/resources",
+      "function": "list_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 322,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/servers",
+      "function": "list_servers_compat",
+      "compatibility": true
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 363,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics",
+      "function": "get_server_statistics_compat",
+      "compatibility": true
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 377,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/resources/{resource_id}",
+      "function": "get_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 393,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/resources/{resource_id}/credentials",
+      "function": "get_resource_credentials",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/operations.py",
+      "line": 409,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/resources/{resource_id}/sessions",
+      "function": "get_resource_sessions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/permissions.py",
+      "line": 64,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/permissions",
+      "function": "list_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/permissions.py",
+      "line": 114,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/permissions/grant",
+      "function": "grant_permission",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/permissions.py",
+      "line": 177,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/ops/permissions/{grant_id}",
+      "function": "revoke_permission",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/permissions.py",
+      "line": 209,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/permissions/user/{user_id}/resources",
+      "function": "get_user_resource_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/permissions.py",
+      "line": 243,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/permissions/batch-grant",
+      "function": "batch_grant_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 38,
+      "router": "router",
+      "method": "GET",
+      "path": "/roles/",
+      "function": "list_roles",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 62,
+      "router": "router",
+      "method": "POST",
+      "path": "/roles/",
+      "function": "create_role",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 86,
+      "router": "router",
+      "method": "GET",
+      "path": "/roles/{role_id}",
+      "function": "get_role",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 114,
+      "router": "router",
+      "method": "PUT",
+      "path": "/roles/{role_id}",
+      "function": "update_role",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 140,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/roles/{role_id}",
+      "function": "delete_role",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 161,
+      "router": "router",
+      "method": "GET",
+      "path": "/roles/{role_id}/permissions",
+      "function": "get_role_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 173,
+      "router": "router",
+      "method": "PUT",
+      "path": "/roles/{role_id}/permissions",
+      "function": "set_role_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 197,
+      "router": "router",
+      "method": "POST",
+      "path": "/roles/{role_id}/permissions/{permission_id}",
+      "function": "assign_permission",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 222,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/roles/{role_id}/permissions/{permission_id}",
+      "function": "remove_permission",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 251,
+      "router": "permissions_router",
+      "method": "GET",
+      "path": "/permissions/",
+      "function": "list_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/rbac.py",
+      "line": 276,
+      "router": "permissions_router",
+      "method": "POST",
+      "path": "/permissions/",
+      "function": "create_permission",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/resources.py",
+      "line": 32,
+      "router": "router",
+      "method": "GET",
+      "path": "/resources/filters",
+      "function": "resource_filters",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/resources.py",
+      "line": 80,
+      "router": "router",
+      "method": "GET",
+      "path": "/resources/type-catalog",
+      "function": "resource_type_catalog",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/resources.py",
+      "line": 99,
+      "router": "router",
+      "method": "GET",
+      "path": "/resources",
+      "function": "list_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/resources.py",
+      "line": 144,
+      "router": "router",
+      "method": "GET",
+      "path": "/resources/{resource_id}",
+      "function": "get_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/resources.py",
+      "line": 158,
+      "router": "router",
+      "method": "POST",
+      "path": "/resources/{resource_id}/refresh",
+      "function": "refresh_resource",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 118,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/unified/servers",
+      "function": "list_servers",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 156,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/unified/servers/{server_id}",
+      "function": "get_server",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 178,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/sessions",
+      "function": "create_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 212,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/sessions",
+      "function": "list_sessions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 236,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/sessions/{session_id}",
+      "function": "get_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 253,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/sessions/{session_id}/disconnect",
+      "function": "disconnect_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 288,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/commands",
+      "function": "list_command_audits",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 318,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/commands/{command_id}",
+      "function": "get_command_audit",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 340,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/unified/credentials",
+      "function": "create_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 378,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/unified/credentials/{credential_id}",
+      "function": "get_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 395,
+      "router": "router",
+      "method": "PUT",
+      "path": "/ops/unified/credentials/{credential_id}",
+      "function": "update_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 434,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/ops/unified/credentials/{credential_id}",
+      "function": "delete_credential",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 464,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/unified/statistics",
+      "function": "get_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/server_management.py",
+      "line": 488,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/unified/permissions",
+      "function": "get_permissions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/session_recording_api.py",
+      "line": 60,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/recordings",
+      "function": "list_recordings",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/session_recording_api.py",
+      "line": 124,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/recordings/{recording_id}",
+      "function": "get_recording",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/session_recording_api.py",
+      "line": 159,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/recordings/{recording_id}/playback",
+      "function": "get_recording_playback",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/session_recording_api.py",
+      "line": 245,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/recordings/{recording_id}/start",
+      "function": "start_recording",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/session_recording_api.py",
+      "line": 277,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/recordings/{recording_id}/stop",
+      "function": "stop_recording",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/session_recording_api.py",
+      "line": 318,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/ops/recordings/{recording_id}",
+      "function": "delete_recording",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/sessions_replay.py",
+      "line": 39,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/session-records",
+      "function": "list_session_records",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/sessions_replay.py",
+      "line": 163,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/session-records/{session_id}",
+      "function": "get_session_record",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/sessions_replay.py",
+      "line": 261,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/session-records/{session_id}/download",
+      "function": "download_session_record",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/ssl_certificates.py",
+      "line": 48,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/certificates",
+      "function": "list_certificates",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/ssl_certificates.py",
+      "line": 68,
+      "router": "router",
+      "method": "GET",
+      "path": "/monitoring/certificates/{certificate_id}",
+      "function": "get_certificate",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/ssl_certificates.py",
+      "line": 79,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/certificates",
+      "function": "create_certificate",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/ssl_certificates.py",
+      "line": 92,
+      "router": "router",
+      "method": "PUT",
+      "path": "/monitoring/certificates/{certificate_id}",
+      "function": "update_certificate",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/ssl_certificates.py",
+      "line": 104,
+      "router": "router",
+      "method": "POST",
+      "path": "/monitoring/certificates/{certificate_id}/check",
+      "function": "check_certificate",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/ssl_certificates.py",
+      "line": 116,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/monitoring/certificates/{certificate_id}",
+      "function": "delete_certificate",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/statistics.py",
+      "line": 40,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics/dashboard",
+      "function": "get_dashboard_statistics",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/statistics.py",
+      "line": 130,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics/login-trend",
+      "function": "get_login_trend",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/statistics.py",
+      "line": 167,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics/command-trend",
+      "function": "get_command_trend",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/statistics.py",
+      "line": 210,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics/top-active-users",
+      "function": "get_top_active_users",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/statistics.py",
+      "line": 272,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics/top-accessed-resources",
+      "function": "get_top_accessed_resources",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/statistics.py",
+      "line": 336,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/statistics/top-risky-commands",
+      "function": "get_top_risky_commands",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/sync_tasks.py",
+      "line": 24,
+      "router": "router",
+      "method": "GET",
+      "path": "/sync-tasks",
+      "function": "list_sync_tasks",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/system.py",
+      "line": 46,
+      "router": "router",
+      "method": "GET",
+      "path": "/dictionaries/",
+      "function": "list_dictionaries",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/system.py",
+      "line": 75,
+      "router": "router",
+      "method": "POST",
+      "path": "/dictionaries/",
+      "function": "create_dictionary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/system.py",
+      "line": 101,
+      "router": "router",
+      "method": "PUT",
+      "path": "/dictionaries/{dict_id}",
+      "function": "update_dictionary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/system.py",
+      "line": 139,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/dictionaries/{dict_id}",
+      "function": "delete_dictionary",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/system.py",
+      "line": 162,
+      "router": "router",
+      "method": "GET",
+      "path": "/audit-logs/",
+      "function": "list_audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 152,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/terminal/connect",
+      "function": "create_terminal_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 247,
+      "router": "router",
+      "method": "WEBSOCKET",
+      "path": "/ops/terminal/ws/{session_id}",
+      "function": "websocket_terminal",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 396,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/terminal/sessions",
+      "function": "list_terminal_sessions",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 452,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/terminal/sessions/{session_id}",
+      "function": "get_terminal_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 467,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/terminal/sessions/{session_id}/close",
+      "function": "close_terminal_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 508,
+      "router": "router",
+      "method": "POST",
+      "path": "/ops/terminal/sessions/{session_id}/terminate",
+      "function": "terminate_terminal_session",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 524,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/terminal/stats",
+      "function": "get_terminal_stats",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/terminal.py",
+      "line": 545,
+      "router": "router",
+      "method": "GET",
+      "path": "/ops/terminal/audit",
+      "function": "list_command_audit",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 39,
+      "router": "router",
+      "method": "POST",
+      "path": "/users/me/change-password",
+      "function": "change_own_password",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 106,
+      "router": "router",
+      "method": "GET",
+      "path": "/users/",
+      "function": "list_users",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 141,
+      "router": "router",
+      "method": "POST",
+      "path": "/users/",
+      "function": "create_user",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 169,
+      "router": "router",
+      "method": "GET",
+      "path": "/users/{user_id}",
+      "function": "get_user",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 178,
+      "router": "router",
+      "method": "PUT",
+      "path": "/users/{user_id}",
+      "function": "update_user",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 232,
+      "router": "router",
+      "method": "POST",
+      "path": "/users/{user_id}/reset-password",
+      "function": "reset_user_password",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 280,
+      "router": "router",
+      "method": "PUT",
+      "path": "/users/{user_id}/status",
+      "function": "set_user_status",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 291,
+      "router": "router",
+      "method": "DELETE",
+      "path": "/users/{user_id}",
+      "function": "delete_user",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 316,
+      "router": "router",
+      "method": "GET",
+      "path": "/users/{user_id}/roles",
+      "function": "get_user_roles",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/users.py",
+      "line": 325,
+      "router": "router",
+      "method": "PUT",
+      "path": "/users/{user_id}/role",
+      "function": "set_user_role",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 60,
+      "router": "router",
+      "method": "POST",
+      "path": "/windows/management",
+      "function": "create_windows_management",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 96,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/management/{resource_id}",
+      "function": "get_windows_management",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 112,
+      "router": "router",
+      "method": "POST",
+      "path": "/windows/management/{resource_id}/test-connection",
+      "function": "test_windows_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 141,
+      "router": "router",
+      "method": "POST",
+      "path": "/windows/command/execute",
+      "function": "execute_windows_command",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 170,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/command/audit",
+      "function": "get_command_audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 193,
+      "router": "router",
+      "method": "POST",
+      "path": "/windows/service/action",
+      "function": "execute_service_action",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 220,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/service/list",
+      "function": "get_services",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 237,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/service/audit",
+      "function": "get_service_audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 260,
+      "router": "router",
+      "method": "POST",
+      "path": "/windows/file/operation",
+      "function": "execute_file_operation",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 288,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/file/audit",
+      "function": "get_file_audit_logs",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 306,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/rdp/{resource_id}",
+      "function": "get_rdp_connection",
+      "compatibility": false
+    },
+    {
+      "file": "backend/app/api/windows_management.py",
+      "line": 321,
+      "router": "router",
+      "method": "GET",
+      "path": "/windows/rdp/{resource_id}/file",
+      "function": "download_rdp_file",
+      "compatibility": false
+    }
+  ]
+}

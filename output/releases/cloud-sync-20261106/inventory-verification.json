@@ -1,0 +1,60 @@
+{
+  "verified_at": "2026-11-06T08:42:34.211824+00:00",
+  "resources_before": 135,
+  "resources_after": 135,
+  "no_inventory_rows_deleted": true,
+  "unscanned_inventory_preserved": 23,
+  "changed_inventory_states": [],
+  "accounts": [
+    {
+      "id": 11,
+      "cloud_type": "ucloud",
+      "resource_count": 22,
+      "last_sync_status": "failed",
+      "last_sync_resource_count": null
+    },
+    {
+      "id": 10,
+      "cloud_type": "jdcloud",
+      "resource_count": 22,
+      "last_sync_status": "success",
+      "last_sync_resource_count": 22
+    },
+    {
+      "id": 9,
+      "cloud_type": "baidu",
+      "resource_count": 22,
+      "last_sync_status": "success",
+      "last_sync_resource_count": 22
+    },
+    {
+      "id": 7,
+      "cloud_type": "huawei",
+      "resource_count": 45,
+      "last_sync_status": "partial",
+      "last_sync_resource_count": 33
+    },
+    {
+      "id": 6,
+      "cloud_type": "volcengine",
+      "resource_count": 3,
+      "last_sync_status": "partial",
+      "last_sync_resource_count": 3
+    },
+    {
+      "id": 2,
+      "cloud_type": "tencent",
+      "resource_count": 7,
+      "last_sync_status": "success",
+      "last_sync_resource_count": 7
+    },
+    {
+      "id": 1,
+      "cloud_type": "aliyun",
+      "resource_count": 6,
+      "last_sync_status": "success",
+      "last_sync_resource_count": 5
+    }
+  ],
+  "ready_after": true
+}

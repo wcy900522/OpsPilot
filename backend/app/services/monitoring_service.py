@@ -14,6 +14,7 @@ from app.core.crypto import decrypt, encrypt
 from app.core.exceptions import AppException
 from app.models.application import Application
 from app.models.cloud_resource import CloudResource
+from app.services.resource_visibility import resource_display_condition
 from app.models.environment import Environment
 from app.models.k8s import K8sCluster, K8sDeployment, K8sIngressResource, K8sNamespace, K8sServiceResource
 from app.models.monitoring import (
@@ -29,7 +30,7 @@ from app.models.monitoring import (
     MonitorTarget,
 )
 from app.schemas.common import Page
-from app.services.notification_sender import guard_external_url
+from app.services.notification_sender import external_http_client, resilient_external_request
 from app.services.server_resource_filter import server_resource_condition
 
 
@@ -54,6 +55,48 @@ def _page(db: Session, stmt: Select, count_stmt: Select, page: int, page_size: i
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _alert_state_snapshot(row: MonitorAlert) -> dict[str, Any]:
+    """Lifecycle only: never include externally supplied alert text or labels."""
+    return {
+        "status": row.status, "acknowledged_by": row.acknowledged_by,
+        "acknowledged_at": _iso(_as_aware(row.acknowledged_at)),
+        "ends_at": _iso(_as_aware(row.ends_at)), "closed_at": _iso(_as_aware(row.closed_at)),
+        "updated_by": row.updated_by,
+    }
+
+
+def _datasource_runtime_snapshot(row: MonitorDatasource) -> dict[str, Any]:
+    """Audit-safe state for an external check or sync; never retain provider text."""
+    return {
+        "id": row.id, "status": row.status,
+        "last_sync_recorded": row.last_sync_at is not None,
+        "error_recorded": bool(row.last_error),
+    }
+
+
+def _datasource_config_snapshot(row: MonitorDatasource) -> dict[str, Any]:
+    return {
+        "id": row.id, "name": row.name, "datasource_type": row.datasource_type,
+        "auth_type": row.auth_type, "username": row.username,
+        "verify_tls": row.verify_tls, "enabled": row.enabled,
+        "authentication_configured": bool(row.password_encrypted or row.token_encrypted),
+        "endpoint_configured": bool(row.base_url), "is_deleted": row.is_deleted,
+    }
+
+
+def _record_datasource_runtime_change(
+    changes: list[dict[str, Any]] | None,
+    row: MonitorDatasource,
+    before: dict[str, Any] | None,
+    **outcome: Any,
+) -> None:
+    if changes is not None:
+        changes.append({
+            "entity": "monitor_datasource_runtime", "entity_id": row.id,
+            "before": before, "after": _datasource_runtime_snapshot(row) | outcome,
+        })
 
 
 class MonitoringService:
@@ -102,7 +145,8 @@ class MonitoringService:
         return row
 
     @staticmethod
-    def create_datasource(db: Session, data: dict[str, Any], user_id: int) -> MonitorDatasource:
+    def create_datasource(db: Session, data: dict[str, Any], user_id: int,
+                          *, audit_changes: list[dict[str, Any]] | None = None) -> MonitorDatasource:
         row = MonitorDatasource(
             name=data["name"],
             datasource_type=data.get("datasource_type", "prometheus"),
@@ -118,13 +162,19 @@ class MonitoringService:
             updated_by=user_id,
         )
         db.add(row)
+        db.flush()
+        after = _datasource_config_snapshot(row)
         db.commit()
+        if audit_changes is not None:
+            audit_changes.append({"entity": "monitor_datasource", "entity_id": after["id"], "before": None, "after": after})
         db.refresh(row)
         return row
 
     @staticmethod
-    def update_datasource(db: Session, row_id: int, data: dict[str, Any], user_id: int) -> MonitorDatasource:
+    def update_datasource(db: Session, row_id: int, data: dict[str, Any], user_id: int,
+                          *, audit_changes: list[dict[str, Any]] | None = None) -> MonitorDatasource:
         row = MonitoringService.get_or_404(db, MonitorDatasource, row_id)
+        before = _datasource_config_snapshot(row) if audit_changes is not None else None
         for key in ("name", "auth_type", "username", "verify_tls", "labels", "enabled"):
             if key in data:
                 setattr(row, key, data[key])
@@ -135,7 +185,10 @@ class MonitoringService:
         if data.get("token") is not None:
             row.token_encrypted = encrypt(data["token"])
         row.updated_by = user_id
+        after = _datasource_config_snapshot(row)
         db.commit()
+        if audit_changes is not None:
+            audit_changes.append({"entity": "monitor_datasource", "entity_id": after["id"], "before": before, "after": after})
         db.refresh(row)
         return row
 
@@ -148,41 +201,48 @@ class MonitoringService:
 
     @staticmethod
     def _http_client(ds: MonitorDatasource, *, timeout: float = 10) -> httpx.Client:
-        guard_external_url(ds.base_url)
         headers = {}
         auth = None
         if ds.auth_type == "bearer" and ds.token_encrypted:
             headers["Authorization"] = f"Bearer {decrypt(ds.token_encrypted)}"
         elif ds.auth_type == "basic" and ds.username:
             auth = (ds.username, decrypt(ds.password_encrypted) or "")
-        return httpx.Client(
+        return external_http_client(
             base_url=ds.base_url.rstrip("/"),
             headers=headers,
             auth=auth,
             # External targets must not disable TLS verification (MITM guard).
-            verify=True,
             timeout=timeout,
         )
 
     @staticmethod
-    def test_datasource(db: Session, ds_id: int) -> dict[str, Any]:
+    def test_datasource(db: Session, ds_id: int, *, audit_changes: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         ds = MonitoringService.get_or_404(db, MonitorDatasource, ds_id)
+        before = _datasource_runtime_snapshot(ds) if audit_changes is not None else None
         path = "/api/v1/status/runtimeinfo" if ds.datasource_type == "prometheus" else "/api/v2/status"
         try:
             with MonitoringService._http_client(ds) as client:
-                response = client.get(path)
+                response = resilient_external_request(client, "GET", path)
                 response.raise_for_status()
                 payload = response.json()
             ds.status = "active"
             ds.last_error = None
             ds.last_sync_at = utcnow()
             db.commit()
+            _record_datasource_runtime_change(audit_changes, ds, before, connection_tested=True, delivered=True)
             return {"status": "active", "response": payload}
+        except AppException as exc:
+            ds.status = "error"
+            ds.last_error = "external request failed"
+            db.commit()
+            _record_datasource_runtime_change(audit_changes, ds, before, connection_tested=True, delivered=False)
+            raise AppException("监控数据源连接失败", status_code=exc.status_code, code=exc.code) from exc
         except Exception as exc:  # noqa: BLE001
             ds.status = "error"
-            ds.last_error = str(exc)
+            ds.last_error = "external request failed"
             db.commit()
-            raise AppException(f"监控数据源连接失败: {exc}", status_code=502) from exc
+            _record_datasource_runtime_change(audit_changes, ds, before, connection_tested=True, delivered=False)
+            raise AppException("监控数据源连接失败", status_code=502) from exc
 
     @staticmethod
     def prometheus_query(db: Session, ds_id: int, query: str, time: datetime | None = None) -> dict[str, Any]:
@@ -194,11 +254,11 @@ class MonitoringService:
             params["time"] = time.timestamp()
         try:
             with MonitoringService._http_client(ds) as client:
-                response = client.get("/api/v1/query", params=params)
+                response = resilient_external_request(client, "GET", "/api/v1/query", params=params)
                 response.raise_for_status()
                 return response.json()
         except httpx.HTTPError as exc:
-            raise AppException(f"Prometheus 查询失败: {exc}", status_code=502) from exc
+            raise AppException("Prometheus 查询失败", status_code=502) from exc
 
     @staticmethod
     def prometheus_range_query(
@@ -210,11 +270,11 @@ class MonitoringService:
         params = {"query": query, "start": start.timestamp(), "end": end.timestamp(), "step": step}
         try:
             with MonitoringService._http_client(ds) as client:
-                response = client.get("/api/v1/query_range", params=params)
+                response = resilient_external_request(client, "GET", "/api/v1/query_range", params=params)
                 response.raise_for_status()
                 return response.json()
         except httpx.HTTPError as exc:
-            raise AppException(f"Prometheus 范围查询失败: {exc}", status_code=502) from exc
+            raise AppException("Prometheus 范围查询失败", status_code=502) from exc
 
     @staticmethod
     def validate_promql(db: Session, ds_id: int, query: str) -> dict[str, Any]:
@@ -222,20 +282,22 @@ class MonitoringService:
         return {"valid": payload.get("status") == "success", "resultType": payload.get("data", {}).get("resultType")}
 
     @staticmethod
-    def sync_targets(db: Session, ds_id: int, user_id: int) -> dict[str, int]:
+    def sync_targets(db: Session, ds_id: int, user_id: int, *, audit_changes: list[dict[str, Any]] | None = None) -> dict[str, int]:
         ds = MonitoringService.get_or_404(db, MonitorDatasource, ds_id)
+        before = _datasource_runtime_snapshot(ds) if audit_changes is not None else None
         if ds.datasource_type != "prometheus":
             raise AppException("数据源不是 Prometheus", status_code=400)
         try:
             with MonitoringService._http_client(ds) as client:
-                response = client.get("/api/v1/targets", params={"state": "any"})
+                response = resilient_external_request(client, "GET", "/api/v1/targets", params={"state": "any"})
                 response.raise_for_status()
                 payload = response.json()
         except Exception as exc:  # noqa: BLE001
             ds.status = "error"
-            ds.last_error = str(exc)
+            ds.last_error = "external request failed"
             db.commit()
-            raise AppException(f"同步 Targets 失败: {exc}", status_code=502) from exc
+            _record_datasource_runtime_change(audit_changes, ds, before, sync_type="targets", delivered=False)
+            raise AppException("同步 Targets 失败", status_code=502) from exc
         active = payload.get("data", {}).get("activeTargets", []) or []
         dropped = payload.get("data", {}).get("droppedTargets", []) or []
         # Dedupe on the unique key so a single ON CONFLICT statement cannot hit
@@ -276,23 +338,26 @@ class MonitoringService:
         ds.status = "active"
         ds.last_error = None
         db.commit()
+        _record_datasource_runtime_change(audit_changes, ds, before, sync_type="targets", delivered=True, synced=len(values))
         return {"synced": len(values)}
 
     @staticmethod
-    def sync_metrics(db: Session, ds_id: int, user_id: int) -> dict[str, int]:
+    def sync_metrics(db: Session, ds_id: int, user_id: int, *, audit_changes: list[dict[str, Any]] | None = None) -> dict[str, int]:
         ds = MonitoringService.get_or_404(db, MonitorDatasource, ds_id)
+        before = _datasource_runtime_snapshot(ds) if audit_changes is not None else None
         if ds.datasource_type != "prometheus":
             raise AppException("数据源不是 Prometheus", status_code=400)
         try:
             with MonitoringService._http_client(ds) as client:
-                response = client.get("/api/v1/metadata")
+                response = resilient_external_request(client, "GET", "/api/v1/metadata")
                 response.raise_for_status()
                 payload = response.json()
         except Exception as exc:  # noqa: BLE001
             ds.status = "error"
-            ds.last_error = str(exc)
+            ds.last_error = "external request failed"
             db.commit()
-            raise AppException(f"同步指标元数据失败: {exc}", status_code=502) from exc
+            _record_datasource_runtime_change(audit_changes, ds, before, sync_type="metrics", delivered=False)
+            raise AppException("同步指标元数据失败", status_code=502) from exc
         by_name: dict[str, dict[str, Any]] = {}
         for metric_name, entries in (payload.get("data") or {}).items():
             entry = entries[0] if entries else {}
@@ -314,11 +379,13 @@ class MonitoringService:
             db.execute(stmt.on_conflict_do_update(constraint="uq_monitor_metric_datasource_name", set_=set_))
         ds.last_sync_at = utcnow()
         db.commit()
+        _record_datasource_runtime_change(audit_changes, ds, before, sync_type="metrics", delivered=True, synced=len(values))
         return {"synced": len(values)}
 
     @staticmethod
-    def sync_alerts(db: Session, ds_id: int, user_id: int) -> dict[str, int]:
+    def sync_alerts(db: Session, ds_id: int, user_id: int, *, audit_changes: list[dict[str, Any]] | None = None) -> dict[str, int]:
         ds = MonitoringService.get_or_404(db, MonitorDatasource, ds_id)
+        before = _datasource_runtime_snapshot(ds) if audit_changes is not None else None
         if ds.datasource_type == "alertmanager":
             path = "/api/v2/alerts"
             data_key = None
@@ -329,14 +396,15 @@ class MonitoringService:
             raise AppException("不支持的数据源类型", status_code=400)
         try:
             with MonitoringService._http_client(ds) as client:
-                response = client.get(path)
+                response = resilient_external_request(client, "GET", path)
                 response.raise_for_status()
                 payload = response.json()
         except Exception as exc:  # noqa: BLE001
             ds.status = "error"
-            ds.last_error = str(exc)
+            ds.last_error = "external request failed"
             db.commit()
-            raise AppException(f"同步告警失败: {exc}", status_code=502) from exc
+            _record_datasource_runtime_change(audit_changes, ds, before, sync_type="alerts", delivered=False)
+            raise AppException("同步告警失败", status_code=502) from exc
         alerts = payload if data_key is None and isinstance(payload, list) else payload.get("data", {}).get(data_key, [])
         is_prometheus = ds.datasource_type == "prometheus"
         by_fp: dict[str, dict[str, Any]] = {}
@@ -390,13 +458,19 @@ class MonitoringService:
             db.execute(stmt.on_conflict_do_update(constraint="uq_monitor_alert_fingerprint", set_=set_))
         ds.last_sync_at = utcnow()
         db.commit()
+        _record_datasource_runtime_change(audit_changes, ds, before, sync_type="alerts", delivered=True, synced=len(values))
         return {"synced": len(values)}
 
     @staticmethod
-    def alert_action(db: Session, alert_ids: list[int], action: str, user_id: int) -> dict[str, int]:
+    def alert_action(db: Session, alert_ids: list[int], action: str, user_id: int,
+                     *, audit_changes: list[dict[str, Any]] | None = None) -> dict[str, int]:
+        if action not in {"ack", "recover", "close"}:
+            raise AppException("不支持的告警操作", status_code=400)
         rows = db.execute(select(MonitorAlert).where(MonitorAlert.id.in_(alert_ids), MonitorAlert.is_deleted.is_(False))).scalars().all()
         now = utcnow()
+        pending_changes = []
         for row in rows:
+            before = _alert_state_snapshot(row) if audit_changes is not None else None
             if action == "ack":
                 row.status = "acknowledged"
                 row.acknowledged_at = now
@@ -408,6 +482,11 @@ class MonitoringService:
                 row.status = "closed"
                 row.closed_at = now
             row.updated_by = user_id
+            if audit_changes is not None:
+                pending_changes.append({
+                    "entity": "monitor_alert", "entity_id": row.id,
+                    "before": before, "after": _alert_state_snapshot(row),
+                })
             db.add(
                 MonitorAnnotation(
                     event_time=now,
@@ -429,12 +508,17 @@ class MonitoringService:
                 )
             )
         db.commit()
+        if audit_changes is not None:
+            audit_changes.extend(pending_changes)
         return {"updated": len(rows)}
 
     @staticmethod
-    def alert_action_with_dispatch(db: Session, alert_ids: list[int], action: str, user_id: int, sender) -> dict[str, int]:
-        result = MonitoringService.alert_action(db, alert_ids, action, user_id)
-        dispatch_results = MonitoringService.dispatch_alert_notifications(db, alert_ids, user_id, sender)
+    def alert_action_with_dispatch(db: Session, alert_ids: list[int], action: str, user_id: int, sender,
+                                   *, audit_changes: list[dict[str, Any]] | None = None) -> dict[str, int]:
+        result = MonitoringService.alert_action(db, alert_ids, action, user_id, audit_changes=audit_changes)
+        dispatch_results = MonitoringService.dispatch_alert_notifications(
+            db, alert_ids, user_id, sender, audit_changes=audit_changes,
+        )
         result["dispatched"] = len([item for item in dispatch_results if item.get("delivered")])
         return result
 
@@ -528,7 +612,8 @@ class MonitoringService:
         return results
 
     @staticmethod
-    def dispatch_alert_notifications(db: Session, alert_ids: list[int], user_id: int, sender) -> list[dict[str, Any]]:
+    def dispatch_alert_notifications(db: Session, alert_ids: list[int], user_id: int, sender,
+                                     *, audit_changes: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
         alerts = db.execute(select(MonitorAlert).where(MonitorAlert.id.in_(alert_ids), MonitorAlert.is_deleted.is_(False))).scalars().all()
         if not alerts:
             return []
@@ -547,10 +632,33 @@ class MonitoringService:
                         "reason": "policy_not_matched",
                     }
                 )
+                if audit_changes is not None:
+                    audit_changes.append({
+                        "entity": "monitor_notification_delivery", "entity_id": channel.id, "before": None,
+                        "after": {"attempted": False, "delivered": False, "alert_count": 0,
+                                  "outcome": "policy_not_matched"},
+                    })
                 continue
             payload = MonitoringService._notification_payload(matched_alerts)
+            delivery = {"attempted": True, "delivered": False, "alert_count": len(matched_alerts),
+                        "outcome": "send_failed"}
             try:
                 sender(channel, payload)
+            except Exception as exc:  # noqa: BLE001
+                channel.last_error = str(exc)
+                results.append(
+                    {
+                        "notification_id": channel.id,
+                        "notification_name": channel.name,
+                        "channel_type": channel.channel_type,
+                        "matched": True,
+                        "delivered": False,
+                        "reason": str(exc),
+                        "payload": payload,
+                    }
+                )
+            else:
+                delivery.update(delivered=True, outcome="sender_returned")
                 channel.last_error = None
                 results.append(
                     {
@@ -575,19 +683,12 @@ class MonitoringService:
                         updated_by=user_id,
                     )
                 )
-            except Exception as exc:  # noqa: BLE001
-                channel.last_error = str(exc)
-                results.append(
-                    {
-                        "notification_id": channel.id,
-                        "notification_name": channel.name,
-                        "channel_type": channel.channel_type,
-                        "matched": True,
-                        "delivered": False,
-                        "reason": str(exc),
-                        "payload": payload,
-                    }
-                )
+            finally:
+                if audit_changes is not None:
+                    audit_changes.append({
+                        "entity": "monitor_notification_delivery", "entity_id": channel.id,
+                        "before": None, "after": delivery,
+                    })
         db.commit()
         return results
 
@@ -599,7 +700,7 @@ class MonitoringService:
             "target_count": int(db.scalar(select(func.count(MonitorTarget.id)).where(MonitorTarget.is_deleted.is_(False))) or 0),
             "firing_alert_count": int(db.scalar(select(func.count(MonitorAlert.id)).where(MonitorAlert.is_deleted.is_(False), MonitorAlert.status.in_(["firing", "active"]))) or 0),
             "critical_alert_count": int(db.scalar(select(func.count(MonitorAlert.id)).where(MonitorAlert.is_deleted.is_(False), MonitorAlert.severity.in_(["critical", "fatal"]))) or 0),
-            "resource_count": int(db.scalar(select(func.count(CloudResource.id))) or 0),
+            "resource_count": int(db.scalar(select(func.count(CloudResource.id)).where(resource_display_condition())) or 0),
             "k8s_cluster_count": int(db.scalar(select(func.count(K8sCluster.id))) or 0),
             "application_count": int(db.scalar(select(func.count(Application.id))) or 0),
         }
@@ -633,6 +734,24 @@ class MonitoringService:
             conditions.append(K8sCluster.name.ilike(f"%{keyword}%"))
         total = int(db.scalar(select(func.count(K8sCluster.id)).where(*conditions)) or 0)
         rows = db.execute(select(K8sCluster).where(*conditions).order_by(K8sCluster.updated_at.desc()).offset((page - 1) * page_size).limit(page_size)).scalars().all()
+        cluster_ids = [cluster.id for cluster in rows]
+
+        def counts_by_cluster(model) -> dict[int, int]:
+            if not cluster_ids:
+                return {}
+            return {
+                int(cluster_id): int(count)
+                for cluster_id, count in db.execute(
+                    select(model.cluster_id, func.count(model.id))
+                    .where(model.cluster_id.in_(cluster_ids))
+                    .group_by(model.cluster_id)
+                ).all()
+            }
+
+        namespace_counts = counts_by_cluster(K8sNamespace)
+        deployment_counts = counts_by_cluster(K8sDeployment)
+        service_counts = counts_by_cluster(K8sServiceResource)
+        ingress_counts = counts_by_cluster(K8sIngressResource)
         items = []
         for cluster in rows:
             items.append({
@@ -643,10 +762,10 @@ class MonitoringService:
                 "primary_ip": cluster.api_server,
                 "metadata": {
                     "cluster_type": cluster.cluster_type,
-                    "namespace_count": db.scalar(select(func.count(K8sNamespace.id)).where(K8sNamespace.cluster_id == cluster.id)) or 0,
-                    "deployment_count": db.scalar(select(func.count(K8sDeployment.id)).where(K8sDeployment.cluster_id == cluster.id)) or 0,
-                    "service_count": db.scalar(select(func.count(K8sServiceResource.id)).where(K8sServiceResource.cluster_id == cluster.id)) or 0,
-                    "ingress_count": db.scalar(select(func.count(K8sIngressResource.id)).where(K8sIngressResource.cluster_id == cluster.id)) or 0,
+                    "namespace_count": namespace_counts.get(cluster.id, 0),
+                    "deployment_count": deployment_counts.get(cluster.id, 0),
+                    "service_count": service_counts.get(cluster.id, 0),
+                    "ingress_count": ingress_counts.get(cluster.id, 0),
                 },
                 "metrics": None,
             })
@@ -659,16 +778,28 @@ class MonitoringService:
             conditions.append(or_(Application.name.ilike(f"%{keyword}%"), Application.code.ilike(f"%{keyword}%")))
         total = int(db.scalar(select(func.count(Application.id)).where(*conditions)) or 0)
         rows = db.execute(select(Application).where(*conditions).order_by(Application.updated_at.desc()).offset((page - 1) * page_size).limit(page_size)).scalars().all()
+        application_ids = [app.id for app in rows]
+        environment_counts = (
+            {
+                int(application_id): int(count)
+                for application_id, count in db.execute(
+                    select(Environment.application_id, func.count(Environment.id))
+                    .where(Environment.application_id.in_(application_ids))
+                    .group_by(Environment.application_id)
+                ).all()
+            }
+            if application_ids
+            else {}
+        )
         items = []
         for app in rows:
-            env_count = db.scalar(select(func.count(Environment.id)).where(Environment.application_id == app.id)) or 0
             items.append({
                 "id": app.id,
                 "name": app.name,
                 "object_type": "application",
                 "status": app.status,
                 "primary_ip": app.access_url,
-                "metadata": {"code": app.code, "owner_id": app.owner_id, "environment_count": env_count, "service_type": app.service_type},
+                "metadata": {"code": app.code, "owner_id": app.owner_id, "environment_count": environment_counts.get(app.id, 0), "service_type": app.service_type},
                 "metrics": None,
             })
         return Page.create(items=items, total=total, page=page, page_size=page_size)

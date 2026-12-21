@@ -52,6 +52,15 @@ class UCloudProvider(CatalogProvider, CloudProvider):
     # account's active assets.
     region_discovery_is_authoritative = False
 
+    def _format_error(self, exc: Exception) -> str:
+        code = getattr(exc, 'code', None)
+        if code == 171:
+            return ('UCloud 171: 官方接口签名校验失败；请核对 UAPI 的 Public Key / Private Key '
+                    '配对、启用状态及账号站点。该错误发生在区域读取前，不能判断区域或资源为空')
+        if code == 299:
+            return 'UCloud 299: 当前凭据缺少 IAM 读取权限，请核对项目授权'
+        return str(exc)
+
     def _account_config(self) -> dict:
         return {
             "public_key": self.access_key.strip(),
@@ -63,6 +72,8 @@ class UCloudProvider(CatalogProvider, CloudProvider):
         if not _SDK_OK:
             raise RuntimeError(f"UCloud SDK 未安装: {_SDK_ERR}")
         data = self._client(UAccountClient, self._account_config()).get_region() or {}
+        self._region_names = {str(row.get('Region')): str(row.get('RegionName') or row.get('Region'))
+                              for row in data.get('Regions') or [] if row.get('Region')}
         return [
             str(row.get("Region") or "").strip()
             for row in (data.get("Regions") or [])
@@ -234,7 +245,7 @@ class UCloudProvider(CatalogProvider, CloudProvider):
             self._uhost(self.regions[0]).describe_uhost_instance({"Limit": 1, "Offset": 0})
             return ConnectionTestResult(True, "连接成功", int((time.monotonic() - start) * 1000))
         except Exception as exc:  # noqa: BLE001
-            return ConnectionTestResult(False, f"连接失败: {exc}")
+            return ConnectionTestResult(False, f"连接失败: {self._format_error(exc)}")
 
     def get_ecs(self) -> List[NormalizedResource]:
         def scan(region: str):

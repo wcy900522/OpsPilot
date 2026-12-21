@@ -1,6 +1,6 @@
-# OpsPilot / CloudCMDB 完整部署文档
+# InfraControlHub（ICH）完整部署文档
 
-本文档用于将 OpsPilot 部署到 Docker、Kubernetes、Linux Server、Windows Server 环境，并完成启动、验证和基本使用。
+本文档用于将 InfraControlHub 部署到 Docker、Kubernetes、Linux Server、Windows Server 环境，并完成启动、验证和基本使用。产品主域名为 `ichctl.com`。
 
 适用项目结构：
 
@@ -151,6 +151,9 @@ ADMIN_PASSWORD=替换为强密码
 
 SYNC_INTERVAL_HOURS=6
 SCHEDULER_ENABLED=true
+FINOPS_SCHEDULER_ACTOR_ID=123
+# 运维 SFTP 上传/下载单次最大字节数；按 API worker 可用内存保守设置。
+SFTP_MAX_TRANSFER_BYTES=104857600
 OPERATION_AUDIT_ENABLED=true
 
 API_DOCS_ENABLED=false
@@ -184,10 +187,10 @@ docker compose ps
 docker compose exec backend alembic upgrade head
 ```
 
-检查健康状态：
+检查数据库就绪状态：
 
 ```bash
-curl http://127.0.0.1/api/health
+curl http://127.0.0.1/api/health/ready
 ```
 
 期望返回：
@@ -497,13 +500,13 @@ spec:
                 name: opspilot-secret
           readinessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/ready
               port: 8000
             initialDelaySeconds: 20
             periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/live
               port: 8000
             initialDelaySeconds: 60
             periodSeconds: 30
@@ -1217,6 +1220,8 @@ CMDB 管理 -> 同步日志 / 资产中心
 
 ## 9. 备份与恢复
 
+> 知识中心生产使用 PostgreSQL 与私有附件一致性备份及隔离恢复检查。下列通用部署样例不覆盖附件快照，也不适用于知识中心现网恢复；请先阅读[知识中心运维手册](docs/operations/knowledge-center-runbook.md)。
+
 ### 9.1 Docker 备份
 
 ```bash
@@ -1240,7 +1245,7 @@ pg_dump -h 127.0.0.1 -U opspilot -d opspilot -Fc -f C:\opspilot\backups\opspilot
 
 ### 9.4 恢复
 
-恢复前停止后端服务。
+以下命令仅作非知识中心通用环境示例。不要对现网数据库使用 `--clean`；知识中心必须先恢复到新建的隔离数据库并校验附件，再按运维手册审批切换。
 
 Docker：
 

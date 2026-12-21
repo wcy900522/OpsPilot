@@ -1,0 +1,296 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - strong [ref=e4]: 视觉方案预览 · 深色科技工作台
+      - generic [ref=e5]: 原驾驶舱视觉增强 / 全部为示意数据 / 不连接生产接口
+    - generic [ref=e6]:
+      - generic [ref=e7]: 配色
+      - combobox "配色" [ref=e8]:
+        - option "深色 · 科技增强" [selected]
+        - option "原深底色 · 低光"
+      - button "工作模式" [ref=e9] [cursor=pointer]
+      - button "演示模式" [pressed] [ref=e10] [cursor=pointer]
+      - button "暂停动效" [ref=e11] [cursor=pointer]
+  - generic [ref=e12]:
+    - complementary [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e15]: ICH
+        - text: InfraControlHub
+      - generic [ref=e16]:
+        - generic [ref=e17]: ◈
+        - text: 运维工作台
+      - generic [ref=e18]: 资源与治理
+      - generic [ref=e19]:
+        - generic [ref=e20]: ▤
+        - text: CMDB 资产
+      - generic [ref=e21]:
+        - generic [ref=e22]: ◇
+        - text: 多云资源
+      - generic [ref=e23]:
+        - generic [ref=e24]: ▦
+        - text: 应用与业务
+      - generic [ref=e25]:
+        - generic [ref=e26]: ◴
+        - text: FinOps 成本
+      - generic [ref=e27]: 交付与运行
+      - generic [ref=e28]:
+        - generic [ref=e29]: ⌘
+        - text: 容器平台
+      - generic [ref=e30]:
+        - generic [ref=e31]: ⇢
+        - text: 交付中心
+      - generic [ref=e32]:
+        - generic [ref=e33]: ⌁
+        - text: 监控与告警
+      - generic [ref=e34]:
+        - generic [ref=e35]: ▣
+        - text: 主机运维
+      - generic [ref=e36]: 导航项仅示意信息层级。本稿展示首页视觉语言；全模块方案见评估报告。
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - generic [ref=e39]: 工作空间 / 运维总览
+        - generic [ref=e40]:
+          - generic [ref=e41]: 设计预览
+          - generic [ref=e42]: U
+      - main [ref=e43]:
+        - generic [ref=e44]:
+          - generic [ref=e45]:
+            - text: ICH INTELLIGENT OPERATION CENTER
+            - heading "运维驾驶舱" [level=1] [ref=e46]
+            - paragraph [ref=e47]: 跨域运行态势 · 风险定位 · 处置追踪
+          - generic [ref=e48]:
+            - button "模拟一次数据更新" [ref=e49] [cursor=pointer]
+            - paragraph [ref=e50]: 示意数据 · 未连接实时监控
+        - generic [ref=e51]:
+          - article [ref=e52]:
+            - generic [ref=e53]: 活动告警
+            - strong [ref=e54]: "12"
+            - text: 其中 2 项严重
+          - article [ref=e55]:
+            - generic [ref=e56]: 失败执行
+            - strong [ref=e57]: "3"
+            - text: 过去 24 小时
+          - article [ref=e58]:
+            - generic [ref=e59]: 同步失败
+            - strong [ref=e60]: "1"
+            - text: 1 个云账号待核查
+          - article [ref=e61]:
+            - generic [ref=e62]: 异常集群
+            - strong [ref=e63]: "0"
+            - text: 6 个集群均可访问
+          - article [ref=e64]:
+            - generic [ref=e65]: 成本待治理
+            - strong [ref=e66]: "8"
+            - text: 待确认归属与优化建议
+        - generic [ref=e67]:
+          - generic [ref=e68]:
+            - generic [ref=e69]:
+              - heading "优先处理" [level=2] [ref=e70]
+              - generic [ref=e71]: 按影响排序 · 示例
+            - generic [ref=e72]:
+              - generic [ref=e73]:
+                - strong [ref=e74]: 支付服务错误率上升
+                - generic [ref=e75]: 严重
+              - paragraph [ref=e76]: 生产环境 · 支付业务 · 持续 8 分钟
+              - generic [ref=e77]:
+                - generic [ref=e78]: 影响服务：payment-api
+                - generic [ref=e79]: 定位异常 ↗
+            - generic [ref=e80]:
+              - generic [ref=e81]:
+                - strong [ref=e82]: 发布执行失败
+                - generic [ref=e83]: 高
+              - paragraph [ref=e84]: 订单服务 · 发布后健康检查未通过
+              - generic [ref=e85]:
+                - generic [ref=e86]: 负责人：应用运维组
+                - generic [ref=e87]: 查看执行 ↗
+            - generic [ref=e88]:
+              - generic [ref=e89]:
+                - strong [ref=e90]: 云资源同步中断
+                - generic [ref=e91]: 关注
+              - paragraph [ref=e92]: 示例云账号 · 最近成功同步 42 分钟前
+              - generic [ref=e93]:
+                - generic [ref=e94]: 需要核对访问授权
+                - generic [ref=e95]: 查看任务 ↗
+          - generic [ref=e96]:
+            - generic [ref=e97]:
+              - heading "跨域运营态势" [level=2] [ref=e98]
+              - generic [ref=e99]: 信号关联 · 示例
+            - generic [ref=e100]:
+              - generic [ref=e101]: OPERATIONS SIGNAL FIELD
+              - group "示意运营关系图：云资源、容器、交付与成本信号汇聚到中心平台。光点表示关系方向，非真实流量。" [ref=e102]:
+                - button "云资源说明" [ref=e125] [cursor=pointer]:
+                  - generic [ref=e129]: 多云资源
+                  - generic [ref=e130]: 1 项同步异常
+                - button "容器平台说明" [ref=e131] [cursor=pointer]:
+                  - generic [ref=e135]: 容器平台
+                  - generic [ref=e136]: 6 个集群可访问
+                - button "交付中心说明" [ref=e137] [cursor=pointer]:
+                  - generic [ref=e141]: 交付中心
+                  - generic [ref=e142]: 3 次执行失败
+                - button "成本治理说明" [ref=e143] [cursor=pointer]:
+                  - generic [ref=e147]: 成本治理
+                  - generic [ref=e148]: 8 项待治理
+                - button "运维平台说明" [pressed] [ref=e149] [cursor=pointer]:
+                  - generic [ref=e153]: ICH
+                  - generic [ref=e154]: 运营信号中枢
+            - generic [ref=e155]:
+              - strong [ref=e156]: ICH · 运营信号聚合
+              - generic [ref=e157]: 示意逻辑关系，动态光点不代表实际网络流量。
+        - generic [ref=e158]:
+          - generic [ref=e159]:
+            - generic [ref=e160]:
+              - generic [ref=e161]:
+                - generic [ref=e162]: OPERATIONS ACTIVITY
+                - heading "运行信号趋势" [level=2] [ref=e163]
+              - generic [ref=e164]: 09:00 — 16:00 · 小时桶
+            - generic [ref=e165]:
+              - group "运行信号视图" [ref=e166]:
+                - button "运行活动" [pressed] [ref=e167] [cursor=pointer]
+                - button "异常信号" [ref=e168] [cursor=pointer]
+              - generic [ref=e169]:
+                - text: 本卡片示例
+                - combobox "本卡片示例场景" [ref=e170]:
+                  - option "正常运行" [selected]
+                  - option "存在异常"
+                  - option "暂无任务"
+                  - option "采集失败"
+            - generic [ref=e171]:
+              - generic [ref=e172]:
+                - generic [ref=e173]: 成功任务
+                - generic [ref=e174]: "246"
+                - generic [ref=e175]: 执行 + 同步
+              - generic [ref=e176]:
+                - generic [ref=e177]: 失败任务
+                - generic [ref=e178]: "0"
+                - generic [ref=e179]: 已结束任务
+              - generic [ref=e180]:
+                - generic [ref=e181]: 任务成功率
+                - generic [ref=e182]: 100%
+                - generic [ref=e183]: 成功 / 已结束
+            - status [ref=e184]: ● 当前无异常 · 正常任务持续完成（本卡片示例）
+            - generic "趋势图系列" [ref=e185]:
+              - button "成功执行" [pressed] [ref=e186] [cursor=pointer]
+              - button "成功同步" [pressed] [ref=e188] [cursor=pointer]
+              - button "失败任务" [pressed] [ref=e190] [cursor=pointer]
+            - generic [ref=e192]:
+              - group "运行任务数量趋势：成功执行、成功同步、失败任务，每小时结束任务数" [ref=e193]:
+                - generic [ref=e194]: "0"
+                - generic [ref=e195]: "10"
+                - generic [ref=e196]: "20"
+                - generic [ref=e197]: "30"
+                - generic [ref=e198]: "40"
+                - generic [ref=e199]: "50"
+                - generic [ref=e200]: 项
+                - generic [ref=e214]: 09:00
+                - button "查看 09:00 信号" [ref=e215]
+                - generic [ref=e216]: 10:00
+                - button "查看 10:00 信号" [ref=e217]
+                - generic [ref=e218]: 11:00
+                - button "查看 11:00 信号" [ref=e219]
+                - generic [ref=e220]: 12:00
+                - button "查看 12:00 信号" [ref=e221]
+                - generic [ref=e222]: 13:00
+                - button "查看 13:00 信号" [ref=e223]
+                - generic [ref=e224]: 14:00
+                - button "查看 14:00 信号" [ref=e225]
+                - generic [ref=e226]: 15:00
+                - button "查看 15:00 信号" [ref=e227]
+              - status:
+                - strong: 15:00–16:00 · 示例
+                - generic:
+                  - generic: 成功执行
+                  - generic: "31"
+                - generic:
+                  - generic: 成功同步
+                  - generic: "8"
+                - generic:
+                  - generic: 失败任务
+                  - generic: "0"
+            - generic [ref=e228]:
+              - button "上一个时间点" [ref=e229] [cursor=pointer]: ←
+              - generic [ref=e230]: 15:00 · 成功执行 31 / 成功同步 8 / 失败任务 0
+              - button "下一个时间点" [ref=e231] [cursor=pointer]: →
+            - generic [ref=e232]: 按结束时间分桶；成功执行不含同步任务。示例与其它卡片独立。
+          - generic [ref=e233]:
+            - generic [ref=e234]:
+              - generic [ref=e235]:
+                - generic [ref=e236]: EVENT COMPOSITION
+                - heading "运行事件来源" [level=2] [ref=e237]
+              - generic [ref=e238]: 24 小时 · 示例
+            - generic [ref=e239]:
+              - img "运行事件来源分布示例，100条事件，点击图例查看分类" [ref=e240]
+              - generic:
+                - strong: "100"
+                - generic: 事件总量
+                - generic: 过去 24 小时 · 示例
+            - generic "事件来源分类" [ref=e248]:
+              - button "监控告警 36 36%" [ref=e249] [cursor=pointer]:
+                - generic [ref=e251]: 监控告警
+                - generic [ref=e252]: "36"
+                - generic [ref=e253]: 36%
+              - button "交付执行 27 27%" [ref=e254] [cursor=pointer]:
+                - generic [ref=e256]: 交付执行
+                - generic [ref=e257]: "27"
+                - generic [ref=e258]: 27%
+              - button "资源同步 18 18%" [ref=e259] [cursor=pointer]:
+                - generic [ref=e261]: 资源同步
+                - generic [ref=e262]: "18"
+                - generic [ref=e263]: 18%
+              - button "容器事件 12 12%" [ref=e264] [cursor=pointer]:
+                - generic [ref=e266]: 容器事件
+                - generic [ref=e267]: "12"
+                - generic [ref=e268]: 12%
+              - button "成本治理 7 7%" [ref=e269] [cursor=pointer]:
+                - generic [ref=e271]: 成本治理
+                - generic [ref=e272]: "7"
+                - generic [ref=e273]: 7%
+        - generic [ref=e274]:
+          - generic [ref=e275]:
+            - generic [ref=e276]:
+              - generic [ref=e277]:
+                - generic [ref=e278]: TASK DELIVERY
+                - heading "任务完成情况" [level=2] [ref=e279]
+              - generic [ref=e280]: 数量 / 项 · 示例
+            - generic [ref=e281]:
+              - generic [ref=e282]: 已完成
+              - generic [ref=e284]: 进行中
+              - generic [ref=e286]: 失败
+            - generic [ref=e288]:
+              - button "云同步：已完成 46，进行中 3，失败 1" [ref=e289] [cursor=pointer]:
+                - generic [ref=e290]: 云同步
+                - strong [ref=e292]: "50"
+              - button "自动化：已完成 34，进行中 2，失败 0" [ref=e293] [cursor=pointer]:
+                - generic [ref=e294]: 自动化
+                - strong [ref=e296]: "36"
+              - button "发布任务：已完成 14，进行中 2，失败 3" [ref=e297] [cursor=pointer]:
+                - generic [ref=e298]: 发布任务
+                - strong [ref=e300]: "19"
+              - button "资源导出：已完成 22，进行中 1，失败 0" [ref=e301] [cursor=pointer]:
+                - generic [ref=e302]: 资源导出
+                - strong [ref=e304]: "23"
+            - generic [ref=e305]: 相同数量刻度 · 悬浮或聚焦查看任务明细
+          - generic [ref=e306]:
+            - generic [ref=e307]:
+              - heading "最近事件" [level=2] [ref=e308]
+              - generic [ref=e309]: 按时间 · 示例
+            - generic [ref=e310]:
+              - generic [ref=e311]:
+                - generic [ref=e313]:
+                  - paragraph [ref=e314]: 资源采集任务已完成
+                  - text: 示例云账号 · 数据已汇总
+                - time [ref=e315]: 15:02
+              - generic [ref=e316]:
+                - generic [ref=e318]:
+                  - paragraph [ref=e319]: 支付服务触发严重告警
+                  - text: 生产环境 · 等待确认
+                - time [ref=e320]: 14:58
+              - generic [ref=e321]:
+                - generic [ref=e323]:
+                  - paragraph [ref=e324]: 成本优化建议已指派
+                  - text: 成本治理 · 负责人已确认
+                - time [ref=e325]: 14:51
+        - generic [ref=e326]:
+          - generic [ref=e327]: 演示模式：轨道环与链路光流展示逻辑关联；可暂停，不代表实际流量。
+          - link "查看完整评估报告 ↗" [ref=e328] [cursor=pointer]:
+            - /url: 视觉与交互升级评估报告.md
+        - status [ref=e329]

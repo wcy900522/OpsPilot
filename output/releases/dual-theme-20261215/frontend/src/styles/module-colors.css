@@ -1,0 +1,33 @@
+:root { --module-color: var(--color-primary); }
+.main-container:is([data-module="dashboard"], [data-module="finops"], [data-module="monitoring"]) { --module-color: var(--data-ink); }
+.main-container:is([data-module="cmdb"], [data-module="knowledge"], [data-module="kubernetes"]) { --module-color: var(--chart-blue); }
+.main-container:is([data-module="cloud-resource-center"], [data-module="operations"]) { --module-color: var(--chart-cyan); }
+.main-container:is([data-module="applications"], [data-module="automation"]) { --module-color: var(--chart-violet); }
+.main-container[data-module="cicd"] { --module-color: var(--chart-pink); }
+.main-container[data-module="log-center"] { --module-color: var(--chart-amber); }
+
+/* Navigation and the sign-in identity panel remain dark in both modes. */
+:is(.sidebar, .login-insight, .el-menu--popup-container) {
+  color-scheme: dark;
+  --module-color: var(--menu-indicator);
+  --text-primary: var(--menu-text-active);
+  --text-secondary: var(--menu-text);
+  --text-tertiary: #a3b4cc;
+  --surface-muted: rgb(255 255 255 / 4%);
+  --divider: var(--menu-border);
+  --el-menu-bg-color: var(--menu-bg);
+  --el-menu-text-color: var(--menu-text);
+  --el-menu-hover-bg-color: var(--menu-bg-hover);
+  --el-menu-active-color: var(--menu-text-active);
+}
+.sidebar [data-module]:is([data-module="dashboard"], [data-module="monitoring"], [data-module="finops"]) { --module-color: #5eead4; }
+.sidebar [data-module]:is([data-module="applications"], [data-module="automation"], [data-module="system"]) { --module-color: #c4b5fd; }
+.sidebar [data-module="cicd"] { --module-color: #f9a8d4; }
+.sidebar [data-module="log-center"] { --module-color: #fcd34d; }
+.el-menu--popup-container .el-menu { background: var(--menu-bg); }
+.el-menu--popup-container .el-menu-item.is-active { background: var(--menu-bg-active); font-weight: 600; }
+.main-container .metric-rail__value.is-accent { color: var(--data-ink); }
+.main-container .el-tabs__active-bar { background: var(--module-color); }
+.main-container .content :is(.metric-card,.metric-tile,.finops-metric) {
+  border-top-color: color-mix(in srgb, var(--signal, var(--module-color)) 52%, var(--border-color));
+}

@@ -1,0 +1,3804 @@
+{
+  "provider": "tencent",
+  "version": "2026-11-19.r1",
+  "sources": [
+    {
+      "key": "tc",
+      "url": "https://cloud.tencent.com/product/",
+      "role": "product_listing",
+      "sha256": "02b8d359d0df3213ad34b409fbb3df0510ae752b41345952bf502f77cac84a8a",
+      "fetched_at": "2026-11-19T09:51:25.378133+00:00"
+    }
+  ],
+  "fetched_at": "2026-11-19T09:51:25.378133+00:00",
+  "products": [
+    {
+      "product_code": "aas",
+      "name": "音频审核",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aas"
+    },
+    {
+      "product_code": "aca",
+      "name": "AI 临床助手",
+      "category": "ai",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aca"
+    },
+    {
+      "product_code": "acc",
+      "name": "CodeBuddy",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯智能体",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/acc",
+      "english_name": "CodeBuddy"
+    },
+    {
+      "product_code": "ace",
+      "name": "游戏反作弊 ACE",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ace"
+    },
+    {
+      "product_code": "acss",
+      "name": "账号安全服务",
+      "category": "security",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/acss"
+    },
+    {
+      "product_code": "adp",
+      "name": "腾讯云智能体开发平台",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯大模型",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/adp"
+    },
+    {
+      "product_code": "adt",
+      "name": "腾讯设计 Ardot",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 设计协同管理工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/adt"
+    },
+    {
+      "product_code": "advisor",
+      "name": "智能顾问",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/advisor"
+    },
+    {
+      "product_code": "agc",
+      "name": "Agent 集群服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/agc"
+    },
+    {
+      "product_code": "agentobs",
+      "name": "Agent 可观测服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/agentobs"
+    },
+    {
+      "product_code": "agentstorage",
+      "name": "Agent 存储服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/agentstorage"
+    },
+    {
+      "product_code": "agm",
+      "name": "Agent 记忆服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/agm"
+    },
+    {
+      "product_code": "ags",
+      "name": "Agent Runtime",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ags",
+      "english_name": "Agent Runtime"
+    },
+    {
+      "product_code": "agsx",
+      "name": "Agent 沙箱服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/agsx"
+    },
+    {
+      "product_code": "agw",
+      "name": "Agent 网关服务",
+      "category": "container",
+      "source_category": "容器与中间件 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/agw"
+    },
+    {
+      "product_code": "aia",
+      "name": "Anycast 公网加速",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aia"
+    },
+    {
+      "product_code": "aicc",
+      "name": "TC-AICC可信计算",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aicc"
+    },
+    {
+      "product_code": "aim",
+      "name": "AI 可观测",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aim"
+    },
+    {
+      "product_code": "aipa",
+      "name": "精准预约",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aipa"
+    },
+    {
+      "product_code": "aiptp",
+      "name": "AI 智能渗透测试平台",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/aiptp"
+    },
+    {
+      "product_code": "ama",
+      "name": "AI 就医助手",
+      "category": "ai",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ama"
+    },
+    {
+      "product_code": "api",
+      "name": "云 API",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / API 与工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/api"
+    },
+    {
+      "product_code": "apism",
+      "name": "API安全",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/apism"
+    },
+    {
+      "product_code": "apm",
+      "name": "应用性能监控",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/apm"
+    },
+    {
+      "product_code": "as",
+      "name": "弹性伸缩",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/as"
+    },
+    {
+      "product_code": "asd",
+      "name": "应用安全开发",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/asd"
+    },
+    {
+      "product_code": "asr",
+      "name": "语音识别",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯云语音",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/asr"
+    },
+    {
+      "product_code": "ba",
+      "name": "ICP备案",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 网站与备案",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ba"
+    },
+    {
+      "product_code": "batch",
+      "name": "批量计算",
+      "category": "compute",
+      "source_category": "计算 / 高性能计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/batch"
+    },
+    {
+      "product_code": "bdhmocd",
+      "name": "人群热力大数据",
+      "category": "big_data",
+      "source_category": "大数据 / 数据应用与可视化",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bdhmocd"
+    },
+    {
+      "product_code": "bdrc",
+      "name": "灾备中心",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bdrc"
+    },
+    {
+      "product_code": "bh",
+      "name": "运维安全中心（堡垒机）",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bh"
+    },
+    {
+      "product_code": "bi",
+      "name": "腾讯云 BI",
+      "category": "big_data",
+      "source_category": "大数据 / 数据应用与可视化",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bi"
+    },
+    {
+      "product_code": "bis",
+      "name": "跨链服务平台",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 区块链",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bis"
+    },
+    {
+      "product_code": "bma",
+      "name": "品牌经营管家",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bma"
+    },
+    {
+      "product_code": "bpaas",
+      "name": "商业流程服务",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bpaas"
+    },
+    {
+      "product_code": "bsca",
+      "name": "软件成分分析",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bsca"
+    },
+    {
+      "product_code": "btm",
+      "name": "BOT流量管理",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/btm"
+    },
+    {
+      "product_code": "bwp",
+      "name": "共享带宽包",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/bwp"
+    },
+    {
+      "product_code": "caef",
+      "name": "CA加密服务",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/caef"
+    },
+    {
+      "product_code": "calling",
+      "name": "音视频通话 SDK",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/calling"
+    },
+    {
+      "product_code": "cam",
+      "name": "访问管理",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cam"
+    },
+    {
+      "product_code": "captcha",
+      "name": "验证码",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/captcha"
+    },
+    {
+      "product_code": "car",
+      "name": "应用云渲染",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/car"
+    },
+    {
+      "product_code": "cat",
+      "name": "云拨测",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cat"
+    },
+    {
+      "product_code": "cbm",
+      "name": "裸金属云服务器",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cbm"
+    },
+    {
+      "product_code": "cbs",
+      "name": "云硬盘",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cbs",
+      "api_url": "https://cloud.tencent.com/document/api/362",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cbs",
+          "api_url": "https://cloud.tencent.com/document/api/362",
+          "api_version": "2017-03-12",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "DescribeDisks",
+          "name": "云盘",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cbs",
+          "api_url": "https://cloud.tencent.com/document/api/362",
+          "api_version": "2017-03-12",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "DescribeSnapshots",
+          "name": "快照",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cbsec",
+      "name": "Codebuddy Security",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cbsec",
+      "english_name": "Codebuddy Security"
+    },
+    {
+      "product_code": "ccc",
+      "name": "云联络中心",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ccc"
+    },
+    {
+      "product_code": "ccn",
+      "name": "云联网",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ccn"
+    },
+    {
+      "product_code": "cdb",
+      "name": "云数据库 MySQL",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cdb",
+      "api_url": "https://cloud.tencent.com/document/api/236",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cdb",
+          "api_url": "https://cloud.tencent.com/document/api/236",
+          "api_version": "2017-03-20",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "DescribeDBInstances",
+          "name": "数据库实例",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cdc",
+      "name": "本地专用集群",
+      "category": "compute",
+      "source_category": "计算 / 分布式云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cdc"
+    },
+    {
+      "product_code": "cdh",
+      "name": "专用宿主机",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cdh"
+    },
+    {
+      "product_code": "cdm",
+      "name": "云数据迁移",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cdm"
+    },
+    {
+      "product_code": "cdn",
+      "name": "内容分发网络 CDN",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / CDN与边缘平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cdn"
+    },
+    {
+      "product_code": "cds",
+      "name": "数据安全审计",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cds"
+    },
+    {
+      "product_code": "cdz",
+      "name": "专属可用区",
+      "category": "compute",
+      "source_category": "计算 / 分布式云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cdz"
+    },
+    {
+      "product_code": "cfs",
+      "name": "文件存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cfs"
+    },
+    {
+      "product_code": "cfw",
+      "name": "云防火墙",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cfw"
+    },
+    {
+      "product_code": "chc",
+      "name": "云托付物理服务器",
+      "category": "compute",
+      "source_category": "计算 / 分布式云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/chc"
+    },
+    {
+      "product_code": "chdfs",
+      "name": "云 HDFS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/chdfs"
+    },
+    {
+      "product_code": "ci",
+      "name": "数据万象",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ci"
+    },
+    {
+      "product_code": "cirs",
+      "name": "应急响应服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cirs"
+    },
+    {
+      "product_code": "ckafka",
+      "name": "消息队列 CKafka 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 消息队列",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ckafka"
+    },
+    {
+      "product_code": "clb",
+      "name": "负载均衡",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/clb",
+      "api_url": "https://cloud.tencent.com/document/api/214",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "clb",
+          "api_url": "https://cloud.tencent.com/document/api/214",
+          "api_version": "2018-03-17",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cli",
+      "name": "腾讯云命令行工具",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / API 与工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cli"
+    },
+    {
+      "product_code": "cloudaudit",
+      "name": "操作审计",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cloudaudit"
+    },
+    {
+      "product_code": "cloudrc",
+      "name": "资源中心",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cloudrc"
+    },
+    {
+      "product_code": "cloudstudio",
+      "name": "Cloud Studio（云端 IDE）",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cloudstudio"
+    },
+    {
+      "product_code": "cls",
+      "name": "日志服务",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cls"
+    },
+    {
+      "product_code": "cmem",
+      "name": "云数据库 Memcached",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cmem"
+    },
+    {
+      "product_code": "cmg",
+      "name": "云迁移",
+      "category": "storage",
+      "source_category": "存储 / 数据迁移",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cmg"
+    },
+    {
+      "product_code": "cmp",
+      "name": "多云管理",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cmp"
+    },
+    {
+      "product_code": "cnb",
+      "name": "云原生构建",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cnb"
+    },
+    {
+      "product_code": "cngw",
+      "name": "云原生智能网关",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 微服务工具与平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cngw"
+    },
+    {
+      "product_code": "codesign",
+      "name": "设计协作平台",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 设计协同管理工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/codesign"
+    },
+    {
+      "product_code": "coding",
+      "name": "CODING DevOps",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/coding",
+      "english_name": "CODING DevOps"
+    },
+    {
+      "product_code": "config",
+      "name": "配置审计",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/config"
+    },
+    {
+      "product_code": "control-center",
+      "name": "控制中心",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/control-center"
+    },
+    {
+      "product_code": "cos",
+      "name": "对象存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cos",
+      "api_url": "https://cloud.tencent.com/document/product/436/8291",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cos",
+          "api_url": "https://cloud.tencent.com/document/product/436/8291",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "cpay",
+      "name": "云支付",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 金融服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cpay"
+    },
+    {
+      "product_code": "crg",
+      "name": "内容识别",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/crg"
+    },
+    {
+      "product_code": "crtr",
+      "name": "云渲染",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/crtr"
+    },
+    {
+      "product_code": "csc",
+      "name": "代码签名证书",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/csc"
+    },
+    {
+      "product_code": "cscbot",
+      "name": "文本机器人",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点客服",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cscbot"
+    },
+    {
+      "product_code": "cslr",
+      "name": "客服大模型机器人",
+      "category": "ai",
+      "source_category": "服务与营销 / 企点客服",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cslr"
+    },
+    {
+      "product_code": "css",
+      "name": "云直播",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/css"
+    },
+    {
+      "product_code": "cst",
+      "name": "客服工单",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点客服",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cst"
+    },
+    {
+      "product_code": "ctem",
+      "name": "暴露面管理服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ctem"
+    },
+    {
+      "product_code": "ctsdb",
+      "name": "时序数据库 CTSDB",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ctsdb"
+    },
+    {
+      "product_code": "cvd",
+      "name": "云桌面",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cvd"
+    },
+    {
+      "product_code": "cvm",
+      "name": "云服务器",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cvm",
+      "api_url": "https://cloud.tencent.com/document/api/213",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cvm",
+          "api_url": "https://cloud.tencent.com/document/api/213",
+          "api_version": "2017-03-12",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "InstanceId",
+            "instance_name": "InstanceName",
+            "region": "请求 Region"
+          },
+          "pagination": "Offset / Limit",
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cvm",
+          "api_url": "https://cloud.tencent.com/document/api/213",
+          "api_version": "2017-03-12",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "DescribeImages",
+          "name": "镜像",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cvp",
+      "name": "云手机",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cvp"
+    },
+    {
+      "product_code": "cwp",
+      "name": "主机安全",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cwp"
+    },
+    {
+      "product_code": "cynosdb",
+      "name": "TDSQL-C MySQL 版",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库 TDSQL",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/cynosdb"
+    },
+    {
+      "product_code": "das",
+      "name": "文档审核",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/das"
+    },
+    {
+      "product_code": "dataagent",
+      "name": "腾讯云数据分析智能体",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dataagent"
+    },
+    {
+      "product_code": "databuddy",
+      "name": "大数据智能体工作台DataBuddy",
+      "category": "big_data",
+      "source_category": "大数据 / 数据开发与治理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/databuddy"
+    },
+    {
+      "product_code": "datainlong",
+      "name": "数据集成",
+      "category": "big_data",
+      "source_category": "大数据 / 数据开发与治理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/datainlong"
+    },
+    {
+      "product_code": "dbbrain",
+      "name": "数据库智能管家 DBbrain",
+      "category": "database",
+      "source_category": "数据库 / 数据库 SaaS 服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dbbrain"
+    },
+    {
+      "product_code": "dbdc",
+      "name": "云数据库独享集群",
+      "category": "database",
+      "source_category": "数据库 / 数据库软硬一体",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dbdc"
+    },
+    {
+      "product_code": "dbexpert",
+      "name": "数据库专家服务",
+      "category": "database",
+      "source_category": "数据库 / 数据库 SaaS 服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dbexpert"
+    },
+    {
+      "product_code": "dbs",
+      "name": "数据库备份服务",
+      "category": "database",
+      "source_category": "数据库 / 数据库 SaaS 服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dbs"
+    },
+    {
+      "product_code": "dc",
+      "name": "专线接入",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dc"
+    },
+    {
+      "product_code": "ddcc",
+      "name": "数据库分布式云中心",
+      "category": "database",
+      "source_category": "数据库 / 数据库分布式云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ddcc"
+    },
+    {
+      "product_code": "ddos",
+      "name": "DDoS 防护",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / CDN与边缘平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ddos"
+    },
+    {
+      "product_code": "dlc",
+      "name": "数据湖计算 DLC",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dlc"
+    },
+    {
+      "product_code": "dmc",
+      "name": "数据库管理",
+      "category": "database",
+      "source_category": "数据库 / 数据库 SaaS 服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dmc"
+    },
+    {
+      "product_code": "dns",
+      "name": "云解析 DNS",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 域名管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dns",
+      "api_url": "https://cloud.tencent.com/document/api/1427",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "dnspod",
+          "api_url": "https://cloud.tencent.com/document/api/1427",
+          "api_version": "2021-03-23",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "DescribeDomainList",
+          "name": "托管域",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "doe",
+      "name": "文档抽取",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/doe"
+    },
+    {
+      "product_code": "domain",
+      "name": "域名注册",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 域名管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/domain",
+      "api_url": "https://cloud.tencent.com/document/api/242",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domain",
+          "api_url": "https://cloud.tencent.com/document/api/242",
+          "api_version": "2018-08-08",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "DescribeDomainNameList",
+          "name": "注册域名",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "ds",
+      "name": "文档服务",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ds"
+    },
+    {
+      "product_code": "dsgc",
+      "name": "数据安全治理中心",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dsgc"
+    },
+    {
+      "product_code": "dts",
+      "name": "数据传输服务",
+      "category": "database",
+      "source_category": "数据库 / 数据库 SaaS 服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/dts"
+    },
+    {
+      "product_code": "eb",
+      "name": "事件总线",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/eb"
+    },
+    {
+      "product_code": "ecc",
+      "name": "英文作文批改",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 教育服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ecc"
+    },
+    {
+      "product_code": "ecdn",
+      "name": "全站加速网络",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / CDN与边缘平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ecdn"
+    },
+    {
+      "product_code": "ecm",
+      "name": "边缘计算机器",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / 边缘计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ecm"
+    },
+    {
+      "product_code": "edgezone",
+      "name": "边缘可用区",
+      "category": "cdn_edge",
+      "source_category": "计算 / 分布式云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/edgezone"
+    },
+    {
+      "product_code": "eip",
+      "name": "弹性公网 IP",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/eip",
+      "api_url": "https://cloud.tencent.com/document/api/215",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeAddresses",
+          "name": "弹性公网 IP",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "eipv6",
+      "name": "弹性公网 IPv6",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/eipv6"
+    },
+    {
+      "product_code": "emr",
+      "name": "弹性 MapReduce",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/emr"
+    },
+    {
+      "product_code": "es",
+      "name": "Elasticsearch Service",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/es",
+      "english_name": "Elasticsearch Service"
+    },
+    {
+      "product_code": "esign",
+      "name": "腾讯电子签",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/esign"
+    },
+    {
+      "product_code": "etcrm",
+      "name": "电子行业-腾采通",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点商通",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/etcrm"
+    },
+    {
+      "product_code": "evt",
+      "name": "事件中心",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/evt"
+    },
+    {
+      "product_code": "expert-service",
+      "name": "安全专家服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/expert-service"
+    },
+    {
+      "product_code": "faceid",
+      "name": "人脸核身",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/faceid"
+    },
+    {
+      "product_code": "facerecognition",
+      "name": "人脸识别",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/facerecognition"
+    },
+    {
+      "product_code": "fda",
+      "name": "家医助手",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/fda"
+    },
+    {
+      "product_code": "fl",
+      "name": "网络流日志",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/fl"
+    },
+    {
+      "product_code": "fpcrdtp",
+      "name": "金融专有云开发测试平台",
+      "category": "developer_tools",
+      "source_category": "行业应用 / 金融服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/fpcrdtp"
+    },
+    {
+      "product_code": "fpga",
+      "name": "FPGA 云服务器",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/fpga"
+    },
+    {
+      "product_code": "fwm",
+      "name": "防火墙管理",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/fwm"
+    },
+    {
+      "product_code": "gaap",
+      "name": "全球应用加速",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/gaap"
+    },
+    {
+      "product_code": "gasfcs",
+      "name": "大模型备案咨询服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/gasfcs"
+    },
+    {
+      "product_code": "gme",
+      "name": "游戏多媒体引擎",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/gme"
+    },
+    {
+      "product_code": "goosefs",
+      "name": "数据加速器 GooseFS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/goosefs"
+    },
+    {
+      "product_code": "gpu",
+      "name": "GPU 云服务器",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/gpu"
+    },
+    {
+      "product_code": "gs",
+      "name": "云游戏",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/gs"
+    },
+    {
+      "product_code": "hai",
+      "name": "高性能应用服务",
+      "category": "compute",
+      "source_category": "计算 / 高性能计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/hai"
+    },
+    {
+      "product_code": "hcc",
+      "name": "高性能计算集群",
+      "category": "compute",
+      "source_category": "计算 / 高性能计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/hcc"
+    },
+    {
+      "product_code": "hcm",
+      "name": "数学作业批改",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 教育服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/hcm"
+    },
+    {
+      "product_code": "httpdns",
+      "name": "移动解析 HTTPDNS",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 域名管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/httpdns"
+    },
+    {
+      "product_code": "iac",
+      "name": "基础设施即代码",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iac"
+    },
+    {
+      "product_code": "iacp",
+      "name": "云资源自动化 for Crossplane",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iacp"
+    },
+    {
+      "product_code": "iatf",
+      "name": "云资源自动化 for Terraform",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iatf"
+    },
+    {
+      "product_code": "idsec",
+      "name": "Tencent OneID 身份安全",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/idsec"
+    },
+    {
+      "product_code": "iem",
+      "name": "教育智能批改",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iem"
+    },
+    {
+      "product_code": "ig",
+      "name": "智能导诊",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ig"
+    },
+    {
+      "product_code": "igtm",
+      "name": "智能全局流量管理",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 域名管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/igtm"
+    },
+    {
+      "product_code": "ihn",
+      "name": "智能高性能网络",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ihn"
+    },
+    {
+      "product_code": "im",
+      "name": "即时通信 IM",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/im"
+    },
+    {
+      "product_code": "imagecreation",
+      "name": "AI 创作",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/imagecreation"
+    },
+    {
+      "product_code": "imageunderstanding",
+      "name": "图像理解",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/imageunderstanding"
+    },
+    {
+      "product_code": "imga",
+      "name": "图片审核",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/imga"
+    },
+    {
+      "product_code": "ioa",
+      "name": "iOA 零信任安全管理系统",
+      "category": "security",
+      "source_category": "安全 / 零信任",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ioa"
+    },
+    {
+      "product_code": "iot-explorer",
+      "name": "实时互动-物联版",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iot-explorer"
+    },
+    {
+      "product_code": "iot-video-industry",
+      "name": "物联网智能视频服务(行业版)",
+      "category": "iot",
+      "source_category": "物联网 / 物联网",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iot-video-industry"
+    },
+    {
+      "product_code": "iotexplorer",
+      "name": "物联网开发平台",
+      "category": "iot",
+      "source_category": "物联网 / 物联网",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iotexplorer"
+    },
+    {
+      "product_code": "ip",
+      "name": "图片处理",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ip"
+    },
+    {
+      "product_code": "ipaas",
+      "name": "腾讯轻联",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 连接器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ipaas"
+    },
+    {
+      "product_code": "ipc",
+      "name": "智能预问诊",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ipc"
+    },
+    {
+      "product_code": "iqa",
+      "name": "客服智能质检",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点客服",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iqa"
+    },
+    {
+      "product_code": "iss",
+      "name": "智能视图计算平台",
+      "category": "storage",
+      "source_category": "存储 / 智能存储",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/iss"
+    },
+    {
+      "product_code": "ivh",
+      "name": "腾讯云智能数智人",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ivh"
+    },
+    {
+      "product_code": "ivld",
+      "name": "视频理解",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ivld"
+    },
+    {
+      "product_code": "keewidb",
+      "name": "云数据库 KeeWiDB",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/keewidb"
+    },
+    {
+      "product_code": "kms",
+      "name": "密钥管理系统",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/kms"
+    },
+    {
+      "product_code": "lcb",
+      "name": "慢直播",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lcb"
+    },
+    {
+      "product_code": "lcic",
+      "name": "实时互动-教育版",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lcic"
+    },
+    {
+      "product_code": "leb",
+      "name": "快直播",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/leb"
+    },
+    {
+      "product_code": "lexiang",
+      "name": "腾讯乐享",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lexiang"
+    },
+    {
+      "product_code": "lighthouse",
+      "name": "轻量应用服务器",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lighthouse"
+    },
+    {
+      "product_code": "lighthousecos",
+      "name": "轻量对象存储（Lighthouse版）",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lighthousecos"
+    },
+    {
+      "product_code": "lighthousedb",
+      "name": "轻量数据库",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库 TDSQL",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lighthousedb"
+    },
+    {
+      "product_code": "llmsgw",
+      "name": "AI Agent安全网关",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/llmsgw"
+    },
+    {
+      "product_code": "llmwaf",
+      "name": "大模型web应用防火墙",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/llmwaf"
+    },
+    {
+      "product_code": "lvb",
+      "name": "标准直播",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lvb"
+    },
+    {
+      "product_code": "lvc",
+      "name": "云导播台",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/lvc"
+    },
+    {
+      "product_code": "magicai",
+      "name": "企点营销云AI",
+      "category": "ai",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/magicai"
+    },
+    {
+      "product_code": "makers",
+      "name": "Web 与 Agent 开发部署平台 Makers",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / CDN与边缘平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/makers"
+    },
+    {
+      "product_code": "mall",
+      "name": "商场客留大数据",
+      "category": "big_data",
+      "source_category": "行业应用 / 建筑服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mall"
+    },
+    {
+      "product_code": "mas",
+      "name": "视频审核",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mas"
+    },
+    {
+      "product_code": "mcm",
+      "name": "多渠道营销",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mcm"
+    },
+    {
+      "product_code": "mcmp",
+      "name": "传媒云原生移动开发平台",
+      "category": "developer_tools",
+      "source_category": "行业应用 / 传媒服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mcmp"
+    },
+    {
+      "product_code": "medicalplatform",
+      "name": "数智医疗影像平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/medicalplatform"
+    },
+    {
+      "product_code": "mis",
+      "name": "智能检索",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mis"
+    },
+    {
+      "product_code": "mlvb",
+      "name": "直播 SDK",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mlvb"
+    },
+    {
+      "product_code": "mmdp",
+      "name": "多模态文档解析",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mmdp"
+    },
+    {
+      "product_code": "mmp",
+      "name": "多媒体处理",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mmp"
+    },
+    {
+      "product_code": "mna",
+      "name": "多网聚合加速（腾讯云聚通）",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / CDN与边缘平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mna"
+    },
+    {
+      "product_code": "mongodb",
+      "name": "云数据库 MongoDB",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mongodb"
+    },
+    {
+      "product_code": "mpa",
+      "name": "小程序加速",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mpa"
+    },
+    {
+      "product_code": "mps",
+      "name": "媒体处理",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mps"
+    },
+    {
+      "product_code": "mpse",
+      "name": "媒体处理企业版",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mpse"
+    },
+    {
+      "product_code": "mpsp",
+      "name": "小程序安全防护",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mpsp"
+    },
+    {
+      "product_code": "mpss",
+      "name": "小程序安全检测",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mpss"
+    },
+    {
+      "product_code": "mqtt",
+      "name": "消息队列 MQTT 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 消息队列",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mqtt"
+    },
+    {
+      "product_code": "mrp",
+      "name": "材料研究平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 科创服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mrp"
+    },
+    {
+      "product_code": "mrs",
+      "name": "医疗报告结构化",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mrs"
+    },
+    {
+      "product_code": "msas",
+      "name": "应用管理",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 微服务工具与平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/msas"
+    },
+    {
+      "product_code": "mss",
+      "name": "安全托管服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mss"
+    },
+    {
+      "product_code": "mts",
+      "name": "媒体传输加速",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/mts"
+    },
+    {
+      "product_code": "multimodal-docai",
+      "name": "多模态文档智能",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/multimodal-docai"
+    },
+    {
+      "product_code": "nat",
+      "name": "NAT 网关",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/nat"
+    },
+    {
+      "product_code": "ndr",
+      "name": "NDR网络威胁检测系统",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ndr"
+    },
+    {
+      "product_code": "nexa",
+      "name": "TDSQL Nexa",
+      "category": "database",
+      "source_category": "数据库 / AI 原生数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/nexa",
+      "english_name": "TDSQL Nexa"
+    },
+    {
+      "product_code": "nges",
+      "name": "NGES 医生互动管理套件",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/nges"
+    },
+    {
+      "product_code": "ngescrm",
+      "name": "药械客户管理",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ngescrm"
+    },
+    {
+      "product_code": "ngesevents",
+      "name": "药械会议管理",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ngesevents"
+    },
+    {
+      "product_code": "nips",
+      "name": "网络入侵防护系统",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/nips"
+    },
+    {
+      "product_code": "nitrofs",
+      "name": "智算存储 NitroFS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/nitrofs"
+    },
+    {
+      "product_code": "nvs",
+      "name": "号码认证",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 云通信",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/nvs"
+    },
+    {
+      "product_code": "oceanus",
+      "name": "流计算 Oceanus",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/oceanus"
+    },
+    {
+      "product_code": "ocr",
+      "name": "文字识别",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ocr"
+    },
+    {
+      "product_code": "ocs",
+      "name": "在线坐席",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点客服",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ocs"
+    },
+    {
+      "product_code": "omics",
+      "name": "腾讯健康组学平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/omics"
+    },
+    {
+      "product_code": "orcaterm",
+      "name": "腾讯云遨驰终端",
+      "category": "compute",
+      "source_category": "计算 / 操作系统与工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/orcaterm"
+    },
+    {
+      "product_code": "organization",
+      "name": "集团账号管理",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/organization"
+    },
+    {
+      "product_code": "pag",
+      "name": "PAG 动效",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 设计协同管理工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/pag"
+    },
+    {
+      "product_code": "pc",
+      "name": "对等连接",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/pc"
+    },
+    {
+      "product_code": "player",
+      "name": "播放器 SDK",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/player"
+    },
+    {
+      "product_code": "pls",
+      "name": "私有连接",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/pls"
+    },
+    {
+      "product_code": "plus",
+      "name": "数字孪生可视化专业版RayData Plus",
+      "category": "big_data",
+      "source_category": "大数据 / 数据应用与可视化",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/plus"
+    },
+    {
+      "product_code": "postgres",
+      "name": "云数据库 PostgreSQL",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/postgres"
+    },
+    {
+      "product_code": "privatedns",
+      "name": "私有域解析 Private DNS",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 域名管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/privatedns"
+    },
+    {
+      "product_code": "pts",
+      "name": "云压测",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/pts"
+    },
+    {
+      "product_code": "push",
+      "name": "推送 Push",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/push"
+    },
+    {
+      "product_code": "qapm",
+      "name": "腾讯客户端性能分析",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 移动服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/qapm"
+    },
+    {
+      "product_code": "qtrade",
+      "name": "金融行业-QTrade",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点商通",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/qtrade"
+    },
+    {
+      "product_code": "rce",
+      "name": "风险识别 RCE",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/rce"
+    },
+    {
+      "product_code": "region",
+      "name": "地域管理系统",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/region"
+    },
+    {
+      "product_code": "roomkit",
+      "name": "多人音视频房间 SDK",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/roomkit"
+    },
+    {
+      "product_code": "rtcube",
+      "name": "音视频终端 SDK(腾讯云视立方)",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/rtcube"
+    },
+    {
+      "product_code": "rum",
+      "name": "前端性能监控",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/rum"
+    },
+    {
+      "product_code": "rumpro",
+      "name": "终端性能监控PRO",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/rumpro"
+    },
+    {
+      "product_code": "sas",
+      "name": "SD-WAN 接入服务",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/sas"
+    },
+    {
+      "product_code": "scf",
+      "name": "云函数",
+      "category": "compute",
+      "source_category": "计算 / Serverless",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/scf"
+    },
+    {
+      "product_code": "scse",
+      "name": "密评咨询服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/scse"
+    },
+    {
+      "product_code": "ses",
+      "name": "邮件推送",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 云通信",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ses"
+    },
+    {
+      "product_code": "sls",
+      "name": "Serverless 应用中心",
+      "category": "compute",
+      "source_category": "计算 / Serverless",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/sls"
+    },
+    {
+      "product_code": "slshttp",
+      "name": "Serverless HTTP 服务",
+      "category": "compute",
+      "source_category": "计算 / Serverless",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/slshttp"
+    },
+    {
+      "product_code": "smh",
+      "name": "智能媒资托管",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/smh"
+    },
+    {
+      "product_code": "sms",
+      "name": "短信",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 云通信",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/sms"
+    },
+    {
+      "product_code": "soc",
+      "name": "云安全中心",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/soc"
+    },
+    {
+      "product_code": "sps",
+      "name": "安全服务平台",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/sps"
+    },
+    {
+      "product_code": "sqlserver",
+      "name": "云数据库 SQL Server",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/sqlserver"
+    },
+    {
+      "product_code": "srag",
+      "name": "注册配置治理",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 微服务工具与平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/srag"
+    },
+    {
+      "product_code": "srgpl",
+      "name": "智慧零售增长平台 Lite 版",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 零售服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/srgpl"
+    },
+    {
+      "product_code": "ssl",
+      "name": "SSL 证书",
+      "category": "security",
+      "source_category": "安全 / 数据安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ssl"
+    },
+    {
+      "product_code": "ssr",
+      "name": "Serverless SSR",
+      "category": "compute",
+      "source_category": "计算 / Serverless",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ssr",
+      "english_name": "Serverless SSR"
+    },
+    {
+      "product_code": "survey",
+      "name": "腾讯问卷",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/survey"
+    },
+    {
+      "product_code": "taco",
+      "name": "计算加速套件 TACO Kit",
+      "category": "compute",
+      "source_category": "计算 / 操作系统与工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/taco"
+    },
+    {
+      "product_code": "tae",
+      "name": "威胁情报云查与本地引擎",
+      "category": "security",
+      "source_category": "安全 / 安全运营",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tae"
+    },
+    {
+      "product_code": "taf",
+      "name": "广告作弊检测",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/taf"
+    },
+    {
+      "product_code": "tagresources",
+      "name": "标签",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tagresources"
+    },
+    {
+      "product_code": "taidc",
+      "name": "腾讯云智绘",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/taidc"
+    },
+    {
+      "product_code": "tandon",
+      "name": "腾讯云安灯",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tandon"
+    },
+    {
+      "product_code": "taop",
+      "name": "腾讯觅影开放实验平台",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 平台产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/taop"
+    },
+    {
+      "product_code": "tapd",
+      "name": "TAPD 敏捷项目管理",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tapd"
+    },
+    {
+      "product_code": "tas",
+      "name": "文本审核",
+      "category": "storage",
+      "source_category": "存储 / 存储数据服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tas"
+    },
+    {
+      "product_code": "tat",
+      "name": "自动化助手",
+      "category": "compute",
+      "source_category": "计算 / 计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tat"
+    },
+    {
+      "product_code": "tbaas",
+      "name": "腾讯云区块链服务平台 TBaaS",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 区块链",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tbaas"
+    },
+    {
+      "product_code": "tbds",
+      "name": "大数据处理套件 TBDS",
+      "category": "big_data",
+      "source_category": "大数据 / 数据开发与治理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tbds"
+    },
+    {
+      "product_code": "tbs",
+      "name": "腾讯浏览服务",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tbs"
+    },
+    {
+      "product_code": "tca",
+      "name": "腾讯云助手",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / API 与工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tca"
+    },
+    {
+      "product_code": "tcap",
+      "name": "腾讯云代码分析",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcap"
+    },
+    {
+      "product_code": "tcb",
+      "name": "云开发 CloudBase",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云原生应用平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcb"
+    },
+    {
+      "product_code": "tcbs",
+      "name": "云开发 CloudBase for Supabase 版",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云原生应用平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcbs"
+    },
+    {
+      "product_code": "tcca",
+      "name": "腾讯云 CA",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcca"
+    },
+    {
+      "product_code": "tccp",
+      "name": "腾讯云商付",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tccp"
+    },
+    {
+      "product_code": "tcdc",
+      "name": "腾讯云分布式缓存数据库",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcdc"
+    },
+    {
+      "product_code": "tcdi",
+      "name": "CA数字身份",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcdi"
+    },
+    {
+      "product_code": "tced",
+      "name": "腾讯云企业网盘",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tced"
+    },
+    {
+      "product_code": "tchd",
+      "name": "腾讯云健康看板",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tchd"
+    },
+    {
+      "product_code": "tchouse",
+      "name": "腾讯云数据仓库 TCHouse-X",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tchouse"
+    },
+    {
+      "product_code": "tchousec",
+      "name": "腾讯云数据仓库 TCHouse-C",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tchousec"
+    },
+    {
+      "product_code": "tchoused",
+      "name": "腾讯云数据仓库 TCHouse-D",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tchoused"
+    },
+    {
+      "product_code": "tchousep",
+      "name": "腾讯云数据仓库 TCHouse-P",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tchousep"
+    },
+    {
+      "product_code": "tclake",
+      "name": "多模态智能数据湖 TCLake",
+      "category": "big_data",
+      "source_category": "大数据 / 数据分析",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tclake"
+    },
+    {
+      "product_code": "tcmg",
+      "name": "Grafana 服务",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcmg"
+    },
+    {
+      "product_code": "tcmq",
+      "name": "消息队列 CMQ 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 消息队列",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcmq"
+    },
+    {
+      "product_code": "tcop",
+      "name": "腾讯云可观测平台",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcop"
+    },
+    {
+      "product_code": "tcpm",
+      "name": "云监控",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcpm"
+    },
+    {
+      "product_code": "tcr",
+      "name": "容器镜像服务",
+      "category": "container",
+      "source_category": "计算 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcr"
+    },
+    {
+      "product_code": "tcss",
+      "name": "容器安全服务",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tcss"
+    },
+    {
+      "product_code": "tdai",
+      "name": "腾讯云数据库AI服务",
+      "category": "database",
+      "source_category": "数据库 / 数据库 SaaS 服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tdai"
+    },
+    {
+      "product_code": "tdata",
+      "name": "数据库一体机 TData",
+      "category": "database",
+      "source_category": "数据库 / 数据库软硬一体",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tdata"
+    },
+    {
+      "product_code": "tdb",
+      "name": "腾讯文档企业版",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tdb"
+    },
+    {
+      "product_code": "tddbms",
+      "name": "分布式数据库 TDSQL",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库 TDSQL",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tddbms"
+    },
+    {
+      "product_code": "tdid",
+      "name": "分布式身份",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 区块链",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tdid"
+    },
+    {
+      "product_code": "tds",
+      "name": "设备安全",
+      "category": "security",
+      "source_category": "安全 / 业务风控",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tds"
+    },
+    {
+      "product_code": "tdsqlb",
+      "name": "TDSQL Boundless",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库 TDSQL",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tdsqlb",
+      "english_name": "TDSQL Boundless"
+    },
+    {
+      "product_code": "tdsqlc",
+      "name": "云原生数据库 TDSQL-C",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库 TDSQL",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tdsqlc"
+    },
+    {
+      "product_code": "tefp",
+      "name": "企业金融服务平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 金融服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tefp"
+    },
+    {
+      "product_code": "teo",
+      "name": "边缘安全加速平台 EO",
+      "category": "cdn_edge",
+      "source_category": "CDN与边缘 / CDN与边缘平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/teo"
+    },
+    {
+      "product_code": "thds",
+      "name": "腾讯健康数据服务",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/thds"
+    },
+    {
+      "product_code": "thed",
+      "name": "腾讯健康药箱",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/thed"
+    },
+    {
+      "product_code": "thpc",
+      "name": "高性能计算平台",
+      "category": "compute",
+      "source_category": "计算 / 高性能计算",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/thpc"
+    },
+    {
+      "product_code": "tione",
+      "name": "腾讯云大模型训推平台TI-ONE",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 平台产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tione"
+    },
+    {
+      "product_code": "tiw",
+      "name": "互动白板",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 教育服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tiw"
+    },
+    {
+      "product_code": "tke",
+      "name": "容器服务",
+      "category": "container",
+      "source_category": "计算 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tke",
+      "api_url": "https://cloud.tencent.com/document/api/457",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "tke",
+          "api_url": "https://cloud.tencent.com/document/api/457",
+          "api_version": "2018-05-25",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "DescribeClusters",
+          "name": "托管集群",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "tkeserverless",
+      "name": "Serverless 容器服务",
+      "category": "container",
+      "source_category": "计算 / 容器",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tkeserverless"
+    },
+    {
+      "product_code": "tm",
+      "name": "腾讯会议",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tm"
+    },
+    {
+      "product_code": "tmcfa",
+      "name": "融合分析",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tmcfa"
+    },
+    {
+      "product_code": "tmcscrm",
+      "name": "企微互动",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tmcscrm"
+    },
+    {
+      "product_code": "tmmca",
+      "name": "医疗内容平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 医疗服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tmmca"
+    },
+    {
+      "product_code": "tmp",
+      "name": "Prometheus 监控服务",
+      "category": "observability",
+      "source_category": "容器与中间件 / 云原生可观测",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tmp"
+    },
+    {
+      "product_code": "tmt",
+      "name": "机器翻译",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tmt"
+    },
+    {
+      "product_code": "tokenhub",
+      "name": "大模型服务平台 TokenHub",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯大模型",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tokenhub"
+    },
+    {
+      "product_code": "tools",
+      "name": "检测工具",
+      "category": "domain_web",
+      "source_category": "云通信与企业服务 / 域名管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tools"
+    },
+    {
+      "product_code": "tourism",
+      "name": "文旅客情大数据",
+      "category": "big_data",
+      "source_category": "行业应用 / 文旅服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tourism"
+    },
+    {
+      "product_code": "tp",
+      "name": "共享流量包",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tp"
+    },
+    {
+      "product_code": "tpts",
+      "name": "渗透测试服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tpts"
+    },
+    {
+      "product_code": "tpulsar",
+      "name": "消息队列 Pulsar 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 消息队列",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tpulsar"
+    },
+    {
+      "product_code": "tqdcdp",
+      "name": "客户数据平台",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tqdcdp"
+    },
+    {
+      "product_code": "tqdde",
+      "name": "数字会展",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tqdde"
+    },
+    {
+      "product_code": "tqdlm",
+      "name": "客户忠诚度管理",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tqdlm"
+    },
+    {
+      "product_code": "tqdma",
+      "name": "营销自动化",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tqdma"
+    },
+    {
+      "product_code": "tqdpa",
+      "name": "画像分析",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tqdpa"
+    },
+    {
+      "product_code": "tqdrem",
+      "name": "营销智能推荐",
+      "category": "enterprise_other",
+      "source_category": "服务与营销 / 企点营销云",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tqdrem"
+    },
+    {
+      "product_code": "trabbit",
+      "name": "消息队列 RabbitMQ 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 消息队列",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/trabbit"
+    },
+    {
+      "product_code": "trocket",
+      "name": "消息队列 RocketMQ 版",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 消息队列",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/trocket"
+    },
+    {
+      "product_code": "trro",
+      "name": "实时互动-工业能源版",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/trro"
+    },
+    {
+      "product_code": "trtc",
+      "name": "实时音视频",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/trtc"
+    },
+    {
+      "product_code": "trtccopilot",
+      "name": "TRTC云助手",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云资源管理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/trtccopilot"
+    },
+    {
+      "product_code": "ts",
+      "name": "TencentOS Server",
+      "category": "compute",
+      "source_category": "计算 / 操作系统与工具",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ts",
+      "english_name": "TencentOS Server"
+    },
+    {
+      "product_code": "tsc",
+      "name": "极速高清",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tsc"
+    },
+    {
+      "product_code": "tscms",
+      "name": "内容安全平台",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 应用产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tscms"
+    },
+    {
+      "product_code": "tsf",
+      "name": "微服务平台 TSF",
+      "category": "middleware",
+      "source_category": "容器与中间件 / 微服务工具与平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tsf"
+    },
+    {
+      "product_code": "tsrffgp",
+      "name": "腾讯智慧零售四力增长平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 零售服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tsrffgp"
+    },
+    {
+      "product_code": "tstor",
+      "name": "存储一体机",
+      "category": "storage",
+      "source_category": "存储 / 混合云存储",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tstor"
+    },
+    {
+      "product_code": "tstorb2000",
+      "name": "备份一体机",
+      "category": "storage",
+      "source_category": "存储 / 混合云存储",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tstorb2000"
+    },
+    {
+      "product_code": "tts",
+      "name": "语音合成",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯云语音",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/tts"
+    },
+    {
+      "product_code": "ugsv",
+      "name": "短视频 SDK",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/ugsv"
+    },
+    {
+      "product_code": "vdb",
+      "name": "向量数据库",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/vdb"
+    },
+    {
+      "product_code": "vms",
+      "name": "语音消息",
+      "category": "media",
+      "source_category": "视频服务 / 实时互动",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/vms"
+    },
+    {
+      "product_code": "vod",
+      "name": "云点播",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/vod"
+    },
+    {
+      "product_code": "voda",
+      "name": "媒资 AIGC",
+      "category": "media",
+      "source_category": "视频服务 / 视频服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/voda"
+    },
+    {
+      "product_code": "vpc",
+      "name": "私有网络",
+      "category": "network",
+      "source_category": "网络 / 云上网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/vpc",
+      "api_url": "https://cloud.tencent.com/document/api/215",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVpcs",
+          "name": "私有网络",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "DescribeSecurityGroups",
+          "name": "安全组",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "SUBNET",
+          "list_action": "DescribeSubnets",
+          "name": "子网",
+          "native_type": "QCS::VPC::Subnet",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "vpn",
+      "name": "VPN 连接",
+      "category": "network",
+      "source_category": "网络 / 混合云网络",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/vpn"
+    },
+    {
+      "product_code": "waf",
+      "name": "Web 应用防火墙",
+      "category": "security",
+      "source_category": "安全 / 云安全",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/waf"
+    },
+    {
+      "product_code": "wand",
+      "name": "腾讯云 WAND",
+      "category": "media",
+      "source_category": "视频服务 / 媒体处理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/wand"
+    },
+    {
+      "product_code": "web",
+      "name": "数字孪生可视化网页版RayData Web",
+      "category": "big_data",
+      "source_category": "大数据 / 数据应用与可视化",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/web"
+    },
+    {
+      "product_code": "wecard",
+      "name": "腾讯微卡",
+      "category": "enterprise_other",
+      "source_category": "办公协同 / 办公协同",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/wecard"
+    },
+    {
+      "product_code": "weda",
+      "name": "腾讯云微搭低代码",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 云原生应用平台",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/weda"
+    },
+    {
+      "product_code": "wedata",
+      "name": "数据开发治理平台 WeData",
+      "category": "big_data",
+      "source_category": "大数据 / 数据开发与治理",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/wedata"
+    },
+    {
+      "product_code": "weilingwith",
+      "name": "微瓴同业开放平台",
+      "category": "enterprise_other",
+      "source_category": "行业应用 / 建筑服务",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/weilingwith"
+    },
+    {
+      "product_code": "wimgs",
+      "name": "联网图像搜索",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/wimgs"
+    },
+    {
+      "product_code": "workbuddy",
+      "name": "WorkBuddy",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯智能体",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/workbuddy",
+      "english_name": "WorkBuddy"
+    },
+    {
+      "product_code": "workbuddy-enterprise",
+      "name": "WorkBuddy Enterprise",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯智能体",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/workbuddy-enterprise",
+      "english_name": "WorkBuddy Enterprise"
+    },
+    {
+      "product_code": "workbuddy-managed-agents",
+      "name": "WorkBuddy Managed Agents",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / 腾讯智能体",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/workbuddy-managed-agents",
+      "english_name": "WorkBuddy Managed Agents"
+    },
+    {
+      "product_code": "wsa",
+      "name": "元宝搜索",
+      "category": "ai",
+      "source_category": "人工智能与机器学习 / AI 基础产品",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/wsa"
+    },
+    {
+      "product_code": "x-magic",
+      "name": "腾讯特效 SDK",
+      "category": "media",
+      "source_category": "视频服务 / 视频终端",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/x-magic"
+    },
+    {
+      "product_code": "zxl",
+      "name": "至信链",
+      "category": "enterprise_other",
+      "source_category": "云通信与企业服务 / 区块链",
+      "source_keys": [
+        "tc"
+      ],
+      "product_url": "https://cloud.tencent.com/product/zxl"
+    }
+  ]
+}

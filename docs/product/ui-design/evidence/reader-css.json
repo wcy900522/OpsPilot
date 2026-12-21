@@ -1,0 +1,142 @@
+{
+  "method": "Offline empty layout geometry only. Compiled CSS on structural HTML. No Vue mounting, authentication, API requests or business data.",
+  "css": [
+    "index-DkqSM5QA.css",
+    "DefaultLayout-DJ6Lk2L9.css",
+    "KnowledgeDocument-B0yfsQBr.css"
+  ],
+  "measurements": [
+    {
+      "width": 1280,
+      "height": 800,
+      "collapsed": false,
+      "nav": 224,
+      "inset": 24,
+      "tracks": "168px 624px 184px",
+      "gap": "16px",
+      "prose": 624,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "collapsed": true,
+      "nav": 64,
+      "inset": 24,
+      "tracks": "168px 784px 184px",
+      "gap": "16px",
+      "prose": 784,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "collapsed": false,
+      "nav": 224,
+      "inset": 24,
+      "tracks": "168px 710px 184px",
+      "gap": "16px",
+      "prose": 710,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "collapsed": true,
+      "nav": 64,
+      "inset": 24,
+      "tracks": "177.266px 847.156px 193.266px",
+      "gap": "18.16px",
+      "prose": 847.15625,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "collapsed": false,
+      "nav": 224,
+      "inset": 24,
+      "tracks": "168px 784px 184px",
+      "gap": "16px",
+      "prose": 784,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "collapsed": true,
+      "nav": 64,
+      "inset": 24,
+      "tracks": "200.953px 867.875px 216.953px",
+      "gap": "21.12px",
+      "prose": 867.875,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "collapsed": false,
+      "nav": 224,
+      "inset": 24,
+      "tracks": "272px 1024px 296px",
+      "gap": "28px",
+      "prose": 920,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "collapsed": true,
+      "nav": 64,
+      "inset": 24,
+      "tracks": "272px 1184px 296px",
+      "gap": "28px",
+      "prose": 920,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "collapsed": false,
+      "nav": 224,
+      "inset": 24,
+      "tracks": "176px 560px",
+      "gap": "16px",
+      "prose": 560,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "collapsed": true,
+      "nav": 64,
+      "inset": 24,
+      "tracks": "176px 720px",
+      "gap": "16px",
+      "prose": 720,
+      "titleDelta": 0,
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "collapsed": true,
+      "nav": 64,
+      "inset": 12,
+      "tracks": "302px",
+      "gap": "16px",
+      "prose": 302,
+      "titleDelta": 0,
+      "overflow": 0
+    }
+  ]
+}

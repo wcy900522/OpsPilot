@@ -1,0 +1,3056 @@
+{
+  "provider": "baidu",
+  "version": "2026-11-19.r1",
+  "sources": [
+    {
+      "key": "bce",
+      "url": "https://cloud.baidu.com/products/index.html",
+      "role": "product_listing",
+      "sha256": "33b572a0ff215ce36f9804ec3086a769400f9412ab068345b493fc6097a98633",
+      "fetched_at": "2026-11-19T09:51:25.379133+00:00"
+    },
+    {
+      "key": "bcedoc",
+      "url": "https://cloud.baidu.com/doc/index.html",
+      "role": "product_reference",
+      "sha256": "b6e31f995cd847e6a2f0fa6719049a4d662a6cf28fc26c874ad3eaf4de07166e",
+      "fetched_at": "2026-11-19T09:51:25.380133+00:00"
+    }
+  ],
+  "fetched_at": "2026-11-19T09:51:25.380133+00:00",
+  "products": [
+    {
+      "product_code": "6b810366-5dd9-4c6a-8ea1-6bb81e6f0be2",
+      "name": "NineData SQL 开发",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://market.baidu.com/product/detail/6b810366-5dd9-4c6a-8ea1-6bb81e6f0be2"
+    },
+    {
+      "product_code": "aasr",
+      "name": "音频文件转写",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/aasr.html"
+    },
+    {
+      "product_code": "abc-stack",
+      "name": "专有云ABC Stack",
+      "category": "compute",
+      "source_category": "云计算 / 混合云",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/abc-stack.html"
+    },
+    {
+      "product_code": "abc-storage",
+      "name": "私有化存储",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/abc-storage.html"
+    },
+    {
+      "product_code": "acsp",
+      "name": "百度智能云福宝",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/acsp.html"
+    },
+    {
+      "product_code": "afd_s",
+      "name": "百度智能风控",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/afd_s.html"
+    },
+    {
+      "product_code": "agent_id",
+      "name": "智能体身份与权限平台",
+      "category": "ai",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/agent_id.html"
+    },
+    {
+      "product_code": "agentworks",
+      "name": "AgentWorks",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/agentworks.html",
+      "documentation_url": "https://cloud.baidu.com/doc/AgentWorks/index.html",
+      "english_name": "AgentWorks"
+    },
+    {
+      "product_code": "ai-mca",
+      "name": "内容分析",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ai-mca.html"
+    },
+    {
+      "product_code": "ai-rec",
+      "name": "智能搜推",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ai-rec.html"
+    },
+    {
+      "product_code": "ai-search",
+      "name": "百度AI搜索",
+      "category": "ai",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ai-search.html"
+    },
+    {
+      "product_code": "ai_stack",
+      "name": "百度百舸·Al Stack",
+      "category": "compute",
+      "source_category": "云计算 / 混合云",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/AIHC_PRIVATE/ai_stack.html"
+    },
+    {
+      "product_code": "ai_trans_tts",
+      "name": "AI翻译配音",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/ai_trans_tts.html"
+    },
+    {
+      "product_code": "aicp",
+      "name": "智算网络平台",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aicp.html"
+    },
+    {
+      "product_code": "aigw",
+      "name": "AI原生网关",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aigw.html"
+    },
+    {
+      "product_code": "aihc",
+      "name": "百度百舸 · AI计算平台",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aihc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/AIHC/s/2liv5fhy5"
+    },
+    {
+      "product_code": "aimms",
+      "name": "多模态检索",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aimms.html"
+    },
+    {
+      "product_code": "aipage",
+      "name": "智能门户",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aipage.html",
+      "documentation_url": "https://cloud.baidu.com/doc/AIPAGE/index.html"
+    },
+    {
+      "product_code": "airealm",
+      "name": "数据保险箱",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/DASD_PRIVATE/airealm.html"
+    },
+    {
+      "product_code": "aispace",
+      "name": "智能空间停车导航服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aispace.html"
+    },
+    {
+      "product_code": "apache",
+      "name": "Palo for Apache Doris",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/PALO/apache.html",
+      "english_name": "Palo for Apache Doris"
+    },
+    {
+      "product_code": "ape",
+      "name": "千帆大模型一体机",
+      "category": "ai",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ape.html"
+    },
+    {
+      "product_code": "api_explorer",
+      "name": "OpenAPI Explorer",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/api_explorer.html",
+      "english_name": "OpenAPI Explorer"
+    },
+    {
+      "product_code": "apigw",
+      "name": "API网关",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/apigw.html",
+      "documentation_url": "https://cloud.baidu.com/doc/APIGW/index.html"
+    },
+    {
+      "product_code": "as",
+      "name": "弹性伸缩",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/as.html"
+    },
+    {
+      "product_code": "asc",
+      "name": "Agent安全中心",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/asc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/ASC/index.html"
+    },
+    {
+      "product_code": "asr",
+      "name": "短语音识别标准版",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/asr.html"
+    },
+    {
+      "product_code": "asrpro",
+      "name": "短语音识别极速版",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/asrpro.html"
+    },
+    {
+      "product_code": "audio_book",
+      "name": "有声阅读解决方案",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/solution/audio_book"
+    },
+    {
+      "product_code": "ax",
+      "name": "智能体沙箱",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ax.html"
+    },
+    {
+      "product_code": "bac",
+      "name": "百度云手机",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bac.html"
+    },
+    {
+      "product_code": "baizhan",
+      "name": "百战・营销代运营服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/baizhan.html"
+    },
+    {
+      "product_code": "bbc",
+      "name": "弹性裸金属服务器",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bbc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BBC/index.html"
+    },
+    {
+      "product_code": "bbe",
+      "name": "超级链BaaS平台",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bbe.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BBE/index.html"
+    },
+    {
+      "product_code": "bcb",
+      "name": "云备份",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bcb.html"
+    },
+    {
+      "product_code": "bcc",
+      "name": "云服务器 BCC",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bcc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BCC/index.html",
+      "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BCC",
+          "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "ListInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "instanceId",
+            "instance_name": "name",
+            "region": "请求 Endpoint 所属地域"
+          },
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BCC",
+          "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "ListImages",
+          "name": "镜像",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "bcd",
+      "name": "域名服务",
+      "category": "domain_web",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bcd.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BCD/index.html",
+      "api_url": "https://cloud.baidu.com/doc/BCD/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "BCD",
+          "api_url": "https://cloud.baidu.com/doc/BCD/index.html",
+          "cmdb_type": "DOMAIN",
+          "list_action": null,
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "bci",
+      "name": "容器实例",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bci.html"
+    },
+    {
+      "product_code": "bcm",
+      "name": "云监控 BCM",
+      "category": "observability",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bcm.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BCM/index.html"
+    },
+    {
+      "product_code": "bd-ztna",
+      "name": "百度办公安全平台",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bd-ztna.html"
+    },
+    {
+      "product_code": "bec",
+      "name": "边缘计算节点",
+      "category": "cdn_edge",
+      "source_category": "云计算 / CDN与边缘",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bec.html"
+    },
+    {
+      "product_code": "becd",
+      "name": "私有化网盘",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/becd.html"
+    },
+    {
+      "product_code": "benchmark",
+      "name": "大模型安全评测平台",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/AIGCSEC/benchmark.html"
+    },
+    {
+      "product_code": "bes",
+      "name": "Elasticsearch",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bes.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BES/index.html",
+      "english_name": "Elasticsearch"
+    },
+    {
+      "product_code": "bhcmp",
+      "name": "广目混合云管理平台",
+      "category": "compute",
+      "source_category": "云计算 / 混合云",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bhcmp.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BHCMP/s/alz9iwz78"
+    },
+    {
+      "product_code": "bidding",
+      "name": "智慧招采",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/AI_TM/bidding.html"
+    },
+    {
+      "product_code": "bla",
+      "name": "资质代办",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bla"
+    },
+    {
+      "product_code": "blb",
+      "name": "负载均衡",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/blb.html",
+      "api_url": "https://cloud.baidu.com/doc/BLB/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BLB",
+          "api_url": "https://cloud.baidu.com/doc/BLB/index.html",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "bls",
+      "name": "日志服务",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bls.html"
+    },
+    {
+      "product_code": "bmr",
+      "name": "MapReduce",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bmr.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BMR/index.html",
+      "english_name": "MapReduce"
+    },
+    {
+      "product_code": "bnd-e",
+      "name": "百度网盘企业版",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bnd-e.html"
+    },
+    {
+      "product_code": "bookkeeping",
+      "name": "代理记账",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bookkeeping"
+    },
+    {
+      "product_code": "bos",
+      "name": "对象存储 BOS",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bos.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BOS/index.html",
+      "api_url": "https://cloud.baidu.com/doc/BOS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BOS",
+          "api_url": "https://cloud.baidu.com/doc/BOS/index.html",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "bsc",
+      "name": "流式计算",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bsc.html"
+    },
+    {
+      "product_code": "bsg",
+      "name": "存储网关 BSG",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bsg.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BSG/index.html"
+    },
+    {
+      "product_code": "bsic",
+      "name": "呼叫中心语音解决方案",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/bsic.html"
+    },
+    {
+      "product_code": "bts",
+      "name": "表格存储 TableStorage",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/bts.html",
+      "documentation_url": "https://cloud.baidu.com/doc/BTS/index.html"
+    },
+    {
+      "product_code": "cae",
+      "name": "智感超清",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/MCT/cae.html"
+    },
+    {
+      "product_code": "cag",
+      "name": "云堡垒机",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cag.html",
+      "documentation_url": "https://cloud.baidu.com/doc/CAG/index.html"
+    },
+    {
+      "product_code": "captcha",
+      "name": "验证码 Captcha",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/afd_s/captcha.html"
+    },
+    {
+      "product_code": "cars",
+      "name": "交通场景文字识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/cars.html"
+    },
+    {
+      "product_code": "cbs",
+      "name": "公司注册",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cbs"
+    },
+    {
+      "product_code": "cce",
+      "name": "容器引擎",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cce.html",
+      "api_url": "https://cloud.baidu.com/doc/CCE/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CCE",
+          "api_url": "https://cloud.baidu.com/doc/CCE/index.html",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ccr",
+      "name": "容器镜像服务",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ccr.html"
+    },
+    {
+      "product_code": "cdn",
+      "name": "内容分发网络",
+      "category": "cdn_edge",
+      "source_category": "云计算 / CDN与边缘",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/CDN.html"
+    },
+    {
+      "product_code": "cds",
+      "name": "云磁盘",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cds.html",
+      "api_url": "https://cloud.baidu.com/doc/CDS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CDS",
+          "api_url": "https://cloud.baidu.com/doc/CDS/index.html",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "ListVolumes",
+          "name": "云盘",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CDS",
+          "api_url": "https://cloud.baidu.com/doc/CDS/index.html",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "ListSnapshots",
+          "name": "快照",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cdss",
+      "name": "AI医生助手",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cdss.html"
+    },
+    {
+      "product_code": "cfc",
+      "name": "函数计算",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cfc.html"
+    },
+    {
+      "product_code": "cfs",
+      "name": "文件存储 CFS",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cfs.html",
+      "documentation_url": "https://cloud.baidu.com/doc/CFS/index.html"
+    },
+    {
+      "product_code": "cfw",
+      "name": "云防火墙",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cfw.html"
+    },
+    {
+      "product_code": "chatbot",
+      "name": "端到端语音语言大模型",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/chatbot.html"
+    },
+    {
+      "product_code": "chpc",
+      "name": "云高性能计算平台",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/chpc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/CHPC/index.html"
+    },
+    {
+      "product_code": "clm",
+      "name": "座舱大模型",
+      "category": "ai",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/clm.html"
+    },
+    {
+      "product_code": "cloudflow",
+      "name": "数据流转平台",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cloudflow.html"
+    },
+    {
+      "product_code": "cmc",
+      "name": "云迁移中心",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cmc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/cmc/index.html"
+    },
+    {
+      "product_code": "comate-public",
+      "name": "智能代码助手文心快码",
+      "category": "developer_tools",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/comate-public.html"
+    },
+    {
+      "product_code": "comp",
+      "name": "云资源运营管理系统",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/comp.html"
+    },
+    {
+      "product_code": "cos",
+      "name": "云编排服务",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cos.html"
+    },
+    {
+      "product_code": "cprom",
+      "name": "Prometheus 监控服务",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cprom.html"
+    },
+    {
+      "product_code": "cps",
+      "name": "应急响应服务",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/cps.html"
+    },
+    {
+      "product_code": "csm",
+      "name": "服务网格",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/csm.html"
+    },
+    {
+      "product_code": "csn",
+      "name": "云智能网",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/csn.html"
+    },
+    {
+      "product_code": "customized-tts",
+      "name": "语音合成定制音库",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/customized-tts.html"
+    },
+    {
+      "product_code": "daas",
+      "name": "离线地图数据产品",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/DG/daas.html"
+    },
+    {
+      "product_code": "databuilder",
+      "name": "百度胜算·数据智能平台",
+      "category": "ai",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/databuilder"
+    },
+    {
+      "product_code": "dbaudit",
+      "name": "数据库智能驾驶舱",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dbaudit.html"
+    },
+    {
+      "product_code": "dbstack",
+      "name": "数据库平台 DBStack",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dbstack.html"
+    },
+    {
+      "product_code": "dc",
+      "name": "数据采集服务",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dc.html"
+    },
+    {
+      "product_code": "dcc",
+      "name": "专属服务器",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dcc.html"
+    },
+    {
+      "product_code": "dcs",
+      "name": "数据标注服务",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dcs.html"
+    },
+    {
+      "product_code": "ddc",
+      "name": "云数据库 DDC OceanBase 版",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ddc.html"
+    },
+    {
+      "product_code": "ddos",
+      "name": "DDoS防护服务",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ddos.html",
+      "documentation_url": "https://cloud.baidu.com/doc/DDOS/index.html"
+    },
+    {
+      "product_code": "dg",
+      "name": "智慧离线地图",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dg.html"
+    },
+    {
+      "product_code": "digital-employees",
+      "name": "数字员工",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_home/digital-employees"
+    },
+    {
+      "product_code": "dm",
+      "name": "位置服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dm.html"
+    },
+    {
+      "product_code": "dmi",
+      "name": "城市时空大数据分析服务",
+      "category": "big_data",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dmi.html"
+    },
+    {
+      "product_code": "dns",
+      "name": "智能云解析",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dns.html",
+      "api_url": "https://cloud.baidu.com/doc/DNS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "DNS",
+          "api_url": "https://cloud.baidu.com/doc/DNS/index.html",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "ListZone",
+          "name": "托管域",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "document_processing",
+      "name": "文档图像处理",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ocr/document_processing"
+    },
+    {
+      "product_code": "drcdn",
+      "name": "动态加速",
+      "category": "cdn_edge",
+      "source_category": "云计算 / CDN与边缘",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/drcdn.html"
+    },
+    {
+      "product_code": "dsad",
+      "name": "点石隐私计算",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dsad.html"
+    },
+    {
+      "product_code": "dscmprivate",
+      "name": "智能可信数据空间",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dscmprivate.html"
+    },
+    {
+      "product_code": "dts",
+      "name": "数据传输服务",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dts.html"
+    },
+    {
+      "product_code": "dugisdt",
+      "name": "数字孪生地图",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dugisdt.html"
+    },
+    {
+      "product_code": "dumate",
+      "name": "百度搭子企业版",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dumate.html"
+    },
+    {
+      "product_code": "dumate_developement_platform",
+      "name": "百度搭子开发平台",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/dumate_developement_platform.html"
+    },
+    {
+      "product_code": "dwz",
+      "name": "短网址服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/dwz.html",
+      "documentation_url": "https://cloud.baidu.com/doc/DWZ/index.html"
+    },
+    {
+      "product_code": "easydl",
+      "name": "零门槛AI开发平台 EasyDL",
+      "category": "developer_tools",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/easydl",
+      "documentation_url": "https://cloud.baidu.com/doc/EASYDL/index.html"
+    },
+    {
+      "product_code": "ecs",
+      "name": "边缘服务器",
+      "category": "cdn_edge",
+      "source_category": "云计算 / CDN与边缘",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ecs.html"
+    },
+    {
+      "product_code": "education",
+      "name": "教育场景文字识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/education.html"
+    },
+    {
+      "product_code": "eip",
+      "name": "弹性公网IP",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/eip.html",
+      "documentation_url": "https://cloud.baidu.com/doc/EIP/index.html",
+      "api_url": "https://cloud.baidu.com/doc/EIP/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "EIP",
+          "api_url": "https://cloud.baidu.com/doc/EIP/index.html",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "ListEips",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "eipgroup",
+      "name": "共享带宽",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/eipgroup.html"
+    },
+    {
+      "product_code": "endpointsec",
+      "name": "终端与车安全服务平台",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/endpointsec.html"
+    },
+    {
+      "product_code": "et",
+      "name": "专线接入",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/et.html"
+    },
+    {
+      "product_code": "face",
+      "name": "人脸识别",
+      "category": "ai",
+      "source_category": "人工智能 / 人脸与人体",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/face.html",
+      "documentation_url": "https://cloud.baidu.com/doc/FACE/index.html"
+    },
+    {
+      "product_code": "facesdk",
+      "name": "人脸识别SDK",
+      "category": "ai",
+      "source_category": "人工智能 / 人脸与人体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/faceSDK"
+    },
+    {
+      "product_code": "famou",
+      "name": "百度伐谋",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/famou.html",
+      "documentation_url": "https://cloud.baidu.com/doc/FAMOU/index.html"
+    },
+    {
+      "product_code": "fifthg-ms",
+      "name": "5G消息服务",
+      "category": "middleware",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/fifthg-ms.html",
+      "documentation_url": "https://cloud.baidu.com/doc/FIFTHG_MS/index.html"
+    },
+    {
+      "product_code": "finance",
+      "name": "财务票据文字识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/finance.html"
+    },
+    {
+      "product_code": "gaiadb",
+      "name": "云原生数据库 GaiaDB",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/gaiadb.html",
+      "documentation_url": "https://cloud.baidu.com/doc/GaiaDB/s/mkd45c3ap"
+    },
+    {
+      "product_code": "gen-video",
+      "name": "视频生成",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/VOD/gen-video.html"
+    },
+    {
+      "product_code": "general",
+      "name": "通用场景文字识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/general.html"
+    },
+    {
+      "product_code": "general_ocr",
+      "name": "通用卡证票据识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/general_ocr.html"
+    },
+    {
+      "product_code": "geo",
+      "name": "Hogee 品牌声量优化专家",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/Hogee/geo.html"
+    },
+    {
+      "product_code": "gpu",
+      "name": "GPU云服务器",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/gpu.html",
+      "documentation_url": "https://cloud.baidu.com/doc/GPU/index.html"
+    },
+    {
+      "product_code": "grc",
+      "name": "智能合规平台",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/DASD_PRIVATE/grc.html"
+    },
+    {
+      "product_code": "highlight",
+      "name": "智能集锦",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/VOD/highlight.html"
+    },
+    {
+      "product_code": "highway",
+      "name": "交通专家系统",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/JG_DA/highway.html"
+    },
+    {
+      "product_code": "hosteye",
+      "name": "云安全中心",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/hosteye.html",
+      "documentation_url": "https://cloud.baidu.com/doc/CSC/index.html"
+    },
+    {
+      "product_code": "httpdns",
+      "name": "移动域名解析",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/httpdns.html",
+      "documentation_url": "https://cloud.baidu.com/doc/HTTPDNS/index.html"
+    },
+    {
+      "product_code": "iap",
+      "name": "应用加固与安全检测",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/iap.html",
+      "documentation_url": "https://cloud.baidu.com/doc/IAP/index.html"
+    },
+    {
+      "product_code": "ibs",
+      "name": "智能赛事直播平台",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/LCPS/ibs.html"
+    },
+    {
+      "product_code": "ide",
+      "name": "iCoding-AI Cloud IDE",
+      "category": "ai",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/COMATE_PUBLIC/ide.html",
+      "english_name": "iCoding-AI Cloud IDE"
+    },
+    {
+      "product_code": "image-enhancement",
+      "name": "图像增强",
+      "category": "ai",
+      "source_category": "人工智能 / 图像技术",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/image-enhancement.html",
+      "documentation_url": "https://cloud.baidu.com/doc/IMAGEPROCESS/index.html"
+    },
+    {
+      "product_code": "image-recognition",
+      "name": "图像识别",
+      "category": "ai",
+      "source_category": "人工智能 / 图像技术",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/image-recognition.html",
+      "documentation_url": "https://cloud.baidu.com/doc/IMAGERECOGNITION/index.html"
+    },
+    {
+      "product_code": "image-search",
+      "name": "图像搜索",
+      "category": "ai",
+      "source_category": "人工智能 / 图像技术",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/image-search.html",
+      "documentation_url": "https://cloud.baidu.com/doc/IMAGESEARCH/index.html"
+    },
+    {
+      "product_code": "image_effects",
+      "name": "图像特效",
+      "category": "ai",
+      "source_category": "人工智能 / 图像技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/imageprocess/image_effects"
+    },
+    {
+      "product_code": "index",
+      "name": "ICP备案服务",
+      "category": "domain_web",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/beian/index.html"
+    },
+    {
+      "product_code": "iot",
+      "name": "物联网核心套件 IoT Core",
+      "category": "iot",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/iot.html"
+    },
+    {
+      "product_code": "iotstack",
+      "name": "天工边云融合物联网平台",
+      "category": "iot",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/iotstack.html"
+    },
+    {
+      "product_code": "itm",
+      "name": "智能流量管理",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/itm.html",
+      "documentation_url": "https://cloud.baidu.com/doc/ITM/index.html"
+    },
+    {
+      "product_code": "jg-xk",
+      "name": "智能信控",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/jg-xk.html"
+    },
+    {
+      "product_code": "kafka",
+      "name": "消息服务 for Kafka",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/kafka.html",
+      "documentation_url": "https://cloud.baidu.com/doc/Kafka/index.html"
+    },
+    {
+      "product_code": "kms",
+      "name": "密钥管理服务",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/kms.html",
+      "documentation_url": "https://cloud.baidu.com/doc/KMS/index.html"
+    },
+    {
+      "product_code": "landing_zone",
+      "name": "云治理中心",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/landing_zone.html"
+    },
+    {
+      "product_code": "lcc",
+      "name": "本地计算集群",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/lcc.html"
+    },
+    {
+      "product_code": "lcps",
+      "name": "云导播台",
+      "category": "cdn_edge",
+      "source_category": "云计算 / CDN与边缘",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/lcps.html"
+    },
+    {
+      "product_code": "lightserver",
+      "name": "轻量应用服务器",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/lightserver.html"
+    },
+    {
+      "product_code": "linux",
+      "name": "百度linux服务器操作系统",
+      "category": "compute",
+      "source_category": "云计算 / 操作系统",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/linux.html"
+    },
+    {
+      "product_code": "long_tts",
+      "name": "长文本语音合成",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/long_tts.html"
+    },
+    {
+      "product_code": "lps",
+      "name": "物流地图",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/lps.html"
+    },
+    {
+      "product_code": "lss",
+      "name": "音视频直播",
+      "category": "cdn_edge",
+      "source_category": "云计算 / CDN与边缘",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/lss.html",
+      "documentation_url": "https://cloud.baidu.com/doc/LSS/index.html"
+    },
+    {
+      "product_code": "ly-open-platform",
+      "name": "灵医开放平台",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ly-open-platform.html"
+    },
+    {
+      "product_code": "mat",
+      "name": "移动App测试服务",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/mat.html",
+      "documentation_url": "https://cloud.baidu.com/doc/MAT/index.html"
+    },
+    {
+      "product_code": "mct",
+      "name": "音视频处理",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/mct.html",
+      "documentation_url": "https://cloud.baidu.com/doc/MCT/index.html"
+    },
+    {
+      "product_code": "medical",
+      "name": "医疗票据文字识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/medical.html"
+    },
+    {
+      "product_code": "mingjing",
+      "name": "人脸实名认证",
+      "category": "ai",
+      "source_category": "人工智能 / 人脸与人体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/faceprint/mingjing"
+    },
+    {
+      "product_code": "mongodb",
+      "name": "云数据库 DocDB for MongoDB",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/mongodb.html",
+      "documentation_url": "https://cloud.baidu.com/doc/MONGODB/index.html"
+    },
+    {
+      "product_code": "mse",
+      "name": "微服务引擎",
+      "category": "container",
+      "source_category": "云计算 / 容器",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/mse.html"
+    },
+    {
+      "product_code": "mt",
+      "name": "机器翻译",
+      "category": "ai",
+      "source_category": "人工智能 / 语言与知识",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/mt",
+      "documentation_url": "https://cloud.baidu.com/doc/MT/index.html"
+    },
+    {
+      "product_code": "multimodal",
+      "name": "多模态实时互动平台",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/RTC/multimodal.html"
+    },
+    {
+      "product_code": "mysql",
+      "name": "云数据库 RDS MySQL",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/mysql.html"
+    },
+    {
+      "product_code": "nat",
+      "name": "NAT网关",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/nat.html"
+    },
+    {
+      "product_code": "nlp_apply",
+      "name": "语言生成",
+      "category": "ai",
+      "source_category": "人工智能 / 语言与知识",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/nlp_apply"
+    },
+    {
+      "product_code": "nlp_basic",
+      "name": "语言理解",
+      "category": "ai",
+      "source_category": "人工智能 / 语言与知识",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/nlp_basic"
+    },
+    {
+      "product_code": "noahee",
+      "name": "Noah运维产品",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/noahee.html"
+    },
+    {
+      "product_code": "object_recognition",
+      "name": "看图识万物（联网图像问答）",
+      "category": "ai",
+      "source_category": "人工智能 / 图像技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/imagerecognition/object_recognition"
+    },
+    {
+      "product_code": "ocrcards",
+      "name": "卡证场景文字识别",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ocrcards.html"
+    },
+    {
+      "product_code": "oos",
+      "name": "运维编排",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/oos.html"
+    },
+    {
+      "product_code": "p-0a4a1a51448f",
+      "name": "技能开发平台",
+      "category": "developer_tools",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_home/purchase"
+    },
+    {
+      "product_code": "p-0cc61efd9301",
+      "name": "智能通信",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_communication"
+    },
+    {
+      "product_code": "p-0dcd98c79f49",
+      "name": "百度百舸一体机",
+      "category": "ai",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aihc-private.html"
+    },
+    {
+      "product_code": "p-0edeb1793241",
+      "name": "Hogee数字员工平台",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/hogee.html"
+    },
+    {
+      "product_code": "p-180a73043136",
+      "name": "数字员工-组件开放平台",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://xiling.cloud.baidu.com/portal/platform"
+    },
+    {
+      "product_code": "p-1a1e7120dc78",
+      "name": "客悦智能语音",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_voice"
+    },
+    {
+      "product_code": "p-3567804e4028",
+      "name": "智金·金融智能体",
+      "category": "ai",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://zhijin.cloud.baidu.com/home"
+    },
+    {
+      "product_code": "p-38d69a1cfc32",
+      "name": "文档解析",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/doc_parser.html"
+    },
+    {
+      "product_code": "p-3b66e32129d3",
+      "name": "智能客服",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_unit"
+    },
+    {
+      "product_code": "p-4a1f9f68d0d9",
+      "name": "视觉应用平台",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_home/purchase"
+    },
+    {
+      "product_code": "p-4ba8ad20e320",
+      "name": "云数据库 RDS PostgreSQL",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/postgresql.html"
+    },
+    {
+      "product_code": "p-516955abe871",
+      "name": "Hogee数字员工",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/hogee.html",
+      "documentation_url": "https://cloud.baidu.com/doc/Hogee/index.html"
+    },
+    {
+      "product_code": "p-51b732adea26",
+      "name": "客悦智能客服",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_unit"
+    },
+    {
+      "product_code": "p-586873378cd9",
+      "name": "文档抽取",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://console.bce.baidu.com/textmind/application/textExtract/create"
+    },
+    {
+      "product_code": "p-59d92ecb4cc6",
+      "name": "客悦智能外呼",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_telemarketing"
+    },
+    {
+      "product_code": "p-5faa7b5c7de2",
+      "name": "合同审查",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://console.bce.baidu.com/textmind/application/textReview/create"
+    },
+    {
+      "product_code": "p-6b164b9a99a3",
+      "name": "技能开发",
+      "category": "developer_tools",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_home/purchase"
+    },
+    {
+      "product_code": "p-708f99b239a7",
+      "name": "客户洞察",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_insight"
+    },
+    {
+      "product_code": "p-78fc3fa4881a",
+      "name": "人脸私有化部署包",
+      "category": "ai",
+      "source_category": "人工智能 / 人脸与人体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/face/private"
+    },
+    {
+      "product_code": "p-940d7e3c112a",
+      "name": "智能外呼",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_telemarketing",
+      "documentation_url": "https://cloud.baidu.com/doc/CCC/index.html"
+    },
+    {
+      "product_code": "p-94c10c30efa3",
+      "name": "文档格式转换",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://console.bce.baidu.com/textmind/application/converter/create"
+    },
+    {
+      "product_code": "p-9ec156f33f90",
+      "name": "秒哒",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://www.miaoda.cn/",
+      "documentation_url": "https://cloud.baidu.com/doc/MIAODA/index.html"
+    },
+    {
+      "product_code": "p-a796ff749434",
+      "name": "RedClaw",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://operator.gc.com.cn/",
+      "english_name": "RedClaw"
+    },
+    {
+      "product_code": "p-b19fccb502d5",
+      "name": "智能语音",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_voice"
+    },
+    {
+      "product_code": "p-b271a251bbe1",
+      "name": "客悦智能通信",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_communication"
+    },
+    {
+      "product_code": "p-b4f41eae65f5",
+      "name": "大模型文档解析",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/doc_parser.html"
+    },
+    {
+      "product_code": "p-bbce0f1be99c",
+      "name": "数字员工-营销内容创作",
+      "category": "ai",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://xiling.cloud.baidu.com/main/home"
+    },
+    {
+      "product_code": "p-be0f70cf3509",
+      "name": "视觉应用",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_home/purchase"
+    },
+    {
+      "product_code": "p-c1b55ac8d48e",
+      "name": "AI安全护栏",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/AIGCSEC/platform.html"
+    },
+    {
+      "product_code": "p-c28d8308d874",
+      "name": "百舸一体机",
+      "category": "compute",
+      "source_category": "云计算 / 混合云",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/aihc-private.html"
+    },
+    {
+      "product_code": "p-d94bb4955309",
+      "name": "客悦对话洞察平台",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/keyue_insight"
+    },
+    {
+      "product_code": "p-ec7ac131ce37",
+      "name": "文档比对",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://console.bce.baidu.com/textmind/application/textDiff/create"
+    },
+    {
+      "product_code": "p-eeb97a6d05c8",
+      "name": "Palo for PostgreSQL",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/PALO/postgresql.html",
+      "english_name": "Palo for PostgreSQL"
+    },
+    {
+      "product_code": "p-ef50e2953cac",
+      "name": "文字识别私有化部署",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/private.html"
+    },
+    {
+      "product_code": "peerconn",
+      "name": "对等连接",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/peerconn.html"
+    },
+    {
+      "product_code": "pfs",
+      "name": "并行文件存储 PFS",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/pfs.html",
+      "documentation_url": "https://cloud.baidu.com/doc/PFS/index.html"
+    },
+    {
+      "product_code": "phisher",
+      "name": "钓鱼演练平台",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/HOSTEYE/phisher.html"
+    },
+    {
+      "product_code": "player",
+      "name": "播放器SDK",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/VC_SDK/player.html"
+    },
+    {
+      "product_code": "pns",
+      "name": "号码隐私保护服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/pns.html"
+    },
+    {
+      "product_code": "pnvs",
+      "name": "号码认证服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/pnvs.html",
+      "documentation_url": "https://cloud.baidu.com/doc/PNVS/index.html"
+    },
+    {
+      "product_code": "ppocr",
+      "name": "PaddleOCR企业版",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/ppocr.html"
+    },
+    {
+      "product_code": "precache",
+      "name": "弹性池化推理缓存 PreCache",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/precache.html"
+    },
+    {
+      "product_code": "py-aibox",
+      "name": "磐玉·边缘计算盒",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/PYCS/py-aibox.html"
+    },
+    {
+      "product_code": "pycs",
+      "name": "磐玉·蜂巢服务器",
+      "category": "compute",
+      "source_category": "云计算 / 计算",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/pycs.html"
+    },
+    {
+      "product_code": "qianfan",
+      "name": "百度千帆·大模型服务及Agent开发平台",
+      "category": "developer_tools",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/qianfan.html"
+    },
+    {
+      "product_code": "rabbitmq",
+      "name": "消息服务 for RabbitMQ",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/rabbitmq.html",
+      "documentation_url": "https://cloud.baidu.com/doc/RabbitMQ/index.html"
+    },
+    {
+      "product_code": "rapidfs",
+      "name": "极速文件缓存 RapidFS",
+      "category": "storage",
+      "source_category": "云计算 / 存储",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/rapidfs.html",
+      "documentation_url": "https://cloud.baidu.com/doc/RAPIDFS/index.html"
+    },
+    {
+      "product_code": "realtime-asr",
+      "name": "实时语音识别",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/realtime-asr.html"
+    },
+    {
+      "product_code": "res-manager",
+      "name": "资源管理",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/res-manager.html",
+      "documentation_url": "https://cloud.baidu.com/doc/ResManagement/index.html"
+    },
+    {
+      "product_code": "rocketmq",
+      "name": "消息服务 for RocketMQ",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/rocketmq.html",
+      "documentation_url": "https://cloud.baidu.com/doc/RocketMQ/index.html"
+    },
+    {
+      "product_code": "rscu",
+      "name": "边缘计算单元",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/rscu.html"
+    },
+    {
+      "product_code": "rtc",
+      "name": "实时音视频",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/rtc.html"
+    },
+    {
+      "product_code": "ruanzhu",
+      "name": "软件著作权",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ruanzhu.html"
+    },
+    {
+      "product_code": "sas",
+      "name": "云暴露面分析",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sas.html"
+    },
+    {
+      "product_code": "scs",
+      "name": "云数据库 Redis",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/scs.html",
+      "documentation_url": "https://cloud.baidu.com/doc/SCS/index.html",
+      "api_url": "https://cloud.baidu.com/doc/SCS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "SCS",
+          "api_url": "https://cloud.baidu.com/doc/SCS/index.html",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "ListInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "sdk",
+      "name": "文字识别离线SDK",
+      "category": "ai",
+      "source_category": "人工智能 / 文字识别",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/OCR/sdk.html"
+    },
+    {
+      "product_code": "sgm",
+      "name": "智能网格管理",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sgm.html"
+    },
+    {
+      "product_code": "shc",
+      "name": "度家-AIOT语音平台",
+      "category": "iot",
+      "source_category": "应用产品 / 行业应用",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/shc.html",
+      "documentation_url": "https://cloud.baidu.com/doc/SHC/index.html"
+    },
+    {
+      "product_code": "sinan",
+      "name": "司南AI审核",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sinan"
+    },
+    {
+      "product_code": "smart-wan",
+      "name": "智能网络接入服务",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/smart-wan.html",
+      "documentation_url": "https://cloud.baidu.com/doc/SMART-WAN/index.html"
+    },
+    {
+      "product_code": "smartasr",
+      "name": "语音自训练平台",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/smartasr.html"
+    },
+    {
+      "product_code": "sms",
+      "name": "短信服务",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sms.html"
+    },
+    {
+      "product_code": "sna",
+      "name": "全球网络加速服务",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sna.html"
+    },
+    {
+      "product_code": "snic",
+      "name": "服务网卡",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/snic.html"
+    },
+    {
+      "product_code": "soc",
+      "name": "安全大脑-安全运营中心",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/solution/security/soc.html"
+    },
+    {
+      "product_code": "speechconference",
+      "name": "智能语音会议解决方案",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/solution/speechconference"
+    },
+    {
+      "product_code": "speechprivatization",
+      "name": "语音私有化部署方案",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/speechprivatization.html"
+    },
+    {
+      "product_code": "spns",
+      "name": "号码安全服务",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/spns.html"
+    },
+    {
+      "product_code": "springer",
+      "name": "史宾格安全及隐私合规平台",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/springer.html",
+      "documentation_url": "https://cloud.baidu.com/doc/SPRINGER/index.html"
+    },
+    {
+      "product_code": "sqlserver",
+      "name": "云数据库 RDS SQL Server",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sqlserver.html"
+    },
+    {
+      "product_code": "srs",
+      "name": "智能体红队评估",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/srs.html"
+    },
+    {
+      "product_code": "ssl",
+      "name": "SSL证书",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/ssl.html",
+      "documentation_url": "https://cloud.baidu.com/doc/CAS/index.html"
+    },
+    {
+      "product_code": "sso",
+      "name": "云SSO",
+      "category": "compute",
+      "source_category": "云计算 / 管理运维",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sso.html"
+    },
+    {
+      "product_code": "sts",
+      "name": "渗透测试服务",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sts.html"
+    },
+    {
+      "product_code": "sugar",
+      "name": "数据可视化Sugar BI",
+      "category": "big_data",
+      "source_category": "云计算 / 大数据",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/sugar.html",
+      "documentation_url": "https://cloud.baidu.com/doc/SUGAR/index.html"
+    },
+    {
+      "product_code": "tcp",
+      "name": "可信计算平台",
+      "category": "compute",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/tcp.html"
+    },
+    {
+      "product_code": "textmind",
+      "name": "智能文档分析平台",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/textmind.html"
+    },
+    {
+      "product_code": "tianchi",
+      "name": "百度天池超节点",
+      "category": "compute",
+      "source_category": "云计算 / 混合云",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/tianchi.html"
+    },
+    {
+      "product_code": "tms",
+      "name": "商标注册",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/tms"
+    },
+    {
+      "product_code": "tms-plus",
+      "name": "物流运输管理系统",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 地图服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/tms-plus.html"
+    },
+    {
+      "product_code": "token-plan",
+      "name": "百度千帆·Token Plan",
+      "category": "ai",
+      "source_category": "人工智能 / 百度千帆",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://console.bce.baidu.com/qianfan/resource/token-plan"
+    },
+    {
+      "product_code": "transaction",
+      "name": "商标交易",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/tms/transaction?track=portal&pageResource=portal"
+    },
+    {
+      "product_code": "tsdb",
+      "name": "时序时空数据库 TSDB",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/tsdb.html",
+      "documentation_url": "https://cloud.baidu.com/doc/TSDB/index.html"
+    },
+    {
+      "product_code": "tts",
+      "name": "大模型语音合成",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/tts.html"
+    },
+    {
+      "product_code": "tts-offline",
+      "name": "语音合成离线SDK",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/tts-offline.html"
+    },
+    {
+      "product_code": "tts-online",
+      "name": "短文本语音合成",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/tts-online.html"
+    },
+    {
+      "product_code": "vcs",
+      "name": "语音通话",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vcs.html",
+      "documentation_url": "https://cloud.baidu.com/doc/VCS/index.html"
+    },
+    {
+      "product_code": "vcsdk-live",
+      "name": "移动直播SDK",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vcsdk-live.html"
+    },
+    {
+      "product_code": "vectordb",
+      "name": "上下文数据服务 CTXDS",
+      "category": "database",
+      "source_category": "云计算 / 数据库",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vectordb.html",
+      "documentation_url": "https://cloud.baidu.com/doc/VDB/index.html"
+    },
+    {
+      "product_code": "videoqt",
+      "name": "视频质量检测",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/MCT/videoqt.html"
+    },
+    {
+      "product_code": "vns",
+      "name": "语音通知",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vns.html"
+    },
+    {
+      "product_code": "vod",
+      "name": "智能点播平台",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vod.html"
+    },
+    {
+      "product_code": "voicecloning",
+      "name": "大模型声音复刻",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/voicecloning.html"
+    },
+    {
+      "product_code": "vpc",
+      "name": "私有网络",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vpc.html",
+      "api_url": "https://cloud.baidu.com/doc/VPC/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://cloud.baidu.com/doc/VPC/index.html",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "ListVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BCC",
+          "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "ListSecurityGroups",
+          "name": "安全组",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://cloud.baidu.com/doc/VPC/index.html",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "ListSubnets",
+          "name": "子网",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "vpn",
+      "name": "VPN网关",
+      "category": "network",
+      "source_category": "云计算 / 网络",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/vpn.html"
+    },
+    {
+      "product_code": "waf",
+      "name": "Web应用防火墙",
+      "category": "security",
+      "source_category": "云计算 / 安全",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/waf.html"
+    },
+    {
+      "product_code": "watermark",
+      "name": "数字水印",
+      "category": "media",
+      "source_category": "应用产品 / 视频云平台",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/MCT/watermark.html"
+    },
+    {
+      "product_code": "ws-tts",
+      "name": "流式文本在线合成",
+      "category": "ai",
+      "source_category": "人工智能 / 语音技术",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/SPEECH/ws-tts.html"
+    },
+    {
+      "product_code": "xuperasset",
+      "name": "数字藏品SAAS平台",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product/xuperasset.html"
+    },
+    {
+      "product_code": "xuperevid",
+      "name": "超级链可信存证",
+      "category": "enterprise_other",
+      "source_category": "应用产品 / 企业服务",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product/xuperevid.html",
+      "documentation_url": "https://cloud.baidu.com/doc/XUPEREVID/index.html"
+    },
+    {
+      "product_code": "yijian_aibox",
+      "name": "见微·多模态视频分析盒",
+      "category": "media",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_aiBox"
+    },
+    {
+      "product_code": "yijian_allinone",
+      "name": "见睿·多模态视频分析一体机",
+      "category": "media",
+      "source_category": "人工智能 / 智能应用",
+      "source_keys": [
+        "bce"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_allInOne"
+    },
+    {
+      "product_code": "yijian_home",
+      "name": "百度一见",
+      "category": "ai",
+      "source_category": "人工智能 / 智能体",
+      "source_keys": [
+        "bce",
+        "bcedoc"
+      ],
+      "product_url": "https://cloud.baidu.com/product-s/yijian_home",
+      "documentation_url": "https://cloud.baidu.com/doc/yijian/index.html"
+    }
+  ]
+}

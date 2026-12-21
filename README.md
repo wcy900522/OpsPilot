@@ -1,4 +1,9 @@
-# OpsPilot — 企业级多云资源管理平台
+# InfraControlHub（ICH）— 企业级云与 IT 基础设施统一运营平台
+
+**英文定位：** Unified Cloud & Infrastructure Operations Platform
+**主域名：** `ichctl.com`
+
+**当前正式入口（域名备案期间）：** `http://129.211.221.190/`。域名访问已关闭，暂不使用证书；HTTP 会明文传输登录口令与会话令牌。当前主机 nginx 配置见 [deploy/nginx/cloudcmdb.conf](deploy/nginx/cloudcmdb.conf)。
 
 > 统一管理阿里云、腾讯云的 ECS / RDS / Redis / 负载均衡 / EIP / OSS / VPC / 安全组 / K8S 等资源，支持自动发现、实时同步、可视化仪表盘。
 
@@ -90,7 +95,7 @@ newgrp docker
 
 ```bash
 # 1. 克隆仓库
-git clone <仓库地址> opspilot && cd opspilot
+git clone <仓库地址> infracontrolhub && cd infracontrolhub
 
 # 2. 执行一键部署（自动生成密钥、构建镜像、启动服务）
 bash deploy.sh
@@ -161,8 +166,11 @@ docker compose up -d
 # 查看所有容器状态
 docker compose ps
 
-# 后端健康检查
-curl http://localhost/api/health
+# 后端就绪检查（数据库不可用时返回 503）
+curl http://localhost/api/health/ready
+
+# 进程存活检查（不探测数据库）
+curl http://localhost/api/health/live
 
 # 数据库连接测试
 docker exec opspilot_postgres pg_isready -U opspilot
@@ -177,6 +185,7 @@ docker exec opspilot_postgres pg_isready -U opspilot
 | 变量名                            | 默认值           | 说明                                    |
 |-----------------------------------|------------------|-----------------------------------------|
 | `HTTP_PORT`                       | `80`             | 前端对外暴露的 HTTP 端口                |
+| `WEB_CONCURRENCY`                 | `2`              | API 容器的 Uvicorn worker 数；按 CPU/连接池容量调整 |
 | `POSTGRES_USER`                   | `opspilot`      | PostgreSQL 用户名                       |
 | `POSTGRES_PASSWORD`               | —                | **必须修改**，数据库密码                |
 | `POSTGRES_DB`                     | `opspilot`      | 数据库名                                |
@@ -188,7 +197,9 @@ docker exec opspilot_postgres pg_isready -U opspilot
 | `ADMIN_USERNAME`                  | `admin`          | 初始管理员用户名（仅首次生效）         |
 | `ADMIN_PASSWORD`                  | —                | **必须修改**，初始管理员密码（仅首次生效） |
 | `SYNC_INTERVAL_HOURS`             | `6`              | 自动同步间隔（小时）                   |
-| `SCHEDULER_ENABLED`               | `true`           | 是否启用定时同步                        |
+| `SCHEDULER_ENABLED`               | `true`           | 仅独立 scheduler 进程启用；Compose API 副本固定为 `false` |
+| `RUN_MIGRATIONS`                  | `true`           | 仅 API 迁移门启用；scheduler 容器固定为 `false` |
+| `FINOPS_SCHEDULER_ACTOR_ID`        | —                | 日常 FinOps 任务的专用启用管理员/服务账号 ID；未设置则安全跳过 |
 | `CORS_ORIGINS`                    | —                | 允许的跨域来源，生产环境必须设置实际域名 |
 
 > **安全提示：** 请妥善保管部署脚本生成的管理员密码，并确保 `.env` 文件权限为 `600`：
@@ -211,6 +222,7 @@ docker compose logs -f
 
 # 查看指定服务日志
 docker compose logs -f backend
+docker compose logs -f scheduler
 docker compose logs -f frontend
 docker compose logs -f postgres
 
@@ -247,47 +259,7 @@ docker stats opspilot_backend opspilot_postgres opspilot_redis opspilot_frontend
 
 ## 数据备份与恢复
 
-### 备份数据库
-
-```bash
-# 方式一：使用 pg_dump（推荐，可读 SQL 格式）
-docker exec opspilot_postgres pg_dump -U opspilot opspilot \
-    | gzip > "backup_$(date +%Y%m%d_%H%M%S).sql.gz"
-
-# 方式二：备份 Docker 数据卷（二进制，快速）
-docker run --rm \
-    -v opspilot_postgres_data:/data \
-    -v $(pwd)/backup:/backup \
-    alpine tar czf /backup/postgres_data_$(date +%Y%m%d).tar.gz -C /data .
-```
-
-### 恢复数据库
-
-```bash
-# 从 SQL 备份恢复
-gunzip -c backup_20240101_120000.sql.gz \
-    | docker exec -i opspilot_postgres psql -U opspilot opspilot
-
-# 从数据卷备份恢复（服务需停止）
-docker compose down
-docker run --rm \
-    -v opspilot_postgres_data:/data \
-    -v $(pwd)/backup:/backup \
-    alpine tar xzf /backup/postgres_data_20240101.tar.gz -C /data
-docker compose up -d
-```
-
-### 自动备份（crontab）
-
-```bash
-# 每天凌晨 2 点备份，保留 7 天
-crontab -e
-```
-
-添加：
-```cron
-0 2 * * * cd /path/to/opspilot && docker exec opspilot_postgres pg_dump -U opspilot opspilot | gzip > /backup/cmdb_$(date +\%Y\%m\%d).sql.gz && find /backup -name "cmdb_*.sql.gz" -mtime +7 -delete
-```
+当前知识中心生产环境使用 systemd 每日备份 PostgreSQL 与附件，并每周在隔离数据库执行恢复校验。备份只保存在本机 `0700` 目录，不含异地副本。安装、状态检查和恢复流程见[知识中心运维手册](docs/operations/knowledge-center-runbook.md)。通用 Docker 环境若需独立设计数据卷备份，应将数据库与知识附件纳入同一恢复点；只备份 PostgreSQL dump 或数据卷都不能代表知识中心完整备份。
 
 ---
 

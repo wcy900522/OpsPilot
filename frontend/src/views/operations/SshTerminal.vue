@@ -1,13 +1,14 @@
 <template>
-  <div class="ssh-terminal">
-    <el-page-header :icon="DataAnalysis" title="SSH终端" content="运维中心" />
+  <div class="ssh-terminal ui-workbench">
+    <PageHeader :title="&quot;SSH终端&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <QueryFeedback :state="pageQueryState" />
 
     <el-card class="box-card">
       <template #header>
         <div class="card-header">
-          <span>在线会话 ({{ activeSessions }})</span>
+          <span>在线会话 ({{ pageQueryState.display(activeSessions,'refreshSessions') }})</span>
           <div class="header-actions">
-            <el-button type="primary" @click="showNewSessionDialog">新建连接</el-button>
+            <el-button type="primary" @click="showNewSessionDialog()">新建连接</el-button>
             <el-button @click="refreshSessions">刷新会话</el-button>
           </div>
         </div>
@@ -26,7 +27,7 @@
         </el-tab-pane>
         <template v-if="openTabs.length === 0">
           <div class="empty-state">
-            <el-empty description="暂无连接，点击新建连接开始" />
+            <el-empty :description="pageQueryState.error ? '数据读取失败，请重新读取' : (&quot;暂无连接，点击新建连接开始&quot;)" />
           </div>
         </template>
       </el-tabs>
@@ -37,21 +38,27 @@
       <el-form :model="connectionForm" label-width="100px">
         <el-form-item label="服务器" required>
           <el-select
-            v-model="connectionForm.resourceId"
+            v-model="connectionForm.resource"
+            value-key="id"
             placeholder="选择服务器"
             filterable
             remote
-            reserve-keyword
             :remote-method="loadResourceOptions"
-            :loading="resourceLoading"
+            :loading="resourceQuery.loading"
             @change="updateCredentials"
-            @visible-change="visible => visible && loadResourceOptions()"
           >
+            <template #empty>
+              <span v-if="resourceQuery.loading">正在读取服务器…</span>
+              <span v-else-if="resourceQuery.error" role="alert">{{ resourceQuery.error }}
+                <el-button link type="primary" @click.stop="resourceQuery.retry()">重试</el-button>
+              </span>
+              <span v-else>{{ resourceKeyword ? '没有匹配的服务器' : '暂无可选服务器' }}</span>
+            </template>
             <el-option
-              v-for="resource in availableResources"
+              v-for="resource in resourceQuery.data"
               :key="resource.id"
               :label="formatResourceLabel(resource)"
-              :value="resource.id"
+              :value="resource"
             />
           </el-select>
         </el-form-item>
@@ -96,28 +103,39 @@
 import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataAnalysis } from '@element-plus/icons-vue'
 import axios from 'axios'
+import request from '@/api/request'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
+import { usePageQuery } from '@/composables/usePageQuery'
+import { useAsyncResource } from '@/composables/useAsyncResource'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const route = useRoute()
 const activeTab = ref('')
 const openTabs = ref([])
 const dialogVisible = ref(false)
 const connectionLoading = ref(false)
-const resourceLoading = ref(false)
 const activeSessions = ref(0)
 
 const connectionForm = ref({
-  resourceId: null,
+  resource: null,
   credentialId: null,
   cols: 120,
   rows: 40
 })
 
-const availableResources = ref([])
+const resourceKeyword = ref('')
+const resourceQuery = useAsyncResource(async keyword => {
+  const data = await request.get('/ops/resources', {
+    params: { page: 1, page_size: 50, keyword: keyword || undefined }
+  })
+  return data.items
+}, [])
 const availableCredentials = ref([])
 
 // WebSocket和xterm连接管理
@@ -129,86 +147,71 @@ const userClosedSessions = new Set()
 let refreshTimer = null
 
 const getQueryResourceId = () => {
-  const value = Number(route.query.resource_id)
-  return Number.isInteger(value) && value > 0 ? value : null
+  const raw = route.query.resource_id
+  if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw)) return null
+  const value = Number(raw)
+  return Number.isSafeInteger(value) ? value : null
 }
 
 const formatResourceLabel = (resource) => {
   const preferredIp = resource.private_ip || resource.public_ip || '-'
-  return `${resource.instance_name} (${preferredIp})`
+  return `${resource.instance_name || resource.instance_id} (${preferredIp})`
 }
 
-const loadResourceOptions = async (keyword = '') => {
-  resourceLoading.value = true
-  try {
-    const response = await axios.get('/api/ops/resources', {
-      params: {
-        page: 1,
-        page_size: 50,
-        keyword: keyword || undefined
-      }
-    })
-    availableResources.value = response.data.data.items || []
-  } catch (error) {
-    ElMessage.error('加载资源失败')
-  } finally {
-    resourceLoading.value = false
-  }
+const loadResourceOptions = (keyword = '') => {
+  resourceKeyword.value = keyword.trim()
+  return resourceQuery.load(resourceKeyword.value)
 }
 
 const showNewSessionDialog = async (preselectResourceId = null) => {
-  await loadResourceOptions()
-
+  resourceQuery.clear()
+  resourceKeyword.value = ''
+  availableCredentials.value = []
   connectionForm.value = {
-    resourceId: null,
+    resource: null,
     credentialId: null,
     cols: 120,
     rows: 40
   }
 
-  if (preselectResourceId && !availableResources.value.some(resource => resource.id === preselectResourceId)) {
+  const form = connectionForm.value
+  if (Number.isSafeInteger(preselectResourceId) && preselectResourceId > 0) {
     try {
-      const response = await axios.get(`/api/ops/resources/${preselectResourceId}`)
-      const resource = response.data.data
-      if (resource?.id) {
-        availableResources.value = [resource, ...availableResources.value]
-      }
+      const resource = await request.get(`/ops/resources/${preselectResourceId}`)
+      if (connectionForm.value !== form) return
+      resourceQuery.data = [resource]
+      form.resource = resource
+      await updateCredentials(resource)
+      if (availableCredentials.value.length === 1) form.credentialId = availableCredentials.value[0].id
     } catch {
       // Keep the dialog usable even if the preselected resource no longer exists.
     }
   }
 
-  if (preselectResourceId && availableResources.value.some(resource => resource.id === preselectResourceId)) {
-    connectionForm.value.resourceId = preselectResourceId
-    await updateCredentials(preselectResourceId)
-    if (availableCredentials.value.length === 1) {
-      connectionForm.value.credentialId = availableCredentials.value[0].id
-    }
-  }
-
-  dialogVisible.value = true
+  if (connectionForm.value === form) dialogVisible.value = true
 }
 
-const updateCredentials = async (resourceId) => {
-  if (!resourceId) {
-    availableCredentials.value = []
-    return
-  }
+const updateCredentials = async (resource) => {
+  const form = connectionForm.value
+  availableCredentials.value = []
+  form.credentialId = null
+  if (!resource) return
 
   try {
-    const response = await axios.get(`/api/ops/resources/${resourceId}/credentials`)
-    availableCredentials.value = response.data.data
-  } catch (error) {
-    ElMessage.error('加载凭据失败')
+    const credentials = await request.get(`/ops/resources/${resource.id}/credentials`)
+    if (connectionForm.value === form && form.resource?.id === resource.id) availableCredentials.value = credentials
+  } catch {
+    // The request client reports the error. Keep the credential selection empty.
   }
 }
 
 const createConnection = async () => {
-  if (!connectionForm.value.resourceId) {
+  const { resource, credentialId, cols, rows } = connectionForm.value
+  if (!resource) {
     ElMessage.warning('请选择服务器')
     return
   }
-  if (!connectionForm.value.credentialId) {
+  if (!credentialId) {
     ElMessage.warning('请选择凭据')
     return
   }
@@ -217,30 +220,30 @@ const createConnection = async () => {
   try {
     const response = await axios.post('/api/ops/terminal/connect', null, {
       params: {
-        resource_id: connectionForm.value.resourceId,
-        credential_id: connectionForm.value.credentialId,
-        cols: connectionForm.value.cols,
-        rows: connectionForm.value.rows
+        resource_id: resource.id,
+        credential_id: credentialId,
+        cols,
+        rows
       }
     })
 
     const sessionId = response.data.data.session_id
-    const resource = availableResources.value.find(r => r.id === connectionForm.value.resourceId)
-    const tabName = `${resource.instance_name} (${sessionId.substring(0, 8)})`
+    const resourceName = resource.instance_name || resource.instance_id
+    const tabName = `${resourceName} (${sessionId.substring(0, 8)})`
 
     openTabs.value.push({
       id: sessionId,
       name: tabName,
       sessionId: sessionId,
-      resourceId: connectionForm.value.resourceId,
-      resourceName: resource.instance_name
+      resourceId: resource.id,
+      resourceName
     })
 
     activeTab.value = sessionId
     dialogVisible.value = false
 
     await nextTick()
-    connectWebSocket(sessionId, connectionForm.value.cols, connectionForm.value.rows)
+    connectWebSocket(sessionId, cols, rows)
 
     ElMessage.success('连接成功')
   } catch (error) {
@@ -297,8 +300,7 @@ const connectWebSocket = (sessionId, cols, rows) => {
       ws.onopen = () => {
         reconnectAttempts = 0
         ws.send(JSON.stringify({ type: 'auth', token }))
-        ElMessage.success(`会话 ${sessionId.substring(0, 8)} 已连接`)
-        terminal.writeln('✓ SSH连接已建立')
+        terminal.writeln('✓ 终端通道已建立，正在连接服务器...')
 
         terminal.onData((data) => {
           if (ws.readyState === WebSocket.OPEN) {
@@ -344,6 +346,9 @@ const connectWebSocket = (sessionId, cols, rows) => {
           const message = JSON.parse(event.data)
           if (message.type === 'output') {
             terminal.write(message.data)
+          } else if (message.type === 'connected') {
+            terminal.writeln('✓ SSH连接已建立')
+            ElMessage.success(`会话 ${sessionId.substring(0, 8)} 已连接`)
           } else if (message.type === 'error') {
             terminal.writeln(`\x1b[31m✗ 错误: ${message.data}\x1b[0m`)
             ElMessage.error(message.data)
@@ -444,17 +449,15 @@ const removeTab = async (targetId) => {
 }
 
 const refreshSessions = async () => {
-  try {
-    const response = await axios.get('/api/ops/terminal/sessions', { params: { page_size: 100 } })
-    activeSessions.value = response.data.data.items.filter(s => s.status === 'online').length
-  } catch (error) {
-    console.error('刷新失败:', error)
-  }
+  return pageQueryState.run('refreshSessions',async current=>{
+    const response=await axios.get('/api/ops/terminal/sessions',{params:{page_size:100}})
+    if(current())activeSessions.value=response.data.data.items.filter(item=>item.status==='online').length
+  })
 }
 
 onMounted(async () => {
   refreshSessions()
-  refreshTimer = setInterval(refreshSessions, 10000)
+  refreshTimer = setInterval(()=>{if(document.visibilityState==='visible'&&!pageQueryState.loading)refreshSessions()},10000)
 
   const resourceId = getQueryResourceId()
   if (resourceId) {

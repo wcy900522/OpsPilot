@@ -1,0 +1,453 @@
+{
+  "checks": [
+    {
+      "name": "create-space-members-and-folders",
+      "status": "passed"
+    },
+    {
+      "name": "template-create-editor-autosave-and-mode-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "publish-read-history-search-and-attachments",
+      "status": "passed"
+    },
+    {
+      "name": "application-cmdb-bidirectional-relations-and-governance",
+      "status": "failed",
+      "message": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.el-drawer .kc-doc-row')\nExpected: 1\nReceived: 0\nTimeout:  45000ms\n\nCall log:\n  - Expect \"to.have.count\" with timeout 45000ms\n  - waiting for locator('.el-drawer .kc-doc-row')\n    6 × locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+    }
+  ],
+  "failures": [
+    "application-cmdb-bidirectional-relations-and-governance",
+    "page.screenshot: Timeout 20000ms exceeded.\nCall log:\n  - taking page screenshot\n    - disabled all CSS animations\n"
+  ],
+  "consoleErrors": [],
+  "network": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/overview",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/spaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/members",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/spaces/1/members",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/spaces/1/members",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/spaces/1/members",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/templates",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/attachments",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/publish",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/favorite",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/knowledge/documents/1/draft",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/search",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/publish",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1/versions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1/versions/2",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1/compare",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1/versions/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/versions/1/restore",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/publish",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/relations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/relations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/finops/business-systems",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/1/cost-overview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/1/resource-reconciliation",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/1/efficiency",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/1/recommendations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/spaces/1/folders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/knowledge/documents/1/visit",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/accounts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/cloud-resource-center/resources/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/resources/filters",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge/documents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/types",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/summary",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/cloud-resource-center/resources",
+      "status": 200
+    }
+  ]
+}

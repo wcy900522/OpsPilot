@@ -1,7 +1,9 @@
-# OpsPilot Frontend
+# InfraControlHub（ICH）Frontend
 
 企业级多云资源管理平台前端，基于 **Vue 3 + Vite + Element Plus + Pinia + ECharts**。
-对接 `opspilot/backend` 的 FastAPI 接口（统一响应 `{code, message, data}`，JWT Bearer 鉴权）。
+InfraControlHub（ICH）是企业级云与 IT 基础设施统一运营平台，对接现有 FastAPI 接口（统一响应 `{code, message, data}`，JWT Bearer 鉴权）。
+
+产品主域名：`ichctl.com`；英文定位：Unified Cloud & Infrastructure Operations Platform。
 
 ## 功能
 
@@ -32,8 +34,8 @@ npm run build               # 产物输出到 dist/
 生产镜像（多阶段构建 + nginx，静态托管并反向代理 `/api` 到后端 `backend:8000`）：
 
 ```bash
-docker build -t opspilot-frontend .
-docker run -p 80:80 opspilot-frontend
+docker build -t infracontrolhub-frontend .
+docker run -p 80:80 infracontrolhub-frontend
 ```
 
 > `nginx.conf` 中 `proxy_pass http://backend:8000;` 的 `backend` 为

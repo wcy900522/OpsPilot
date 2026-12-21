@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "name": "正式数据已完整归类",
+      "pass": true
+    },
+    {
+      "name": "部分完成统计等于后端事实",
+      "pass": true
+    },
+    {
+      "name": "完成总数包含部分完成",
+      "pass": true
+    },
+    {
+      "name": "四组柱形总数等于完成总数",
+      "pass": true
+    },
+    {
+      "name": "移除错误的数据不完整提示",
+      "pass": true
+    },
+    {
+      "name": "运行活动显示部分完成汇总",
+      "pass": true
+    },
+    {
+      "name": "成功率包含部分完成分母",
+      "pass": true
+    },
+    {
+      "name": "趋势数据含部分完成列",
+      "pass": true
+    },
+    {
+      "name": "成功率口径已统一",
+      "pass": true
+    },
+    {
+      "name": "全部部分完成也是完整统计",
+      "pass": true
+    },
+    {
+      "name": "全部部分完成成功率为0而非未知",
+      "pass": true
+    },
+    {
+      "name": "部分完成不会误报没有任务",
+      "pass": true
+    },
+    {
+      "name": "部分完成以独立颜色展示",
+      "pass": true
+    },
+    {
+      "name": "零任务保留真实零值",
+      "pass": true
+    },
+    {
+      "name": "零任务成功率不造为100",
+      "pass": true
+    },
+    {
+      "name": "零任务提示正确",
+      "pass": true
+    },
+    {
+      "name": "混合结果总数完整",
+      "pass": true
+    },
+    {
+      "name": "混合结果成功率准确",
+      "pass": true
+    },
+    {
+      "name": "1440px无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "980px无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "390px无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "未记录结束时间的任务保留真实数量",
+      "pass": true
+    },
+    {
+      "name": "不会伪造历史任务结束时间或成功率",
+      "pass": true
+    },
+    {
+      "name": "过期任务不沿用旧数值",
+      "pass": true
+    },
+    {
+      "name": "读取失败仍如实呈现",
+      "pass": true
+    },
+    {
+      "name": "无脚本异常",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "backendSnapshot": true,
+  "mockedRequests": true
+}

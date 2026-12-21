@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraControlHub · 主题对照</title>
+<style>
+  :root{color-scheme:dark;font:14px system-ui;background:#0e1014;color:#eef1f6}
+  body{margin:0}
+  header,nav,fieldset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header{justify-content:space-between;padding:12px 18px;background:#191d24;border-bottom:1px solid #303641}
+  h1{font-size:17px;margin:0} small{font-size:12px;color:#bcc5d2}
+  select{font:inherit;background:#12161c;color:inherit;border:1px solid #515d6d;border-radius:6px;padding:7px}
+  fieldset{margin:0;border:none;padding:0;gap:0} label{padding:7px 10px;cursor:pointer}
+  label:has(:checked){color:#90ccff;background:#223245;border-radius:5px}input{accent-color:#65b6ff}
+  img{display:block;max-width:100%;max-height:calc(100dvh - 72px);margin:4px auto}
+  @media(max-width:600px){header{padding:12px}img{max-height:calc(100dvh - 145px)}}
+</style>
+<header><div><h1>InfraControlHub · 主题对照</h1><small>2026-12-15 · 模拟业务数据</small></div>
+<nav><a href="preview.webm" style="color:#90ccff">动效实录</a><select aria-label="页面">
+  <option value="monitoring">监控总览</option><option value="trend-hover">驾驶舱趋势</option>
+  <option value="application-form">新增应用</option><option value="cluster-form">集群表单</option><option value="account-form">表单校验</option>
+  <option value="filtered">无匹配结果</option><option value="assets-empty">资产空状态</option><option value="account-empty">云账号空状态</option><option value="cluster-empty">集群空状态</option>
+  <option value="application-1366">应用 · 1366</option><option value="account-1366">云账号 · 1366</option><option value="cluster-1366">集群 · 1366</option>
+  <option value="application-390">移动端 · 应用</option><option value="account-390">移动端 · 云账号</option><option value="cluster-390">移动端 · 集群</option>
+  <option value="dashboard">运营驾驶舱</option><option value="assets">资产台账</option><option value="finops">成本总览</option><option value="reader">文档阅读</option><option value="drawer">详情抽屉</option><option value="search">菜单检索</option><option value="login">登录页</option>
+  <option value="assets-collapsed">资产台账 · 导航折叠</option><option value="assets-1280">资产台账 · 1280</option><option value="assets-1920">资产台账 · 1920</option>
+  <option value="dashboard-390">移动端 · 运营驾驶舱</option><option value="assets-390">移动端 · 资产台账</option><option value="monitoring-390">移动端 · 监控总览</option><option value="finops-390">移动端 · 成本总览</option><option value="reader-390">移动端 · 文档阅读</option>
+</select><fieldset aria-label="版本"><label><input type="radio" name="version" value="before">升级前</label><label><input type="radio" name="version" value="live" checked>升级后</label></fieldset></nav></header>
+<main><a target="_blank" rel="noopener"><img alt=""></a></main>
+<script>
+const select=document.querySelector('select'),image=document.querySelector('img')
+function render(){
+  const radio=document.querySelector(':checked[type=radio]')
+  image.alt=select.selectedOptions[0].textContent+' '+radio.parentElement.textContent
+  image.parentElement.href=image.src=`${radio.value}-${select.value}.png`
+}
+document.addEventListener('change',render)
+render()
+</script>
+</html>

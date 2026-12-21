@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "name": "1920px 拓扑滚动位于画布容器",
+      "pass": true
+    },
+    {
+      "name": "1920px 拓扑画布限制高度",
+      "pass": true
+    },
+    {
+      "name": "1440px 拓扑滚动位于画布容器",
+      "pass": true
+    },
+    {
+      "name": "1440px 拓扑画布限制高度",
+      "pass": true
+    },
+    {
+      "name": "1280px 拓扑滚动位于画布容器",
+      "pass": true
+    },
+    {
+      "name": "1280px 拓扑画布限制高度",
+      "pass": true
+    },
+    {
+      "name": "980px 拓扑滚动位于画布容器",
+      "pass": true
+    },
+    {
+      "name": "980px 拓扑画布限制高度",
+      "pass": true
+    },
+    {
+      "name": "760px 拓扑滚动位于画布容器",
+      "pass": true
+    },
+    {
+      "name": "760px 拓扑画布限制高度",
+      "pass": true
+    },
+    {
+      "name": "390px 拓扑滚动位于画布容器",
+      "pass": true
+    },
+    {
+      "name": "390px 拓扑画布限制高度",
+      "pass": true
+    },
+    {
+      "name": "拓扑搜索只保留匹配节点",
+      "pass": true
+    },
+    {
+      "name": "长节点名有完整标题",
+      "pass": true
+    },
+    {
+      "name": "拓扑节点详情可打开",
+      "pass": true
+    },
+    {
+      "name": "拓扑全屏可进入",
+      "pass": true
+    },
+    {
+      "name": "拓扑全屏可退出",
+      "pass": true
+    },
+    {
+      "name": "拓扑布局回归无脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

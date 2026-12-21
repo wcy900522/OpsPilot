@@ -1,0 +1,904 @@
+[
+  {
+    "id": 1,
+    "name": "阿里云-TEST",
+    "cloud_type": "aliyun",
+    "status": "active",
+    "config_keys": [],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3392,
+        "status": "success",
+        "start_time": "2026-11-06 03:37:18.839584+00:00",
+        "end_time": "2026-11-06 03:37:26.494763+00:00",
+        "resource_count": 5,
+        "success_count": 5,
+        "failed_count": 0,
+        "error_message": ""
+      },
+      {
+        "id": 3385,
+        "status": "success",
+        "start_time": "2026-11-05 21:37:16.803290+00:00",
+        "end_time": "2026-11-05 21:37:22.857812+00:00",
+        "resource_count": 5,
+        "success_count": 5,
+        "failed_count": 0,
+        "error_message": ""
+      },
+      {
+        "id": 3378,
+        "status": "success",
+        "start_time": "2026-11-05 15:37:16.647606+00:00",
+        "end_time": "2026-11-05 15:37:24.579800+00:00",
+        "resource_count": 5,
+        "success_count": 5,
+        "failed_count": 0,
+        "error_message": ""
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "DISK",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "ECS",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "OSS",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "ecs",
+        "region": "local",
+        "inventory_state": "active",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "腾讯云-TEST",
+    "cloud_type": "tencent",
+    "status": "active",
+    "config_keys": [],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3393,
+        "status": "success",
+        "start_time": "2026-11-06 03:37:26.537181+00:00",
+        "end_time": "2026-11-06 03:37:32.462681+00:00",
+        "resource_count": 7,
+        "success_count": 7,
+        "failed_count": 0,
+        "error_message": ""
+      },
+      {
+        "id": 3386,
+        "status": "success",
+        "start_time": "2026-11-05 21:37:22.863538+00:00",
+        "end_time": "2026-11-05 21:37:29.145247+00:00",
+        "resource_count": 7,
+        "success_count": 7,
+        "failed_count": 0,
+        "error_message": ""
+      },
+      {
+        "id": 3379,
+        "status": "success",
+        "start_time": "2026-11-05 15:37:24.585493+00:00",
+        "end_time": "2026-11-05 15:37:31.037594+00:00",
+        "resource_count": 7,
+        "success_count": 7,
+        "failed_count": 0,
+        "error_message": ""
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "DISK",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "ECS",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "IMAGE",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "OSS",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SNAPSHOT",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "ap-nanjing",
+        "inventory_state": "active",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "火山云-TEST",
+    "cloud_type": "volcengine",
+    "status": "active",
+    "config_keys": [],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3396,
+        "status": "partial",
+        "start_time": "2026-11-06 03:37:45.414240+00:00",
+        "end_time": "2026-11-06 03:37:55.308019+00:00",
+        "resource_count": 3,
+        "success_count": 3,
+        "failed_count": 1,
+        "error_message": "RDS: 部分地域同步失败: cn-shanghai: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS; cn-beijing: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS; cn-guangzhou: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS；请管理员在云厂商控制台开通对应资源区/服务权限"
+      },
+      {
+        "id": 3389,
+        "status": "partial",
+        "start_time": "2026-11-05 21:37:40.358521+00:00",
+        "end_time": "2026-11-05 21:37:46.039369+00:00",
+        "resource_count": 3,
+        "success_count": 3,
+        "failed_count": 1,
+        "error_message": "RDS: 部分地域同步失败: cn-beijing: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS; cn-shanghai: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS; cn-guangzhou: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS；请管理员在云厂商控制台开通对应资源区/服务权限"
+      },
+      {
+        "id": 3382,
+        "status": "partial",
+        "start_time": "2026-11-05 15:37:46.400088+00:00",
+        "end_time": "2026-11-05 15:37:52.950923+00:00",
+        "resource_count": 3,
+        "success_count": 3,
+        "failed_count": 1,
+        "error_message": "RDS: 部分地域同步失败: cn-shanghai: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS; cn-beijing: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS; cn-guangzhou: AccountPrivilegeInsufficient: 当前 AK 缺少火山引擎 RDS ListDBInstances 读取权限，请管理员授予 RDS 只读权限并确认已开通 RDS；请管理员在云厂商控制台开通对应资源区/服务权限"
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-beijing",
+        "inventory_state": "active",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "华为云-TEST",
+    "cloud_type": "huawei",
+    "status": "active",
+    "config_keys": [],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3397,
+        "status": "partial",
+        "start_time": "2026-11-06 03:37:55.314264+00:00",
+        "end_time": "2026-11-06 03:38:41.191144+00:00",
+        "resource_count": 34,
+        "success_count": 34,
+        "failed_count": 1,
+        "error_message": "区域权限: 以下控制台可见区域尚未为当前账号创建 IAM 项目，已跳过扫描: ap-southeast-5(亚太-马尼拉), cn-south-4(华南-广州-友好用户环境)；请管理员在华为云控制台开通对应区域/服务权限"
+      },
+      {
+        "id": 3390,
+        "status": "partial",
+        "start_time": "2026-11-05 21:37:46.044424+00:00",
+        "end_time": "2026-11-05 21:38:23.955848+00:00",
+        "resource_count": 34,
+        "success_count": 34,
+        "failed_count": 1,
+        "error_message": "区域权限: 以下控制台可见区域尚未为当前账号创建 IAM 项目，已跳过扫描: ap-southeast-5(亚太-马尼拉), cn-south-4(华南-广州-友好用户环境)；请管理员在华为云控制台开通对应区域/服务权限"
+      },
+      {
+        "id": 3383,
+        "status": "partial",
+        "start_time": "2026-11-05 15:37:52.956165+00:00",
+        "end_time": "2026-11-05 15:38:39.681388+00:00",
+        "resource_count": 34,
+        "success_count": 34,
+        "failed_count": 1,
+        "error_message": "区域权限: 以下控制台可见区域尚未为当前账号创建 IAM 项目，已跳过扫描: ap-southeast-5(亚太-马尼拉), cn-south-4(华南-广州-友好用户环境)；请管理员在华为云控制台开通对应区域/服务权限"
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "af-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "af-south-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "ap-southeast-1",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "ap-southeast-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "ap-southeast-3",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "ap-southeast-4",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-east-2",
+        "inventory_state": "active",
+        "count": 4
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-east-3",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-east-4",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-east-5",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 3
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-north-12",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-north-4",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-north-9",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-south-1",
+        "inventory_state": "active",
+        "count": 4
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-south-4",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-southwest-2",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "la-north-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "la-south-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "me-east-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "na-mexico-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "sa-brazil-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "tr-west-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-east-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-south-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-east-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-south-1",
+        "inventory_state": "active",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "百度云-TEST",
+    "cloud_type": "baidu",
+    "status": "active",
+    "config_keys": [
+      "excluded_regions"
+    ],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3395,
+        "status": "success",
+        "start_time": "2026-11-06 03:37:32.583190+00:00",
+        "end_time": "2026-11-06 03:37:45.408371+00:00",
+        "resource_count": 22,
+        "success_count": 22,
+        "failed_count": 0,
+        "error_message": ""
+      },
+      {
+        "id": 3388,
+        "status": "success",
+        "start_time": "2026-11-05 21:37:29.246835+00:00",
+        "end_time": "2026-11-05 21:37:40.352403+00:00",
+        "resource_count": 22,
+        "success_count": 22,
+        "failed_count": 0,
+        "error_message": ""
+      },
+      {
+        "id": 3381,
+        "status": "success",
+        "start_time": "2026-11-05 15:37:31.136655+00:00",
+        "end_time": "2026-11-05 15:37:46.393851+00:00",
+        "resource_count": 22,
+        "success_count": 22,
+        "failed_count": 0,
+        "error_message": ""
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "DISK",
+        "region": "bj",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "ECS",
+        "region": "bj",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "EIP",
+        "region": "bj",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "bd",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "bj",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cd",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "fwh",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "gz",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "hkg",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "su",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "yq",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "bd",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "bj",
+        "inventory_state": "active",
+        "count": 3
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "bj",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "fwh",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "gz",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "hkg",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "su",
+        "inventory_state": "missing",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "bd",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "bj",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cd",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "fwh",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "gz",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "hkg",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "su",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "yq",
+        "inventory_state": "missing",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "京东云-TEST",
+    "cloud_type": "jdcloud",
+    "status": "active",
+    "config_keys": [],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3391,
+        "status": "partial",
+        "start_time": "2026-11-06 03:37:06.885899+00:00",
+        "end_time": "2026-11-06 03:37:18.831036+00:00",
+        "resource_count": 22,
+        "success_count": 22,
+        "failed_count": 1,
+        "error_message": "OSS: 部分地域同步失败: cn-north-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-2: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-south-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]；请管理员在云厂商控制台开通对应资源区/服务权限"
+      },
+      {
+        "id": 3384,
+        "status": "partial",
+        "start_time": "2026-11-05 21:37:06.880621+00:00",
+        "end_time": "2026-11-05 21:37:16.797518+00:00",
+        "resource_count": 22,
+        "success_count": 22,
+        "failed_count": 1,
+        "error_message": "OSS: 部分地域同步失败: cn-north-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-2: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-south-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]；请管理员在云厂商控制台开通对应资源区/服务权限"
+      },
+      {
+        "id": 3377,
+        "status": "partial",
+        "start_time": "2026-11-05 15:37:06.882645+00:00",
+        "end_time": "2026-11-05 15:37:16.640105+00:00",
+        "resource_count": 22,
+        "success_count": 22,
+        "failed_count": 1,
+        "error_message": "OSS: 部分地域同步失败: cn-north-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-east-2: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]; cn-south-1: 403: User does not open OSS storage service on OSS console or the service has been opened for less than 10 minutes.Query [233541548-689037, 525497735319]；请管理员在云厂商控制台开通对应资源区/服务权限"
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "DISK",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "ECS",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-east-1",
+        "inventory_state": "active",
+        "count": 3
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-east-2",
+        "inventory_state": "active",
+        "count": 3
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 3
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-south-1",
+        "inventory_state": "active",
+        "count": 3
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-east-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-east-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-south-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-east-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-east-2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-north-1",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-south-1",
+        "inventory_state": "active",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "UCloud-TEST",
+    "cloud_type": "ucloud",
+    "status": "active",
+    "config_keys": [],
+    "configured_regions": {},
+    "tasks": [
+      {
+        "id": 3394,
+        "status": "failed",
+        "start_time": "2026-11-06 03:37:32.469149+00:00",
+        "end_time": "2026-11-06 03:37:32.577910+00:00",
+        "resource_count": 0,
+        "success_count": 0,
+        "failed_count": 0,
+        "error_message": "RuntimeError: UCloud全部资源区获取失败，请检查 AK/SK 的区域查询权限或官方目录网络连接: [be02fcca-1aa5-4619-a7de-db6497345fdf] GetRegion - 171: Signature [redacted] Error"
+      },
+      {
+        "id": 3387,
+        "status": "failed",
+        "start_time": "2026-11-05 21:37:29.150210+00:00",
+        "end_time": "2026-11-05 21:37:29.241865+00:00",
+        "resource_count": 0,
+        "success_count": 0,
+        "failed_count": 0,
+        "error_message": "RuntimeError: UCloud全部资源区获取失败，请检查 AK/SK 的区域查询权限或官方目录网络连接: [9cc572bc-fcd0-4ced-abe6-2a2f7413d480] GetRegion - 171: Signature [redacted] Error"
+      },
+      {
+        "id": 3380,
+        "status": "failed",
+        "start_time": "2026-11-05 15:37:31.042346+00:00",
+        "end_time": "2026-11-05 15:37:31.130983+00:00",
+        "resource_count": 0,
+        "success_count": 0,
+        "failed_count": 0,
+        "error_message": "RuntimeError: UCloud全部资源区获取失败，请检查 AK/SK 的区域查询权限或官方目录网络连接: [c7ba5edd-4899-46e9-a92f-9e0fa0ec3275] GetRegion - 171: Signature [redacted] Error"
+      }
+    ],
+    "inventory": [
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-bj2",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-gd",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-guiyang1",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-sh2",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "cn-wlcb",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SECURITY_GROUP",
+        "region": "hk",
+        "inventory_state": "active",
+        "count": 2
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-bj2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-gd",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-sh2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "cn-wlcb",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "SUBNET",
+        "region": "hk",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-bj2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-gd",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-sh2",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "cn-wlcb",
+        "inventory_state": "active",
+        "count": 1
+      },
+      {
+        "resource_type": "VPC",
+        "region": "hk",
+        "inventory_state": "active",
+        "count": 1
+      }
+    ]
+  }
+]

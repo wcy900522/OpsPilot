@@ -1,0 +1,454 @@
+{
+  "objective": "Complete all routed UI pages and deploy each verified stage",
+  "baseline_release": "ui-20261103-182321-phase2",
+  "pages": {
+    "ChangePassword.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "Dashboard.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "Login.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/releases/ui-20261106-phase5-assets-costs"
+    },
+    "applications/ApplicationList.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "applications/Architecture.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "applications/Environments.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "applications/Topology.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "automation/Approvals.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "automation/Executions.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "automation/Jobs.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "automation/Overview.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "automation/Schedules.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "automation/Scripts.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "automation/Templates.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "cicd/Approvals.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cicd/History.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cicd/Pipelines.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cicd/Platforms.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cicd/Releases.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cicd/Rollback.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cicd/Statistics.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-delivery",
+      "evidence": "output/playwright/ui-delivery-resume-20261105"
+    },
+    "cloud-resource-center/Events.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/History.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Operations.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Overview.vue": {
+      "stage": "legacy-fix",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Providers.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Resources.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Tags.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Tasks.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cloud-resource-center/Topology.vue": {
+      "stage": "legacy-fix",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cmdb/Accounts.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cmdb/Assets.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cmdb/Resources.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "cmdb/SyncTasks.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/Billing.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/BusinessCosts.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/CostAnalysis.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/Efficiency.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/Governance.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/Optimization.vue": {
+      "stage": "phase5",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "finops/Overview.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "kubernetes/Clusters.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "kubernetes/KubernetesAccessGrants.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "kubernetes/KubernetesArgoCD.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "kubernetes/KubernetesDiscovery.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "kubernetes/KubernetesExecAudit.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "kubernetes/KubernetesHelm.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "kubernetes/KubernetesOverview.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "kubernetes/KubernetesResourceExplorer.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "log-center/Analysis.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "log-center/Archives.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "log-center/Audit.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "log-center/Overview.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "log-center/Search.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "log-center/Settings.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "log-center/Sources.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "monitoring/AlertRules.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "monitoring/Alerts.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "monitoring/Dashboards.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "monitoring/Notifications.vue": {
+      "stage": "prior",
+      "status": "regression_verified",
+      "verification_release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "monitoring/Objects.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "monitoring/Overview.vue": {
+      "stage": "legacy-fix",
+      "status": "released",
+      "release": "ui-20261106-phase5-assets-costs",
+      "evidence": "output/playwright/ui-assets-costs-20261105"
+    },
+    "monitoring/Settings.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "monitoring/Sla.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "monitoring/Targets.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/CommandAudit.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/FileManager.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/LoginAudit.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/PermissionGrant.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/ServerManagement.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/ServerResources.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/SessionManagement.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/SessionReplay.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/SshTerminal.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/Statistics.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/WindowsCommandAudit.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/WindowsFileAudit.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "operations/WindowsServiceManagement.vue": {
+      "stage": "phase4",
+      "status": "pending"
+    },
+    "system/AuditLogs.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "system/Dictionaries.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "system/Permissions.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "system/Roles.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    },
+    "system/Users.vue": {
+      "stage": "phase3",
+      "status": "released",
+      "release_id": "ui-20261105-phase3-ops-admin",
+      "evidence": "output/playwright/ui-operations-admin-20261105"
+    }
+  },
+  "completed_at": "2026-11-06T12:19:43.534017+08:00",
+  "final_release": "ui-20261106-phase5-assets-costs",
+  "routed_components": 83,
+  "route_entries": 122
+}

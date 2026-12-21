@@ -1,8 +1,8 @@
 <template>
-  <div class="page-container cicd-statistics">
-    <PageHeader title="发布统计" icon="DataAnalysis" accent="#2f7df6">
+  <div class="page-container cicd-statistics ui-workbench">
+    <PageHeader description="查看周期内交付结果，并结合历史分布与最近记录定位发布问题。" title="发布统计" icon="DataAnalysis" accent="var(--color-primary)">
       <template #actions>
-        <el-select v-model="days" class="range-select" @change="loadStatistics">
+        <el-select aria-label="统计周期" v-model="days" class="range-select" @change="loadStatistics">
           <el-option label="最近 7 天" :value="7" />
           <el-option label="最近 14 天" :value="14" />
           <el-option label="最近 30 天" :value="30" />
@@ -11,52 +11,38 @@
         <el-button :icon="Refresh" :loading="loading" @click="loadStatistics">刷新</el-button>
       </template>
     </PageHeader>
+    <QueryFeedback :state="resource" />
 
     <div class="metric-grid" v-loading="loading">
       <div class="metric-panel accent-blue">
         <div class="metric-label">今日发布</div>
-        <div class="metric-value">{{ summary.today_count || 0 }}</div>
-        <div class="metric-sub">周期总计 {{ summary.total_releases || 0 }}</div>
+        <div class="metric-value">{{ display(summary.today_count || 0) }}</div>
+        <div class="metric-sub">周期总计 {{ display(summary.total_releases || 0) }}</div>
       </div>
       <div class="metric-panel accent-green">
         <div class="metric-label">成功率</div>
-        <div class="metric-value">{{ formatPercent(summary.success_rate) }}</div>
-        <div class="metric-sub">成功 {{ summary.success_count || 0 }}</div>
+        <div class="metric-value">{{ display(formatPercent(summary.success_rate)) }}</div>
+        <div class="metric-sub">成功 {{ display(summary.success_count || 0) }}</div>
       </div>
       <div class="metric-panel accent-red">
         <div class="metric-label">失败发布</div>
-        <div class="metric-value">{{ summary.failed_count || 0 }}</div>
-        <div class="metric-sub">执行中 {{ summary.running_count || 0 }}</div>
+        <div class="metric-value">{{ display(summary.failed_count || 0) }}</div>
+        <div class="metric-sub">执行中 {{ display(summary.running_count || 0) }}</div>
       </div>
       <div class="metric-panel accent-amber">
         <div class="metric-label">回滚次数</div>
-        <div class="metric-value">{{ summary.rollback_count || 0 }}</div>
-        <div class="metric-sub">平均耗时 {{ formatDuration(summary.avg_duration_seconds) }}</div>
+        <div class="metric-value">{{ display(summary.rollback_count || 0) }}</div>
+        <div class="metric-sub" title="平均值仅包含已记录耗时的发布；零值缺少样本信息时显示为未知。">平均耗时 {{ display(formatDuration(summary.avg_duration_seconds)) }}</div>
       </div>
     </div>
 
-    <div class="chart-grid">
-      <section class="panel">
-        <div class="panel-header">
-          <h3>发布趋势</h3>
-          <span>{{ days }} 天</span>
-        </div>
-        <BaseChart :option="trendOption" height="320px" />
-      </section>
-
-      <section class="panel">
-        <div class="panel-header">
-          <h3>状态分布</h3>
-          <span>{{ statusTotal }} 条</span>
-        </div>
-        <BaseChart :option="statusOption" height="320px" />
-      </section>
-    </div>
+    <ReleaseStatisticsCharts :statistics="statistics" :days="days" :loading="loading" :error="resource.error" />
+    <p class="scope-note">指标与趋势按创建时间统计最近 {{ days }} 天。成功率包含周期内待发布与执行中记录；零发布时不适用。回滚数包含回滚发布及标记过回滚状态的记录。状态分布、排行榜与最近发布覆盖全部历史。</p>
 
     <div class="rank-grid">
       <section class="panel">
         <div class="panel-header">
-          <h3>应用发布 Top 10</h3>
+          <h3>应用发布 Top 10</h3><span>全部历史 · 当前权限范围</span>
         </div>
         <el-table :data="topApplications" size="small" stripe>
           <el-table-column type="index" label="#" width="56" />
@@ -69,12 +55,12 @@
               </div>
             </template>
           </el-table-column>
-        </el-table>
+        <template #empty><ListEmptyState :error="resource.error" :loading="resource.loading" title="暂无记录" @retry="resource.retry" /></template></el-table>
       </section>
 
       <section class="panel">
         <div class="panel-header">
-          <h3>流水线发布 Top 10</h3>
+          <h3>流水线发布 Top 10</h3><span>全部历史 · 当前权限范围</span>
         </div>
         <el-table :data="topPipelines" size="small" stripe>
           <el-table-column type="index" label="#" width="56" />
@@ -87,15 +73,15 @@
               </div>
             </template>
           </el-table-column>
-        </el-table>
+        <template #empty><ListEmptyState :error="resource.error" :loading="resource.loading" title="暂无记录" @retry="resource.retry" /></template></el-table>
       </section>
     </div>
 
     <section class="panel">
       <div class="panel-header">
-        <h3>最近发布</h3>
+        <h3>最近发布</h3><span>全部历史 · 最近 10 条</span>
       </div>
-      <el-table :data="recentReleases" stripe v-loading="loading">
+      <el-table :data="recentReleases" stripe v-loading="(loading) || resource.loading">
         <el-table-column label="发布" min-width="190">
           <template #default="{ row }">
             <div class="strong">{{ row.version || row.build_number || `#${row.id}` }}</div>
@@ -116,164 +102,57 @@
           <template #default="{ row }"><StatusTag :status="row.approval_status" /></template>
         </el-table-column>
         <el-table-column prop="creator_name" label="发布人" width="120" />
-        <el-table-column prop="created_at" label="创建时间" width="180" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column label="创建时间" width="180"><template #default="{ row }">{{ formatTime(row.created_at) }}</template></el-table-column>
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
             <TableActions :max="1" :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="resource.error" :loading="resource.loading" title="暂无记录" @retry="resource.retry" /></template></el-table>
     </section>
 
-    <el-drawer v-model="detailVisible" title="发布详情" size="720px">
-      <template v-if="releaseDetail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="应用">{{ releaseDetail.application_name || releaseDetail.application_id }}</el-descriptions-item>
-          <el-descriptions-item label="环境">{{ releaseDetail.environment_name || releaseDetail.environment_id }}</el-descriptions-item>
-          <el-descriptions-item label="版本">{{ releaseDetail.version || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="构建号">{{ releaseDetail.build_number || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="状态"><StatusTag :status="releaseDetail.status" /></el-descriptions-item>
-          <el-descriptions-item label="审批"><StatusTag :status="releaseDetail.approval_status" /></el-descriptions-item>
-          <el-descriptions-item label="流水线">{{ releaseDetail.pipeline_name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="耗时">{{ formatDuration(releaseDetail.duration_seconds) }}</el-descriptions-item>
-        </el-descriptions>
-        <div class="history-title">操作历史</div>
-        <el-timeline>
-          <el-timeline-item v-for="item in releaseDetail.history" :key="item.id" :timestamp="item.created_at">
-            <div class="strong">{{ item.action }} / {{ item.status || '-' }}</div>
-            <div class="muted">{{ item.message || '-' }}</div>
-          </el-timeline-item>
-        </el-timeline>
-      </template>
-    </el-drawer>
+    <ReleaseDetailDrawer v-model="detailVisible" :release-id="detailId" />
   </div>
 </template>
 
 <script setup>
+import { listColumns } from '@/components/common/listColumns'
 import { computed, onMounted, ref } from 'vue'
 import { Refresh, View } from '@element-plus/icons-vue'
-import BaseChart from '@/components/BaseChart.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import TableActions from '@/components/common/TableActions.vue'
-import * as cicdApi from '@/api/cicd'
-
-const loading = ref(false)
+import ReleaseDetailDrawer from '@/components/cicd/ReleaseDetailDrawer.vue'
+import ReleaseStatisticsCharts from '@/components/cicd/ReleaseStatisticsCharts.vue'
+import { getReleaseStatistics } from '@/api/cicd'
+import { useAsyncResource } from '@/composables/useAsyncResource'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import { formatTime } from '@/utils/format'
 const days = ref(14)
-const statistics = ref({
-  summary: {},
-  trend: [],
-  status_distribution: [],
-  top_applications: [],
-  top_pipelines: [],
-  recent_releases: [],
-})
-const detailVisible = ref(false)
-const releaseDetail = ref(null)
-
+const resource = useAsyncResource(getReleaseStatistics, {})
+const statistics = computed(() => resource.data)
+const loading = computed(() => resource.loading)
+const ready = computed(() => resource.hasData && !resource.loading && !resource.error)
+const display = value => ready.value ? value : '—'
 const summary = computed(() => statistics.value.summary || {})
 const topApplications = computed(() => statistics.value.top_applications || [])
 const topPipelines = computed(() => statistics.value.top_pipelines || [])
 const recentReleases = computed(() => statistics.value.recent_releases || [])
-const maxRankCount = computed(() => {
-  const counts = [...topApplications.value, ...topPipelines.value].map((item) => Number(item.count || 0))
-  return Math.max(1, ...counts)
-})
-const statusTotal = computed(() => (statistics.value.status_distribution || []).reduce((sum, item) => sum + Number(item.count || 0), 0))
-
-const statusLabel = (status) => ({
-  pending: '待发布',
-  executing: '执行中',
-  success: '成功',
-  failed: '失败',
-  cancelled: '已取消',
-  rolled_back: '已回滚',
-}[status] || status || '未知')
-
-const formatPercent = (value) => `${Number(value || 0).toFixed(1)}%`
-
-const formatDuration = (seconds) => {
-  const value = Number(seconds || 0)
-  if (!value) return '-'
-  if (value < 60) return `${Math.round(value)}s`
-  const minutes = Math.floor(value / 60)
-  const rest = Math.round(value % 60)
-  return rest ? `${minutes}m ${rest}s` : `${minutes}m`
-}
-
-const rankPercent = (count) => Math.round((Number(count || 0) / maxRankCount.value) * 100)
-
-const trendOption = computed(() => {
-  const trend = statistics.value.trend || []
-  return {
-    color: ['#2f7df6', '#20b486', '#e05252'],
-    tooltip: { trigger: 'axis' },
-    legend: { top: 0, textStyle: { color: '#7b8794' } },
-    grid: { left: 36, right: 18, top: 48, bottom: 28 },
-    xAxis: {
-      type: 'category',
-      data: trend.map((item) => item.date?.slice(5) || item.date),
-      axisLine: { lineStyle: { color: '#d6dde8' } },
-      axisLabel: { color: '#7b8794' },
-    },
-    yAxis: {
-      type: 'value',
-      minInterval: 1,
-      splitLine: { lineStyle: { color: '#edf1f7' } },
-      axisLabel: { color: '#7b8794' },
-    },
-    series: [
-      { name: '总数', type: 'line', smooth: true, data: trend.map((item) => item.total || 0) },
-      { name: '成功', type: 'line', smooth: true, data: trend.map((item) => item.success || 0) },
-      { name: '失败', type: 'bar', barWidth: 14, data: trend.map((item) => item.failed || 0) },
-    ],
-  }
-})
-
-const statusOption = computed(() => {
-  const data = (statistics.value.status_distribution || []).map((item) => ({
-    name: statusLabel(item.status),
-    value: item.count,
-  }))
-  return {
-    color: ['#20b486', '#e05252', '#f3b64b', '#7b8794', '#2f7df6'],
-    tooltip: { trigger: 'item' },
-    legend: { bottom: 0, textStyle: { color: '#7b8794' } },
-    series: [
-      {
-        type: 'pie',
-        radius: ['48%', '72%'],
-        center: ['50%', '44%'],
-        avoidLabelOverlap: true,
-        label: { formatter: '{b}: {c}' },
-        data,
-      },
-    ],
-  }
-})
-
-const loadStatistics = async () => {
-  loading.value = true
-  try {
-    statistics.value = await cicdApi.getReleaseStatistics({ days: days.value })
-  } finally {
-    loading.value = false
-  }
-}
-
-const openDetail = async (release) => {
-  releaseDetail.value = await cicdApi.getRelease(release.id)
-  detailVisible.value = true
-}
-
-const rowActions = (row) => [
-  { label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) },
-]
-
+const detailVisible = ref(false)
+const detailId = ref(null)
+const maxRankCount = computed(() => Math.max(1, ...[...topApplications.value, ...topPipelines.value].map(item => Number(item.count || 0))))
+const rankPercent = count => Math.round(Number(count || 0) / maxRankCount.value * 100)
+const formatPercent = value => summary.value.total_releases > 0 && value != null ? `${Number(value).toFixed(1)}%` : '—'
+const formatDuration = seconds => seconds == null || Number(seconds) === 0 ? '—' : `${Number(seconds).toFixed(1)} s`
+const loadStatistics = () => resource.load({ days: days.value })
+const openDetail = row => { detailId.value = row.id; detailVisible.value = true }
+const rowActions = row => [{ label: '详情', icon: View, type: 'primary', pinned: true, onClick: () => openDetail(row) }]
 onMounted(loadStatistics)
 </script>
 
 <style scoped>
+.scope-note { color: var(--text-tertiary); font-size: 12px; line-height: 1.8; margin: 0; }
 .cicd-statistics {
   display: flex;
   flex-direction: column;
@@ -314,10 +193,10 @@ onMounted(loadStatistics)
   width: 3px;
   background: var(--metric-color);
 }
-.accent-blue { --metric-color: #2f7df6; }
-.accent-green { --metric-color: #20b486; }
-.accent-red { --metric-color: #e05252; }
-.accent-amber { --metric-color: #f3b64b; }
+.accent-blue { --metric-color: var(--chart-blue); }
+.accent-green { --metric-color: var(--chart-green); }
+.accent-red { --metric-color: var(--chart-rose); }
+.accent-amber { --metric-color: var(--chart-amber); }
 .metric-label {
   color: var(--text-tertiary);
   font-size: 13px;

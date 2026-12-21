@@ -1,0 +1,86 @@
+{
+  "backend/.env.example": {
+    "before": "6627dfa8ba19661a27360763b71d39e265092593e54d1b8d497e21b597184fb5",
+    "after": "836eec2a88dfb0c8861ef7b75c82639cbc20f9933de323536b90e3e35aae3119"
+  },
+  "backend/alembic/versions/0012_shared_ssh_credentials.py": {
+    "before": null,
+    "after": "752573d66e0f36ca5702236575f77258945ac5017736d653daafde2e749ac0fa"
+  },
+  "backend/app/api/file_manager.py": {
+    "before": "615cce956a7e4362ca0dd0c152ad294a64a5e5ad215295b1e5effeb33d068372",
+    "after": "b282e825760c734189ea7c6b7a396e07bedfc1a493eb5e8f01512d053edf1cea"
+  },
+  "backend/app/api/operations.py": {
+    "before": "68e6a41b87821befc776c11e89dfac52e846c97009f59934fe814d1fc5c8d6a5",
+    "after": "a5f3514703f2fe76eb5ed876f42ba0cee03916a8bc90d6a92e5cda3545a3154a"
+  },
+  "backend/app/api/router.py": {
+    "before": "e96bf673718250a0341557e0342abbca2735b8dbe3f38741ed0d980c6ae1be6d",
+    "after": "d69af08a2f3645d47dd1fe362d30e7ca5eb0a25bc4ae90214c270d538c951120"
+  },
+  "backend/app/api/server_management.py": {
+    "before": "2d4d2caf4acf26ff2bb58fd8de1a557a30be343c1805ac91e301b4900469fc35",
+    "after": "e799c6c581dda376bf3748c46353f3bec78ec506fe4e15316e368996e422972b"
+  },
+  "backend/app/api/shared_ssh.py": {
+    "before": null,
+    "after": "66755e0c4c2620a9ee18da6147caab4c578fae8793dc8627c030df7921bfa16a"
+  },
+  "backend/app/api/terminal.py": {
+    "before": "6dc7e57db9ccfc64f1753b879c70de30ac1cd4a3bdb1c861d6b291553830b4ba",
+    "after": "dc681545418321ec8f1006c0cbbcbeb7fa9eb4bd6809d98b90cdf8731e6549da"
+  },
+  "backend/app/api/windows_management.py": {
+    "before": "68c3a6a32afdd7e614c5b03da7119d2985187222929f414caf15396412cbcc00",
+    "after": "6009be6f20b22109c536afd8e383839043c432e7f91c8a329ce4a1014e33f6ae"
+  },
+  "backend/app/core/config.py": {
+    "before": "372f4601219d2c70ba0d2b53a63b6c2eb4ffbceb702ba58acc452e0e87507d53",
+    "after": "9db0840518fe6103747c356cd5252ff87bcb3080a023a04e269f771fd20a38a6"
+  },
+  "backend/app/models/operations.py": {
+    "before": "bbe02f86f9ef6ca756c7964294c9f2e4b665a4ec45358846b4bd237a6096dff0",
+    "after": "a3ebe993e846b3abdd968e35d764e9b2c94e65d99f6b2e6914c967955b06a990"
+  },
+  "backend/app/schemas/operations.py": {
+    "before": "c122b7a8841a448d3271a1b7d7e11c62752cf2c2340912db003ada53253750ed",
+    "after": "b262a3a3eb310497c5d8eb41b1b5c16adedc80c474e447485991fb826e10faf8"
+  },
+  "backend/app/schemas/server_management.py": {
+    "before": "6228757628a78c80a5a54d34e41c764beb1cf1be470b7d95cdb510e6f5666468",
+    "after": "199810d03d88bead3698704c1fb72edabc96aa2b37f9d3e32a289a2281d50015"
+  },
+  "backend/app/services/automation_service.py": {
+    "before": "5f55fd71602070afec7089b638afb90a403d5063b3d2804c3192a520a0dcadd7",
+    "after": "2ddee2dd23aa539a0d4baf78d99781f8e0506d990d344ed71d1ca65688b79f7c"
+  },
+  "backend/app/services/credential_encryption.py": {
+    "before": "f5a29e8972a725b71ce93ac863f119dc7b3e58fa068cf64b16be163a34cc6310",
+    "after": "cca938ae361ba017a2bc2021153f8613d02a94fc93624fd0aa3df6623526ec8e"
+  },
+  "backend/app/services/operations_service.py": {
+    "before": "25582fff87f890f652c2eeeb7510039e0475ab97613b10d4f7d14b17e1d39647",
+    "after": "06a6d8ed53f4172f316337ae43cf4c1aab3ba04ded889c70d98a4f16558da605"
+  },
+  "backend/app/services/server_management_service.py": {
+    "before": "f70857b7351ce6fbf86c8006268be59ee3af6bd657279f18fc2e84554bb4bbbc",
+    "after": "83f778910d517c2e3e01cc4df5c15533f07d3d9bd3939793aa9a35862fa4d53d"
+  },
+  "backend/app/services/ssh_terminal_service.py": {
+    "before": "eef80cdcb0ab0dcef911169e605ef546c92dbec1ad86b55ec84d11a0f0fa4c22",
+    "after": "c5eabb831e7e77bd49c69dc0990ce68bbee5068a82a9684e97525c15fe221520"
+  },
+  "backend/app/services/windows_management_service.py": {
+    "before": "9cd5000137e92cd5afb9c2ae6887609eea51c6dabe9296b5bf24b98da74d5d7f",
+    "after": "e4e3622da0dce85f88a98d9b3a72b2400be9a51e22d1889f295c1a1198a8c4fe"
+  },
+  "backend/tests/test_shared_ssh_handshake.py": {
+    "before": null,
+    "after": "ef0ff7dcaf48b464faaaad868adccf4d56b829ded2935e6b07630f3396c8f5ec"
+  },
+  "backend/tests/test_shared_ssh_rdp.py": {
+    "before": null,
+    "after": "e96d2e14e7e6398d7b0596135898b4f0d419c64e120ee02145828f97b260aa5f"
+  }
+}

@@ -19,6 +19,8 @@ from threading import Lock
 from typing import Any, Callable, ClassVar, Dict, List, Optional
 
 from app.models.enums import CloudType, ResourceType
+from app.services.providers.inventory_api import safe_message
+from app.services.providers.native_types import NativeResourceType
 
 logger = logging.getLogger("opspilot.providers")
 
@@ -27,7 +29,7 @@ logger = logging.getLogger("opspilot.providers")
 class NormalizedResource:
     """A single asset normalised into the unified CMDB shape."""
 
-    resource_type: ResourceType
+    resource_type: ResourceType | NativeResourceType
     instance_id: str
     instance_name: Optional[str] = None
     region: Optional[str] = None
@@ -98,6 +100,8 @@ class CostLineItemsResult:
     supported: bool
     items: List[CostLineItem] = field(default_factory=list)
     message: Optional[str] = None
+    complete: bool = False  # All pages read for this account and cycle.
+    failed: bool = False
 
 
 @dataclass
@@ -154,6 +158,10 @@ class CollectResult:
     # Types with one or more deliberately skipped regions/capabilities. These
     # are not task failures, but stale inventory must not be pruned from them.
     incomplete_types: set[str] = field(default_factory=set)
+    # Non-failure scope/capability information, shown separately from errors.
+    notices: Dict[str, str] = field(default_factory=dict)
+    type_catalog: list[dict] = field(default_factory=list)
+    scanned_types: set[str] = field(default_factory=set)
 
 
 class CloudProvider(ABC):
@@ -171,6 +179,8 @@ class CloudProvider(ABC):
     # must not disable a shared region that still holds active inventory from
     # another account (see ``region_directory_service.record_provider_regions``).
     region_discovery_is_authoritative: ClassVar[bool] = True
+    # Only vendor-confirmed permanent closures belong here.
+    retired_regions: ClassVar[frozenset[str]] = frozenset()
 
     def __init__(
         self,
@@ -190,6 +200,13 @@ class CloudProvider(ABC):
         self._region_scan_skips: list[tuple[str, str]] = []
         self._region_scan_failures_lock = Lock()
 
+    @property
+    def region_names(self) -> dict[str, str]:
+        return {
+            region: name for region, name in getattr(self, "_region_names", {}).items()
+            if region not in self.retired_regions
+        }
+
     # --- region resolution ------------------------------------------------- #
     @property
     def regions(self) -> List[str]:
@@ -200,16 +217,17 @@ class CloudProvider(ABC):
         catalogue and cache it for the duration of that sync.
         """
         if self._regions_override:
-            return self._regions_override
+            return [region for region in self._regions_override if region not in self.retired_regions]
         if self._regions_cache is None:
             try:
                 discovered = self.discover_regions()
             except Exception as exc:  # noqa: BLE001
                 raise RuntimeError(
-                    f"{self.cloud_type.label}全部资源区获取失败，请检查 AK/SK 的区域查询权限或官方目录网络连接: {exc}"
+                    f"{self.cloud_type.label}全部资源区获取失败: {self._format_error(exc)}"
                 ) from exc
             self._regions_cache = list(dict.fromkeys(
-                str(region).strip() for region in discovered if str(region).strip()
+                code for region in discovered
+                if (code := str(region).strip()) and code not in self.retired_regions
             ))
             if not self._regions_cache:
                 raise RuntimeError(
@@ -248,6 +266,22 @@ class CloudProvider(ABC):
         """
         return False
 
+    def _inventory_pages(self, region: str, pages: range):
+        """Collectors break on the last page. Exhausting the budget leaves the region incomplete."""
+        yield from pages
+        with self._region_scan_failures_lock:
+            self._region_scan_failures.append((region, "已达到分页上限，未确认末页，保留历史库存"))
+
+    @staticmethod
+    def _inventory_page_complete(offset: int, size: int, count: int, total) -> bool:
+        if total is None:
+            return count < size
+        end = offset + count
+        expected = int(total)
+        if end > expected or (count < size and end < expected):
+            raise ValueError("资源列表分页条数与厂商总数不一致")
+        return end == expected
+
     def _scan_regions(
         self, regions: List[str], fn: Callable[[str], List[NormalizedResource]]
     ) -> List[NormalizedResource]:
@@ -265,7 +299,7 @@ class CloudProvider(ABC):
             try:
                 return fn(region) or []
             except Exception as exc:  # noqa: BLE001 - isolate per-region failures
-                message = self._format_error(exc)
+                message = safe_message(self, self._format_error(exc))
                 skippable = self._is_skippable_region_error(region, exc)
                 with self._region_scan_failures_lock:
                     if skippable:
@@ -342,22 +376,36 @@ class CloudProvider(ABC):
 
     def get_disk(self) -> List[NormalizedResource]:
         """Cloud block storage disks. Optional capability."""
-        return []
+        return self._unconnected_optional("云盘")
 
     def get_snapshot(self) -> List[NormalizedResource]:
         """Cloud disk snapshots. Optional capability."""
-        return []
+        return self._unconnected_optional("快照")
 
     def get_image(self) -> List[NormalizedResource]:
         """Cloud machine images. Optional capability."""
-        return []
+        return self._unconnected_optional("镜像")
 
     def get_dns(self) -> List[NormalizedResource]:
         """Cloud DNS domains/records. Optional capability."""
-        return []
+        from app.services.providers.domain_inventory import collect_domains
+        return collect_domains(self)
+
+    def get_domain(self) -> List[NormalizedResource]:
+        from app.services.providers.domain_inventory import collect_domains
+        return collect_domains(self, registered=True)
+
+    def get_native_inventory(self) -> List[NormalizedResource]:
+        from app.services.providers.native_inventory import collect_native_inventory
+        return collect_native_inventory(self)
 
     def get_subnet(self) -> List[NormalizedResource]:
         """Virtual-network subnets. Optional capability."""
+        return self._unconnected_optional("子网")
+
+    def _unconnected_optional(self, product: str) -> List[NormalizedResource]:
+        """An unconnected API cannot establish that inventory is empty."""
+        self._region_scan_skips.append(("全部区域", f"{product}接口暂未接入，未查询"))
         return []
 
     # --- billing (optional capability) ------------------------------------ #
@@ -428,8 +476,17 @@ class CloudProvider(ABC):
             ResourceType.SNAPSHOT: self.get_snapshot,
             ResourceType.IMAGE: self.get_image,
             ResourceType.DNS: self.get_dns,
+            ResourceType.DOMAIN: self.get_domain,
+            ResourceType.CLOUD_NATIVE: self.get_native_inventory,
             ResourceType.SUBNET: self.get_subnet,
         }
+
+    @staticmethod
+    def _region_issue_details(issues: list[tuple[str, str]]) -> str:
+        regions_by_error: dict[str, list[str]] = {}
+        for region, message in sorted(issues)[:8]:
+            regions_by_error.setdefault(message, []).append(region)
+        return "; ".join(f"{', '.join(regions)}: {message}" for message, regions in regions_by_error.items())
 
     def sync_resources(self) -> CollectResult:
         """Run every collector, accumulating resources and per-type errors.
@@ -439,18 +496,18 @@ class CloudProvider(ABC):
         """
         result = CollectResult()
         for rtype, collector in self.collectors().items():
+            result.scanned_types.add(rtype.value)
             self._region_scan_failures = []
             self._region_scan_skips = []
             try:
-                items = collector() or []
+                items = [item for item in (collector() or []) if item.region not in self.retired_regions]
                 result.resources.extend(items)
                 if self._region_scan_skips:
                     result.incomplete_types.add(rtype.value)
+                    details = self._region_issue_details(self._region_scan_skips)
+                    result.notices[rtype.value] = f"部分范围未扫描，保留该类型历史库存: {details}"
                 if self._region_scan_failures:
-                    details = "; ".join(
-                        f"{region}: {message}"
-                        for region, message in self._region_scan_failures[:8]
-                    )
+                    details = self._region_issue_details(self._region_scan_failures)
                     permission_tokens = (
                         "403", "accessdenied", "forbidden", "unauthorized",
                         "permission", "privilege", "未授权", "无权限", "未开通",
@@ -468,7 +525,7 @@ class CloudProvider(ABC):
                     rtype.value,
                 )
             except Exception as exc:  # noqa: BLE001 - intentional isolation
-                msg = f"{type(exc).__name__}: {exc}"
+                msg = safe_message(self, f"{type(exc).__name__}: {self._format_error(exc)}")
                 result.errors[rtype.value] = msg
                 logger.warning(
                     "[%s] failed to collect %s: %s",
@@ -476,4 +533,6 @@ class CloudProvider(ABC):
                     rtype.value,
                     msg,
                 )
+        from app.services.providers.resource_catalog import build_scan_catalog
+        result.type_catalog = build_scan_catalog(self, result)
         return result

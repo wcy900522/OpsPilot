@@ -25,6 +25,8 @@ from app.schemas.cicd import (
 from app.schemas.common import Page
 from app.core.crypto import encrypt
 from app.core.exceptions import AppException
+from app.services.observation_window import preceding_day
+from app.services.notification_sender import guard_external_url
 from app.services.release_service import ReleaseService
 
 
@@ -50,6 +52,7 @@ class CIService:
         remark: Optional[str] = None,
     ) -> CIPlatform:
         """Create a new CI platform."""
+        guard_external_url(base_url)
         existing = db.scalar(select(CIPlatform).where(CIPlatform.name == name))
         if existing:
             raise AppException("平台名称已存在", status_code=409)
@@ -103,6 +106,8 @@ class CIService:
         allowed_fields = {"name", "platform_type", "base_url", "api_token", "webhook_secret", "status", "remark"}
         for key, value in kwargs.items():
             if key in allowed_fields and value is not None:
+                if key == "base_url":
+                    guard_external_url(value)
                 if key == "name":
                     existing = db.scalar(
                         select(CIPlatform).where(CIPlatform.name == value, CIPlatform.id != platform_id)
@@ -269,12 +274,15 @@ class CIService:
         page: int = 1,
         page_size: int = 20,
         application_id: Optional[int] = None,
+        application_ids: set[int] | None = None,
         environment_id: Optional[int] = None,
         ci_platform_id: Optional[int] = None,
         status: Optional[str] = None,
         keyword: Optional[str] = None,
     ) -> Page:
         query = select(Pipeline)
+        if application_ids is not None:
+            query = query.where(Pipeline.application_id.in_(application_ids))
         if application_id:
             query = query.where(Pipeline.application_id == application_id)
         if environment_id:
@@ -687,19 +695,33 @@ class CIService:
         page: int = 1,
         page_size: int = 20,
         application_id: Optional[int] = None,
+        application_ids: set[int] | None = None,
         environment_id: Optional[int] = None,
         pipeline_id: Optional[int] = None,
         status: Optional[str] = None,
+        view: str = "all",
         approval_status: Optional[str] = None,
         keyword: Optional[str] = None,
+        observed_at: datetime | None = None,
+        rollback_triggered: bool = False,
     ) -> Page[ReleaseItem]:
         stmt = CIService.release_query()
+        if observed_at is not None:
+            stmt = stmt.where(ReleaseProcess.created_at.between(*preceding_day(observed_at)))
+        if rollback_triggered:
+            stmt = stmt.where(ReleaseProcess.rollback_status.notin_(["none", "pending"]))
+        if application_ids is not None:
+            stmt = stmt.where(ReleaseProcess.application_id.in_(application_ids))
         if application_id:
             stmt = stmt.where(ReleaseProcess.application_id == application_id)
         if environment_id:
             stmt = stmt.where(ReleaseProcess.environment_id == environment_id)
         if pipeline_id:
             stmt = stmt.where(ReleaseProcess.pipeline_id == pipeline_id)
+        groups = {"pending": ("pending",), "running": ("executing",),
+                  "finished": ("success", "failed", "cancelled", "rolled_back")}
+        if view in groups:
+            stmt = stmt.where(ReleaseProcess.status.in_(groups[view]))
         if status:
             stmt = stmt.where(ReleaseProcess.status == status)
         if approval_status:
@@ -735,10 +757,19 @@ class CIService:
         return Page.create(items, total=total, page=page, page_size=page_size)
 
     @staticmethod
-    def release_statistics(db: Session, *, days: int = 7, recent_limit: int = 10) -> ReleaseStatisticsData:
+    def release_statistics(
+        db: Session,
+        *,
+        days: int = 7,
+        recent_limit: int = 10,
+        application_ids: set[int] | None = None,
+    ) -> ReleaseStatisticsData:
         today = date.today()
         start_date = today - timedelta(days=max(days - 1, 0))
-        all_releases = db.scalars(select(ReleaseProcess)).all()
+        releases_stmt = select(ReleaseProcess)
+        if application_ids is not None:
+            releases_stmt = releases_stmt.where(ReleaseProcess.application_id.in_(application_ids))
+        all_releases = db.scalars(releases_stmt).all()
         period_releases = [
             release
             for release in all_releases
@@ -776,7 +807,12 @@ class CIService:
         status_distribution = [
             ReleaseStatusDistribution(status=status, count=count)
             for status, count in db.execute(
-                select(ReleaseProcess.status, func.count(ReleaseProcess.id)).group_by(ReleaseProcess.status)
+                select(ReleaseProcess.status, func.count(ReleaseProcess.id))
+                .where(*(
+                    [ReleaseProcess.application_id.in_(application_ids)]
+                    if application_ids is not None else []
+                ))
+                .group_by(ReleaseProcess.status)
             ).all()
         ]
         top_apps = [
@@ -784,6 +820,10 @@ class CIService:
             for app_id, name, count in db.execute(
                 select(Application.id, Application.name, func.count(ReleaseProcess.id))
                 .join(ReleaseProcess, ReleaseProcess.application_id == Application.id)
+                .where(*(
+                    [ReleaseProcess.application_id.in_(application_ids)]
+                    if application_ids is not None else []
+                ))
                 .group_by(Application.id, Application.name)
                 .order_by(func.count(ReleaseProcess.id).desc())
                 .limit(10)
@@ -794,12 +834,18 @@ class CIService:
             for pipeline_id, name, count in db.execute(
                 select(Pipeline.id, Pipeline.name, func.count(ReleaseProcess.id))
                 .join(ReleaseProcess, ReleaseProcess.pipeline_id == Pipeline.id)
+                .where(*(
+                    [ReleaseProcess.application_id.in_(application_ids)]
+                    if application_ids is not None else []
+                ))
                 .group_by(Pipeline.id, Pipeline.name)
                 .order_by(func.count(ReleaseProcess.id).desc())
                 .limit(10)
             ).all()
         ]
-        recent = CIService.list_release_items(db, page=1, page_size=recent_limit).items
+        recent = CIService.list_release_items(
+            db, page=1, page_size=recent_limit, application_ids=application_ids,
+        ).items
         return ReleaseStatisticsData(
             summary=summary,
             trend=trend,

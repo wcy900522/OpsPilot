@@ -1,0 +1,849 @@
+{
+  "version": "149.0.7827.55",
+  "time": "2026-12-15T06:15:02.846Z",
+  "errors": [],
+  "screens": [
+    {
+      "name": "login-1280",
+      "hash": "47a3aaec6bc6a5d096c1119d2a43d2fef65f5f1a539fedd360a5c7d84214687c",
+      "width": 1280,
+      "height": 800,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          160,
+          120,
+          960,
+          560,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          161,
+          121,
+          517,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          678,
+          121,
+          441,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          720,
+          267,
+          357,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          720,
+          307,
+          357,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          720,
+          553,
+          357,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          720,
+          353,
+          357,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          720,
+          481,
+          357,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "login-1366",
+      "hash": "79a6da62b443c96d7ef35df78955d267e9253621c0cf85a1277e81c0a9843c86",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          203,
+          104,
+          960,
+          560,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          204,
+          105,
+          517,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          721,
+          105,
+          441,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          763,
+          251,
+          357,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          763,
+          291,
+          357,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          763,
+          537,
+          357,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          763,
+          337,
+          357,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          763,
+          465,
+          357,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "login-1920",
+      "hash": "747a7a0784c5c9476207a389d590e601469039840c813af0ceb94bf0d05ec28e",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          480,
+          260,
+          960,
+          560,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          481,
+          261,
+          517,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          998,
+          261,
+          441,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          1040,
+          407,
+          357,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          1040,
+          447,
+          357,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          1040,
+          693,
+          357,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          1040,
+          493,
+          357,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          1040,
+          621,
+          357,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "login-390",
+      "hash": "b4d668dd661e71f0412f726e73f081368351cb41e332340d7a90c3e26cfacea5",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          16,
+          227,
+          358,
+          390,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          0,
+          0,
+          0,
+          0,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          17,
+          228,
+          356,
+          388,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          45,
+          287,
+          300,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          45,
+          327,
+          300,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          45,
+          573,
+          300,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          45,
+          373,
+          300,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          45,
+          501,
+          300,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "login-320",
+      "hash": "ca64af005108c07725bfc3b6a61cdd5ed7754528f6c461c0e19f788a40462c0f",
+      "width": 320,
+      "height": 640,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          16,
+          125,
+          288,
+          390,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          0,
+          0,
+          0,
+          0,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          17,
+          126,
+          286,
+          388,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          45,
+          185,
+          230,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          45,
+          225,
+          230,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          45,
+          471,
+          230,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          45,
+          271,
+          230,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          45,
+          399,
+          230,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "login-1440",
+      "hash": "a6b0be753bafcce86b6b9ac543d2b2ebd11b4a3fac0fd2387abb9855d2a59d45",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          240,
+          170,
+          960,
+          560,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          241,
+          171,
+          517,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          758,
+          171,
+          441,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          800,
+          317,
+          357,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          800,
+          357,
+          357,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          800,
+          603,
+          357,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          800,
+          403,
+          357,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          800,
+          531,
+          357,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "login-tab",
+      "hash": "a1776b190f058cde863a48cfcc3ecc2b6a977af0072130c541abc738bf0e3495",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          240,
+          170,
+          960,
+          560,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          241,
+          171,
+          517,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          758,
+          171,
+          441,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          800,
+          317,
+          357,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          800,
+          357,
+          357,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          800,
+          603,
+          357,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          800,
+          403,
+          357,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          800,
+          531,
+          357,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    },
+    {
+      "name": "guard-cmdb",
+      "hash": "c24a11f021e32bb05db27a2fd9d6e24b7ac3ff8ad2abb52167d295eb95f3093c",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "vertical": 0,
+      "fields": [
+        [
+          ".login-shell",
+          240,
+          170,
+          960,
+          560,
+          "14px",
+          "rgb(238, 241, 246)",
+          "color(srgb 0.129412 0.14902 0.184314 / 0.98)"
+        ],
+        [
+          ".login-insight",
+          241,
+          171,
+          517,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(255, 255, 255, 0.02)"
+        ],
+        [
+          ".login-card",
+          758,
+          171,
+          441,
+          558,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".login-brand h2",
+          800,
+          317,
+          357,
+          32,
+          "28px",
+          "rgb(238, 241, 246)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".subtitle",
+          800,
+          357,
+          357,
+          18,
+          "13px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".hint",
+          800,
+          603,
+          357,
+          17,
+          "12px",
+          "rgb(154, 167, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          ".el-input__wrapper",
+          800,
+          403,
+          357,
+          42,
+          "14px",
+          "rgb(238, 241, 246)",
+          "rgb(18, 22, 28)"
+        ],
+        [
+          ".submit",
+          800,
+          531,
+          357,
+          40,
+          "14px",
+          "rgb(7, 27, 48)",
+          "rgb(101, 182, 255)"
+        ]
+      ]
+    }
+  ],
+  "visits": [
+    {
+      "path": "/login",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login"
+    },
+    {
+      "path": "/change-password",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/change-password"
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/dashboard"
+    },
+    {
+      "path": "/cmdb/assets",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/cmdb/assets"
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/cloud-resource-center/overview"
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/cloud-resource-center/topology"
+    },
+    {
+      "path": "/applications",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/applications"
+    },
+    {
+      "path": "/applications/topology",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/applications/topology"
+    },
+    {
+      "path": "/finops/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/finops/overview"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/cicd/pipelines"
+    },
+    {
+      "path": "/kubernetes/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/kubernetes/overview"
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/kubernetes/workloads/pods"
+    },
+    {
+      "path": "/monitoring/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/monitoring/overview"
+    },
+    {
+      "path": "/log-center/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/log-center/overview"
+    },
+    {
+      "path": "/automation/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/automation/overview"
+    },
+    {
+      "path": "/operations/resources",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/operations/resources"
+    },
+    {
+      "path": "/knowledge/overview",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/knowledge/overview"
+    },
+    {
+      "path": "/knowledge/documents",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/knowledge/documents"
+    },
+    {
+      "path": "/system/users",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/system/users"
+    },
+    {
+      "path": "/system/permissions",
+      "status": 200,
+      "hash": "ff7cf0803aa8a32081e452933dd4e4104bf362d43efbb878934041ab3b5343ff",
+      "final": "/login?redirect=/system/permissions"
+    }
+  ]
+}

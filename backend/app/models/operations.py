@@ -37,6 +37,19 @@ class RiskLevel:
     CRITICAL = "critical"
 
 
+class OpsSharedSshCredential(Base, TimestampMixin):
+    __tablename__ = "ops_shared_ssh_credentials"
+    __table_args__ = (UniqueConstraint("owner_id", "name", name="uq_ops_shared_ssh_owner_name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    name: Mapped[str] = mapped_column(String(128))
+    username: Mapped[str] = mapped_column(String(128))
+    auth_type: Mapped[str] = mapped_column(String(32))
+    password_encrypted: Mapped[str | None] = mapped_column(Text)
+    private_key_encrypted: Mapped[str | None] = mapped_column(Text)
+
+
 class OpsHostCredential(Base, TimestampMixin):
     __tablename__ = "ops_host_credentials"
     __table_args__ = (
@@ -65,6 +78,25 @@ class OpsHostCredential(Base, TimestampMixin):
     sessions: Mapped[list["OpsSession"]] = relationship(
         back_populates="credential", cascade="all, delete-orphan"
     )
+    shared_ssh_id: Mapped[int | None] = mapped_column(ForeignKey("ops_shared_ssh_credentials.id", ondelete="RESTRICT"), index=True)
+    shared_ssh: Mapped[OpsSharedSshCredential | None] = relationship()
+
+    @property
+    def secret_source(self):
+        return self.shared_ssh if self.shared_ssh_id is not None else self
+
+    def resolve_ssh_port(self, fallback: int = 22) -> int:
+        if self.protocol in ("ssh", None) and self.port:
+            return self.port
+        return self.ssh_port or fallback or 22
+
+    @property
+    def connection_port(self) -> int:
+        if self.protocol == "rdp":
+            return self.port or self.rdp_port or 3389
+        if self.protocol == "winrm":
+            return self.port or 5986
+        return self.resolve_ssh_port()
 
     def __repr__(self) -> str:  # pragma: no cover - debug helper
         return (

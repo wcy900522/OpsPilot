@@ -1,0 +1,15 @@
+[
+  "frontend/src/views/cloud-resource-center/Overview.vue",
+  "frontend/src/views/cloud-resource-center/Operations.vue",
+  "frontend/src/views/cloud-resource-center/Events.vue",
+  "frontend/src/views/cloud-resource-center/Costs.vue",
+  "frontend/src/views/cloud-resource-center/Topology.vue",
+  "frontend/src/views/cloud-resource-center/History.vue",
+  "frontend/src/views/cloud-resource-center/Providers.vue",
+  "frontend/src/views/cloud-resource-center/Tasks.vue",
+  "frontend/src/views/cloud-resource-center/Tags.vue",
+  "frontend/src/views/cloud-resource-center/Resources.vue",
+  "frontend/src/views/applications/ApplicationList.vue",
+  "frontend/src/views/applications/Environments.vue",
+  "frontend/src/components/common/PageHeader.vue"
+]

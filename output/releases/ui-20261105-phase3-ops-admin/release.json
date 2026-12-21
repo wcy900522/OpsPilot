@@ -1,0 +1,38 @@
+{
+  "release_id": "ui-20261105-phase3-ops-admin",
+  "stage": "phase3-automation-logs-platform",
+  "previous_release_id": "ui-20261105-phase3-delivery",
+  "published_at": "2026-11-05T17:20:51.476947+08:00",
+  "public_url": "http://129.211.221.190/",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "backup_directory": "/work/my_cmdb/backups/ui-20261105-phase3-ops-admin",
+  "before_index_sha256": "094f840f05f016ef84eb1210f518f7919e8062e5b228f6f52f34288af8b183a0",
+  "released_index_sha256": "4d91be77c45ad1cf62f71e665214ae456153e166f818883de616812f5a239713",
+  "released_file_count": 517,
+  "old_assets_retained": true,
+  "nginx_config_changed": false,
+  "backend_services_restarted": false,
+  "database_schema_changed": false,
+  "stage_validation": {
+    "checks_passed": 302,
+    "pages": 19,
+    "routes": 22,
+    "evidence": "output/playwright/ui-operations-admin-20261105",
+    "groups": {
+      "automation-check": 85,
+      "log-center-check": 121,
+      "system-check": 61,
+      "interaction-check": 35
+    }
+  },
+  "deployment_complete": true,
+  "verification": {
+    "http_checks": 36,
+    "static_assets_verified": 516,
+    "api_ready": true,
+    "authenticated_business_flows_tested": false,
+    "browser_checks": 29,
+    "page_errors": [],
+    "resource_failures": []
+  }
+}

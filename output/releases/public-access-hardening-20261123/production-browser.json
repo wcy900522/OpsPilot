@@ -1,0 +1,9 @@
+{
+  "mfaPrompt": true,
+  "loginCompletes": true,
+  "logRouteRestricted": true,
+  "providerSettingsRestricted": true,
+  "exportPermission": true,
+  "mobile": true,
+  "anonymousProfile401": true
+}

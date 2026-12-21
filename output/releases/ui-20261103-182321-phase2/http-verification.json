@@ -1,0 +1,277 @@
+{
+  "release_id": "ui-20261103-182321-phase2",
+  "passed": true,
+  "network_retries": [],
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cmdb/resources",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/finops/overview",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/kubernetes/overview",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/ecs",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/rds",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/redis",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/oss",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/lb",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/vpc",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/eip",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/dns",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/kubernetes",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/security-groups",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/disks",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/snapshots",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/images",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/tasks",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/operations",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/events",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/history",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/providers",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/cloud-resource-center/tags",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/applications",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/applications/environments",
+      "status": 200,
+      "expected": 200,
+      "hash_matches": true,
+      "cache_control": "no-store, no-cache, must-revalidate, max-age=0"
+    },
+    {
+      "path": "/api/health/ready",
+      "status": 200,
+      "expected": 200,
+      "ready": true
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/dashboard/task-activity",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/dashboard/operations-summary",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/resources",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/tasks",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/operations",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/events",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/history",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/providers",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/cloud-resource-center/tags",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/applications",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/applications/environments",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/assets/index-8msLg0Jt.js",
+      "status": 200,
+      "expected": 200,
+      "old_entry_retained": true
+    }
+  ],
+  "asset_count": 269,
+  "asset_failures": []
+}

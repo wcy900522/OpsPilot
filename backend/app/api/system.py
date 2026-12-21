@@ -1,18 +1,29 @@
 """System management APIs for dictionaries and operation audit logs."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_permission
+from app.api.deps import require_any_permission, require_permission
+from app.core.audit_change import record_audit_change
 from app.core.exceptions import AppException
 from app.database.session import get_db
 from app.models.operation_log import OperationLog
 from app.models.system_dictionary import SystemDictionary
 from app.models.user import User
+from app.schemas.system import DictionaryCreate, DictionaryUpdate
 
 router = APIRouter(tags=["系统管理 System"])
+
+
+@router.get("/system/assignees", summary="业务负责人选项")
+def list_assignees(keyword: str | None = Query(None, max_length=128), db: Session = Depends(get_db), _: User = Depends(require_any_permission(("app", "create"), ("app", "update"), ("finops", "governance_manage"), ("finops", "recommendation_manage")))):
+    stmt = select(User).where(User.is_active.is_(True))
+    if keyword:
+        term = "%" + keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        stmt = stmt.where(or_(User.username.ilike(term, escape="\\"), User.full_name.ilike(term, escape="\\")))
+    return {"code": 0, "message": "success", "data": [{"id": row.id, "name": row.full_name or row.username} for row in db.scalars(stmt.order_by(User.username, User.id).limit(50))]}
 
 
 def _dict_out(item: SystemDictionary) -> dict:
@@ -26,6 +37,17 @@ def _dict_out(item: SystemDictionary) -> dict:
         "enabled": item.enabled,
         "created_at": item.created_at.isoformat() if item.created_at else None,
         "updated_at": item.updated_at.isoformat() if item.updated_at else None,
+    }
+
+
+def _audit_dictionary_snapshot(item: SystemDictionary) -> dict:
+    """Dictionary state without arbitrary value/description text."""
+    return {
+        "id": item.id,
+        "name": item.name,
+        "key": item.key,
+        "sort": item.sort,
+        "enabled": item.enabled,
     }
 
 
@@ -60,35 +82,35 @@ def list_dictionaries(
 
 @router.post("/dictionaries/", summary="创建数据字典")
 def create_dictionary(
-    body: dict,
+    body: DictionaryCreate,
+    request: Request,
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("dict", "manage")),
 ):
-    name = (body.get("name") or "").strip()
-    key = (body.get("key") or "").strip()
-    if not name or not key:
-        raise AppException("字典名称和字典键不能为空", status_code=400)
-    if db.scalar(select(SystemDictionary).where(SystemDictionary.key == key)):
+    if db.scalar(select(SystemDictionary).where(SystemDictionary.key == body.key)):
         raise AppException("字典键已存在", status_code=409)
 
     item = SystemDictionary(
-        name=name,
-        key=key,
-        value=body.get("value"),
-        sort=int(body.get("sort") or 0),
-        description=body.get("description"),
-        enabled=bool(body.get("enabled", True)),
+        **body.model_dump(),
     )
     db.add(item)
     db.commit()
     db.refresh(item)
+    record_audit_change(
+        request,
+        entity="system_dictionary",
+        entity_id=item.id,
+        before=None,
+        after=_audit_dictionary_snapshot(item),
+    )
     return {"code": 0, "message": "创建成功", "data": _dict_out(item)}
 
 
 @router.put("/dictionaries/{dict_id}", summary="更新数据字典")
 def update_dictionary(
     dict_id: int,
-    body: dict,
+    body: DictionaryUpdate,
+    request: Request,
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("dict", "manage")),
 ):
@@ -96,7 +118,8 @@ def update_dictionary(
     if not item:
         raise AppException("字典不存在", status_code=404)
 
-    new_key = (body.get("key") or item.key).strip()
+    changes = body.model_dump(exclude_unset=True)
+    new_key = changes.get("key", item.key)
     duplicated = db.scalar(
         select(SystemDictionary).where(
             SystemDictionary.key == new_key,
@@ -106,28 +129,41 @@ def update_dictionary(
     if duplicated:
         raise AppException("字典键已存在", status_code=409)
 
-    item.name = (body.get("name") or item.name).strip()
-    item.key = new_key
-    item.value = body.get("value")
-    item.sort = int(body.get("sort") or 0)
-    item.description = body.get("description")
-    item.enabled = bool(body.get("enabled", True))
+    before = _audit_dictionary_snapshot(item)
+    for field, value in changes.items():
+        setattr(item, field, value)
     db.commit()
     db.refresh(item)
+    record_audit_change(
+        request,
+        entity="system_dictionary",
+        entity_id=item.id,
+        before=before,
+        after=_audit_dictionary_snapshot(item),
+    )
     return {"code": 0, "message": "更新成功", "data": _dict_out(item)}
 
 
 @router.delete("/dictionaries/{dict_id}", summary="删除数据字典")
 def delete_dictionary(
     dict_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     _: User = Depends(require_permission("dict", "manage")),
 ):
     item = db.get(SystemDictionary, dict_id)
     if not item:
         raise AppException("字典不存在", status_code=404)
+    before = _audit_dictionary_snapshot(item)
     db.delete(item)
     db.commit()
+    record_audit_change(
+        request,
+        entity="system_dictionary",
+        entity_id=dict_id,
+        before=before,
+        after=None,
+    )
     return {"code": 0, "message": "删除成功", "data": None}
 
 

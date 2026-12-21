@@ -1,0 +1,951 @@
+{
+  "mode": "local fixtures",
+  "screens": [
+    {
+      "path": "/cmdb/accounts",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/assets",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/product-catalog",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/applications",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/applications",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/cicd/pipelines",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/finops/billing",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "dark"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1440,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1280,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1366,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1920,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 1024,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 390,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    },
+    {
+      "path": "/kubernetes/clusters",
+      "width": 320,
+      "root": 0,
+      "content": 0,
+      "theme": "light"
+    }
+  ],
+  "errors": [],
+  "requests": [
+    "/accounts",
+    "/resources/filters",
+    "/accounts",
+    "/cloud-resource-center/resources",
+    "/dashboard/summary",
+    "/dashboard/types",
+    "/resources/filters",
+    "/accounts",
+    "/cloud-resource-center/resources",
+    "/dashboard/summary",
+    "/dashboard/types",
+    "/accounts",
+    "/sync-tasks",
+    "/cloud-resource-center/product-catalog",
+    "/cloud-resource-center/product-catalog/versions",
+    "/resources/filters",
+    "/cloud-resource-center/resources",
+    "/finops/business-systems",
+    "/applications",
+    "/applications",
+    "/pipelines/",
+    "/finops/cost-line-items",
+    "/finops/billing-reconciliation",
+    "/finops/allocation-runs",
+    "/finops/unit-costs",
+    "/finops/cloud-cost-comparison",
+    "/finops/tasks",
+    "/k8s-clusters/",
+    "/accounts",
+    "/resources/filters",
+    "/accounts",
+    "/cloud-resource-center/resources",
+    "/dashboard/summary",
+    "/dashboard/types",
+    "/resources/filters",
+    "/cloud-resource-center/resources",
+    "/finops/cost-line-items",
+    "/finops/billing-reconciliation",
+    "/finops/allocation-runs",
+    "/finops/unit-costs",
+    "/finops/cloud-cost-comparison",
+    "/finops/tasks",
+    "/k8s-clusters/",
+    "/kubernetes/clusters/1/overview"
+  ],
+  "checks": [
+    "/cmdb/accounts",
+    "assets 320px reload",
+    "/cmdb/assets",
+    "/cmdb/sync-tasks",
+    "/cloud-resource-center/product-catalog",
+    "/cloud-resource-center/resources",
+    "/applications",
+    "/cicd/pipelines",
+    "/finops/billing",
+    "/kubernetes/clusters",
+    "admin /cmdb/assets",
+    "admin /cloud-resource-center/resources",
+    "admin /finops/billing",
+    "admin /kubernetes/clusters"
+  ],
+  "passed": true
+}

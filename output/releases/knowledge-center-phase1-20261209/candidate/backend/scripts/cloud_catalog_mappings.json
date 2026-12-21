@@ -1,0 +1,1771 @@
+{
+  "aliyun": {
+    "专有网络VPC": {
+      "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Vpc",
+          "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+          "api_version": "2016-04-28",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "Vpc",
+          "api_url": "https://help.aliyun.com/zh/vpc/developer-reference/api-vpc-2016-04-28-describevswitches",
+          "api_version": "2016-04-28",
+          "cmdb_type": "SUBNET",
+          "list_action": "DescribeVSwitches",
+          "name": "子网",
+          "native_type": "ACS::VPC::VSwitch",
+          "pagination": "PageNumber / PageSize",
+          "permissions": [
+            "vpc:DescribeVSwitches"
+          ],
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 RDS": {
+      "api_url": "https://api.aliyun.com/document/Rds/2014-08-15",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Rds",
+          "api_url": "https://api.aliyun.com/document/Rds/2014-08-15",
+          "api_version": "2014-08-15",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "DescribeDBInstances",
+          "name": "数据库实例",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 Tair（兼容 Redis）": {
+      "api_url": "https://api.aliyun.com/document/R-kvstore/2015-01-01",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "R-kvstore",
+          "api_url": "https://api.aliyun.com/document/R-kvstore/2015-01-01",
+          "api_version": "2015-01-01",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "DescribeInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云服务器 ECS": {
+      "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "ECS",
+          "describe_action": "DescribeInstanceAttribute",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeInstances",
+          "name": "实例",
+          "native_type": "ACS::ECS::Instance",
+          "normalization": {
+            "instance_id": "InstanceId",
+            "instance_name": "InstanceName",
+            "region": "RegionId"
+          },
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeInstances"
+          ],
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "DescribeDisks",
+          "name": "云盘",
+          "native_type": "ACS::ECS::Disk",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeDisks"
+          ],
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "DescribeSnapshots",
+          "name": "快照",
+          "native_type": "ACS::ECS::Snapshot",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeSnapshots"
+          ],
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "DescribeImages",
+          "name": "镜像",
+          "native_type": "ACS::ECS::Image",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeImages"
+          ],
+          "resource_type_code": "image",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "DescribeSecurityGroups",
+          "name": "安全组",
+          "native_type": "ACS::ECS::SecurityGroup",
+          "pagination": "PageNumber / PageSize（现有适配器）",
+          "permissions": [
+            "ecs:DescribeSecurityGroups"
+          ],
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "describe_action": "DescribeNetworkInterfaceAttribute",
+          "legacy_scan_type": "ACS::ECS::NetworkInterface",
+          "list_action": "DescribeNetworkInterfaces",
+          "name": "弹性网卡",
+          "native_type": "ACS::ECS::NetworkInterface",
+          "permissions": [
+            "ecs:DescribeNetworkInterfaces"
+          ],
+          "resource_type_code": "eni",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "list_action": "DescribeKeyPairs",
+          "name": "密钥对",
+          "permissions": [
+            "ecs:DescribeKeyPairs"
+          ],
+          "resource_type_code": "key_pair",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "Ecs",
+          "api_url": "https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-overview",
+          "api_version": "2014-05-26",
+          "list_action": "DescribeAutoSnapshotPolicyEx",
+          "name": "自动快照策略",
+          "permissions": [
+            "ecs:DescribeAutoSnapshotPolicyEx"
+          ],
+          "resource_type_code": "auto_snapshot_policy",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云解析DNS": {
+      "api_url": "https://api.aliyun.com/document/Alidns/2015-01-09",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Alidns",
+          "api_url": "https://api.aliyun.com/document/Alidns/2015-01-09",
+          "api_version": "2015-01-09",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "DescribeDomains",
+          "name": "托管域",
+          "pagination": "PageNumber / PageSize",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    "域名与网站": {
+      "api_url": "https://api.aliyun.com/document/Domain/2018-01-29",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Domain",
+          "api_url": "https://api.aliyun.com/document/Domain/2018-01-29",
+          "api_version": "2018-01-29",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "QueryDomainList",
+          "name": "注册域名",
+          "pagination": "PageNum / PageSize",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "容器服务Kubernetes版": {
+      "api_url": "https://api.aliyun.com/document/CS/2015-12-15",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CS",
+          "api_url": "https://api.aliyun.com/document/CS/2015-12-15",
+          "api_version": "2015-12-15",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "DescribeClustersV1",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "对象存储 OSS": {
+      "api_url": "https://help.aliyun.com/zh/oss/developer-reference/listbuckets",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Oss",
+          "api_url": "https://help.aliyun.com/zh/oss/developer-reference/listbuckets",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "pagination": "Marker",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    "弹性公网 IP": {
+      "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Vpc",
+          "api_url": "https://api.aliyun.com/document/Vpc/2016-04-28",
+          "api_version": "2016-04-28",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeEipAddresses",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "负载均衡": {
+      "api_url": "https://api.aliyun.com/document/Slb/2014-05-15",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "Slb",
+          "api_url": "https://api.aliyun.com/document/Slb/2014-05-15",
+          "api_version": "2014-05-15",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    }
+  },
+  "baidu": {
+    "云数据库 Redis": {
+      "api_url": "https://cloud.baidu.com/doc/SCS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "SCS",
+          "api_url": "https://cloud.baidu.com/doc/SCS/index.html",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "ListInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云服务器 BCC": {
+      "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BCC",
+          "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "ListInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "instanceId",
+            "instance_name": "name",
+            "region": "请求 Endpoint 所属地域"
+          },
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BCC",
+          "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "ListImages",
+          "name": "镜像",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云磁盘": {
+      "api_url": "https://cloud.baidu.com/doc/CDS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CDS",
+          "api_url": "https://cloud.baidu.com/doc/CDS/index.html",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "ListVolumes",
+          "name": "云盘",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CDS",
+          "api_url": "https://cloud.baidu.com/doc/CDS/index.html",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "ListSnapshots",
+          "name": "快照",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    "域名服务": {
+      "api_url": "https://cloud.baidu.com/doc/BCD/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "BCD",
+          "api_url": "https://cloud.baidu.com/doc/BCD/index.html",
+          "cmdb_type": "DOMAIN",
+          "list_action": null,
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "容器引擎": {
+      "api_url": "https://cloud.baidu.com/doc/CCE/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "CCE",
+          "api_url": "https://cloud.baidu.com/doc/CCE/index.html",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "对象存储 BOS": {
+      "api_url": "https://cloud.baidu.com/doc/BOS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BOS",
+          "api_url": "https://cloud.baidu.com/doc/BOS/index.html",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    "弹性公网IP": {
+      "api_url": "https://cloud.baidu.com/doc/EIP/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "EIP",
+          "api_url": "https://cloud.baidu.com/doc/EIP/index.html",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "ListEips",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "智能云解析": {
+      "api_url": "https://cloud.baidu.com/doc/DNS/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "DNS",
+          "api_url": "https://cloud.baidu.com/doc/DNS/index.html",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "ListZone",
+          "name": "托管域",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    "私有网络": {
+      "api_url": "https://cloud.baidu.com/doc/VPC/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://cloud.baidu.com/doc/VPC/index.html",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "ListVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BCC",
+          "api_url": "https://cloud.baidu.com/doc/BCC/index.html",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "ListSecurityGroups",
+          "name": "安全组",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://cloud.baidu.com/doc/VPC/index.html",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "ListSubnets",
+          "name": "子网",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "负载均衡": {
+      "api_url": "https://cloud.baidu.com/doc/BLB/index.html",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "BLB",
+          "api_url": "https://cloud.baidu.com/doc/BLB/index.html",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    }
+  },
+  "huawei": {
+    "云容器引擎 CCE": {
+      "api_url": "https://support.huaweicloud.com/api-cce/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cce",
+          "api_url": "https://support.huaweicloud.com/api-cce/",
+          "api_version": "v3",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 RDS for MariaDB": {
+      "api_url": "https://support.huaweicloud.com/api-rds/",
+      "resource_types": [
+        {
+          "adapter_status": "unverified",
+          "api_service": "rds",
+          "api_url": "https://support.huaweicloud.com/api-rds/",
+          "api_version": "v3",
+          "cmdb_type": "RDS",
+          "list_action": "ListInstances",
+          "name": "数据库实例",
+          "pagination": "limit / offset",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 RDS for MySQL": {
+      "api_url": "https://support.huaweicloud.com/api-rds/",
+      "resource_types": [
+        {
+          "adapter_status": "unverified",
+          "api_service": "rds",
+          "api_url": "https://support.huaweicloud.com/api-rds/",
+          "api_version": "v3",
+          "cmdb_type": "RDS",
+          "list_action": "ListInstances",
+          "name": "数据库实例",
+          "pagination": "limit / offset",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 RDS for PostgreSQL": {
+      "api_url": "https://support.huaweicloud.com/api-rds/",
+      "resource_types": [
+        {
+          "adapter_status": "unverified",
+          "api_service": "rds",
+          "api_url": "https://support.huaweicloud.com/api-rds/",
+          "api_version": "v3",
+          "cmdb_type": "RDS",
+          "list_action": "ListInstances",
+          "name": "数据库实例",
+          "pagination": "limit / offset",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 RDS for SQLServer": {
+      "api_url": "https://support.huaweicloud.com/api-rds/",
+      "resource_types": [
+        {
+          "adapter_status": "unverified",
+          "api_service": "rds",
+          "api_url": "https://support.huaweicloud.com/api-rds/",
+          "api_version": "v3",
+          "cmdb_type": "RDS",
+          "list_action": "ListInstances",
+          "name": "数据库实例",
+          "pagination": "limit / offset",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云硬盘 EVS": {
+      "api_url": "https://support.huaweicloud.com/api-evs/",
+      "resource_types": [
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "evs",
+          "api_url": "https://support.huaweicloud.com/api-evs/",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "evs.volumes",
+          "list_action": "ListVolumes",
+          "name": "云盘",
+          "native_type": "evs.volumes",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "evs",
+          "api_url": "https://support.huaweicloud.com/api-evs/",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "evs.snapshots",
+          "list_action": "ListSnapshots",
+          "name": "快照",
+          "native_type": "evs.snapshots",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云解析服务 DNS": {
+      "api_url": "https://support.huaweicloud.com/api-dns/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "dns",
+          "api_url": "https://support.huaweicloud.com/api-dns/",
+          "api_version": "v2",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "ListPublicZones",
+          "name": "托管域",
+          "pagination": "limit / offset",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    "分布式缓存服务 DCS": {
+      "api_url": "https://support.huaweicloud.com/api-dcs/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "dcs",
+          "api_url": "https://support.huaweicloud.com/api-dcs/",
+          "api_version": "v2",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "ListInstances",
+          "name": "Redis 实例",
+          "pagination": "limit / offset",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    "域名注册服务 Domains": {
+      "api_url": "https://support.huaweicloud.com/api-domain/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domain",
+          "api_url": "https://support.huaweicloud.com/api-domain/",
+          "api_version": "v2",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "ListDomains",
+          "name": "注册域名",
+          "pagination": "limit / offset",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "对象存储服务 OBS": {
+      "api_url": "https://support.huaweicloud.com/api-obs/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "obs",
+          "api_url": "https://support.huaweicloud.com/api-obs/",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    "弹性云服务器 ECS": {
+      "api_url": "https://support.huaweicloud.com/api-ecs/ecs_04_0002.html",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "ecs",
+          "api_url": "https://support.huaweicloud.com/api-ecs/ecs_04_0002.html",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "ListServersDetails",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "id",
+            "instance_name": "name",
+            "region": "请求 project 所属地域"
+          },
+          "pagination": "limit / offset（现有适配器）",
+          "permissions": [
+            "ecs:cloudServers:listServersDetails"
+          ],
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        }
+      ]
+    },
+    "弹性公网IP EIP": {
+      "api_url": "https://support.huaweicloud.com/api-eip/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "eip",
+          "api_url": "https://support.huaweicloud.com/api-eip/",
+          "api_version": "v3",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "ListPublicips",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "弹性负载均衡 ELB": {
+      "api_url": "https://support.huaweicloud.com/api-elb/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "elb",
+          "api_url": "https://support.huaweicloud.com/api-elb/",
+          "api_version": "v3",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "ListLoadBalancers",
+          "name": "负载均衡实例",
+          "pagination": "limit / marker",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    "虚拟私有云 VPC": {
+      "api_url": "https://support.huaweicloud.com/api-vpc/",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://support.huaweicloud.com/api-vpc/",
+          "api_version": "v2",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "ListVpcs",
+          "name": "私有网络",
+          "pagination": "limit / marker",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://support.huaweicloud.com/api-vpc/",
+          "api_version": "v2",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "ListSecurityGroups",
+          "name": "安全组",
+          "pagination": "limit / marker",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://support.huaweicloud.com/api-vpc/",
+          "api_version": "v2",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "ListSubnets",
+          "name": "子网",
+          "pagination": "limit / marker",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "镜像服务 IMS": {
+      "api_url": "https://support.huaweicloud.com/api-ims/",
+      "resource_types": [
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "ims",
+          "api_url": "https://support.huaweicloud.com/api-ims/",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "ims.images",
+          "list_action": "ListImages",
+          "name": "镜像",
+          "native_type": "ims.images",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    }
+  },
+  "jdcloud": {
+    "Kubernetes 集群": {
+      "api_url": "https://docs.jdcloud.com/cn/jcs-for-kubernetes/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "kubernetes",
+          "api_url": "https://docs.jdcloud.com/cn/jcs-for-kubernetes/product-overview",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "describeClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云主机 CVM": {
+      "api_url": "https://docs.jdcloud.com/cn/virtual-machines/product-overview",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vm",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-machines/product-overview",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "describeInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "instanceId",
+            "instance_name": "instanceName",
+            "region": "请求 regionId"
+          },
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vm",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-machines/product-overview",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "describeImages",
+          "name": "镜像",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 MySQL": {
+      "api_url": "https://docs.jdcloud.com/cn/rds/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "rds",
+          "api_url": "https://docs.jdcloud.com/cn/rds/product-overview",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "describeInstances",
+          "name": "数据库实例",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云硬盘": {
+      "api_url": "https://docs.jdcloud.com/cn/cloud-disk-service/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "disk",
+          "api_url": "https://docs.jdcloud.com/cn/cloud-disk-service/product-overview",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "describeDisks",
+          "name": "云盘",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "disk",
+          "api_url": "https://docs.jdcloud.com/cn/cloud-disk-service/product-overview",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "describeSnapshots",
+          "name": "快照",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云解析 DNS": {
+      "api_url": "https://docs.jdcloud.com/cn/jd-cloud-dns/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domainservice",
+          "api_url": "https://docs.jdcloud.com/cn/jd-cloud-dns/product-overview",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "describeDomains",
+          "name": "托管域",
+          "resource_type_code": "dns",
+          "scope": "regional"
+        }
+      ]
+    },
+    "分布式缓存(兼容Redis)": {
+      "api_url": "https://docs.jdcloud.com/cn/jcs-for-redis/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "redis",
+          "api_url": "https://docs.jdcloud.com/cn/jcs-for-redis/product-overview",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "describeCacheInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    "域名服务": {
+      "resource_types": [
+        {
+          "adapter_status": "not_integrated",
+          "api_service": null,
+          "cmdb_type": "DOMAIN",
+          "list_action": null,
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "对象存储": {
+      "api_url": "https://docs.jdcloud.com/cn/object-storage-service/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "oss",
+          "api_url": "https://docs.jdcloud.com/cn/object-storage-service/product-overview",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "listBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "regional"
+        }
+      ]
+    },
+    "弹性公网 IP": {
+      "api_url": "https://docs.jdcloud.com/cn/elastic-ip/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/elastic-ip/product-overview",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "describeElasticIps",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "私有网络": {
+      "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "describeVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "describeNetworkSecurityGroups",
+          "name": "安全组",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "describeSubnets",
+          "name": "子网",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "负载均衡": {
+      "api_url": "https://docs.jdcloud.com/cn/load-balancer/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "lb",
+          "api_url": "https://docs.jdcloud.com/cn/load-balancer/product-overview",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "describeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    }
+  },
+  "tencent": {
+    "云数据库 MySQL": {
+      "api_url": "https://cloud.tencent.com/document/api/236",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cdb",
+          "api_url": "https://cloud.tencent.com/document/api/236",
+          "api_version": "2017-03-20",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "DescribeDBInstances",
+          "name": "数据库实例",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云服务器": {
+      "api_url": "https://cloud.tencent.com/document/api/213",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cvm",
+          "api_url": "https://cloud.tencent.com/document/api/213",
+          "api_version": "2017-03-12",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "InstanceId",
+            "instance_name": "InstanceName",
+            "region": "请求 Region"
+          },
+          "pagination": "Offset / Limit",
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cvm",
+          "api_url": "https://cloud.tencent.com/document/api/213",
+          "api_version": "2017-03-12",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "DescribeImages",
+          "name": "镜像",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云硬盘": {
+      "api_url": "https://cloud.tencent.com/document/api/362",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cbs",
+          "api_url": "https://cloud.tencent.com/document/api/362",
+          "api_version": "2017-03-12",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "DescribeDisks",
+          "name": "云盘",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cbs",
+          "api_url": "https://cloud.tencent.com/document/api/362",
+          "api_version": "2017-03-12",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "DescribeSnapshots",
+          "name": "快照",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云解析 DNS": {
+      "api_url": "https://cloud.tencent.com/document/api/1427",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "dnspod",
+          "api_url": "https://cloud.tencent.com/document/api/1427",
+          "api_version": "2021-03-23",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "DescribeDomainList",
+          "name": "托管域",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    "域名注册": {
+      "api_url": "https://cloud.tencent.com/document/api/242",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domain",
+          "api_url": "https://cloud.tencent.com/document/api/242",
+          "api_version": "2018-08-08",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "DescribeDomainNameList",
+          "name": "注册域名",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "容器服务": {
+      "api_url": "https://cloud.tencent.com/document/api/457",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "tke",
+          "api_url": "https://cloud.tencent.com/document/api/457",
+          "api_version": "2018-05-25",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "DescribeClusters",
+          "name": "托管集群",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "对象存储": {
+      "api_url": "https://cloud.tencent.com/document/product/436/8291",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "cos",
+          "api_url": "https://cloud.tencent.com/document/product/436/8291",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    "弹性公网 IP": {
+      "api_url": "https://cloud.tencent.com/document/api/215",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeAddresses",
+          "name": "弹性公网 IP",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "私有网络": {
+      "api_url": "https://cloud.tencent.com/document/api/215",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVpcs",
+          "name": "私有网络",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "DescribeSecurityGroups",
+          "name": "安全组",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "not_integrated",
+          "api_service": "vpc",
+          "api_url": "https://cloud.tencent.com/document/api/215",
+          "api_version": "2017-03-12",
+          "cmdb_type": "SUBNET",
+          "list_action": "DescribeSubnets",
+          "name": "子网",
+          "native_type": "QCS::VPC::Subnet",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "负载均衡": {
+      "api_url": "https://cloud.tencent.com/document/api/214",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "clb",
+          "api_url": "https://cloud.tencent.com/document/api/214",
+          "api_version": "2018-03-17",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "pagination": "Offset / Limit",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    }
+  },
+  "ucloud": {
+    "云主机 UHost": {
+      "api_url": "https://docs.ucloud.cn/api/uhost-api/describe_uhost_instance",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UHost",
+          "api_url": "https://docs.ucloud.cn/api/uhost-api/describe_uhost_instance",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeUHostInstance",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "UHostId",
+            "instance_name": "Name",
+            "region": "请求 Region"
+          },
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UHost",
+          "api_url": "https://docs.ucloud.cn/api/uhost-api/describe_image",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "DescribeImage",
+          "name": "镜像",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云内存 UMem Redis": {
+      "api_url": "https://docs.ucloud.cn/api/umem-api/describe_umem",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UMem",
+          "api_url": "https://docs.ucloud.cn/api/umem-api/describe_umem",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "DescribeUMem",
+          "name": "Redis 实例",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云数据库 UDB MySQL": {
+      "api_url": "https://docs.ucloud.cn/api/udb-api/describe_udb_instance",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDB",
+          "api_url": "https://docs.ucloud.cn/api/udb-api/describe_udb_instance",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "DescribeUDBInstance",
+          "name": "数据库实例",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云硬盘 UDisk": {
+      "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDisk",
+          "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "DescribeUDisk",
+          "name": "云盘",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云解析 UDNS": {
+      "api_url": "https://docs.ucloud.cn/api/udns-api/describe_udns_zone",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDNS",
+          "api_url": "https://docs.ucloud.cn/api/udns-api/describe_udns_zone",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "DescribeUDNSZone",
+          "name": "托管域",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "dns",
+          "scope": "regional"
+        }
+      ]
+    },
+    "域名服务 UDNR": {
+      "resource_types": [
+        {
+          "adapter_status": "not_integrated",
+          "api_service": null,
+          "cmdb_type": "DOMAIN",
+          "list_action": null,
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "外网弹性IP EIP": {
+      "api_url": "https://docs.ucloud.cn/api/unet-api/describe_eip",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UNet",
+          "api_url": "https://docs.ucloud.cn/api/unet-api/describe_eip",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeEIP",
+          "name": "弹性公网 IP",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "容器云 UK8S": {
+      "api_url": "https://docs.ucloud.cn/api/uk8s-api/list_uk8s_cluster_v2",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UK8S",
+          "api_url": "https://docs.ucloud.cn/api/uk8s-api/list_uk8s_cluster_v2",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListUK8SClusterV2",
+          "name": "托管集群",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "对象存储 US3": {
+      "api_url": "https://docs.ucloud.cn/api/ufile-api/describe_bucket",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UFile",
+          "api_url": "https://docs.ucloud.cn/api/ufile-api/describe_bucket",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "DescribeBucket",
+          "name": "存储桶",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "oss",
+          "scope": "regional"
+        }
+      ]
+    },
+    "磁盘快照服务 USnap": {
+      "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk_snapshot",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "UDisk",
+          "api_url": "https://docs.ucloud.cn/api/udisk-api/describe_udisk_snapshot",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "DescribeUDiskSnapshot",
+          "name": "快照",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    "私有网络 UVPC": {
+      "api_url": "https://docs.ucloud.cn/api/vpc-api/describe_vpc",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://docs.ucloud.cn/api/vpc-api/describe_vpc",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVPC",
+          "name": "私有网络",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "VPC",
+          "api_url": "https://docs.ucloud.cn/api/vpc-api/describe_subnet",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "DescribeSubnet",
+          "name": "子网",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "负载均衡 ULB": {
+      "api_url": "https://docs.ucloud.cn/api/ulb-api/describe_ulb",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "ULB",
+          "api_url": "https://docs.ucloud.cn/api/ulb-api/describe_ulb",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeULB",
+          "name": "负载均衡实例",
+          "pagination": "Offset / Limit（现有适配器）",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    }
+  },
+  "volcengine": {
+    "TrafficRoute DNS 套件": {
+      "api_url": "https://docs.volcengine.com/docs/dns",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "dns",
+          "api_url": "https://docs.volcengine.com/docs/dns",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "ListZones",
+          "name": "托管域",
+          "resource_type_code": "dns",
+          "scope": "global"
+        }
+      ]
+    },
+    "云数据库 MySQL 版": {
+      "api_url": "https://docs.volcengine.com/docs/rds-for-mysql",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "rds_mysql",
+          "api_url": "https://docs.volcengine.com/docs/rds-for-mysql",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "ListDBInstances",
+          "name": "数据库实例",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    "云服务器": {
+      "api_url": "https://docs.volcengine.com/docs/ecs/DescribeInstances?lang=en",
+      "category": "compute",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "ecs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/DescribeInstances?lang=en",
+          "api_version": "2020-04-01",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "DescribeInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "InstanceId",
+            "instance_name": "InstanceName",
+            "region": "请求 Region"
+          },
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "ecs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+          "api_version": "2020-04-01",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "ecs:image",
+          "list_action": "DescribeImages",
+          "name": "镜像",
+          "native_type": "ecs:image",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    "公网 IP": {
+      "api_url": "https://docs.volcengine.com/docs/elastic-ip-address",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/elastic-ip-address",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "DescribeEipAddresses",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    "域名服务": {
+      "api_url": "https://docs.volcengine.com/docs/domain-name-service/get-a-list-of-domain-names?lang=zh",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domain_openapi",
+          "api_url": "https://docs.volcengine.com/docs/domain-name-service/get-a-list-of-domain-names?lang=zh",
+          "api_version": "2022-12-12",
+          "cmdb_type": "DOMAIN",
+          "legacy_scan_type": "DOMAIN",
+          "list_action": "ListDomains",
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    "容器服务": {
+      "api_url": "https://docs.volcengine.com/docs/vke",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vke",
+          "api_url": "https://docs.volcengine.com/docs/vke",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "ListClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    "对象存储": {
+      "api_url": "https://docs.volcengine.com/docs/torch-object-storage",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "tos",
+          "api_url": "https://docs.volcengine.com/docs/torch-object-storage",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "ListBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "global"
+        }
+      ]
+    },
+    "弹性块存储": {
+      "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+      "resource_types": [
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "storage_ebs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+          "api_version": "2020-04-01",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "ecs:volume",
+          "list_action": "DescribeVolumes",
+          "name": "云盘",
+          "native_type": "ecs:volume",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "cross_service_only",
+          "api_service": "storage_ebs",
+          "api_url": "https://docs.volcengine.com/docs/ecs/public-parameters?lang=zh",
+          "api_version": "2020-04-01",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "ecs:snapshot",
+          "list_action": "DescribeSnapshots",
+          "name": "快照",
+          "native_type": "ecs:snapshot",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    "私有网络": {
+      "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "DescribeVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "DescribeSecurityGroups",
+          "name": "安全组",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.volcengine.com/docs/virtual-private-cloud",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "DescribeSubnets",
+          "name": "子网",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    "缓存数据库 Redis 版": {
+      "api_url": "https://docs.volcengine.com/docs/cache",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "redis",
+          "api_url": "https://docs.volcengine.com/docs/cache",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "DescribeDBInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    "负载均衡": {
+      "api_url": "https://docs.volcengine.com/docs/load-balancer",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "clb",
+          "api_url": "https://docs.volcengine.com/docs/load-balancer",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "DescribeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    }
+  }
+}

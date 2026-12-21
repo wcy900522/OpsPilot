@@ -1,0 +1,35 @@
+{
+  "services": {
+    "nginx": {
+      "MainPID": "1062",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "infracontrolhub-api": {
+      "MainPID": "22451",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "infracontrolhub-scheduler": {
+      "MainPID": "22452",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running"
+    }
+  },
+  "scheduler_private_namespace_heartbeat_age_seconds": 9.88,
+  "scheduler_heartbeat_healthy": true,
+  "database_container_running": true,
+  "database_restart_policy": "unless-stopped",
+  "task_activity_database_probe": {
+    "passed": true,
+    "series_count": 3,
+    "bucket_count": 24,
+    "completeness": "partial",
+    "data_read_only": true
+  },
+  "schema_revision": "0008_release_approval",
+  "schema_migrated": false
+}

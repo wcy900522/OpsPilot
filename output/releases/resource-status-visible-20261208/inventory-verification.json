@@ -1,0 +1,15 @@
+{
+  "database_mode": "read_only",
+  "visible_total": 82,
+  "status_distribution": [
+    {
+      "name": "Available",
+      "value": 60
+    },
+    {
+      "name": "Running",
+      "value": 22
+    }
+  ],
+  "list_and_overview_agree": true
+}

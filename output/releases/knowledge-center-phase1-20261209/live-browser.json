@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": [
+    "real-login-and-read-only-capabilities",
+    "four-builtin-templates",
+    "authorized-empty-space-list",
+    "mobile-layout",
+    "write-denied-and-logout-revocation"
+  ],
+  "errors": [],
+  "api": {
+    "read": 200,
+    "write": 403,
+    "logout": 200,
+    "revoked": 401
+  }
+}

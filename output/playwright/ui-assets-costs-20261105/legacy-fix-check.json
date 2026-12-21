@@ -1,0 +1,336 @@
+{
+  "checks": [
+    {
+      "name": "/cloud-resource-center/overview 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cloud-resource-center/overview 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/cloud-resource-center/overview 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cloud-resource-center/overview 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/cloud-resource-center/overview 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cloud-resource-center/overview empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/overview forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cloud-resource-center/topology 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/cloud-resource-center/topology 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cloud-resource-center/topology 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/cloud-resource-center/topology 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cloud-resource-center/topology empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cloud-resource-center/topology forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/monitoring/overview 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/monitoring/overview 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/monitoring/overview 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/monitoring/overview 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/monitoring/overview empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/monitoring/overview forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/cloud-resource-center/overview",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/cloud-resource-center/overview",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/cloud-resource-center/topology",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/monitoring/overview",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/monitoring/overview",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/monitoring/overview",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/monitoring/overview",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/monitoring/overview",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 3
+}

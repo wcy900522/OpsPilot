@@ -16,9 +16,19 @@ from app.models.operations import OpsCommandLog, OpsSession, OpsSessionRecord
 from app.models.user import User
 from app.schemas.common import ApiResponse, Page, ok
 from app.core.exceptions import AppException
+from app.services.rbac_service import RBACService
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+
+def _session_with_audit_access(db: Session, user: User, session_id: int) -> OpsSession:
+    """Resolve a replay session and enforce the resource audit boundary."""
+    session = db.get(OpsSession, session_id)
+    if not session:
+        raise AppException("会话录像不存在或已清理", status_code=404)
+    RBACService.require_resource_access(db, user, session.resource_id, "audit")
+    return session
 
 
 @router.get(
@@ -28,7 +38,7 @@ router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
 )
 def list_session_records(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     keyword: Optional[str] = Query(None, description="搜索会话ID"),
@@ -38,7 +48,15 @@ def list_session_records(
     end_time: Optional[str] = Query(None),
 ):
     """List recorded session replays."""
+    if resource_id is not None:
+        RBACService.require_resource_access(db, user, resource_id, "audit")
+        resource_ids: set[int] | None = {resource_id}
+    else:
+        resource_ids = RBACService.accessible_resource_ids(db, user, "audit")
+
     def apply_filters(stmt):
+        if resource_ids is not None:
+            stmt = stmt.where(OpsSession.resource_id.in_(resource_ids))
         if keyword:
             stmt = stmt.where(OpsSession.session_id.ilike(f"%{keyword}%"))
         if user_id:
@@ -59,7 +77,23 @@ def list_session_records(
                 pass
         return stmt
 
-    query = apply_filters(select(OpsSession))
+    record_count = (
+        select(func.count())
+        .select_from(OpsSessionRecord)
+        .where(OpsSessionRecord.session_id == OpsSession.id)
+        .correlate(OpsSession)
+        .scalar_subquery()
+        .label("record_count")
+    )
+    command_count = (
+        select(func.count())
+        .select_from(OpsCommandLog)
+        .where(OpsCommandLog.session_id == OpsSession.id)
+        .correlate(OpsSession)
+        .scalar_subquery()
+        .label("command_count")
+    )
+    query = apply_filters(select(OpsSession, record_count, command_count))
 
     # 只显示已结束且有录像输出或命令审计的会话。
     query = query.where(OpsSession.status == "closed")
@@ -94,20 +128,10 @@ def list_session_records(
     offset = (page - 1) * page_size
     query = query.offset(offset).limit(page_size).order_by(desc(OpsSession.started_at))
 
-    sessions = db.execute(query).scalars().all()
+    sessions = db.execute(query).all()
 
     items = []
-    for s in sessions:
-        record_count = db.execute(
-            select(func.count()).select_from(OpsSessionRecord).where(
-                OpsSessionRecord.session_id == s.id
-            )
-        ).scalar() or 0
-        command_count = db.execute(
-            select(func.count()).select_from(OpsCommandLog).where(
-                OpsCommandLog.session_id == s.id
-            )
-        ).scalar() or 0
+    for s, record_count, command_count in sessions:
         items.append({
             "id": s.id,
             "session_id": s.session_id,
@@ -139,12 +163,10 @@ def list_session_records(
 def get_session_record(
     session_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Get session record details."""
-    session = db.query(OpsSession).filter_by(id=session_id).first()
-    if not session:
-        raise AppException("会话录像不存在或已清理", status_code=404)
+    session = _session_with_audit_access(db, user, session_id)
 
     # 获取会话记录
     records = db.query(OpsSessionRecord).filter_by(session_id=session_id).order_by(
@@ -239,16 +261,14 @@ def _command_to_replay_text(command: OpsCommandLog) -> str:
 def download_session_record(
     session_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Download session record as archive."""
     import io
     import tarfile
     from datetime import datetime
 
-    session = db.query(OpsSession).filter_by(id=session_id).first()
-    if not session:
-        raise AppException("会话录像不存在或已清理", status_code=404)
+    session = _session_with_audit_access(db, user, session_id)
 
     # 获取会话记录
     records = db.query(OpsSessionRecord).filter_by(session_id=session_id).order_by(

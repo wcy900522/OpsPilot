@@ -5,6 +5,7 @@ from fastapi import APIRouter
 
 from app.api import (
     accounts,
+    knowledge,
     auth,
     dashboard,
     resources,
@@ -16,6 +17,7 @@ from app.api import (
     cicd_and_release,
     k8s_management,
     operations,
+    shared_ssh,
     server_management,
     windows_management,
     terminal,
@@ -26,9 +28,11 @@ from app.api import (
     permissions,
     statistics,
     monitoring,
+    ssl_certificates,
     log_center,
     automation,
     cloud_resource_center,
+    cloud_product_catalog,
     finops,
     kubernetes_center,
 )
@@ -62,6 +66,7 @@ api_router.include_router(kubernetes_center.router)
 # Operations center routes
 api_router.include_router(server_management.router)  # New unified server management
 api_router.include_router(operations.router)
+api_router.include_router(shared_ssh.router)
 api_router.include_router(windows_management.router)
 api_router.include_router(terminal.router)
 api_router.include_router(file_manager.router)
@@ -71,7 +76,11 @@ api_router.include_router(session_recording_api.router)
 api_router.include_router(permissions.router)
 api_router.include_router(statistics.router)
 api_router.include_router(monitoring.router)
+api_router.include_router(ssl_certificates.router)
 api_router.include_router(log_center.router)
 api_router.include_router(automation.router)
 api_router.include_router(cloud_resource_center.router)
+api_router.include_router(cloud_product_catalog.router)
 api_router.include_router(finops.router)
+
+api_router.include_router(knowledge.router)

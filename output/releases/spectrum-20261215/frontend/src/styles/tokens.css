@@ -1,0 +1,149 @@
+:root {
+  /* =======================================================================
+     OpsPilot Design Tokens — Cloud Console Enterprise Edition
+     单一事实来源：所有页面复用这些变量，不允许单页面写死颜色/圆角/阴影。
+     深色主题与图表共享令牌，保持原有业务类名兼容。
+     ======================================================================= */
+
+  color-scheme: dark;
+  --color-on-primary: #071b30;
+  --chart-blue: #62b6ff;
+  --chart-green: #43dab0;
+  --chart-violet: #b59bff;
+  --chart-amber: #ffc266;
+  --chart-rose: #ff818f;
+  --chart-pink: #ef94d9;
+  --chart-cyan: #5cdbe6;
+
+  /* Core palette */
+  --color-primary: #65b6ff;
+  --color-primary-light: #90ccff;
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 13%, transparent);
+  --color-primary-strong: #479afe;
+  --color-accent: var(--color-primary);
+  --color-success: #5ed9ab;
+  --color-warning: #fac16c;
+  --color-danger: #ff8b91;
+  --color-info: var(--text-secondary);
+  --color-violet: var(--chart-violet);
+  --color-rose: var(--chart-pink);
+  --color-signal: #b8ee68;
+
+  /* Surfaces — Deep Dark */
+  --bg-page: #0e1013;
+  --bg-page-muted: #14161a;
+  --bg-container: #1b1e23;
+  --bg-container-strong: #252a32;
+  --bg-elevated: #2b3441;
+  --bg-input: #12161c;
+  --bg-overlay: #21262f;
+  --surface-muted: rgb(222 230 244 / 3%);
+  --surface-hover: rgb(222 230 244 / 7%);
+  --surface-highlight: rgb(255 255 255 / 4%);
+  --accent-border: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  --accent-glow: var(--focus-ring);
+
+  /* Navigation */
+  --menu-bg: var(--bg-page-muted);
+  --menu-border: var(--divider);
+  --menu-text: var(--text-secondary);
+  --menu-text-active: var(--color-primary-light);
+  --menu-text-hover: var(--text-primary);
+  --menu-bg-hover: var(--surface-hover);
+  --menu-bg-active: color-mix(in srgb, var(--color-primary) 16%, var(--menu-bg));
+
+  /* Lines */
+  --border-color: #303641;
+  --border-light: #495462;
+  --border-control: #515d6d;
+  --divider: rgb(205 219 243 / 10%);
+
+  /* Text */
+  --text-primary: #eef1f6;
+  --text-secondary: #bcc5d2;
+  --text-tertiary: #9aa7b9;
+  --text-placeholder: #8e9bae;
+  --text-disabled: #727e90;
+  --txt-muted: var(--text-tertiary);
+  --txt: var(--text-secondary);
+  --txt-strong: var(--text-primary);
+  --panel: var(--bg-container);
+  --panel-border: var(--border-color);
+
+  /* Glass — 仅用于浮层 chrome（Sidebar / Header / Dialog / Drawer / Dropdown）
+     内容卡片与大表格使用不透明表面色，避免 backdrop-filter 拖慢滚动。 */
+  --glass-bg: var(--bg-overlay);
+  --glass-bg-strong: color-mix(in srgb, var(--bg-overlay) 98%, transparent);
+  --glass-border: rgb(205 219 243 / 17%);
+  --glass-blur: 10px;
+  --glass-shadow: var(--shadow-float);
+
+  /* Effects — Shadow scale */
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.025);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 20px 54px rgba(0, 0, 0, 0.40);
+  --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.48);
+  --shadow-panel: inset 0 1px 0 var(--surface-highlight), 0 3px 8px rgb(0 0 0 / 12%);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+
+  /* Radius scale */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-card: 8px;
+  --radius-btn: 6px;
+  --radius-pill: 999px;
+
+  /* Spacing — 8px 栅格体系 */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --spacing-sm: 8px;
+  --spacing: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --gap-card: 16px;
+
+  /* Layout */
+  --content-pad-x: 24px;
+  --content-pad-y: 20px;
+  --sidebar-w: 224px;
+  --sidebar-w-collapsed: 64px;
+  --header-h: 56px;
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion: 180ms;
+  --motion-slow: 240ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Typography */
+  --font-sans: 'Inter', 'HarmonyOS Sans SC', 'HarmonyOS Sans',
+    'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Microsoft YaHei', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo,
+    Consolas, monospace;
+  /* FinOps / cockpit type scale — dense without falling below readable UI text. */
+  --font-size-caption: 13px;
+  --font-size-body: 14px;
+  --font-size-body-emphasis: 15px;
+  --font-size-panel-title: 18px;
+  --font-size-page-title: 24px;
+  --font-size-metric: 32px;
+  --font-size-metric-hero: 42px;
+  --line-height-compact: 1.3;
+  --line-height-body: 1.62;
+
+  /* Z-index scale */
+  --z-sidebar: 100;
+  --z-header: 200;
+  --z-dropdown: 2000;
+  --z-dialog: 3000;
+  --z-message: 4000;
+}
+

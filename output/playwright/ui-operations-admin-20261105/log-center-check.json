@@ -1,0 +1,1092 @@
+{
+  "checks": [
+    {
+      "name": "/log-center/overview 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/overview 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/overview 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/overview 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/overview 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/overview empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/overview forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/search 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/search 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/search 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/search 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/search empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/search forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/linux 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/linux 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/linux 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/linux 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/linux empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/linux forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/windows 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/windows 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/windows 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/windows 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/windows empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/windows forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/kubernetes 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/kubernetes 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/kubernetes 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/kubernetes 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/kubernetes empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/kubernetes forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/applications 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/applications 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/applications 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/applications 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/applications empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/applications forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/audit 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/audit 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/audit 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/audit 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/audit empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/audit forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/analysis 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/analysis 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/analysis 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/analysis 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/analysis empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/analysis forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/archives 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/archives 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/archives 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/archives 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/archives empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/archives forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/log-center/settings 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/log-center/settings 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/log-center/settings 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/log-center/settings 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/log-center/settings empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/log-center/settings forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/log-center/overview",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/overview",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/overview",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/overview",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/overview",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/search",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/search",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/search",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/search",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/search",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/linux",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/linux",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/linux",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/linux",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/linux",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/windows",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/windows",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/windows",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/windows",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/windows",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/kubernetes",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/applications",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/applications",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/applications",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/applications",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/applications",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/audit",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/audit",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/audit",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/audit",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/audit",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/analysis",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/analysis",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/analysis",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/analysis",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/analysis",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/archives",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/archives",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/archives",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/archives",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/archives",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/log-center/settings",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/log-center/settings",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/log-center/settings",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/log-center/settings",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/log-center/settings",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 10
+}

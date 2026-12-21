@@ -1,6 +1,6 @@
 <template>
-  <span class="status-badge" :class="`is-${tagType}`">
-    <span class="status-dot" :class="{ pulse: isActive }"></span>
+  <span :title="statusKey === 'unreported' ? '采集接口未提供该资源的运行状态' : undefined" class="status-badge" :class="`is-${tagType}`">
+    <span class="status-dot" :class="{ pulse: isActive }" aria-hidden="true"></span>
     {{ displayLabel }}
   </span>
 </template>
@@ -14,6 +14,10 @@ const STATUS_MAP = {
   stopped:   { type: 'info',    label: '已停止' },
   error:     { type: 'danger',  label: '异常' },
   expired:   { type: 'warning', label: '已过期' },
+  unreported: { type: 'info', label: '未提供状态' },
+  normal: { type: 'success', label: '正常' },
+  renewaldue: { type: 'warning', label: '急需续费' },
+  redemptiondue: { type: 'danger', label: '急需赎回' },
   unknown:   { type: 'info',    label: '未知' },
   no_data:   { type: 'info',    label: '无数据' },
   // sync statuses
@@ -37,6 +41,10 @@ const STATUS_MAP = {
   // account statuses
   active:    { type: 'success', label: '正常' },
   invalid:   { type: 'danger',  label: '凭据失效' },
+  degraded: { type:'warning',label:'降级' },
+  stale: { type:'warning',label:'已过期' },
+  unavailable: { type:'danger',label:'不可用' },
+  unconfigured: { type:'info',label:'未配置' },
   healthy:   { type: 'success', label: '健康' },
   warning:   { type: 'warning', label: '告警' },
   unhealthy: { type: 'danger',  label: '异常' },
@@ -63,12 +71,14 @@ const isActive = computed(() => ['running', 'executing'].includes(statusKey.valu
   gap: 6px;
   height: 24px;
   padding: 0 10px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  border: 1px solid transparent;
+  color: var(--status-tone);
+  background: color-mix(in srgb, var(--status-tone) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-tone) 24%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
@@ -80,39 +90,32 @@ const isActive = computed(() => ['running', 'executing'].includes(statusKey.valu
   background: currentColor;
 }
 
-.status-dot.pulse {
-  box-shadow: 0 0 0 0 currentColor;
-  animation: dot-pulse 2s ease-in-out infinite;
-  filter: drop-shadow(0 0 4px currentColor);
+@media (prefers-reduced-motion: no-preference) {
+  html[data-decorative-motion="true"] .status-dot.pulse {
+    box-shadow: 0 0 0 0 currentColor;
+    animation: dot-pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
 }
 
 .is-success {
-  color: var(--color-success);
-  background: rgba(34, 197, 94, 0.12);
-  border-color: rgba(34, 197, 94, 0.24);
+  --status-tone: var(--color-success);
 }
 
 .is-danger {
-  color: var(--color-danger);
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.24);
+  --status-tone: var(--color-danger);
 }
 
 .is-warning {
-  color: var(--color-warning);
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.24);
+  --status-tone: var(--color-warning);
 }
 
 .is-info {
-  color: var(--text-tertiary);
-  background: rgba(148, 163, 184, 0.12);
-  border-color: rgba(148, 163, 184, 0.22);
+  --status-tone: var(--text-tertiary);
 }
 
 @keyframes dot-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(57, 201, 145, 0.45); }
-  70% { box-shadow: 0 0 0 5px rgba(57, 201, 145, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(57, 201, 145, 0); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 5px transparent; }
 }
 </style>

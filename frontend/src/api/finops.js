@@ -1,8 +1,10 @@
 import request from './request'
 
 export const getExecutiveSummary = (params) => request.get('/finops/executive-summary', { params })
-export const getCostAnalytics = (params) => request.get('/finops/cost-analytics/summary', { params })
+const repeatedKeys = { indexes: null }
+export const getCostAnalytics = (params) => request.get('/finops/cost-analytics/summary', { params, paramsSerializer: repeatedKeys })
 export const getProviderCostMatrix = (params) => request.get('/finops/cost-analytics/providers', { params })
+export const getCostFlow = (params) => request.get('/finops/cost-flow', { params, paramsSerializer: repeatedKeys })
 export const listBusinessSystems = (params) => request.get('/finops/business-systems', { params })
 export const createBusinessSystem = (payload) => request.post('/finops/business-systems', payload)
 export const updateBusinessSystem = (id, payload) => request.put(`/finops/business-systems/${id}`, payload)
@@ -10,8 +12,8 @@ export const getBusinessCosts = (params) => request.get('/finops/business-costs'
 export const getBusinessSystemCosts = (id, params) => request.get(`/finops/business-systems/${id}/costs`, { params })
 export const syncCostLineItems = (params) => request.post('/finops/cost-line-items/sync', null, { params })
 export const syncResourceMetrics = (params) => request.post('/finops/resource-metrics/sync', null, { params })
-export const listCostLineItems = (params) => request.get('/finops/cost-line-items', { params })
-export const exportCostLineItems = (params) => request.get('/finops/cost-line-items/export', { params, responseType: 'blob' })
+export const listCostLineItems = (params) => request.get('/finops/cost-line-items', { params, paramsSerializer: repeatedKeys })
+export const exportCostLineItems = (params) => request.get('/finops/cost-line-items/export', { params, paramsSerializer: repeatedKeys, responseType: 'blob' })
 export const listFinOpsTasks = () => request.get('/finops/tasks')
 export const retryFinOpsTask = (id) => request.post(`/finops/tasks/${id}/retry`)
 export const getBillingReconciliation = (params) => request.get('/finops/billing-reconciliation', { params })

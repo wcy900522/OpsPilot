@@ -1,70 +1,55 @@
 <template>
-  <div class="page-container">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <h2>字典管理</h2>
-          <el-button type="primary" @click="handleCreate">新增字典</el-button>
-        </div>
-      </template>
+  <div class="page-container ui-workbench">
+    <PageHeader :title="&quot;字典管理&quot;" icon="Setting" accent="var(--color-primary)"><template #actions><el-button v-if="can('dict:manage')" type="primary" @click="handleCreate">新增字典</el-button></template></PageHeader>
+    <QueryFeedback :state="pageQueryState" />
+    <DataTableCard>
+
 
       <!-- 筛选 -->
-      <el-row :gutter="20" class="filter-row">
-        <el-col :span="8">
-          <el-input v-model="filters.name" placeholder="字典名称" clearable @keyup.enter="handleSearch" />
-        </el-col>
-        <el-col :span="8">
-          <el-input v-model="filters.key" placeholder="字典键" clearable @keyup.enter="handleSearch" />
-        </el-col>
-        <el-col :span="8">
-          <el-button type="primary" @click="handleSearch">查询</el-button>
+      <ListFilterBar>
+        <el-input v-model="filters.name" placeholder="字典名称" clearable @keyup.enter="handleSearch" />
+        <el-input v-model="filters.key" placeholder="字典键" clearable @keyup.enter="handleSearch" />
+        <div class="list-filter-actions">
           <el-button @click="handleReset">重置</el-button>
-        </el-col>
-      </el-row>
+          <el-button type="primary" @click="handleSearch">查询</el-button>
+        </div>
+      </ListFilterBar>
 
       <!-- 字典列表 -->
-      <el-table :data="dictionaries" stripe style="margin-top: 20px" v-loading="loading">
+      <el-table class="list-data-table" :data="dictionaries" stripe v-loading="(loading) || pageQueryState.loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="字典名称" min-width="180" />
-        <el-table-column prop="key" label="字典键" width="150" />
+        <el-table-column v-bind="listColumns.name" prop="name" label="字典名称" />
+        <el-table-column v-bind="listColumns.key" prop="key" label="字典键" />
         <el-table-column prop="value" label="字典值" width="160" show-overflow-tooltip />
         <el-table-column prop="sort" label="排序" width="100" />
         <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
-        <el-table-column label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.enabled ? 'success' : 'info'">
               {{ row.enabled ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="170" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="创建时间" />
+        <el-table-column v-if="can('dict:manage')" v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination :page="pagination.current" :page-size="pagination.size" :total="pageQueryState.error ? null : (pagination.total)" :page-sizes="[10, 20, 50, 100]" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { pagination.current = value; loadDictionaries() }" @size-change="value => { pagination.size = value; pagination.current = 1; handleSearch() }" />
+      </template>
 
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="pagination.current"
-        v-model:page-size="pagination.size"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pagination.total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; justify-content: flex-end"
-        @size-change="handleSearch"
-        @current-change="loadDictionaries"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 创建/编辑对话框 -->
     <el-dialog
-      v-model="showFormDialog"
+      :close-on-click-modal="!saving" :close-on-press-escape="!saving" :show-close="!saving" v-model="showFormDialog"
       :title="editingId ? '编辑字典' : '新增字典'"
       width="600px"
     >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <el-form :disabled="saving" ref="formRef" :model="formData" :rules="formRules" label-width="100px">
         <el-form-item label="字典名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入字典名称" />
         </el-form-item>
@@ -94,7 +79,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showFormDialog = false">取消</el-button>
+        <el-button :disabled="saving" @click="showFormDialog = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
       </template>
     </el-dialog>
@@ -102,12 +87,24 @@
 </template>
 
 <script setup lang="ts">
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Edit, Delete } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as systemApi from '@/api/system'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+import { usePermission } from '@/composables/usePermission'
+const { can } = usePermission()
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const saving = ref(false)
@@ -134,6 +131,10 @@ const formRules: FormRules = {
 }
 
 const loadDictionaries = async () => {
+  return pageQueryState.run("loadDictionaries", async (_isCurrentQuery) => {
+  dictionaries.value=[];pagination.total=0
+
+
   loading.value = true
   try {
     const data = await systemApi.listDictionaries({
@@ -142,13 +143,19 @@ const loadDictionaries = async () => {
       name: filters.name || undefined,
       key: filters.key || undefined,
     })
+ if (!_isCurrentQuery()) return;
+
     dictionaries.value = data?.items || []
     pagination.total = data?.total || 0
-  } catch {
+  } catch (queryCause) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadDictionaries", queryCause);
+
     /* handled by interceptor */
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const handleSearch = () => {
@@ -195,7 +202,7 @@ const handleEdit = (dict: any) => {
 const handleSave = async () => {
   if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || saving.value) return
   saving.value = true
   try {
     if (editingId.value) {

@@ -1,0 +1,47 @@
+--- a/frontend/src/views/applications/ApplicationList.vue
++++ b/frontend/src/views/applications/ApplicationList.vue
+@@ -100,6 +100,7 @@
+           <StatusTag :status="selectedApp.status" :label="appStatusLabel(selectedApp.status)" />
+         </div>
+         <el-tabs v-model="detailTab" class="detail-tabs">
++        <el-tab-pane v-if="can('knowledge:read')" label="文档与知识" name="knowledge"><KnowledgeRelated v-if="detailTab === 'knowledge'" kind="application" :target-id="selectedApp.id" /></el-tab-pane>
+ 
+         <el-tab-pane label="基本信息" name="overview"><el-descriptions :column="1" border size="small" class="detail-desc">
+           <el-descriptions-item label="应用编码"><span class="mono">{{ selectedApp.code }}</span></el-descriptions-item>
+@@ -257,8 +258,9 @@
+ import { usePermission } from '@/composables/usePermission'
+ const {can}=usePermission()
+ import UserPicker from '@/components/common/UserPicker.vue'
+-import { computed, onMounted, reactive, ref } from 'vue'
+-import { useRouter } from 'vue-router'
++import { computed, onMounted, reactive, ref, watch } from 'vue'
++import { useRoute, useRouter } from 'vue-router'
++import KnowledgeRelated from '@/components/knowledge/KnowledgeRelated.vue'
+ import { ElMessage, ElMessageBox } from 'element-plus'
+ import { Plus, RefreshLeft, Search, Edit, Management, Position, Connection, Delete } from '@element-plus/icons-vue'
+ 
+@@ -274,6 +276,7 @@
+ import { formatTime } from '@/utils/format'
+ 
+ const router = useRouter()
++const route = useRoute()
+ 
+ const saving = ref(false)
+ const businessSystems = ref([])
+@@ -532,6 +535,16 @@
+   if (recommendations.status === 'fulfilled') appRecommendations.value = recommendations.value || []
+ }
+ 
++// Deep links from knowledge retain the application's existing authorization.
++watch(() => route.query.app_id, async raw => {
++  if (!raw || !/^[1-9]\d*$/.test(String(raw))) return
++  try {
++    const app = await appApi.getApplication(Number(raw))
++    await openDetail(app)
++    if (route.query.tab === 'knowledge') detailTab.value = 'knowledge'
++  } catch { detailVisible.value = false }
++}, { immediate: true })
++
+ const goEnvironments = (row) => {
+   router.push({ name: 'Environments', query: { app_id: row.id } })
+ }

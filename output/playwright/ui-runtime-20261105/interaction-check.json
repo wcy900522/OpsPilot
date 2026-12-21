@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "name": "告警翻页使用第二页",
+      "pass": true
+    },
+    {
+      "name": "告警新筛选回到第一页",
+      "pass": true
+    },
+    {
+      "name": "批量告警提交中禁用重复操作",
+      "pass": true
+    },
+    {
+      "name": "批量告警只提交一次",
+      "pass": true
+    },
+    {
+      "name": "告警读取失败清除选择",
+      "pass": true
+    },
+    {
+      "name": "资源快速查询保留最新响应",
+      "pass": true
+    },
+    {
+      "name": "审计详情不被旧响应覆盖",
+      "pass": true
+    },
+    {
+      "name": "审计详情403独立提示",
+      "pass": true
+    },
+    {
+      "name": "未选择范围不能创建授权",
+      "pass": true
+    },
+    {
+      "name": "授权使用明确选择的Namespace",
+      "pass": true
+    },
+    {
+      "name": "手机授权表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "运维趋势采用公共图表",
+      "pass": true
+    },
+    {
+      "name": "失败趋势显示未知",
+      "pass": true
+    },
+    {
+      "name": "关键交互无脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

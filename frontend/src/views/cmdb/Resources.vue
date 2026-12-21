@@ -1,48 +1,52 @@
 <template>
-  <div class="page-container">
+  <div class="page-container resource-workspace">
+    <PageHeader title="资源列表" description="按云账号、类型与运行状态定位资源，查看同步时间与原始信息">
+      <template #actions><span class="resource-observed">{{ observedAt ? `读取 ${formatTime(observedAt)}` : '等待资源数据' }}</span><el-button :icon="RefreshLeft" :loading="loading" @click="load">刷新</el-button></template>
+    </PageHeader>
+    <el-alert v-if="loadError" :title="loadError" type="warning" show-icon :closable="false" />
 
     <!-- ── 高级搜索面板 ── -->
-    <div class="search-panel">
-      <div class="search-row">
+    <ListFilterBar>
         <el-input
           v-model="query.keyword"
           placeholder="实例名称 / ID / IP"
           :prefix-icon="Search"
           clearable
-          class="search-keyword"
+          class="list-filter-search"
           @keyup.enter="applyFilters"
           @clear="applyFilters"
         />
-        <el-select v-model="query.cloud_type" placeholder="云厂商" clearable class="search-select-sm" @change="applyFilters">
+        <el-select v-model="query.cloud_type" placeholder="云厂商" clearable @change="applyFilters">
           <el-option v-for="o in filters.cloud_types" :key="o.value" :label="o.label" :value="o.value" />
         </el-select>
-        <el-select v-model="query.resource_type" placeholder="资源类型" clearable class="search-select-sm" @change="applyFilters">
+        <el-select v-model="query.resource_type" placeholder="资源类型" clearable @change="applyFilters">
           <el-option v-for="o in filters.resource_types" :key="o.value" :label="o.label" :value="o.value" />
         </el-select>
-        <el-select v-model="query.status" placeholder="状态" clearable class="search-select-xs" @change="applyFilters">
+        <el-select v-model="query.status" placeholder="状态" clearable @change="applyFilters">
           <el-option v-for="s in filters.statuses" :key="s" :label="resourceStatusLabel(s)" :value="s" />
         </el-select>
-        <div class="grow"></div>
-        <el-button link class="toggle-advanced" @click="showAdvanced = !showAdvanced">
+        <template #actions>
+          <el-button link class="toggle-advanced" :aria-expanded="showAdvanced" aria-controls="resource-advanced-filters" @click="showAdvanced = !showAdvanced">
           {{ showAdvanced ? '收起' : '高级筛选' }}
           <el-icon><component :is="showAdvanced ? 'ArrowUp' : 'ArrowDown'" /></el-icon>
         </el-button>
-        <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
+          <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
         <el-button type="primary" :icon="Search" @click="applyFilters">查询</el-button>
-      </div>
+        </template>
 
-      <!-- 展开高级筛选 -->
-      <el-collapse-transition>
-        <div v-show="showAdvanced" class="search-advanced-row">
-          <el-select v-model="query.region" placeholder="地域" clearable filterable class="search-select-md" @change="applyFilters">
+      <template #extra>
+        <el-collapse-transition>
+          <ListFilterBar v-show="showAdvanced" nested label="高级筛选" id="resource-advanced-filters">
+          <el-select v-model="query.region" placeholder="地域" clearable filterable @change="applyFilters">
             <el-option v-for="o in filters.regions" :key="o.value" :label="o.label" :value="o.value" />
           </el-select>
-          <el-select v-model="query.account_id" placeholder="云账号" clearable filterable class="search-select-md" @change="applyFilters">
+          <el-select v-model="query.account_id" placeholder="云账号" clearable filterable @change="applyFilters">
             <el-option v-for="a in accounts" :key="a.id" :label="a.name" :value="a.id" />
           </el-select>
-        </div>
-      </el-collapse-transition>
-    </div>
+          </ListFilterBar>
+        </el-collapse-transition>
+      </template>
+    </ListFilterBar>
 
     <!-- ── 统计栏 ── -->
     <div class="stats-bar">
@@ -53,19 +57,20 @@
       <div class="stats-divider"></div>
       <div class="stats-item">
         <span class="stats-value" style="color: var(--color-success)">{{ runningCount }}</span>
-        <span class="stats-label text-muted">运行中</span>
+        <span class="stats-label text-muted">本页运行中</span>
       </div>
       <div class="stats-divider"></div>
       <div class="stats-item">
         <span class="stats-value" style="color: var(--text-tertiary)">{{ stoppedCount }}</span>
-        <span class="stats-label text-muted">已停止</span>
+        <span class="stats-label text-muted">本页已停止</span>
       </div>
       <div class="stats-divider"></div>
       <div class="stats-item">
         <span class="stats-value" style="color: var(--color-danger)">{{ errorCount }}</span>
-        <span class="stats-label text-muted">异常</span>
+        <span class="stats-label text-muted">本页异常</span>
       </div>
       <div class="grow"></div>
+      <el-select v-model="density" aria-label="表格行高" class="density-control" @change="saveDensity"><el-option label="舒适 48px" value="comfortable"/><el-option label="紧凑 40px" value="compact"/></el-select>
       <!-- 列控制 -->
       <el-popover placement="bottom-end" :width="200" trigger="click">
         <template #reference>
@@ -81,8 +86,10 @@
     </div>
 
     <!-- ── 资源表格 ── -->
-    <el-card shadow="never">
-      <el-table
+    <DataTableCard>
+      <el-table class="list-data-table"
+        :class="{'compact-table':density === 'compact'}"
+        row-key="id"
         v-loading="loading"
         :data="rows"
         stripe
@@ -98,53 +105,46 @@
           </template>
         </el-table-column>
         <el-table-column v-if="colVisible('type')" label="类型" width="110">
-          <template #default="{ row }">{{ resourceTypeLabel(row.resource_type) }}</template>
+          <template #default="{ row }">{{ filters.resource_types.find(item => item.value === row.resource_type)?.label || resourceTypeLabel(row.resource_type) }}</template>
         </el-table-column>
-        <el-table-column label="实例名称 / ID" min-width="180">
+        <el-table-column v-bind="listColumns.name" label="实例名称 / ID">
           <template #default="{ row }">
-            <div class="cell-name">{{ row.instance_name || '—' }}</div>
-            <div class="mono text-muted">{{ row.instance_id }}</div>
+            <div class="cell-name list-text-line" :title="row.instance_name">{{ row.instance_name || '—' }}</div>
+            <div class="mono text-muted list-text-line" :title="row.instance_id">{{ row.instance_id }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" label="状态">
           <template #default="{ row }">
             <StatusTag :status="row.status" />
           </template>
         </el-table-column>
-        <el-table-column v-if="colVisible('ip')" label="IP 地址" width="160">
+        <el-table-column v-bind="listColumns.location" v-if="colVisible('ip')" label="IP 地址">
           <template #default="{ row }">
             <div v-if="row.public_ip" class="mono ip-public">公 {{ row.public_ip }}</div>
             <div v-if="row.private_ip" class="mono text-muted">私 {{ row.private_ip }}</div>
             <span v-if="!row.public_ip && !row.private_ip" class="text-muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column v-if="colVisible('region')" prop="region" label="地域" width="110">
+        <el-table-column v-bind="listColumns.location" v-if="colVisible('region')" prop="region" label="地域">
           <template #default="{ row }">{{ row.region || '—' }}</template>
         </el-table-column>
-        <el-table-column v-if="colVisible('account')" prop="account_name" label="云账号" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="sync_time" label="同步时间" width="170" sortable="custom">
+        <el-table-column v-bind="listColumns.location" v-if="colVisible('account')" prop="account_name" label="云账号" />
+        <el-table-column v-bind="listColumns.date" prop="sync_time" label="同步时间" sortable="custom">
           <template #default="{ row }">{{ formatTime(row.sync_time) }}</template>
         </el-table-column>
-        <template #empty><el-empty description="暂无资源数据" /></template>
+        <el-table-column v-bind="listColumns.action" label="详情" fixed="right"><template #default="{ row }"><TableActions><el-button link type="primary" :aria-label="`查看资源 ${row.instance_name || row.instance_id}`" @click.stop="openDetail(row)">查看</el-button></TableActions></template></el-table-column>
+        <template #empty><el-empty :description="loadError ? '资源读取失败' : '没有匹配的资源'"><el-button @click="loadError ? load() : resetFilters()">{{ loadError ? '重试' : '清空筛选' }}</el-button></el-empty></template>
       </el-table>
+      <template #footer>
+        <ListPagination v-model:page="query.page" v-model:page-size="query.page_size" :total="total" :page-sizes="[20, 50, 100, 200]" @page-change="load" @size-change="onSizeChange" show-total jumper />
+      </template>
 
-      <div class="pager">
-        <el-pagination
-          v-model:current-page="query.page"
-          v-model:page-size="query.page_size"
-          :total="total"
-          :page-sizes="[20, 50, 100, 200]"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-          @current-change="load"
-          @size-change="onSizeChange"
-        />
-      </div>
-    </el-card>
+    </DataTableCard>
 
     <!-- ── 资源详情 Drawer (Tabs 化) ── -->
     <el-drawer v-model="detailVisible" title="资源详情" size="580px" destroy-on-close>
       <div v-loading="detailLoading" class="detail-wrap">
+        <el-alert v-if="detailError" :title="detailError" type="error" :closable="false" show-icon />
         <template v-if="detail">
           <!-- 顶部: 名称+状态 -->
           <div class="detail-header">
@@ -244,6 +244,11 @@
 </template>
 
 <script setup>
+import TableActions from '@/components/common/TableActions.vue'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { Download, Grid, RefreshLeft, Search } from '@element-plus/icons-vue'
 import { Coin, Connection, DataLine, Monitor } from '@element-plus/icons-vue'
@@ -256,10 +261,17 @@ import {
   resourceTypeLabel,
 } from '@/constants'
 import { formatTime } from '@/utils/format'
+import PageHeader from '@/components/common/PageHeader.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 
 // ── State ──────────────────────────────────────────────────────────────────
 const loading = ref(false)
+const loadError = ref('')
+const observedAt = ref(null)
+const density = ref('comfortable')
+try {density.value = localStorage.getItem('ich-resource-density') === 'compact' ? 'compact' : 'comfortable'} catch {}
+function saveDensity(){try{localStorage.setItem('ich-resource-density',density.value)}catch{}}
+let requestVersion = 0
 const rows = shallowRef([])      // read-only display data — shallow avoids deep tracking
 const total = ref(0)
 const accounts = shallowRef([])
@@ -296,7 +308,7 @@ const runningCount = computed(() =>
   rows.value.filter((r) => r.status === 'Running' || r.status === 'Available').length,
 )
 const stoppedCount = computed(() => rows.value.filter((r) => r.status === 'Stopped').length)
-const errorCount = computed(() => rows.value.filter((r) => !['Running', 'Available', 'Stopped'].includes(r.status)).length)
+const errorCount = computed(() => rows.value.filter((r) => ['Error','Failed','error','failed'].includes(r.status)).length)
 
 // ── Params ────────────────────────────────────────────────────────────────
 function buildParams() {
@@ -309,13 +321,19 @@ function buildParams() {
 
 // ── Load ──────────────────────────────────────────────────────────────────
 async function load() {
+  const version = ++requestVersion
   loading.value = true
+  loadError.value = ''
   try {
     const data = await resourcesApi.listResources(buildParams())
+    if(version !== requestVersion)return
+    observedAt.value = new Date().toISOString()
     rows.value = data.items || []
     total.value = data.total || 0
+  } catch {
+    if(version === requestVersion){rows.value=[];total.value=0;loadError.value='资源读取失败，当前筛选结果未知。请重试。'}
   } finally {
-    loading.value = false
+    if(version === requestVersion)loading.value = false
   }
 }
 
@@ -354,6 +372,7 @@ function onSortChange({ prop, order }) {
 // ── 详情 Drawer ────────────────────────────────────────────────────────────
 const detailVisible = ref(false)
 const detailLoading = ref(false)
+const detailError = ref('')
 const detail = ref(null)
 const detailTab = ref('basic')
 
@@ -366,9 +385,12 @@ async function openDetail(row) {
   detailVisible.value = true
   detailLoading.value = true
   detail.value = null
+  detailError.value = ''
   detailTab.value = 'basic'
   try {
     detail.value = await resourcesApi.getResource(row.id)
+  } catch {
+    detailError.value = '资源详情读取失败，请关闭后重试。'
   } finally {
     detailLoading.value = false
   }
@@ -390,35 +412,9 @@ onMounted(init)
 
 <style scoped>
 /* ── 搜索面板 ── */
-.search-panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 12px;
-  backdrop-filter: blur(14px);
-}
-.search-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.search-keyword { width: 220px; }
-.search-select-sm { width: 130px; }
-.search-select-xs { width: 110px; }
-.search-select-md { width: 160px; }
 .toggle-advanced {
   color: var(--txt-muted);
   font-size: 13px;
-}
-.search-advanced-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--panel-border);
 }
 
 /* ── 统计栏 ── */
@@ -455,7 +451,6 @@ onMounted(init)
 .filter-card { margin-bottom: 12px; }
 .cell-name { font-weight: 500; color: var(--txt); }
 .ip-public { color: var(--color-warning); }
-.pager { display: flex; justify-content: flex-end; margin-top: 16px; }
 :deep(.el-table__row) { cursor: pointer; }
 
 /* ── 详情 Drawer ── */
@@ -548,16 +543,16 @@ onMounted(init)
   background: rgba(77, 203, 255, 0.08);
   box-shadow: 0 0 12px rgba(77, 203, 255, 0.14);
 }
-.topo-slb  { border-color: rgba(124, 92, 255, 0.4); color: #7c5cff; }
-.topo-redis { border-color: rgba(255, 77, 79, 0.35); color: #ff5c8a; }
+.topo-slb  { border-color: rgba(124, 92, 255, 0.4); color: var(--chart-violet); }
+.topo-redis { border-color: rgba(255, 77, 79, 0.35); color: var(--chart-rose); }
 .topo-rds  { border-color: rgba(245, 176, 65, 0.35); color: var(--color-warning); }
 .topo-arrow { color: var(--txt-muted); font-size: 16px; }
 .topo-siblings { display: flex; gap: 16px; }
 .topo-hint { font-size: 11px; margin-top: 8px; }
 
 @media (max-width: 768px) {
-  .search-keyword { width: 100%; }
-  .search-select-sm, .search-select-xs { width: calc(50% - 5px); }
   .stats-bar { flex-wrap: wrap; }
 }
+
+.resource-observed{font-size:13px;color:var(--text-secondary)}.density-control{width:128px}.compact-table{--table-row-height:40px}.stats-bar{flex-wrap:wrap;gap:12px}.resource-workspace{min-width:0}@media(max-width:640px){.stats-divider{display:none}.stats-bar>.grow{display:none}.resource-workspace :deep(.el-drawer){width:min(580px,100vw)!important}}
 </style>

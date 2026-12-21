@@ -23,7 +23,7 @@ class HostCredentialBase(BaseModel):
         default="ssh", description="Protocol: 'ssh' or 'winrm' or 'rdp'"
     )
     domain: Optional[str] = Field(None, description="Windows domain (for Windows authentication)")
-    port: Optional[int] = Field(None, description="Custom port for the protocol")
+    port: Optional[int] = Field(None, ge=1, le=65535, description="Custom port for the protocol")
     remark: Optional[str] = Field(None, description="Credential description/remarks")
 
 
@@ -31,6 +31,7 @@ class HostCredentialCreate(HostCredentialBase):
     """Create credential request."""
 
     resource_id: Optional[int] = Field(None, description="Target resource ID")
+    winrm_https: bool | None = None
     password: Optional[str] = Field(
         None, description="SSH password (plaintext, only in request)"
     )
@@ -43,6 +44,7 @@ class HostCredentialUpdate(BaseModel):
     """Update credential request."""
 
     username: Optional[str] = None
+    winrm_https: bool | None = None
     auth_type: Optional[str] = None
     protocol: Optional[str] = None
     domain: Optional[str] = None
@@ -90,7 +92,7 @@ class HostCredentialResponse(HostCredentialBase):
 class ServerResourceBase(BaseModel):
     """Base server resource model."""
 
-    instance_name: str
+    instance_name: Optional[str] = None
     instance_id: str
     cloud_type: str
     resource_type: str
@@ -135,6 +137,9 @@ class ResourceCredentialsListItem(BaseModel):
     """Credential item in resource credentials list."""
 
     id: int
+    shared_ssh_id: int | None = None
+    protocol: str = "ssh"
+    connection_port: int | None = None
     username: str
     auth_type: str
     status: str
@@ -171,8 +176,8 @@ class WindowsManagementBase(BaseModel):
     """Base Windows management model."""
 
     management_type: str = Field(default="winrm", description="winrm, rdp, wmi")
-    winrm_port: Optional[int] = Field(default=5986, description="WinRM port")
-    rdp_port: Optional[int] = Field(default=3389, description="RDP port")
+    winrm_port: Optional[int] = Field(default=5986, ge=1, le=65535, description="WinRM port")
+    rdp_port: Optional[int] = Field(default=3389, ge=1, le=65535, description="RDP port")
     enable_encryption: bool = Field(default=True)
     auth_method: str = Field(default="basic", description="basic, kerberos, certificate")
     kerberos_realm: Optional[str] = None

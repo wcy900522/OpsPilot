@@ -1,0 +1,99 @@
+[
+  {
+    "sdk_versions": {
+      "huaweicloudsdkevs": "3.1.204",
+      "huaweicloudsdkims": "3.1.204"
+    }
+  },
+  {
+    "cloud": "baidu",
+    "regions": [
+      "bj",
+      "bd",
+      "cd",
+      "gz",
+      "su",
+      "fwh",
+      "hkg"
+    ],
+    "catalogue_regions": [
+      "bd",
+      "bj",
+      "cd",
+      "fsh",
+      "fwh",
+      "gz",
+      "hkg",
+      "su"
+    ],
+    "configured_excluded_regions": [
+      "fsh"
+    ]
+  },
+  {
+    "cloud": "huawei",
+    "region_count": 22,
+    "unopened_project_regions": [
+      "ap-southeast-5",
+      "cn-south-4"
+    ],
+    "disk": {
+      "count": 0,
+      "errors": [],
+      "unscanned_regions": []
+    },
+    "snapshot": {
+      "count": 0,
+      "errors": [],
+      "unscanned_regions": [
+        "af-north-1",
+        "ap-southeast-3",
+        "cn-east-2",
+        "cn-east-5",
+        "cn-north-1",
+        "me-east-1",
+        "na-mexico-1"
+      ]
+    },
+    "image": {
+      "count": 0,
+      "errors": [],
+      "unscanned_regions": []
+    },
+    "redis": {
+      "count": 0,
+      "errors": [],
+      "unscanned_regions": []
+    }
+  },
+  {
+    "cloud": "jdcloud",
+    "oss": {
+      "count": 0,
+      "errors": [],
+      "unscanned_regions": [
+        "cn-north-1"
+      ]
+    }
+  },
+  {
+    "cloud": "volcengine",
+    "rds": {
+      "count": 0,
+      "errors": [
+        [
+          "cn-beijing",
+          "AccountPrivilegeInsufficient"
+        ]
+      ],
+      "unscanned_regions": []
+    },
+    "resource_center": {
+      "count": 0,
+      "errors": [],
+      "unscanned_regions": [
+        "全部区域"
+      ]
+    }
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "pass": true
+    },
+    {
+      "path": "/monitoring/certificates",
+      "pass": true
+    },
+    {
+      "path": "/monitoring/alerts",
+      "pass": true
+    },
+    {
+      "path": "/monitoring/notifications",
+      "pass": true
+    },
+    {
+      "path": "/login",
+      "pass": true
+    },
+    {
+      "path": "/api/monitoring/certificates",
+      "pass": true
+    },
+    {
+      "path": "/api/monitoring/certificates?status=expired",
+      "pass": true
+    }
+  ],
+  "asset_count": 280,
+  "asset_failures": [],
+  "previous_js_assets_verified": 121,
+  "previous_asset_failures": []
+}

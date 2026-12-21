@@ -9,6 +9,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Role, Permission
+from app.core.site_viewer import (
+    SITE_VIEWER, SITE_VIEWER_CODES, SITE_VIEWER_DESCRIPTION, SITE_VIEWER_NAME,
+    is_site_view_permission,
+)
 
 
 DEFAULT_ROLES = [
@@ -16,10 +20,19 @@ DEFAULT_ROLES = [
     ("运维管理员", "operator", "运维人员，可以管理资源和发布"),
     ("开发人员", "developer", "开发人员，可以查看资源和提交发布"),
     ("访客", "viewer", "只读用户"),
+    (SITE_VIEWER_NAME, SITE_VIEWER, SITE_VIEWER_DESCRIPTION),
 ]
 
 # (code, name, resource, action, scope)
 DEFAULT_PERMISSIONS = [
+    ("knowledge:read", "知识:读取", "knowledge", "read", "api"),
+    ("knowledge:space_create", "知识:创建空间", "knowledge", "space_create", "api"),
+    ("knowledge:write", "知识:编辑", "knowledge", "write", "api"),
+    ("knowledge:publish", "知识:发布", "knowledge", "publish", "api"),
+    ("knowledge:manage", "知识:管理", "knowledge", "manage", "api"),
+    ("knowledge:purge", "知识:永久删除", "knowledge", "purge", "api"),
+    ("knowledge:template_manage", "知识:模板管理", "knowledge", "template_manage", "api"),
+
     # Application permissions
     ("app:create", "应用:创建", "application", "create", "api"),
     ("app:read", "应用:读取", "application", "read", "api"),
@@ -52,6 +65,9 @@ DEFAULT_PERMISSIONS = [
     ("user:read", "用户:读取", "user", "read", "api"),
     ("user:create", "用户:创建", "user", "create", "api"),
     ("user:update", "用户:编辑", "user", "update", "api"),
+    ("user:disable", "用户:启停", "user", "disable", "api"),
+    ("user:assign_role", "用户:分配角色", "user", "assign_role", "api"),
+    ("user:reset_password", "用户:重置密码", "user", "reset_password", "api"),
     ("user:delete", "用户:删除", "user", "delete", "api"),
     ("role:read", "角色:读取", "role", "read", "api"),
     ("role:manage", "角色:管理", "role", "manage", "api"),
@@ -112,6 +128,7 @@ DEFAULT_PERMISSIONS = [
     # Cloud cost governance permissions
     ("finops:overview", "云成本治理:经营驾驶舱", "finops", "overview", "api"),
     ("finops:cost_read", "云成本治理:成本查看", "finops", "cost_read", "api"),
+    ("finops:cost_export", "云成本治理:账单导出", "finops", "cost_export", "api"),
     ("finops:cost_sync", "云成本治理:账单同步", "finops", "cost_sync", "api"),
     ("finops:metrics_sync", "云成本治理:资源指标同步", "finops", "metrics_sync", "api"),
     ("finops:allocation_manage", "云成本治理:分摊管理", "finops", "allocation_manage", "api"),
@@ -127,7 +144,9 @@ DEFAULT_PERMISSIONS = [
 
 # Role → granted permission codes. ``admin`` implicitly gets everything.
 ROLE_PERMISSIONS = {
+    SITE_VIEWER: sorted(SITE_VIEWER_CODES),
     "operator": [
+        "knowledge:read", "knowledge:space_create", "knowledge:write", "knowledge:publish", "knowledge:manage",
         "app:create", "app:read", "app:update", "app:delete",
         "pipeline:create", "pipeline:read", "pipeline:execute", "pipeline:delete",
         "release:create", "release:read", "release:execute", "release:approve", "release:reject",
@@ -157,6 +176,7 @@ ROLE_PERMISSIONS = {
         "finops:recommendation_read", "finops:recommendation_manage", "finops:recommendation_approve", "finops:recommendation_execute", "finops:budget_manage", "finops:governance_manage",
     ],
     "developer": [
+        "knowledge:read", "knowledge:write",
         "app:read",
         "pipeline:read",
         "release:create", "release:read",
@@ -171,6 +191,7 @@ ROLE_PERMISSIONS = {
         "cloud_resource:view", "cloud_resource:tag",
     ],
     "viewer": [
+        "knowledge:read",
         "app:read",
         "pipeline:read",
         "release:read",
@@ -210,6 +231,8 @@ def _get_or_create_permission(
 
 def init_default_roles_and_permissions(db: Session) -> None:
     """Create (or top up) the default RBAC roles, permissions and bindings."""
+    from app.services.knowledge.seed import seed_templates
+    seed_templates(db)
     roles = {
         code: _get_or_create_role(db, name, code, description)
         for name, code, description in DEFAULT_ROLES
@@ -230,6 +253,14 @@ def init_default_roles_and_permissions(db: Session) -> None:
     for role_code, perm_codes in ROLE_PERMISSIONS.items():
         role = roles.get(role_code)
         if role is None:
+            continue
+        if role_code == SITE_VIEWER:
+            if not role.is_builtin or role.name != SITE_VIEWER_NAME:
+                raise ValueError('全站只读角色标识已被占用，请先核对角色')
+            grants = [permissions[code] for code in perm_codes]
+            if not all(is_site_view_permission(grant) for grant in grants):
+                raise ValueError('全站只读权限定义与目录不一致')
+            role.permissions = grants
             continue
         for code in perm_codes:
             perm = permissions.get(code)

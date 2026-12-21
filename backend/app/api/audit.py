@@ -4,20 +4,53 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import and_, desc, func, select
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy import and_, case, desc, func, select
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import require_permission
 from app.database.session import get_db
 from app.models.user import User
 from app.models.operations import OpsCommandLog, OpsLoginLog
 from app.schemas.common import ApiResponse, Page, ok
-from app.services.audit_detector import RiskyCommandDetector, AnomalyLoginDetector
+from app.core.audit_change import record_audit_change
+from app.services.audit_detector import RiskyCommandDetector
+from app.services.rbac_service import RBACService
 from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+
+def _audit_resource_scope(
+    db: Session, user: User, resource_id: int | None = None
+) -> set[int] | None:
+    if resource_id is not None:
+        RBACService.require_resource_access(db, user, resource_id, "audit")
+        return {resource_id}
+    return RBACService.accessible_resource_ids(db, user, "audit")
+
+
+def _command_log_with_audit_access(db: Session, user: User, log_id: int) -> OpsCommandLog:
+    log = db.get(OpsCommandLog, log_id)
+    if not log:
+        from app.core.exceptions import AppException
+        raise AppException("Log not found", status_code=404)
+    RBACService.require_resource_access(db, user, log.resource_id, "audit")
+    return log
+
+
+def _audit_command_risk_snapshot(log: OpsCommandLog) -> dict:
+    """Allowlisted state for risk-classification changes, excluding output."""
+    return {
+        "id": log.id,
+        "session_id": log.session_id,
+        "user_id": log.user_id,
+        "resource_id": log.resource_id,
+        "risk_level": log.risk_level,
+        "risk_reason": log.risk_reason,
+        "exit_code": log.exit_code,
+    }
 
 
 @router.get(
@@ -25,9 +58,9 @@ router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
     response_model=ApiResponse[Page[dict]],
     summary="命令审计日志",
 )
-def list_command_logs(
+def list_command_logs_v2(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     keyword: Optional[str] = Query(None, description="搜索命令"),
@@ -39,6 +72,9 @@ def list_command_logs(
 ):
     """List command audit logs with filtering."""
     query = select(OpsCommandLog)
+    resource_ids = _audit_resource_scope(db, user, resource_id)
+    if resource_ids is not None:
+        query = query.where(OpsCommandLog.resource_id.in_(resource_ids))
 
     # 应用筛选
     if keyword:
@@ -58,12 +94,20 @@ def list_command_logs(
 
     # 计数
     count_query = select(func.count()).select_from(OpsCommandLog)
+    if resource_ids is not None:
+        count_query = count_query.where(OpsCommandLog.resource_id.in_(resource_ids))
     if keyword:
         count_query = count_query.where(OpsCommandLog.command.ilike(f"%{keyword}%"))
     if user_id:
         count_query = count_query.where(OpsCommandLog.user_id == user_id)
+    if resource_id:
+        count_query = count_query.where(OpsCommandLog.resource_id == resource_id)
     if risk_level:
         count_query = count_query.where(OpsCommandLog.risk_level == risk_level)
+    if start_time:
+        count_query = count_query.where(OpsCommandLog.created_at >= datetime.fromisoformat(start_time))
+    if end_time:
+        count_query = count_query.where(OpsCommandLog.created_at <= datetime.fromisoformat(end_time))
     total = db.execute(count_query).scalar()
 
     # 分页和排序
@@ -98,34 +142,25 @@ def list_command_logs(
 def get_command_statistics(
     days: int = Query(30, ge=1, le=365, description="天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Get command statistics before dynamic log-id routes are matched."""
     cutoff_time = datetime.utcnow() - timedelta(days=days)
+    resource_ids = _audit_resource_scope(db, user)
+    filters = [OpsCommandLog.created_at >= cutoff_time]
+    if resource_ids is not None:
+        filters.append(OpsCommandLog.resource_id.in_(resource_ids))
 
-    total = db.execute(
-        select(func.count()).select_from(OpsCommandLog).where(
-            OpsCommandLog.created_at >= cutoff_time
-        )
-    ).scalar() or 0
-
-    risky = db.execute(
-        select(func.count()).select_from(OpsCommandLog).where(
-            and_(
-                OpsCommandLog.created_at >= cutoff_time,
-                OpsCommandLog.risk_level != "normal",
-            )
-        )
-    ).scalar() or 0
-
-    danger = db.execute(
-        select(func.count()).select_from(OpsCommandLog).where(
-            and_(
-                OpsCommandLog.created_at >= cutoff_time,
-                OpsCommandLog.risk_level == "danger",
-            )
-        )
-    ).scalar() or 0
+    total, risky, danger = db.execute(
+        select(
+            func.count(OpsCommandLog.id),
+            func.count(case((OpsCommandLog.risk_level != "normal", OpsCommandLog.id))),
+            func.count(case((OpsCommandLog.risk_level == "danger", OpsCommandLog.id))),
+        ).where(*filters)
+    ).one()
+    total = total or 0
+    risky = risky or 0
+    danger = danger or 0
 
     return ok({
         "total_commands": total,
@@ -178,7 +213,7 @@ def get_v2_risky_rules(
 )
 def get_v2_command_statistics(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     days: int = Query(30, ge=1, le=365),
 ):
     """Get command statistics before dynamic log-id routes."""
@@ -188,7 +223,7 @@ def get_v2_command_statistics(
     end_time = datetime.utcnow()
     start_time = end_time - timedelta(days=days)
 
-    stats = service.get_statistics(start_time, end_time)
+    stats = service.get_statistics(start_time, end_time, _audit_resource_scope(db, user))
 
     return ok(stats)
 
@@ -201,13 +236,10 @@ def get_v2_command_statistics(
 def get_command_log(
     log_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Get command log details."""
-    log = db.get(OpsCommandLog, log_id)
-    if not log:
-        from app.core.exceptions import AppException
-        raise AppException("Log not found", status_code=404)
+    log = _command_log_with_audit_access(db, user, log_id)
 
     return ok({
         "id": log.id,
@@ -227,7 +259,7 @@ def get_command_log(
 )
 def list_login_logs(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     user_id: Optional[int] = Query(None),
@@ -238,7 +270,10 @@ def list_login_logs(
     end_time: Optional[str] = Query(None),
 ):
     """List login audit logs."""
-    query = select(OpsLoginLog)
+    query = select(OpsLoginLog).options(joinedload(OpsLoginLog.user))
+    resource_ids = _audit_resource_scope(db, user, resource_id)
+    if resource_ids is not None:
+        query = query.where(OpsLoginLog.resource_id.in_(resource_ids))
 
     if user_id:
         query = query.where(OpsLoginLog.user_id == user_id)
@@ -257,10 +292,20 @@ def list_login_logs(
 
     # 计数
     count_query = select(func.count()).select_from(OpsLoginLog)
+    if resource_ids is not None:
+        count_query = count_query.where(OpsLoginLog.resource_id.in_(resource_ids))
     if user_id:
         count_query = count_query.where(OpsLoginLog.user_id == user_id)
+    if resource_id:
+        count_query = count_query.where(OpsLoginLog.resource_id == resource_id)
     if status:
         count_query = count_query.where(OpsLoginLog.status == status)
+    if anomaly_type:
+        count_query = count_query.where(OpsLoginLog.abnormal_type == anomaly_type)
+    if start_time:
+        count_query = count_query.where(OpsLoginLog.login_at >= datetime.fromisoformat(start_time))
+    if end_time:
+        count_query = count_query.where(OpsLoginLog.login_at <= datetime.fromisoformat(end_time))
     total = db.execute(count_query).scalar()
 
     # 分页
@@ -296,24 +341,62 @@ def list_login_logs(
 def detect_login_anomalies(
     lookback_days: int = Query(30, description="回溯天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Detect anomalous login patterns."""
-    detector = AnomalyLoginDetector(db)
     anomalies = []
 
     cutoff_time = datetime.utcnow() - timedelta(days=lookback_days)
-    logs = db.execute(
-        select(OpsLoginLog).where(OpsLoginLog.login_at >= cutoff_time)
-    ).scalars().all()
+    resource_ids = _audit_resource_scope(db, user)
+    scope_filters = [] if resource_ids is None else [OpsLoginLog.resource_id.in_(resource_ids)]
+    logs = db.execute(select(OpsLoginLog).where(
+        OpsLoginLog.login_at >= cutoff_time, *scope_filters
+    )).scalars().all()
+
+    # The legacy implementation called three aggregate queries for every log
+    # examined. These aggregates have a common, request-wide time window, so
+    # compute them once and preserve the same priority of anomaly types.
+    now = datetime.utcnow()
+    failed_users = set(db.execute(
+        select(OpsLoginLog.user_id)
+        .where(
+            OpsLoginLog.status == "failed",
+            OpsLoginLog.login_at >= now - timedelta(minutes=10),
+            *scope_filters,
+        )
+        .group_by(OpsLoginLog.user_id)
+        .having(func.count(OpsLoginLog.id) >= 3)
+    ).scalars())
+    known_locations = set(db.execute(
+        select(OpsLoginLog.user_id, OpsLoginLog.client_ip)
+        .where(OpsLoginLog.login_at >= now - timedelta(days=30), *scope_filters)
+        .group_by(OpsLoginLog.user_id, OpsLoginLog.client_ip)
+    ).all())
+    frequent_users = set(db.execute(
+        select(OpsLoginLog.user_id)
+        .where(
+            OpsLoginLog.status == "success",
+            OpsLoginLog.login_at >= now - timedelta(minutes=60),
+            *scope_filters,
+        )
+        .group_by(OpsLoginLog.user_id)
+        .having(func.count(OpsLoginLog.id) >= 10)
+    ).scalars())
 
     for log in logs:
-        anomaly = detector.detect_anomalies(
-            log.user_id,
-            log.resource_id,
-            log.client_ip,
-            log.login_at,
-        )
+        anomaly = None
+        if log.user_id in failed_users:
+            anomaly = "failed_attempts"
+        elif (log.user_id, log.client_ip) not in known_locations:
+            anomaly = "unusual_location"
+        elif log.user_id in frequent_users:
+            anomaly = "high_frequency"
+        elif log.login_at and (
+            log.login_at.hour < 9
+            or log.login_at.hour >= 18
+            or log.login_at.weekday() >= 5
+        ):
+            anomaly = "off_hours"
         if anomaly:
             anomalies.append({
                 "log_id": log.id,
@@ -330,37 +413,28 @@ def detect_login_anomalies(
     response_model=ApiResponse[dict],
     summary="命令统计",
 )
-def get_command_statistics(
+def get_legacy_command_statistics(
     days: int = Query(30, description="天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Get command statistics."""
     cutoff_time = datetime.utcnow() - timedelta(days=days)
+    resource_ids = _audit_resource_scope(db, user)
+    filters = [OpsCommandLog.created_at >= cutoff_time]
+    if resource_ids is not None:
+        filters.append(OpsCommandLog.resource_id.in_(resource_ids))
 
-    total = db.execute(
-        select(func.count()).select_from(OpsCommandLog).where(
-            OpsCommandLog.created_at >= cutoff_time
-        )
-    ).scalar()
-
-    risky = db.execute(
-        select(func.count()).select_from(OpsCommandLog).where(
-            and_(
-                OpsCommandLog.created_at >= cutoff_time,
-                OpsCommandLog.risk_level != "normal",
-            )
-        )
-    ).scalar()
-
-    danger = db.execute(
-        select(func.count()).select_from(OpsCommandLog).where(
-            and_(
-                OpsCommandLog.created_at >= cutoff_time,
-                OpsCommandLog.risk_level == "danger",
-            )
-        )
-    ).scalar()
+    total, risky, danger = db.execute(
+        select(
+            func.count(OpsCommandLog.id),
+            func.count(case((OpsCommandLog.risk_level != "normal", OpsCommandLog.id))),
+            func.count(case((OpsCommandLog.risk_level == "danger", OpsCommandLog.id))),
+        ).where(*filters)
+    ).one()
+    total = total or 0
+    risky = risky or 0
+    danger = danger or 0
 
     return ok({
         "total_commands": total,
@@ -379,25 +453,23 @@ def get_command_statistics(
 def get_login_statistics(
     days: int = Query(30, description="天数"),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Get login statistics."""
     cutoff_time = datetime.utcnow() - timedelta(days=days)
+    resource_ids = _audit_resource_scope(db, user)
+    filters = [OpsLoginLog.login_at >= cutoff_time]
+    if resource_ids is not None:
+        filters.append(OpsLoginLog.resource_id.in_(resource_ids))
 
-    total = db.execute(
-        select(func.count()).select_from(OpsLoginLog).where(
-            OpsLoginLog.login_at >= cutoff_time
-        )
-    ).scalar()
-
-    success = db.execute(
-        select(func.count()).select_from(OpsLoginLog).where(
-            and_(
-                OpsLoginLog.login_at >= cutoff_time,
-                OpsLoginLog.status == "success",
-            )
-        )
-    ).scalar()
+    total, success = db.execute(
+        select(
+            func.count(OpsLoginLog.id),
+            func.count(case((OpsLoginLog.status == "success", OpsLoginLog.id))),
+        ).where(*filters)
+    ).one()
+    total = total or 0
+    success = success or 0
 
     failed = total - success
 
@@ -421,7 +493,7 @@ def get_login_statistics(
 )
 def list_command_logs(
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     keyword: Optional[str] = Query(None, description="搜索命令"),
@@ -438,6 +510,7 @@ def list_command_logs(
     from datetime import datetime
 
     service = CommandAuditService(db)
+    resource_ids = _audit_resource_scope(db, user, resource_id)
 
     # Parse timestamps
     start = None
@@ -456,6 +529,7 @@ def list_command_logs(
     result = service.list_command_logs(
         page=page,
         page_size=page_size,
+        resource_ids=resource_ids,
         keyword=keyword,
         user_id=user_id,
         resource_id=resource_id,
@@ -494,13 +568,13 @@ def list_command_logs(
 def get_command_log(
     log_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Get command log details."""
     from app.services.command_audit_service import CommandAuditService
 
     service = CommandAuditService(db)
-    log = service.get_command_log(log_id)
+    log = _command_log_with_audit_access(db, user, log_id)
 
     return ok({
         "id": log.id,
@@ -524,16 +598,25 @@ def get_command_log(
 )
 def mark_risky(
     log_id: int,
+    request: Request,
     risk_level: str = Query("warning"),
     risk_reason: str = Query(""),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Mark command as risky."""
     from app.services.command_audit_service import CommandAuditService
 
     service = CommandAuditService(db)
+    before = _audit_command_risk_snapshot(_command_log_with_audit_access(db, user, log_id))
     log = service.mark_risky(log_id, risk_level, risk_reason)
+    record_audit_change(
+        request,
+        entity="command_audit_risk",
+        entity_id=log.id,
+        before=before,
+        after=_audit_command_risk_snapshot(log),
+    )
 
     return ok({"message": "Command marked as risky"})
 
@@ -545,13 +628,22 @@ def mark_risky(
 )
 def unmark_risky(
     log_id: int,
+    request: Request,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission("ops", "audit_read")),
+    user: User = Depends(require_permission("ops", "audit_read")),
 ):
     """Remove risky marking."""
     from app.services.command_audit_service import CommandAuditService
 
     service = CommandAuditService(db)
+    before = _audit_command_risk_snapshot(_command_log_with_audit_access(db, user, log_id))
     log = service.unmark_risky(log_id)
+    record_audit_change(
+        request,
+        entity="command_audit_risk",
+        entity_id=log.id,
+        before=before,
+        after=_audit_command_risk_snapshot(log),
+    )
 
     return ok({"message": "Risky marking removed"})

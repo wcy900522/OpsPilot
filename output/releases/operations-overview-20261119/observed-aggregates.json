@@ -1,0 +1,89 @@
+{
+  "operations": {
+    "observed_at": "2026-11-19T06:39:17.355466+00:00",
+    "window_hours": 24,
+    "alerts": {
+      "active": 0,
+      "critical": 0
+    },
+    "cloud_sync": {
+      "failed": 0
+    },
+    "cloud_operations": {
+      "backlog": 0,
+      "failed": 0
+    },
+    "automation": {
+      "failed": 0
+    },
+    "delivery": {
+      "failed": 0,
+      "rollback": 0
+    },
+    "kubernetes": {
+      "configured": 1,
+      "unhealthy": 0,
+      "health_source": "active_ttl_snapshot",
+      "status": "healthy"
+    },
+    "monitoring": {
+      "configured": 1,
+      "healthy": 1,
+      "health_source": "active_ttl_snapshot",
+      "status": "healthy"
+    }
+  },
+  "service_health": [
+    {
+      "key": "cloud_sync",
+      "status": "degraded",
+      "freshness": "fresh",
+      "observed_at": "2026-11-19T06:39:07.312440+00:00",
+      "expires_at": "2026-11-19T06:41:37.312440+00:00"
+    },
+    {
+      "key": "monitoring",
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-19T06:39:07.312440+00:00",
+      "expires_at": "2026-11-19T06:41:37.312440+00:00"
+    },
+    {
+      "key": "kubernetes",
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-19T06:39:07.312440+00:00",
+      "expires_at": "2026-11-19T06:41:37.312440+00:00"
+    },
+    {
+      "key": "delivery",
+      "status": "unavailable",
+      "freshness": "fresh",
+      "observed_at": "2026-11-19T06:39:07.312440+00:00",
+      "expires_at": "2026-11-19T06:41:37.312440+00:00"
+    },
+    {
+      "key": "automation",
+      "status": "healthy",
+      "freshness": "fresh",
+      "observed_at": "2026-11-19T06:39:07.312440+00:00",
+      "expires_at": "2026-11-19T06:41:37.312440+00:00"
+    },
+    {
+      "key": "finops",
+      "status": "unconfigured",
+      "freshness": "fresh",
+      "observed_at": "2026-11-19T06:39:07.312440+00:00",
+      "expires_at": "2026-11-19T06:41:37.312440+00:00"
+    }
+  ],
+  "governance_admin_scope": {
+    "observed_at": "2026-11-19T06:39:17.529026+00:00",
+    "source": "finops_canonical_fact",
+    "available": true,
+    "budget_warning_count": 0,
+    "cost_anomaly_count": 0,
+    "optimization_count": 30,
+    "error": null
+  }
+}

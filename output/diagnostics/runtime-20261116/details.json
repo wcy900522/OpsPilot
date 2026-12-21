@@ -1,0 +1,1 @@
+{"checked_at": "2026-11-16T10:16:11.023521+00:00", "finops_actor_configured": false, "ci_platforms": [{"id": 1, "name": "Jenkins", "platform_type": "jenkins", "status": "inactive", "endpoint": "http://jenkins:8080"}, {"id": 3, "name": "测试Jenkins", "platform_type": "jenkins", "status": "inactive", "endpoint": "https://jenkins.example.com"}]}

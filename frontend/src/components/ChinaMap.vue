@@ -28,7 +28,11 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { chartColor, token, tint } from '@/utils/chart-policy'
+import { useUiPreferences } from '@/composables/useUiPreferences'
+const { theme, decorativeMotion } = useUiPreferences()
 import * as echarts from 'echarts'
+import '@/utils/chart-policy'
 import chinaJson from '@/assets/china.json'
 import { resolveRegion } from '@/utils/regionGeo'
 
@@ -85,21 +89,20 @@ function build() {
 function render() {
   if (!chart) return
   const { mapData, scatter, maxVal } = build()
+  const previous = chart.getOption()?.geo?.[0]
+  const blue = chartColor('blue')
 
   chart.setOption(
     {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
-        backgroundColor: 'rgba(24,34,49,0.94)',
-        borderColor: 'rgba(89,164,255,0.34)',
-        textStyle: { color: '#f4f7fb' },
         formatter: (p) => {
-          if (p.seriesType === 'effectScatter') {
-            return `${p.name}<br/>资源数：<b style="color:#59a4ff">${p.value[2]}</b>`
+          if (Array.isArray(p.value)) {
+            return `${p.name}<br/>资源数：<b>${p.value[2]}</b>`
           }
           const v = p.value
-          return `${p.name}<br/>资源数：<b style="color:#59a4ff">${
+          return `${p.name}<br/>资源数：<b>${
             Number.isFinite(v) ? v : 0
           }</b>`
         },
@@ -112,9 +115,9 @@ function render() {
         text: ['高', '低'],
         calculable: true,
         inRange: {
-          color: ['#101720', '#173454', '#2f7df6', '#18c7be'],
+          color: [token('--bg-container-strong'), blue, chartColor('green')],
         },
-        textStyle: { color: '#8d9aaa' },
+        textStyle: { color: token('--text-secondary') },
         itemWidth: 12,
         itemHeight: 90,
       },
@@ -122,18 +125,17 @@ function render() {
         map: 'china',
         roam: true,
         scaleLimit: { min: 1, max: 6 },
-        zoom: 1.18,
+        zoom: previous?.zoom ?? 1.18,
+        center: previous?.center,
         itemStyle: {
-          areaColor: 'rgba(16,23,32,0.72)',
-          borderColor: 'rgba(89,164,255,0.44)',
+          areaColor: token('--bg-container-strong'),
+          borderColor: token('--border-control'),
           borderWidth: 1,
-          shadowColor: 'rgba(47,125,246,0.22)',
-          shadowBlur: 10,
         },
         emphasis: {
           itemStyle: {
-            areaColor: 'rgba(47,125,246,0.26)',
-            borderColor: '#59a4ff',
+            areaColor: tint(blue, .26),
+            borderColor: blue,
             borderWidth: 1.4,
           },
           label: { show: false },
@@ -150,22 +152,24 @@ function render() {
         },
         {
           name: '热点',
-          type: 'effectScatter',
+          type: decorativeMotion.value ? 'effectScatter' : 'scatter',
           coordinateSystem: 'geo',
           data: scatter,
           symbolSize: (val) => Math.min(26, 8 + (val[2] || 0) * 3),
           showEffectOn: 'render',
           rippleEffect: { brushType: 'stroke', scale: 3.5 },
           itemStyle: {
-            color: '#18c7be',
-            shadowBlur: 12,
-            shadowColor: '#18c7be',
+            color: chartColor('amber'),
+            borderColor: token('--bg-container'),
+            borderWidth: 1,
           },
           label: {
             show: true,
             position: 'right',
             formatter: '{b}',
-            color: '#cfe6ff',
+            color: token('--text-primary'),
+            backgroundColor: token('--bg-container'),
+            padding: 2,
             fontSize: 11,
           },
           zlevel: 2,
@@ -185,6 +189,7 @@ onMounted(() => {
 })
 
 watch(() => props.regions, render, { deep: true })
+watch([theme, decorativeMotion], render)
 
 onBeforeUnmount(() => {
   if (observer) observer.disconnect()

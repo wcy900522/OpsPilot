@@ -1,17 +1,14 @@
 <template>
-  <div class="page-container">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <h2>角色管理</h2>
-          <el-button type="primary" @click="handleCreate">新增角色</el-button>
-        </div>
-      </template>
+  <div class="page-container ui-workbench">
+    <PageHeader :title="&quot;角色管理&quot;" icon="Setting" accent="var(--color-primary)"><template #actions><el-button v-if="isAdmin" type="primary" @click="handleCreate">新增角色</el-button></template></PageHeader>
+    <QueryFeedback :state="pageQueryState" />
+    <DataTableCard>
 
-      <el-table :data="roles" stripe style="margin-top: 20px" v-loading="loading">
+
+      <el-table class="list-data-table" :data="roles" stripe style="margin-top: 20px" v-loading="(loading) || pageQueryState.loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="角色名称" min-width="180" />
-        <el-table-column prop="code" label="编码" width="140" />
+        <el-table-column v-bind="listColumns.name" prop="name" label="角色名称" />
+        <el-table-column v-bind="listColumns.key" prop="code" label="编码" />
         <el-table-column prop="description" label="描述" min-width="160" show-overflow-tooltip />
         <el-table-column label="类型" width="100">
           <template #default="{ row }">
@@ -20,22 +17,22 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="170" />
-        <el-table-column label="操作" width="140" fixed="right">
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="创建时间" />
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="rowActions(row)" />
+            <TableActions :actions="rowActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
-    </el-card>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+    </DataTableCard>
 
     <!-- 创建/编辑对话框 -->
     <el-dialog
-      v-model="showFormDialog"
+      :close-on-click-modal="!saving" :close-on-press-escape="!saving" :show-close="!saving" v-model="showFormDialog"
       :title="editingId ? '编辑角色' : '新增角色'"
       width="500px"
     >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <el-form :disabled="saving" ref="formRef" :model="formData" :rules="formRules" label-width="100px">
         <el-form-item label="角色名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入角色名称" />
         </el-form-item>
@@ -56,25 +53,26 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showFormDialog = false">取消</el-button>
+        <el-button :disabled="saving" @click="showFormDialog = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
       </template>
     </el-dialog>
 
     <!-- 分配权限对话框 -->
-    <el-dialog v-model="showPermDialog" title="分配权限" width="600px">
+    <el-dialog :close-on-click-modal="!savingPerm" :close-on-press-escape="!savingPerm" :show-close="!savingPerm" v-model="showPermDialog" :title="`${permissionReadOnly ? '查看权限' : '分配权限'} · ${permissionRole?.name}`" width="600px">
       <el-tree
         ref="permTree"
         :data="permissionTree"
         :props="{ children: 'children', label: 'label' }"
         node-key="key"
-        show-checkbox
+        :show-checkbox="!permissionReadOnly"
+        empty-text="该角色尚未分配权限"
         default-expand-all
         style="max-height: 460px; overflow: auto"
       />
       <template #footer>
-        <el-button @click="showPermDialog = false">取消</el-button>
-        <el-button type="primary" :loading="savingPerm" @click="handleConfirmPermissions">
+        <el-button :disabled="savingPerm" @click="showPermDialog = false">{{ permissionReadOnly ? '关闭' : '取消' }}</el-button>
+        <el-button v-if="!permissionReadOnly" type="primary" :loading="savingPerm" @click="handleConfirmPermissions">
           确定
         </el-button>
       </template>
@@ -83,16 +81,30 @@
 </template>
 
 <script setup lang="ts">
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Edit, Key, Delete } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as systemApi from '@/api/system'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import { usePermission } from '@/composables/usePermission'
+const { isAdmin } = usePermission()
+const permissionRole = ref<{ name: string; is_builtin: boolean }>()
+const permissionReadOnly = computed(() => !isAdmin.value || permissionRole.value?.is_builtin !== false)
+const grantedIds = ref(new Set<number>())
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const saving = ref(false)
 const savingPerm = ref(false)
+const assigningPermissions = ref(false)
 const roles = ref<any[]>([])
 const permissions = ref<any[]>([])
 const showFormDialog = ref(false)
@@ -112,6 +124,7 @@ const formRules: FormRules = {
 const permissionTree = computed(() => {
   const groups: Record<string, any> = {}
   for (const perm of permissions.value) {
+    if (permissionReadOnly.value && !grantedIds.value.has(perm.id)) continue
     const resource = perm.resource || 'other'
     if (!groups[resource]) {
       groups[resource] = { key: `group:${resource}`, label: resource, children: [] }
@@ -125,22 +138,46 @@ const permissionTree = computed(() => {
 })
 
 const loadRoles = async () => {
+  return pageQueryState.run("loadRoles", async (_isCurrentQuery) => {
+  roles.value=[]
+
+
   loading.value = true
   try {
-    roles.value = (await systemApi.listRoles()) || []
-  } catch {
+    const _queriedValue0 = (await systemApi.listRoles()) || [];
+ if (!_isCurrentQuery()) return;
+ roles.value = _queriedValue0;
+ if (!_isCurrentQuery()) return;
+
+  } catch (queryCause) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadRoles", queryCause);
+
     /* handled by interceptor */
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const loadPermissions = async () => {
+  return pageQueryState.run("loadPermissions", async (_isCurrentQuery) => {
+  permissions.value=[]
+
+
   try {
-    permissions.value = (await systemApi.listPermissions()) || []
-  } catch {
+    const _queriedValue1 = (await systemApi.listPermissions()) || [];
+ if (!_isCurrentQuery()) return;
+ permissions.value = _queriedValue1;
+ if (!_isCurrentQuery()) return;
+
+  } catch (queryCause) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadPermissions", queryCause);
+
     /* handled by interceptor */
   }
+
+  })
 }
 
 const resetForm = () => {
@@ -168,7 +205,7 @@ const handleEdit = (role: any) => {
 const handleSave = async () => {
   if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || saving.value) return
   saving.value = true
   try {
     if (editingId.value) {
@@ -215,21 +252,27 @@ const handleDelete = async (role: any) => {
 }
 
 const handleAssignPermissions = async (role: any) => {
+  if(assigningPermissions.value || pageQueryState.panel('loadPermissions').error || pageQueryState.panel('loadPermissions').loading)return
+  assigningPermissions.value=true
   permTargetId.value = role.id
   let assigned: number[] = []
   try {
     assigned = (await systemApi.getRolePermissions(role.id)) || []
   } catch {
     return
-  }
+  } finally { assigningPermissions.value=false }
+  permissionRole.value = role
+  grantedIds.value = new Set(assigned)
   showPermDialog.value = true
   await nextTick()
+  if (permissionReadOnly.value) return
   // Only set leaf keys; parent groups auto-resolve their checked state.
   permTree.value?.setCheckedKeys(assigned, false)
 }
 
 const handleConfirmPermissions = async () => {
-  if (permTargetId.value == null) return
+  if (permissionReadOnly.value) return
+  if (permTargetId.value == null || savingPerm.value || pageQueryState.panel('loadPermissions').error) return
   // leafOnly=true returns only fully-checked leaf nodes (permission ids).
   const checked = permTree.value
     .getCheckedKeys(true)
@@ -247,9 +290,9 @@ const handleConfirmPermissions = async () => {
 }
 
 const rowActions = (row: any) => [
-  { label: '编辑', icon: Edit, type: 'primary', pinned: true, disabled: row.is_builtin, onClick: () => handleEdit(row) },
-  { label: '分配权限', icon: Key, type: 'info', disabled: row.is_builtin, onClick: () => handleAssignPermissions(row) },
-  { label: '删除', icon: Delete, type: 'danger', disabled: row.is_builtin, divided: true, onClick: () => handleDelete(row) },
+  { label: '编辑', icon: Edit, type: 'primary', pinned: true, show: isAdmin.value && !row.is_builtin, onClick: () => handleEdit(row) },
+  { label: isAdmin.value && !row.is_builtin ? '分配权限' : '查看权限', icon: Key, type: 'info', disabled: assigningPermissions.value || pageQueryState.panel('loadPermissions').loading || !!pageQueryState.panel('loadPermissions').error, onClick: () => handleAssignPermissions(row) },
+  { label: '删除', icon: Delete, type: 'danger', show: isAdmin.value && !row.is_builtin, divided: true, onClick: () => handleDelete(row) },
 ]
 
 onMounted(() => {

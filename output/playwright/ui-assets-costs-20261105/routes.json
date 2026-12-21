@@ -1,0 +1,153 @@
+[
+  {
+    "path": "/cmdb/assets",
+    "name": "Assets",
+    "file": "cmdb/Assets.vue",
+    "title": "资产中心",
+    "meta": {
+      "title": "资产中心",
+      "icon": "Briefcase",
+      "order": 1,
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    }
+  },
+  {
+    "path": "/cmdb/accounts",
+    "name": "Accounts",
+    "file": "cmdb/Accounts.vue",
+    "title": "云账号管理",
+    "meta": {
+      "title": "云账号管理",
+      "icon": "User",
+      "order": 2,
+      "permissions": [
+        "cloud_provider:manage"
+      ]
+    }
+  },
+  {
+    "path": "/cmdb/sync-tasks",
+    "name": "SyncTasks",
+    "file": "cmdb/SyncTasks.vue",
+    "title": "同步日志",
+    "meta": {
+      "title": "同步日志",
+      "icon": "DocumentCopy",
+      "order": 3,
+      "permissions": [
+        "cloud_resource:view"
+      ]
+    }
+  },
+  {
+    "path": "/applications/topology",
+    "name": "Topology",
+    "file": "applications/Topology.vue",
+    "title": "应用拓扑",
+    "meta": {
+      "title": "应用拓扑",
+      "icon": "Share",
+      "order": 3
+    }
+  },
+  {
+    "path": "/applications/architecture",
+    "name": "ApplicationArchitecture",
+    "file": "applications/Architecture.vue",
+    "title": "资源架构与归属",
+    "meta": {
+      "title": "资源架构与归属",
+      "icon": "Connection",
+      "order": 4,
+      "permissions": [
+        "app:read"
+      ]
+    }
+  },
+  {
+    "path": "/finops/cost-analysis",
+    "name": "FinOpsCostAnalysis",
+    "file": "finops/CostAnalysis.vue",
+    "title": "费用分析",
+    "meta": {
+      "title": "费用分析",
+      "icon": "TrendCharts",
+      "order": 2,
+      "permissions": [
+        "finops:cost_read"
+      ]
+    }
+  },
+  {
+    "path": "/finops/business-costs",
+    "name": "FinOpsBusinessCosts",
+    "file": "finops/BusinessCosts.vue",
+    "title": "业务系统成本",
+    "meta": {
+      "title": "业务系统成本",
+      "icon": "PieChart",
+      "order": 3,
+      "permissions": [
+        "finops:cost_read"
+      ]
+    }
+  },
+  {
+    "path": "/finops/billing",
+    "name": "FinOpsBilling",
+    "file": "finops/Billing.vue",
+    "title": "账单与分摊",
+    "meta": {
+      "title": "账单与分摊",
+      "icon": "Tickets",
+      "order": 4,
+      "permissions": [
+        "finops:cost_read"
+      ]
+    }
+  },
+  {
+    "path": "/finops/efficiency",
+    "name": "FinOpsEfficiency",
+    "file": "finops/Efficiency.vue",
+    "title": "资源效率",
+    "meta": {
+      "title": "资源效率",
+      "icon": "TrendCharts",
+      "order": 5,
+      "permissions": [
+        "finops:recommendation_read"
+      ]
+    }
+  },
+  {
+    "path": "/finops/optimization",
+    "name": "FinOpsOptimization",
+    "file": "finops/Optimization.vue",
+    "title": "优化执行",
+    "meta": {
+      "title": "优化执行",
+      "icon": "CircleCheck",
+      "order": 6,
+      "permissions": [
+        "finops:recommendation_read"
+      ]
+    }
+  },
+  {
+    "path": "/finops/governance",
+    "name": "FinOpsGovernance",
+    "file": "finops/Governance.vue",
+    "title": "预算与治理配置",
+    "meta": {
+      "title": "预算与治理配置",
+      "icon": "SetUp",
+      "order": 7,
+      "permissions": [
+        "finops:governance_manage"
+      ]
+    }
+  }
+]

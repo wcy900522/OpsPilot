@@ -1,0 +1,11 @@
+﻿云账号,云厂商,域名类别,域名,厂商资源ID,状态,注册时间,到期时间,DNS服务器,最近同步
+阿里云-TEST,阿里云,DNS,ichctl.cn,a07a26dd055e4cacaebca776a9084c7f,Unknown,,,"dns11.hichina.com, dns12.hichina.com",2026-11-10T04:40:15.299807+00:00
+阿里云-TEST,阿里云,DNS,ichctl.com,52830140e539444fa08ed9131b6c2cbb,Unknown,,,"dns25.hichina.com, dns26.hichina.com",2026-11-10T04:40:15.299813+00:00
+阿里云-TEST,阿里云,DNS,anglerlog.cn,ccd2b83b6b0e43cebc6bfc6ce28dedb0,Unknown,,,"dns9.hichina.com, dns10.hichina.com",2026-11-10T04:40:15.299818+00:00
+阿里云-TEST,阿里云,DNS,anglrlog.cn,15935f644a2549138da6d7cde6b5b5a0,Unknown,,,"dns13.hichina.com, dns14.hichina.com",2026-11-10T04:40:15.299822+00:00
+阿里云-TEST,阿里云,DNS,anglrlog.com,cd0cccf623064945aeaeb155709bd76d,Unknown,,,"dns13.hichina.com, dns14.hichina.com",2026-11-10T04:40:15.299827+00:00
+阿里云-TEST,阿里云,注册域名,ichctl.cn,S20267217LE72108,Unknown,2026-09-11 15:41:50,2027-09-11 15:41:50,"dns11.hichina.com, dns12.hichina.com",2026-11-10T04:40:15.299831+00:00
+阿里云-TEST,阿里云,注册域名,ichctl.com,S20267217K472050,Unknown,2026-09-11 15:41:16,2027-09-11 15:41:16,"dns25.hichina.com, dns26.hichina.com",2026-11-10T04:40:15.299836+00:00
+阿里云-TEST,阿里云,注册域名,anglerlog.cn,S20264T1DKA60790,Unknown,2026-06-22 17:50:54,2027-06-22 17:50:54,"dns9.hichina.com, dns10.hichina.com",2026-11-10T04:40:15.299842+00:00
+阿里云-TEST,阿里云,注册域名,anglrlog.cn,S20264T1C8260256,Unknown,2026-06-22 17:25:55,2027-06-22 17:25:55,"dns13.hichina.com, dns14.hichina.com",2026-11-10T04:40:15.299846+00:00
+阿里云-TEST,阿里云,注册域名,anglrlog.com,S20264T1C6X60251,Unknown,2026-06-22 17:21:18,2027-06-22 17:21:18,"dns13.hichina.com, dns14.hichina.com",2026-11-10T04:40:15.299851+00:00

@@ -1,0 +1,109 @@
+{
+  "checks": [
+    {
+      "name": "正常费用显示已读取金额",
+      "pass": true
+    },
+    {
+      "name": "费用失败显示未知而非零值",
+      "pass": true
+    },
+    {
+      "name": "费用失败不宣称归属已完成",
+      "pass": true
+    },
+    {
+      "name": "费用失败后可重试恢复",
+      "pass": true
+    },
+    {
+      "name": "真实零费用保留零金额",
+      "pass": true
+    },
+    {
+      "name": "零费用覆盖率不适用",
+      "pass": true
+    },
+    {
+      "name": "队列失败保留成功费用结果",
+      "pass": true
+    },
+    {
+      "name": "队列失败数量为未知",
+      "pass": true
+    },
+    {
+      "name": "厂商矩阵失败不掩盖费用总额",
+      "pass": true
+    },
+    {
+      "name": "费用分析失败指标为未知",
+      "pass": true
+    },
+    {
+      "name": "费用分析失败保留厂商矩阵",
+      "pass": true
+    },
+    {
+      "name": "币种口径和粒度传给同一事实接口",
+      "pass": true
+    },
+    {
+      "name": "应用成本失败不显示零金额",
+      "pass": true
+    },
+    {
+      "name": "应用成本失败保留服务组件",
+      "pass": true
+    },
+    {
+      "name": "快速切换应用不被旧组件覆盖",
+      "pass": true
+    },
+    {
+      "name": "快速切换应用保留新成本",
+      "pass": true
+    },
+    {
+      "name": "资产摘要失败保留资产列表",
+      "pass": true
+    },
+    {
+      "name": "资产摘要失败不显示健康零值",
+      "pass": true
+    },
+    {
+      "name": "资产详情403在抽屉内提示",
+      "pass": true
+    },
+    {
+      "name": "同步成功率区分部分成功",
+      "pass": true
+    },
+    {
+      "name": "质量读取失败显示未知",
+      "pass": true
+    },
+    {
+      "name": "质量读取失败不画零进度",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts 手机表单完整可见",
+      "pass": true
+    },
+    {
+      "name": "/applications/architecture 手机表单完整可见",
+      "pass": true
+    },
+    {
+      "name": "/finops/governance 手机表单完整可见",
+      "pass": true
+    },
+    {
+      "name": "成本与资产交互无脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

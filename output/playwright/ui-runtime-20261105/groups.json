@@ -1,0 +1,10 @@
+[
+  "monitoring-1-check",
+  "monitoring-2-check",
+  "operations-1-check",
+  "operations-2-check",
+  "kubernetes-1-check",
+  "kubernetes-2-check",
+  "kubernetes-3-check",
+  "kubernetes-4-check"
+]

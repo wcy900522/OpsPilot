@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SummaryOut(BaseModel):
@@ -110,3 +110,128 @@ class ProductsOut(BaseModel):
     months: int  # size of the trailing window aggregated
     total: int  # distinct product count across all clouds
     by_cloud: List[ProductByCloud]
+
+
+# ---- Operations cockpit --------------------------------------------------- #
+class AlertSignalOut(BaseModel):
+    active: int
+    critical: int
+
+
+class FailureSignalOut(BaseModel):
+    failed: int
+
+
+class CloudOperationSignalOut(FailureSignalOut):
+    backlog: int
+
+
+class DeliverySignalOut(FailureSignalOut):
+    rollback: int
+
+
+class KubernetesSignalOut(BaseModel):
+    configured: int
+    unhealthy: int
+    health_source: str
+    status: str
+
+
+class MonitoringSignalOut(BaseModel):
+    configured: int
+    healthy: int
+    health_source: str
+    status: str
+
+
+class OperationsSummaryOut(BaseModel):
+    observed_at: str
+    window_hours: int
+    alerts: AlertSignalOut
+    cloud_sync: FailureSignalOut
+    cloud_operations: CloudOperationSignalOut
+    automation: FailureSignalOut
+    delivery: DeliverySignalOut
+    kubernetes: KubernetesSignalOut
+    monitoring: MonitoringSignalOut
+
+
+class ActivityTargetOut(BaseModel):
+    path: str
+    query: dict[str, str | int] = Field(default_factory=dict)
+
+
+class ActivityItemOut(BaseModel):
+    source_type: str
+    source_id: int | str
+    title: str
+    summary: Optional[str] = None
+    status: str
+    severity: Optional[str] = None
+    occurred_at: Optional[str] = None
+    route: Optional[str] = None
+    target: Optional[ActivityTargetOut] = None
+
+
+class ActivityFeedOut(BaseModel):
+    observed_at: str
+    items: List[ActivityItemOut]
+
+
+class ServiceHealthCheckOut(BaseModel):
+    key: str
+    label: str
+    status: str
+    detail: str
+    observed_at: Optional[str] = None
+
+
+class ServiceHealthItemOut(BaseModel):
+    key: str
+    name: str
+    status: str
+    detail: Optional[str] = None
+    observed_at: Optional[str] = None
+    expires_at: Optional[str] = None
+    latency_ms: Optional[int] = None
+    source: Optional[str] = None
+    freshness: str
+    error: Optional[str] = None
+    route: str
+    checks: List[ServiceHealthCheckOut] = Field(default_factory=list)
+
+
+class ServiceHealthOut(BaseModel):
+    observed_at: str
+    source: str
+    items: List[ServiceHealthItemOut]
+
+
+class GovernanceSummaryOut(BaseModel):
+    billing_cycle: Optional[str] = None
+    observed_at: str
+    source: str
+    available: bool
+    budget_warning_count: Optional[int] = None
+    cost_anomaly_count: Optional[int] = None
+    optimization_count: Optional[int] = None
+    error: Optional[str] = None
+
+
+class SignalTrendPointOut(BaseModel):
+    bucket: str
+    value: int
+
+
+class SignalTrendSeriesOut(BaseModel):
+    key: str
+    label: str
+    tone: str
+    points: List[SignalTrendPointOut]
+
+
+class SignalTrendsOut(BaseModel):
+    observed_at: str
+    window_hours: int
+    bucket_minutes: int
+    series: List[SignalTrendSeriesOut]

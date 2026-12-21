@@ -1,0 +1,120 @@
+{
+  "release_id": "cloud-inventory-20261110",
+  "previous_release_id": "task-outcomes-20261109",
+  "published_at": "2026-11-10T04:36:22.872702+00:00",
+  "backup_directory": "/work/my_cmdb/backups/cloud-inventory-20261110",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "public_url": "http://129.211.221.190",
+  "before_index_sha256": "f17347a5f6dd8fe9803240880d6d0701fcc4c1a06cbbc207c549ea34d43c10ec",
+  "released_index_sha256": "35fc8fd303b6223058e274bc0e78aecfb5db19d003290c14eede1b2ac2b397d8",
+  "backend_sha256": {
+    "backend/app/models/__init__.py": "a2101e9f187662b9c45def521f9584111d93cb8952c69b5c6409b62e41ce4a92",
+    "backend/app/models/enums.py": "d6ab8df53185c033f864bebbf664f9112d2e7f087c474232a05013526029c3e0",
+    "backend/app/models/resource_type_catalog.py": "78374e15d90bce0ef16f410e49865da84e1df751fe8a62b49932e17cfaf41706",
+    "backend/app/services/providers/base.py": "0a2b6b93b3ae455a8453257d51f4ac013490ce4d738325696f085386e67eacbe",
+    "backend/app/services/providers/catalog.py": "f36bb264a926ab52c4932294293ff7617de9b87876f398c90f66af5bd9d2f413",
+    "backend/app/services/providers/inventory_api.py": "581b7a8c7dd135035d90d4fde648f565b2026b9fa159850101e88bd98eac39c3",
+    "backend/app/services/providers/domain_inventory.py": "d85ea310b908f0c89ffd99d8451abffcf8a7fb390c94d6ceaa877017c1e6675d",
+    "backend/app/services/providers/native_inventory.py": "e27521a5a93094faebae98ad82ce55e0a844ad3cfd82e1715e809dd77a5b8a47",
+    "backend/app/services/providers/native_types.py": "a2446cf139ae35220062567ed70bd689e4fe7a2289e51aac5805565f0c06b338",
+    "backend/app/services/providers/resource_catalog.py": "52c390c57e23c6d4fa34fdd53ccd0d442a42c564b60c8d0d72d3e179c36e3d73",
+    "backend/app/services/resource_catalog_service.py": "a95c8587fa1bb0e923246ad469f4f826f1131baf7542117ca997c88e059b9127",
+    "backend/app/services/sync_service.py": "2c33b749fb005ca60943bacacc09be4f9fe29de70f6c089d20e607c7855d3901",
+    "backend/app/api/resources.py": "f749063b79bb639ad859a8391e7ee0d4b0546ca060fc1c89894912a4015d7625",
+    "backend/alembic/versions/0009_resource_type_catalog.py": "f7fd7ee6a89fd55abd432ce59e30f111c8d310efda71ed25472b9823b90618ee"
+  },
+  "changed_frontend_sources": [
+    "src/api/resources.js",
+    "src/components/cloud/ResourceTypeCatalog.vue",
+    "src/constants/index.js",
+    "src/router/index.ts",
+    "src/views/cloud-resource-center/Resources.vue",
+    "src/views/cmdb/Resources.vue"
+  ],
+  "database_schema_changed": true,
+  "migration_from": "0008_release_approval",
+  "migration_to": "0009_resource_type_catalog",
+  "cloud_resources_mutated": false,
+  "old_assets_retained": true,
+  "backend_services_restarted": true,
+  "stage_validation": {
+    "backend_tests": 109,
+    "browser_checks": 28
+  },
+  "deployment_complete": true,
+  "verification": {
+    "http_checks": 5,
+    "static_assets_verified": 277,
+    "api_ready": true,
+    "browser_checks": 9,
+    "page_errors": [],
+    "resource_failures": [],
+    "authenticated_business_flows_tested": false,
+    "api_service_active": true,
+    "scheduler_service_active": true,
+    "migration_revision": "0009_resource_type_catalog"
+  },
+  "inventory": {
+    "verified_at": "2026-11-10T04:41:35.137833+00:00",
+    "accounts_synced": 6,
+    "task_statuses": {
+      "success": 5,
+      "partial": 1
+    },
+    "inventory_rows_before": 113,
+    "inventory_rows_after": 154,
+    "new_inventory_rows": 41,
+    "active_resources": 136,
+    "no_historical_resources_deleted": true,
+    "catalog_entries": 1268,
+    "native_types": 720,
+    "catalog_statuses": {
+      "not_observed": 483,
+      "observed": 46,
+      "empty": 46,
+      "not_scanned": 12,
+      "not_integrated": 439,
+      "partial": 2,
+      "not_enabled": 239,
+      "access_denied": 1
+    },
+    "registered_domains": 5,
+    "dns_zones": 5,
+    "resources_by_cloud": {
+      "aliyun": 47,
+      "tencent": 7,
+      "volcengine": 3,
+      "huawei": 35,
+      "baidu": 22,
+      "jdcloud": 22
+    },
+    "exports": [
+      "exports/resources.csv",
+      "exports/resource-types.csv",
+      "exports/domains.csv"
+    ],
+    "confirmed_resources": 134,
+    "retained_unconfirmed_resources": 2,
+    "retained_inventory": [
+      {
+        "云账号": "阿里云-TEST",
+        "云厂商": "阿里云",
+        "资源类型": "ecs",
+        "区域": "local",
+        "最近同步": "2026-07-01T03:40:36.568588+00:00"
+      },
+      {
+        "云账号": "华为云-TEST",
+        "云厂商": "华为云",
+        "资源类型": "安全组",
+        "区域": "cn-south-4",
+        "最近同步": "2026-07-17T05:24:19.009428+00:00"
+      }
+    ],
+    "collected_resources": 134,
+    "unique_domain_names": 5
+  },
+  "completion_document": "docs/product/cloud-sync/CLOUD_INVENTORY_EXPANSION_2026_11_10.md",
+  "rollback_script": "output/releases/cloud-inventory-20261110/rollback.py",
+  "verified_at": "2026-11-10T04:54:48.410441+00:00"
+}

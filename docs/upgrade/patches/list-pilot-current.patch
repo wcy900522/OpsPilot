@@ -1,0 +1,112 @@
+diff --git a/frontend/src/views/cloud-resource-center/Resources.vue b/frontend/src/views/cloud-resource-center/Resources.vue
+index 97b1e62..0dfe558 100644
+--- a/frontend/src/views/cloud-resource-center/Resources.vue
++++ b/frontend/src/views/cloud-resource-center/Resources.vue
+@@ -29,7 +29,7 @@
+         @selection-change="selected = $event"
+       >
+         <el-table-column type="selection" width="44" />
+-        <el-table-column v-bind="listColumns.name" prop="instance_name" label="名称" />
++        <el-table-column v-bind="listColumns.name" prop="instance_name" label="名称"><template #default="{row}"><el-button link type="primary" @click="openDetail(row)">{{ row.instance_name || row.instance_id || `资源 #${row.id}` }}</el-button></template></el-table-column>
+         <el-table-column v-bind="listColumns.status" prop="status" label="状态">
+           <template #default="{ row }">
+             <StatusTag :status="row.status" />
+@@ -83,7 +83,7 @@
+       <el-skeleton v-if="detailLoading" :rows="6" animated />
+       <el-descriptions v-if="detail && !detailLoading" :column="1" border>
+         <el-descriptions-item label="名称">{{ detail.instance_name || '-' }}</el-descriptions-item>
+-        <el-descriptions-item label="实例ID">{{ detail.instance_id }}</el-descriptions-item>
++        <el-descriptions-item label="实例 ID"><RecordIdentifier :value="detail.instance_id" label="实例 ID" /></el-descriptions-item>
+         <el-descriptions-item label="云厂商">{{ detail.cloud_type }}</el-descriptions-item>
+         <el-descriptions-item label="类型">{{ detail.resource_type }}</el-descriptions-item>
+         <el-descriptions-item label="Region">{{ detail.region || '-' }}</el-descriptions-item>
+@@ -137,6 +137,7 @@ import ResourceActionDropdown from '@/components/ResourceActionDropdown.vue'
+ import ListWorkbench from '@/components/common/ListWorkbench.vue'
+ import ListEmptyState from '@/components/common/ListEmptyState.vue'
+ import ListPagination from '@/components/common/ListPagination.vue'
++import RecordIdentifier from '@/components/common/RecordIdentifier.vue'
+ import StatusTag from '@/components/common/StatusTag.vue'
+ import { useListQuery } from '@/composables/useListQuery'
+ 
+diff --git a/frontend/src/views/monitoring/Alerts.vue b/frontend/src/views/monitoring/Alerts.vue
+index 1151942..d7f6dca 100644
+--- a/frontend/src/views/monitoring/Alerts.vue
++++ b/frontend/src/views/monitoring/Alerts.vue
+@@ -29,9 +29,9 @@
+         <el-button :disabled="!selected.length || !!bulkBusy || pageQueryState.loading" @click="runAction('recover')">恢复</el-button>
+         <el-button :disabled="!selected.length || !!bulkBusy || pageQueryState.loading" type="danger" plain @click="runAction('close')">关闭</el-button>
+       </div>
+-      <el-table class="list-data-table" v-loading="(loading) || pageQueryState.loading" :data="rows" empty-text="暂无告警" @selection-change="selected = $event">
++      <el-table class="list-data-table" row-key="id" v-loading="pageQueryState.loading" :data="rows" empty-text="暂无告警" @selection-change="selected = $event">
+         <el-table-column type="selection" width="48" />
+-        <el-table-column v-bind="listColumns.name" prop="name" label="告警名称" />
++        <el-table-column v-bind="listColumns.name" prop="name" label="告警名称"><template #default="{row}"><el-button link type="primary" @click="inspectAlert(row)">{{ row.name || `告警 #${row.id}` }}</el-button></template></el-table-column>
+         <el-table-column v-bind="listColumns.status" prop="severity" label="等级">
+           <template #default="{ row }">
+             <el-tag :type="severityType(row.severity)">{{ row.severity }}</el-tag>
+@@ -47,6 +47,9 @@
+         <ListPagination :page="page" :page-size="pageSize" :total="pageQueryState.error ? null : (total)" :page-sizes="[20, 50, 100, 200]" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { page = value; loadData(value) }" @size-change="value => { pageSize = value; page = 1; loadData(value) }" />
+       </template>
+     </DataTableCard>
++    <RecordDrawer v-model="detailOpen" title="告警详情" :record="detail" identity="name" :fields="evidenceFields">
++      <section v-if="detail" aria-label="事件指纹"><h3>事件指纹</h3><RecordIdentifier :value="detail.fingerprint" label="事件指纹" /></section>
++    </RecordDrawer>
+   </div>
+ </template>
+ 
+@@ -66,11 +69,24 @@ import ListEmptyState from '@/components/common/ListEmptyState.vue'
+ import PageHeader from '@/components/common/PageHeader.vue'
+ import StatusTag from '@/components/common/StatusTag.vue'
+ import ListPagination from '@/components/common/ListPagination.vue'
++import RecordDrawer from '@/components/common/RecordDrawer.vue'
++import RecordIdentifier from '@/components/common/RecordIdentifier.vue'
+ const pageQueryState = usePageQuery()
+ const {busy:bulkBusy,run:runBulk}=useBusyAction()
+ 
+ 
+-const loading = ref(false)
++const detailOpen = ref(false), detail = ref(null)
++const evidenceFields = [
++  {key:'id', label:'告警 ID'}, {key:'severity', label:'等级'}, {key:'source', label:'来源'},
++  {key:'summary', label:'摘要'}, {key:'description', label:'说明'},
++  {key:'starts_at', label:'开始时间', time:true}, {key:'acknowledged_at', label:'确认时间', time:true},
++  {key:'acknowledged_by', label:'确认人 ID'}, {key:'ends_at', label:'恢复时间', time:true}, {key:'closed_at', label:'关闭时间', time:true},
++  {key:'resource_id', label:'关联资源 ID'}, {key:'application_id', label:'受影响应用 ID'}, {key:'cluster_id', label:'关联集群 ID'},
++]
++function inspectAlert(row) {
++  detail.value = Object.fromEntries(['name','status','fingerprint', ...evidenceFields.map(f => f.key)].map(key => [key, row[key]]))
++  detailOpen.value = true
++}
+ const rows = ref([])
+ const selected = ref([])
+ const total = ref(0)
+@@ -87,12 +103,7 @@ function severityType(value) {
+ 
+ async function loadData() {
+   return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+-selected.value=[];rows.value=[]
+-
+-
+-  selected.value=[]
+-  loading.value = true
+-  try {
++    selected.value = []; rows.value = []; detailOpen.value = false; detail.value = null
+     const data = await api.listAlerts({
+       page: page.value,
+       page_size: pageSize.value,
+@@ -100,14 +111,9 @@ selected.value=[];rows.value=[]
+       status: status.value || undefined,
+       severity: severity.value || undefined,
+     })
+- if (!_isCurrentQuery()) return;
+-
++    if (!_isCurrentQuery()) return
+     rows.value = data?.items || []
+     total.value = data?.total || 0
+-  } finally {
+-    loading.value = false
+-  }
+-
+   })
+ }
+ 

@@ -32,6 +32,7 @@ Live Kubernetes requests use `KUBERNETES_API_TIMEOUT_SECONDS` (default `60`, all
 When the OpsPilot host cannot reach an Argo CD Service through NodePort, LoadBalancer or Ingress, install the supplied host systemd unit:
 
 ```bash
+sudo bash deploy/systemd/prepare-opspilot-user.sh
 sudo cp deploy/systemd/opspilot-argocd-tunnel.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now opspilot-argocd-tunnel.service
@@ -77,6 +78,7 @@ Other supported upstream registries use their corresponding DaoCloud mirror doma
 
 - Pod Exec stores session and command audit records; no terminal output or Secret value is persisted.
 - Helm stores command metadata and a Values SHA-256 only; Values content is not persisted.
+- Remote Helm Chart downloads are denied unless their exact HTTPS or OCI origin appears in `HELM_ALLOWED_REPOSITORY_ORIGINS` (for example `https://charts.example.test,oci://registry.example.test`). Plain HTTP and ambient proxy settings are rejected. Configure the approved origins in the backend environment before enabling install or upgrade. Helm can follow redirects and resolve DNS independently, so the deployment network must also restrict outbound traffic to the approved chart repositories and Kubernetes API endpoints; the application allowlist alone does not close DNS rebinding or redirect paths.
 - Helm OpenAPI validation stays enabled by default. The explicit `disable_openapi_validation` recovery flag is allowed only after the same Chart and Values pass Dry Run and the control plane fails specifically while downloading OpenAPI; use of the flag is visible in operation audit metadata and does not bypass Kubernetes authentication or authorization.
 - Helm hooks stay enabled by default. `skip_hooks` is upgrade-only and reserved for a reviewed recovery where the blocking hook's side effect is already satisfied (for example, an existing initialized Redis Secret) and the identical Chart/Values passed Dry Run. The flag is recorded in operation audit metadata; never use it as a routine latency workaround.
 - Argo CD Sync, Refresh and Rollback use the real Argo CD API and write immutable operation outcomes.

@@ -1,16 +1,13 @@
 <template>
-  <div class="page">
-    <div class="head">
-      <div>
-        <h2>统一审计视图</h2>
-        <p>聚合操作日志、应用审计、命令审计、自动化、发布、资源和监控审计。</p>
-      </div>
-      <el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button>
-    </div>
-    <section class="panel">
-      <div class="toolbar">
-        <el-input v-model="query.keyword" clearable placeholder="关键字" class="filter" @keyup.enter="loadData" />
-        <el-select v-model="query.source" clearable placeholder="来源" class="filter" @change="loadData">
+  <div class="page ui-workbench">
+    <PageHeader :title="&quot;统一审计视图&quot;" :description="&quot;聚合操作日志、应用审计、命令审计、自动化、发布、资源和监控审计。&quot;" icon="Document" accent="var(--color-primary)"><template #actions><el-button type="primary" :icon="Refresh" @click="loadData">刷新</el-button></template></PageHeader>
+    <section class="toolbar"><el-button v-if="can('audit:read')" @click="router.push('/system/audit-logs')">平台操作与变更详情</el-button><el-button v-if="can('ops:audit_read')" @click="router.push({path:'/operations/command-audit',query:{resource_id:route.query.resource_id}})">命令审计</el-button><el-button v-if="can('ops:audit_read')" @click="router.push('/operations/login-audit')">登录审计</el-button><el-button v-if="can('ops:audit_read')" @click="router.push('/operations/replay')">会话回放</el-button></section>
+    <SetupGuide v-if="!canReadAudit" title="当前角色无审计读取权限" description="请联系管理员核对平台审计或运维审计权限。"/>
+    <QueryFeedback :state="pageQueryState" />
+    <DataTableCard v-if="canReadAudit">
+      <ListFilterBar>
+        <el-input v-model="query.keyword" clearable placeholder="关键字" class="list-filter-search" @keyup.enter="applyFilters" />
+        <el-select v-model="query.source" clearable placeholder="来源" @change="applyFilters">
           <el-option label="资源变更" value="resource_change" />
           <el-option label="监控告警" value="monitoring" />
           <el-option label="发布" value="cicd" />
@@ -22,70 +19,113 @@
           <el-option label="发布历史" value="release_history" />
           <el-option label="监控注释" value="monitor_annotation" />
         </el-select>
-        <el-select v-model="query.severity" clearable placeholder="级别" class="filter" @change="loadData">
+        <el-select v-model="query.severity" clearable placeholder="级别" @change="applyFilters">
           <el-option label="info" value="info" />
           <el-option label="warning" value="warning" />
           <el-option label="critical" value="critical" />
         </el-select>
-      </div>
-      <el-table v-loading="loading" :data="rows" height="620" empty-text="暂无审计记录">
-        <el-table-column prop="created_at" label="时间" width="170" />
+      </ListFilterBar>
+      <el-table class="list-data-table" v-loading="(loading) || pageQueryState.loading" :data="rows" height="620" empty-text="暂无审计记录">
+        <el-table-column v-bind="listColumns.date" prop="created_at" label="时间" />
         <el-table-column prop="source" label="来源" width="110" />
         <el-table-column prop="event_type" label="事件类型" width="110" show-overflow-tooltip />
-        <el-table-column prop="severity" label="级别" width="110">
+        <el-table-column v-bind="listColumns.status" prop="severity" label="级别">
           <template #default="{ row }">
             <el-tag :type="row.severity === 'critical' ? 'danger' : row.severity === 'warning' ? 'warning' : 'info'">{{ row.severity }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
         <el-table-column prop="summary" label="摘要" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="120" />
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态"><template #default="{row}"><StatusTag :status="row.status" /></template></el-table-column>
         <el-table-column prop="actor_id" label="操作者" width="120" />
-        <el-table-column label="详情" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="详情" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="current = row; visible = true">查看</el-button>
+            <TableActions>
+              <el-button link type="primary" @click.stop="current = row; visible = true">查看</el-button>
+            </TableActions>
           </template>
         </el-table-column>
-      </el-table>
-      <div class="footer">
-        <el-pagination v-model:current-page="query.page" v-model:page-size="query.page_size" background layout="total, sizes, prev, pager, next" :total="total" @current-change="loadData" @size-change="loadData" />
-      </div>
-    </section>
-    <el-dialog v-model="visible" title="审计详情" width="760px">
-      <pre class="json-view">{{ JSON.stringify(current, null, 2) }}</pre>
-    </el-dialog>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无审计记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination :page="query.page" :page-size="query.page_size" :total="pageQueryState.error ? null : (total)" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { query.page = value; loadData() }" @size-change="value => { query.page_size = value; query.page = 1; loadData() }" />
+      </template>
+    </DataTableCard>
+    <RecordDrawer v-if="canReadAudit" v-model="visible" title="审计详情" :record="current" :fields="[{key:'created_at',label:'发生时间',time:true},{key:'id',label:'聚合事件 ID'},{key:'source',label:'来源'},{key:'event_type',label:'事件类型'},{key:'actor_id',label:'操作者'},{key:'summary',label:'摘要'}]">
+      <nav v-if="current" class="evidence-links" aria-label="关联对象">
+        <AssetReference v-if="current.resource_id" :resource-id="current.resource_id" />
+        <router-link v-if="current.source === 'resource_change' && current.resource_id && can('cloud_resource:view')" :to="{name:'CloudHistory',query:{resource_id:current.resource_id,event_type:current.event_type}}">该资产的同类变更</router-link>
+        <router-link v-if="current.application_id && can('app:read')" :to="{name:'Environments',query:{app_id:current.application_id}}">应用 #{{ current.application_id }} 的环境</router-link>
+      </nav>
+    </RecordDrawer>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import TableActions from '@/components/common/TableActions.vue'
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
+import { computed, reactive, ref, watch } from 'vue'
+import AssetReference from '@/components/common/AssetReference.vue'
+import { useRoute, useRouter } from 'vue-router'
+import { usePermission } from '@/composables/usePermission'
+import { useAuthStore } from '@/stores/auth'
+import SetupGuide from '@/components/common/SetupGuide.vue'
 import { Refresh } from '@element-plus/icons-vue'
 import * as api from '@/api/logCenter'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import StatusTag from '@/components/common/StatusTag.vue'
+import RecordDrawer from '@/components/common/RecordDrawer.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+const pageQueryState = usePageQuery()
+const {can}=usePermission(),route=useRoute(),router=useRouter()
+const auth = useAuthStore()
+const canReadAudit = computed(() => can('audit:read') || can('ops:audit_read'))
+
 
 const loading = ref(false)
 const rows = ref([])
 const total = ref(0)
 const visible = ref(false)
 const current = ref(null)
-const query = reactive({ page: 1, page_size: 20, keyword: '', source: '', severity: '' })
+const query = reactive({ page: 1, page_size: 20, keyword: String(route.query.keyword||''), source: String(route.query.source||''), severity: String(route.query.severity||'') })
 
 async function loadData() {
+  if(!canReadAudit.value)return
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+  rows.value=[];total.value=null
+
+
   loading.value = true
   try {
     const page = await api.listAuditViews({
-      ...query,
+      ...query, resource_id:route.query.resource_id||undefined,
       keyword: query.keyword || undefined,
       source: query.source || undefined,
       severity: query.severity || undefined,
     })
-    rows.value = page?.items || []
-    total.value = page?.total || 0
+ if (!_isCurrentQuery()) return;
+
+    if (!Array.isArray(page?.items) || !Number.isSafeInteger(page.total) || page.total < 0) throw new Error('Invalid audit page')
+    rows.value = page.items
+    total.value = page.total
   } finally {
-    loading.value = false
+    if (_isCurrentQuery()) loading.value = false
   }
+
+  })
 }
 
-onMounted(loadData)
+function applyFilters(){query.page=1;const unchanged=['keyword','source','severity'].every(key=>String(route.query[key]||'')===query[key]);if(unchanged)loadData();else router.replace({query:{...route.query,keyword:query.keyword||undefined,source:query.source||undefined,severity:query.severity||undefined}})}
+watch(()=>[route.query.keyword,route.query.source,route.query.severity,route.query.resource_id,auth.user?.id,auth.user?.role,can('audit:read'),can('ops:audit_read')],()=>{
+  visible.value=false;current.value=null
+  Object.assign(query,{keyword:String(route.query.keyword||''),source:String(route.query.source||''),severity:String(route.query.severity||''),page:1})
+  if(canReadAudit.value) void loadData()
+  else {pageQueryState.clear('loadData');rows.value=[];total.value=null;loading.value=false}
+},{immediate:true})
 </script>
 
 <style scoped>
@@ -93,10 +133,9 @@ onMounted(loadData)
 .head { display:flex; justify-content:space-between; gap:16px; margin-bottom:16px; }
 h2{margin:0;font-size:22px}
 p{margin:6px 0 0;color:var(--text-tertiary)}
-.panel{padding:16px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-container)}
 .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
-.filter { width: 180px; }
+.evidence-links { display:flex; flex-wrap:wrap; gap:12px; }.evidence-links a { color:var(--color-primary-light); }
 .footer { display:flex; justify-content:flex-end; margin-top:14px; }
-.json-view { max-height: 520px; overflow:auto; padding:12px; border-radius:8px; background:var(--bg-container); color:#d7e3f4; font-size:12px; line-height:1.5; }
+.json-view { max-height: 520px; overflow:auto; padding:12px; border-radius:8px; background:var(--bg-container); color:var(--text-primary); font-size:12px; line-height:1.5; }
 :deep(.el-table){--el-table-bg-color:var(--bg-container);--el-table-tr-bg-color:var(--bg-container);--el-table-header-bg-color:var(--bg-container-strong);--el-table-border-color:var(--border-color);color:var(--text-secondary)}
 </style>

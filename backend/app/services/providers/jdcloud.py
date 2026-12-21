@@ -21,6 +21,7 @@ from app.services.providers.base import (
 )
 from app.services.providers.catalog import CatalogProvider
 from app.services.providers.sdk_utils import as_dict, value
+from app.services.providers.billing import BillPages
 from app.services.providers.status import normalize_status
 from app.utils.parsing import join_ips, parse_datetime, to_tag_dict
 
@@ -77,6 +78,16 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
     )
     REGION_CODE_RE = re.compile(r"\bcn-[a-z]+-[0-9]+\b")
 
+    @staticmethod
+    def _oss_not_available(exc: Exception) -> bool:
+        message = str(exc).lower()
+        return "403" in message and "user does not open oss storage service on oss console" in message
+
+    def _format_error(self, exc: Exception) -> str:
+        if self._oss_not_available(exc):
+            return "OSS 未开通或开通尚不足 10 分钟（京东云 403）"
+        return super()._format_error(exc)
+
     def discover_regions(self) -> List[str]:
         """Read the complete China-site CVM catalogue published by JD Cloud.
 
@@ -97,10 +108,12 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
         return list(dict.fromkeys(regions))
 
     def _is_skippable_region_error(self, region: str, exc: Exception) -> bool:
-        # LAVM is not offered in every CVM region. Permission and unopened
-        # service errors still remain visible to operators.
+        # Skipped scopes remain incomplete and preserve historical inventory.
         message = str(exc).lower()
-        return "400" in message and "invalid regionid" in message
+        return (
+            ("400" in message and "invalid regionid" in message)
+            or self._oss_not_available(exc)
+        )
 
     def _credential(self):
         return Credential(self.access_key.strip(), self.secret_key.strip())
@@ -113,6 +126,21 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
         if not _SDK_OK:
             raise RuntimeError(f"京东云 SDK 未安装: {_SDK_ERR}")
         return self._client(BillingClient)
+
+    def _bill_rows(self, start, end):
+        client = self._billing()
+        pages = BillPages(1000)
+        while not pages.done:
+            params = DescribeBillSummarysParameters(
+                "cn-north-1", start.strftime("%Y-%m-%d %H:%M:%S"), end.strftime("%Y-%m-%d %H:%M:%S"),
+            )
+            params.setPageIndex(pages.number)
+            params.setPageSize(pages.size)
+            data = as_dict(self._send(client, DescribeBillSummarysRequest(params)))
+            rows = value(data, "result", "billSummarys")
+            pagination = as_dict(data.get("pagination"))
+            pages.advance(rows, value(pagination, "numberRecords", "number_records"))
+            yield rows
 
     @staticmethod
     def _cost_amount(value: object) -> float:
@@ -129,16 +157,7 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
         start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         items_by_product: dict[str, float] = {}
         try:
-            for page_index in range(1, 1001):
-                params = DescribeBillSummarysParameters(
-                    "cn-north-1",
-                    start.strftime("%Y-%m-%d %H:%M:%S"),
-                    now.strftime("%Y-%m-%d %H:%M:%S"),
-                )
-                params.setPageIndex(page_index)
-                params.setPageSize(1000)
-                result = as_dict(self._send(self._billing(), DescribeBillSummarysRequest(params)))
-                rows = value(result, "result", "billSummarys", default=[]) or []
+            for rows in self._bill_rows(start, now):
                 for native in rows:
                     row = as_dict(native)
                     name = (
@@ -147,10 +166,6 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
                     )
                     amount = self._cost_amount(value(row, "realTotalFee", "real_total_fee"))
                     items_by_product[str(name)] = items_by_product.get(str(name), 0.0) + amount
-                pagination = as_dict(value(result, "pagination", default={}))
-                total = value(pagination, "numberRecords", "number_records")
-                if not rows or len(rows) < 1000 or (total is not None and page_index * 1000 >= int(total)):
-                    break
             items = [CostItem(name=name, amount=amount) for name, amount in items_by_product.items()]
             return CostResult(
                 supported=True,
@@ -176,19 +191,14 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
             else:
                 from calendar import monthrange
                 end = start.replace(day=monthrange(start.year, start.month)[1], hour=23, minute=59, second=59)
-            client, items = self._billing(), []
-            for page_index in range(1, 1001):
-                params = DescribeBillSummarysParameters("cn-north-1", start.strftime("%Y-%m-%d %H:%M:%S"), end.strftime("%Y-%m-%d %H:%M:%S"))
-                params.setPageIndex(page_index)
-                params.setPageSize(1000)
-                result = as_dict(self._send(client, DescribeBillSummarysRequest(params)))
-                rows = value(result, "result", "billSummarys", default=[]) or []
+            items = []
+            for rows in self._bill_rows(start, end):
                 for native in rows:
                     row = as_dict(native)
                     resource_id = value(row, "resourceId", "resource_id")
                     provider_bill_id = "-".join(str(value(row, key, default="") or "") for key in ("resourceId", "billTime", "startTime", "formula"))
                     if not provider_bill_id.strip("-"):
-                        continue
+                        raise ValueError("京东云账单缺少明细标识")
                     payable = self._cost_amount(value(row, "realTotalFee", "real_total_fee"))
                     items.append(CostLineItem(
                         provider_bill_id=provider_bill_id,
@@ -198,17 +208,13 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
                         payable_amount=payable,
                         paid_amount=self._cost_amount(value(row, "cashPayFee", "cash_pay_fee")) + self._cost_amount(value(row, "balancePayFee", "balance_pay_fee")),
                         discount_amount=self._cost_amount(value(row, "discountFee", "discount_fee")),
-                        billing_date=value(row, "billTime", "startTime"),
+                        billing_date=value(row, "billTime"),
                         region=value(row, "region"),
                         raw_data=row,
                     ))
-                pagination = as_dict(value(result, "pagination", default={}))
-                total = value(pagination, "numberRecords", "number_records")
-                if not rows or len(rows) < 1000 or (total is not None and page_index * 1000 >= int(total)):
-                    break
-            return CostLineItemsResult(supported=True, items=items)
+            return CostLineItemsResult(supported=True, items=items, complete=True)
         except Exception as exc:  # noqa: BLE001
-            return CostLineItemsResult(supported=False, message=str(exc))
+            return CostLineItemsResult(supported=False, failed=True, message=str(exc))
 
     @staticmethod
     def _network_cidrs(row: dict, *, include_subnets: bool = False) -> str | None:
@@ -308,17 +314,37 @@ class JDCloudProvider(CatalogProvider, CloudProvider):
     def _paginated(self, region: str, client, parameters_cls, request_cls, row_key: str) -> list[dict]:
         """Fetch every page from JDCloud's generated list APIs."""
         page, page_size, rows = 1, 100, []
-        while True:
+        previous = None
+        expected_total = None
+        while page <= 1000:
             params = parameters_cls(region)
             params.setPageNumber(page)
             params.setPageSize(page_size)
             result = as_dict(self._send(client, request_cls(params)))
-            batch = value(result, row_key, default=[]) or []
-            rows.extend(as_dict(item) for item in batch)
+            batch = value(result, row_key)
             total = value(result, "totalCount", "total_count")
-            if not batch or len(batch) < page_size or (total is not None and len(rows) >= int(total)):
+            if batch is None and str(total) == "0":
+                batch = []
+            if not isinstance(batch, list):
+                raise ValueError(f"京东云响应缺少 {row_key} 列表")
+            if batch and batch == previous:
+                raise ValueError(f"京东云 {row_key} 重复返回同一页")
+            rows.extend(as_dict(item) for item in batch)
+            if total is not None:
+                total = int(total)
+                if expected_total is not None and total != expected_total:
+                    raise ValueError(f"京东云 {row_key} 分页期间总数变化")
+                expected_total = total
+            if expected_total is not None:
+                if len(rows) == expected_total:
+                    return rows
+                if not batch or len(rows) > expected_total:
+                    raise ValueError(f"京东云 {row_key} 返回条数与总数不一致")
+            elif len(batch) < page_size:
                 return rows
+            previous = batch
             page += 1
+        raise RuntimeError(f"京东云 {row_key} 超过分页上限")
 
     def get_vpc(self) -> List[NormalizedResource]:
         def scan(region: str):

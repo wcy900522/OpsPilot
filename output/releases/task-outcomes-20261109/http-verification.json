@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "pass": true
+    },
+    {
+      "path": "/dashboard",
+      "pass": true
+    },
+    {
+      "path": "/api/dashboard/task-activity",
+      "pass": true
+    }
+  ],
+  "asset_count": 277,
+  "asset_failures": []
+}

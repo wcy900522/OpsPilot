@@ -1,17 +1,16 @@
-"""Database bootstrap: create tables (idempotent) and seed the admin user.
+"""Seed bootstrap data and guard the API against an unmigrated schema.
 
-Run automatically by the container entrypoint and also safe to invoke manually::
-
-    python -m app.database.init_db
-
-For schema evolution use Alembic (``alembic upgrade head``); ``create_all`` here
-guarantees a runnable system out-of-the-box even before any migration is added.
+The container entrypoint runs Alembic first. Local and test environments may
+still invoke ``python -m app.database.init_db`` to create a scratch schema.
 """
 from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, select, text
 
 from app.core.config import settings
@@ -26,6 +25,21 @@ from app.models.enums import UserRole
 
 logger = logging.getLogger("opspilot.init_db")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+def assert_schema_current() -> None:
+    """Fail API startup when the migration revision or required tables are absent."""
+    config = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
+    config.set_main_option("script_location", str(Path(__file__).resolve().parents[2] / "alembic"))
+    expected = ScriptDirectory.from_config(config).get_current_head()
+    with engine.connect() as connection:
+        actual = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+        if actual != expected:
+            raise RuntimeError(f"Database revision {actual!r} is not migration head {expected!r}")
+        existing = set(inspect(connection).get_table_names())
+        missing = set(Base.metadata.tables) - existing
+        if missing:
+            raise RuntimeError(f"Database is missing migrated tables: {', '.join(sorted(missing))}")
 
 
 def create_tables() -> None:
@@ -129,13 +143,34 @@ def backfill_kubernetes_credential_metadata() -> None:
             logger.warning("Failed to backfill Kubernetes credential metadata: %s", exc)
 
 
-def main() -> None:
-    create_tables()
-    ensure_columns()
+def main(seed_only: bool = False) -> None:
+    """Bootstrap the database.
+
+    ``seed_only=True`` skips schema creation entirely — that is Alembic's job
+    now (see ``entrypoint.sh`` and the P0-04 notes in
+    ``docs/database/schema-baseline.md``). ``create_all`` is kept for the
+    developer convenience case of standing up a scratch database without
+    migrations, but it must never run against a managed environment: it cannot
+    ALTER existing tables, which is exactly how production drifted from the
+    models in the first place.
+    """
+    if not seed_only:
+        if settings.app_env.lower() not in {"dev", "development", "local", "test", "testing", "ci"}:
+            raise RuntimeError("Automatic schema DDL is disabled outside local/test environments")
+        create_tables()
+        ensure_columns()
     seed_admin()
     seed_default_rbac()
     backfill_kubernetes_credential_metadata()
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--seed-only",
+        action="store_true",
+        help="only seed bootstrap data; leave schema management to Alembic",
+    )
+    main(seed_only=parser.parse_args().seed_only)

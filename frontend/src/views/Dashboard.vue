@@ -1,277 +1,284 @@
 <template>
-  <section class="ops-cockpit">
-    <PageHeader
-      title="运维驾驶舱"
-      description="聚合告警、失败任务、变更风险与平台服务状态，按优先级进入真实处置页面"
-      icon="Monitor"
-      accent="#4dcbff"
-    >
-      <template #actions>
-        <span class="observed-at">数据观测 {{ formatTime(observedAt) }}</span>
-        <el-button :loading="loading" @click="loadAll">
-          <el-icon><Refresh /></el-icon>刷新态势
-        </el-button>
-      </template>
-    </PageHeader>
+  <section ref="cockpitRoot" class="ops-cockpit page-container">
+    <DigitalHeader
+      :observed-at="observedAt"
+      :countdown="remainingSeconds"
+      :loading="loading"
+      :fullscreen="fullscreen"
+      :paused="paused"
+      @toggle-pause="paused = !paused"
+      @refresh="refreshNow"
+      @toggle-fullscreen="toggleFullscreen"
+    />
 
     <div v-if="loadError" class="degraded-banner" role="status">
       <el-icon><WarningFilled /></el-icon>
-      <div>
-        <strong>部分运营数据暂不可用</strong>
-        <span>{{ loadError }}</span>
-      </div>
-      <el-button text @click="loadAll">重新读取</el-button>
+      <div><strong>部分运营数据暂不可用</strong><span>{{ loadError }}</span></div>
+      <el-button text @click="refreshNow">重新读取</el-button>
     </div>
 
-    <section v-loading="loading && !summary" class="situation-stage" aria-label="今日运维态势">
-      <article class="situation-lead" :class="situationTone">
-        <div class="lead-copy">
-          <span class="eyebrow">24H OPERATIONS</span>
-          <h2>{{ situationTitle }}</h2>
-          <p>{{ situationDescription }}</p>
-        </div>
-        <div class="attention-count">
-          <span>待关注信号</span>
-          <strong>{{ attentionCount }}</strong>
-          <small>来自告警、任务、发布与集群状态</small>
-        </div>
-        <div class="lead-orbit" aria-hidden="true">
-          <i v-for="index in 3" :key="index" :style="{ '--orbit-index': index }"></i>
-          <span></span>
-        </div>
-      </article>
-
-      <div class="signal-board">
-        <button
-          v-for="signal in primarySignals"
-          :key="signal.key"
-          type="button"
-          class="signal-row"
-          :class="`is-${signal.tone}`"
-          @click="go(signal.route)"
-        >
-          <span class="signal-icon"><el-icon><component :is="signal.icon" /></el-icon></span>
-          <span class="signal-copy"><small>{{ signal.label }}</small><strong>{{ signal.value }}</strong></span>
-          <span class="signal-context">{{ signal.context }}</span>
-          <el-icon class="signal-arrow"><ArrowRight /></el-icon>
-        </button>
-      </div>
+    <section class="metric-rail" aria-label="核心运营信号" :aria-busy="pending.summary">
+      <template v-if="pending.summary && !summary"><el-skeleton v-for="index in 8" :key="index" :rows="2" class="metric-skeleton" /></template>
+      <template v-else>
+      <DigitalMetricCard
+        v-for="metric in coreMetrics"
+        :key="metric.key"
+        :label="metric.label"
+        :value="metric.value"
+        :context="metric.context"
+        :tone="metric.tone"
+        :icon="metric.icon"
+        :display="metric.display"
+        @select="selectMetric(metric)"
+      />
+      </template>
     </section>
 
-    <section class="focus-strip" aria-label="待处置队列">
-      <header>
-        <div><span class="eyebrow">ACTION QUEUE</span><h3>按影响优先处置</h3></div>
-        <p>这里只显示行动入口；资产结构与费用分析分别归属云资源和 FinOps。</p>
-      </header>
-      <div class="focus-list">
-        <button
-          v-for="item in focusItems"
-          :key="item.key"
-          type="button"
-          :class="`focus-${item.tone}`"
-          @click="go(item.route)"
-        >
-          <span class="focus-index">{{ item.index }}</span>
-          <span><strong>{{ item.title }}</strong><small>{{ item.description }}</small></span>
-          <b>{{ item.value }}</b>
-          <el-icon><Right /></el-icon>
-        </button>
-      </div>
+    <section class="cockpit-priority" aria-label="运行与处置">
+      <SignalTrend :series="trends" :activity="taskActivity" :activity-error="activityError" :signal-error="signalError" :signal-stale="signalStale" :signal-loading="pending.signals" :activity-loading="pending.tasks" />
+      <PriorityPanel :summary="summary" :governance="governance" :execution-failures="executionFailures" :stale="summaryFailed || summaryStale" :kubernetes-valid="kubernetesValid" @risk-click="goRisk" />
     </section>
-
-    <section class="operations-grid">
-      <article class="activity-panel">
-        <header class="panel-heading">
-          <div><span class="eyebrow">ACTIVITY</span><h3>运营事件流</h3></div>
-          <span>最近 {{ activity.length }} 条</span>
-        </header>
-        <div v-if="activity.length" class="timeline">
-          <button
-            v-for="item in activity"
-            :key="`${item.source_type}-${item.source_id}`"
-            type="button"
-            class="timeline-row"
-            @click="go(item.route)"
-          >
-            <span class="timeline-mark" :class="eventTone(item)"><i /></span>
-            <span class="timeline-source">{{ sourceLabel(item.source_type) }}</span>
-            <span class="timeline-content">
-              <strong>{{ item.title }}</strong>
-              <small>{{ item.summary || '没有附加说明' }}</small>
-            </span>
-            <StatusTag :status="item.status" />
-            <time>{{ formatTime(item.occurred_at) }}</time>
-          </button>
-        </div>
-        <el-empty v-else description="当前没有运营事件" :image-size="66" />
-      </article>
-
-      <aside class="health-panel">
-        <header class="panel-heading">
-          <div><span class="eyebrow">SERVICE HEALTH</span><h3>平台服务健康</h3></div>
-          <span>{{ healthyServiceCount }}/{{ services.length }} 正常</span>
-        </header>
-        <div class="health-list">
-          <button v-for="service in services" :key="service.key" type="button" @click="go(service.route)">
-            <span class="health-pulse" :class="service.status"><i /></span>
-            <span :title="`${service.source || ''} · ${service.observed_at || ''}`">
-              <strong>{{ service.name }}</strong>
-              <small>{{ service.detail }}<template v-if="service.latency_ms != null"> · {{ service.latency_ms }}ms</template></small>
-            </span>
-            <StatusTag :status="service.status" :label="serviceStatusLabel(service.status)" />
-          </button>
-        </div>
-        <div class="health-legend">
-          <span><i class="healthy" />正常</span>
-          <span><i class="degraded" />降级</span>
-          <span><i class="unavailable" />不可用</span>
-          <span><i class="unconfigured" />未配置</span>
-        </div>
-      </aside>
+    <section class="cockpit-relations" aria-label="跨域关联与接入">
+      <ResourceTopology :nodes="topologyNodes" :edges="topologyEdges" :loading="pending.summary && !summary" @node-click="goNode" />
+      <ServiceHealthPanel :services="services" :failed="servicesFailed" @service-click="goService" />
     </section>
-
-    <nav class="quick-actions" aria-label="常用工作入口">
-      <span class="eyebrow">QUICK ACCESS</span>
-      <button v-for="item in quickActions" :key="item.route" type="button" @click="go(item.route)">
-        <el-icon><component :is="item.icon" /></el-icon>
-        <span><strong>{{ item.label }}</strong><small>{{ item.note }}</small></span>
-        <el-icon><ArrowRight /></el-icon>
-      </button>
-    </nav>
+    <section class="cockpit-bottom" aria-label="执行与事件">
+      <TaskOutcomes :activity="taskActivity" :failed="activityError" />
+      <EventSources :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="pending.events" />
+      <RealtimeStream :events="activity" :failed="eventsFailed" :stale="eventsStale" :loading="pending.events" @event-click="goEvent" />
+    </section>
+    <el-drawer v-model="showExecutionSources" title="失败执行来源" size="min(420px, 100%)">
+      <p class="scope-note">按摘要时间前 24 小时的创建时间筛选。明细仅显示当前账号可见的记录。</p>
+      <p v-if="observedAt" class="scope-note">摘要时间：{{ formatTime(observedAt) }}</p>
+      <router-link v-for="item in executionSources" :key="item.path" class="execution-source" :to="{path:item.path, query:item.query}">
+        <span>{{ item.label }}</span><strong>{{ item.count == null ? '未知' : item.count }}</strong><el-icon aria-hidden="true"><ArrowRight /></el-icon>
+      </router-link>
+    </el-drawer>
   </section>
 </template>
 
-<script setup>
-import { computed, onMounted, ref } from 'vue'
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ArrowRight,
-  Bell,
-  Connection,
-  DataAnalysis,
-  Operation,
-  Platform,
-  Refresh,
-  Right,
-  SetUp,
-  Upload,
-  WarningFilled,
-} from '@element-plus/icons-vue'
-import PageHeader from '@/components/common/PageHeader.vue'
-import StatusTag from '@/components/common/StatusTag.vue'
-import * as dashboardApi from '@/api/dashboard'
+import { ArrowRight, Bell, Connection, Operation, Platform, SetUp, WarningFilled } from '@element-plus/icons-vue'
 import { formatTime } from '@/utils/format'
+import DigitalHeader from '@/components/dashboard/DigitalHeader.vue'
+import DigitalMetricCard from '@/components/dashboard/DigitalMetricCard.vue'
+import RealtimeStream from '@/components/dashboard/RealtimeStream.vue'
+import ResourceTopology from '@/components/dashboard/ResourceTopology.vue'
+import PriorityPanel from '@/components/dashboard/PriorityPanel.vue'
+import ServiceHealthPanel from '@/components/dashboard/ServiceHealthPanel.vue'
+import TaskOutcomes from '@/components/dashboard/TaskOutcomes.vue'
+import EventSources from '@/components/dashboard/EventSources.vue'
+import SignalTrend from '@/components/dashboard/SignalTrend.vue'
+import { useUiPreferences } from '@/composables/useUiPreferences'
+const {now} = useUiPreferences()
+import { useAutoRefresh } from '@/composables/useAutoRefresh'
+import { isDashboardFresh, serviceSnapshotStatus } from '@/utils/dashboard-state'
+import * as dashboardApi from '@/api/dashboard'
+import type {
+  DashboardActivityFeed,
+  DashboardTaskActivity,
+  DashboardEvent,
+  DashboardGovernanceSummary,
+  DashboardMetricView,
+  DashboardOperationsSummary,
+  DashboardRouteTarget,
+  DashboardService,
+  DashboardServiceHealth,
+  DashboardSignalTrends,
+  DashboardTopologyEdge,
+  DashboardTopologyNode,
+  HealthStatus,
+} from '@/types/dashboard'
 
 const router = useRouter()
-const summary = ref(null)
-const activity = ref([])
-const services = ref([])
-const loading = ref(false)
-const loadError = ref('')
+const cockpitRoot = ref<HTMLElement | null>(null)
+const summary = ref<DashboardOperationsSummary | null>(null)
+const activity = ref<DashboardEvent[]>([])
+const eventsObservedAt = ref<string | null>(null)
+const eventsFailed = ref(false)
+const services = ref<DashboardService[]>([])
+const governance = ref<DashboardGovernanceSummary | null>(null)
+const trends = ref<DashboardSignalTrends['series']>([])
+const taskActivity = ref<DashboardTaskActivity | null>(null)
+const activityError = ref(false)
+const signalError = ref(false)
+const signalsObservedAt = ref<string | null>(null)
+const summaryFailed = ref(false)
+const servicesFailed = ref(false)
+const partitionLabels = { summary:'运营摘要', events:'事件流', services:'服务健康', governance:'成本治理摘要', signals:'信号趋势', tasks:'任务运行活动' }
+type Partition = keyof typeof partitionLabels
+const pending = reactive({summary:false, events:false, services:false, governance:false, signals:false, tasks:false})
+const loading = computed(() => Object.values(pending).some(Boolean))
+const failures = reactive(new Set<Partition>())
+const loadError = computed(() => failures.size ? `${Array.from(failures, key => partitionLabels[key]).join('、')}读取失败，已保留其余可用结果。` : '')
+let disposed = false
+const fullscreen = ref(false)
 
-const observedAt = computed(() => summary.value?.observed_at || new Date().toISOString())
-const attentionCount = computed(() => {
-  const data = summary.value || {}
-  return Number(data.alerts?.critical || 0)
-    + Number(data.cloud_sync?.failed || 0)
-    + Number(data.cloud_operations?.failed || 0)
-    + Number(data.automation?.failed || 0)
-    + Number(data.delivery?.failed || 0)
-    + Number(data.kubernetes?.unhealthy || 0)
-})
-const situationTone = computed(() => ({ 'has-critical': Number(summary.value?.alerts?.critical || 0) > 0, 'has-attention': attentionCount.value > 0 }))
-const situationTitle = computed(() => attentionCount.value ? `${attentionCount.value} 个信号需要确认` : '当前运行态势稳定')
-const situationDescription = computed(() => attentionCount.value
-  ? '优先处理严重告警与失败变更，再检查同步、自动化和集群接入状态。'
-  : '过去 24 小时未发现严重告警或关键执行失败，继续关注服务健康变化。')
-
-const primarySignals = computed(() => {
-  const data = summary.value || {}
+const summaryStale = computed(() => !!summary.value && !isDashboardFresh(summary.value.observed_at, now.value))
+const summaryValid = computed(() => !!summary.value && !summaryFailed.value && !summaryStale.value)
+const governanceValid = computed(() => !!governance.value?.available && isDashboardFresh(governance.value.observed_at, now.value))
+const eventsStale = computed(() => !!eventsObservedAt.value && !isDashboardFresh(eventsObservedAt.value, now.value))
+const signalStale = computed(() => !!signalsObservedAt.value && !isDashboardFresh(signalsObservedAt.value, now.value))
+const kubernetesValid = computed(() => summaryValid.value && ['healthy', 'degraded', 'unavailable'].includes(serviceStatus('kubernetes')))
+const observedAt = computed(() => summary.value?.observed_at || null)
+const governanceTarget = computed(() => ({path:'/finops/overview',query:{focus:'risk',billing_cycle:governance.value?.billing_cycle || undefined}}))
+const syncFailureTarget = computed(() => ({ path: '/cmdb/sync-tasks', query: { status: 'failed', observed_at: observedAt.value || undefined } }))
+const showExecutionSources = ref(false)
+const executionSources = computed(() => {
+  const s = summaryValid.value ? summary.value : null
   return [
-    { key: 'alerts', label: '活动告警', value: data.alerts?.active || 0, context: `严重 ${data.alerts?.critical || 0}`, tone: data.alerts?.critical ? 'danger' : data.alerts?.active ? 'warning' : 'success', icon: Bell, route: '/monitoring/alerts' },
-    { key: 'sync', label: '同步失败', value: data.cloud_sync?.failed || 0, context: '最近 24 小时', tone: data.cloud_sync?.failed ? 'danger' : 'success', icon: Connection, route: '/cmdb/sync-tasks' },
-    { key: 'cloud', label: '云操作失败', value: data.cloud_operations?.failed || 0, context: `积压 ${data.cloud_operations?.backlog || 0}`, tone: data.cloud_operations?.failed ? 'danger' : data.cloud_operations?.backlog ? 'warning' : 'success', icon: Operation, route: '/cloud-resource-center/operations' },
-    { key: 'automation', label: '自动化失败', value: data.automation?.failed || 0, context: '最近 24 小时', tone: data.automation?.failed ? 'danger' : 'success', icon: SetUp, route: '/automation/history' },
-    { key: 'delivery', label: '发布失败', value: data.delivery?.failed || 0, context: `回滚 ${data.delivery?.rollback || 0}`, tone: data.delivery?.failed ? 'danger' : data.delivery?.rollback ? 'warning' : 'success', icon: Upload, route: '/cicd/history' },
-    { key: 'kubernetes', label: '集群异常', value: data.kubernetes?.unhealthy || 0, context: `接入 ${data.kubernetes?.configured || 0}`, tone: data.kubernetes?.unhealthy ? 'danger' : data.kubernetes?.configured ? 'success' : 'neutral', icon: Platform, route: '/kubernetes/overview' },
+    {label:'云操作', path:'/cloud-resource-center/operations', count:s?.cloud_operations?.failed},
+    {label:'自动化执行', path:'/automation/executions', count:s?.automation?.failed},
+    {label:'发布', path:'/cicd/releases', count:s?.delivery?.failed},
+  ].map(item => ({...item, query:{status:'failed', observed_at:observedAt.value || undefined}, count:typeof item.count === 'number' && Number.isSafeInteger(item.count) && item.count >= 0 ? item.count : null}))
+})
+const executionFailures = computed(() => executionSources.value.reduce<number|null>((sum, item) =>
+  sum == null || item.count == null ? null : sum + item.count, 0))
+const costRiskCount = computed(() => governanceValid.value
+  ? Number(governance.value.budget_warning_count || 0) + Number(governance.value.cost_anomaly_count || 0)
+  : null)
+
+const coreMetrics = computed<DashboardMetricView[]>(() => {
+  const d = summary.value
+  const valid = summaryValid.value
+  const k8sValid = kubernetesValid.value
+  const monitorValid = valid && ['healthy','degraded','unavailable'].includes(serviceStatus('monitoring'))
+  const g = governance.value
+  const totalGovernance = governanceValid.value ? Number(g.budget_warning_count ?? 0) + Number(g.cost_anomaly_count ?? 0) + Number(g.optimization_count ?? 0) : null
+  return [
+    {key:'alerts',label:'活动告警',value:valid ? d.alerts.active : null,context:valid ? `严重 ${d.alerts.critical} · 当前活动` : '摘要不可用',tone:valid ? d.alerts.critical ? 'danger' : d.alerts.active ? 'warning' : 'success' : 'neutral',icon:Bell,target:{path:'/monitoring/alerts',query:{status:'firing,active'}}},
+    {key:'execution',label:'失败执行',value:executionFailures.value,context:'云操作 / 自动化 / 发布 · 24H',tone:executionFailures.value == null ? 'neutral' : executionFailures.value ? 'danger' : 'success',icon:Operation},
+    {key:'sync',label:'同步失败',value:valid ? d.cloud_sync.failed : null,context:'按同步开始时间 · 24H',tone:valid ? d.cloud_sync.failed ? 'danger' : 'success' : 'neutral',icon:Connection,target:syncFailureTarget.value},
+    {key:'kubernetes',label:'异常集群',value:k8sValid ? d.kubernetes.unhealthy : null,context:k8sValid ? `共 ${d.kubernetes.configured} 个已配置集群` : d?.kubernetes.status === 'unconfigured' ? '尚未配置集群' : '快照未知或过期',tone:k8sValid ? d.kubernetes.unhealthy ? 'danger' : 'success' : 'neutral',icon:Platform,target:{path:'/kubernetes/overview'}},
+    {key:'backlog',label:'云任务积压',value:valid ? d.cloud_operations.backlog : null,context:'排队与执行中 · 不等于故障',tone:valid ? 'info' : 'neutral',icon:Operation,target:{path:'/cloud-resource-center/tasks'}},
+    {key:'monitoring',label:'监控接入',value:monitorValid ? d.monitoring.healthy : null,display:monitorValid ? `${d.monitoring.healthy} / ${d.monitoring.configured}` : '—',context:monitorValid ? '健康 / 已配置数据源' : d?.monitoring.status === 'unconfigured' ? '尚未配置监控数据源' : '快照未知或过期',tone:monitorValid ? d.monitoring.status === 'healthy' ? 'success' : 'warning' : 'neutral',icon:Connection,target:{path:'/monitoring/overview'}},
+    {key:'rollback',label:'发布回滚',value:valid ? d.delivery.rollback : null,context:'已触发回滚的发布记录 · 24H',tone:valid ? 'info' : 'neutral',icon:Operation,target:{path:'/cicd/releases',query:{rollback_triggered:'true',observed_at:observedAt.value || undefined}}},
+    {key:'governance',label:'成本治理信号',value:totalGovernance,context:governanceValid.value ? `预算 ${g.budget_warning_count} · 异常 ${g.cost_anomaly_count} · 建议 ${g.optimization_count}` : '治理摘要不可用或过期',tone:governanceValid.value ? costRiskCount.value ? 'warning' : 'info' : 'neutral',icon:SetUp,target:governanceTarget.value},
   ]
 })
 
-const focusItems = computed(() => [
-  { key: 'critical', index: '01', title: '严重活动告警', description: '需要立即确认影响范围与负责人', value: summary.value?.alerts?.critical || 0, tone: Number(summary.value?.alerts?.critical || 0) ? 'danger' : 'quiet', route: '/monitoring/alerts' },
-  { key: 'failed-change', index: '02', title: '失败变更与执行', description: '云操作、自动化和发布失败合计', value: Number(summary.value?.cloud_operations?.failed || 0) + Number(summary.value?.automation?.failed || 0) + Number(summary.value?.delivery?.failed || 0), tone: 'warning', route: '/cloud-resource-center/operations' },
-  { key: 'sync', index: '03', title: '资源同步异常', description: '检查账号权限、限流与 Provider 连接', value: summary.value?.cloud_sync?.failed || 0, tone: 'info', route: '/cmdb/sync-tasks' },
-  { key: 'cluster', index: '04', title: 'Kubernetes 接入状态', description: '驾驶舱读取 Kubernetes API 主动探测的短 TTL 快照', value: summary.value?.kubernetes?.unhealthy || 0, tone: 'accent', route: '/kubernetes/overview' },
-])
-
-const quickActions = [
-  { label: '告警中心', note: '确认与恢复活动告警', icon: Bell, route: '/monitoring/alerts' },
-  { label: '同步任务', note: '检查多云同步结果', icon: Connection, route: '/cmdb/sync-tasks' },
-  { label: '容器平台', note: '进入多集群资源管理', icon: Platform, route: '/kubernetes/overview' },
-  { label: '自动化执行', note: '执行作业并查看审计', icon: SetUp, route: '/automation/history' },
-  { label: 'FinOps 云成本', note: '费用、预算与优化治理', icon: DataAnalysis, route: '/finops/overview' },
-]
-
-const healthyServiceCount = computed(() => services.value.filter((item) => item.status === 'healthy').length)
-
-function serviceStatusLabel(status) {
-  return ({ healthy: '正常', degraded: '降级', unavailable: '不可用', unconfigured: '未配置', unknown: '待探测' })[status] || status
+function serviceStatus(key: string): HealthStatus {
+  const service = services.value.find(item => item.key === key)
+  if (!service) return 'unknown'
+  const status = serviceSnapshotStatus(service, now.value, servicesFailed.value)
+  return status === 'stale' ? 'unknown' : status
 }
-function sourceLabel(source) {
-  return ({ alert: '告警', cloud_sync: '同步', cloud_operation: '云变更', automation: '自动化' })[source] || source
-}
-function eventTone(item) {
-  if (item.severity === 'critical' || item.severity === 'fatal' || item.status === 'failed') return 'danger'
-  if (item.severity === 'warning' || item.status === 'pending') return 'warning'
-  if (item.status === 'success' || item.status === 'resolved') return 'success'
-  return 'info'
-}
-function go(route) { if (route) router.push(route) }
+
+const topologyNodes = computed<DashboardTopologyNode[]>(() => {
+  const data = summary.value
+  const metricWindow = data?.window_hours ? `近 ${data.window_hours} 小时` : undefined
+  const anyUnavailable = services.value.some((item) => serviceStatus(item.key) === 'unavailable')
+  const anyDegraded = services.value.some((item) => serviceStatus(item.key) === 'degraded')
+  const coreStatus: HealthStatus = anyUnavailable ? 'unavailable' : anyDegraded ? 'degraded' : services.value.length && services.value.every(item => serviceStatus(item.key) === 'healthy') ? 'healthy' : 'unknown'
+  return [
+    { id: 'ich', type: 'core', label: 'InfraControlHub', status: coreStatus, metric_label: '服务状态项', value: servicesFailed.value ? null : services.value.length || null },
+    { id: 'cloud_sync', type: 'domain', label: '多云同步', status: serviceStatus('cloud_sync'), metric_label: '失败任务', metric_window: metricWindow, value: (summaryFailed.value || summaryStale.value) ? null : data?.cloud_sync.failed ?? null, route: '/cmdb/sync-tasks' },
+    { id: 'monitoring', type: 'domain', label: '可观测性', status: serviceStatus('monitoring'), metric_label: '活动告警', value: (summaryFailed.value || summaryStale.value) ? null : data?.alerts.active ?? null, route: '/monitoring/overview' },
+    { id: 'kubernetes', type: 'domain', label: 'Kubernetes', status: serviceStatus('kubernetes'), metric_label: '异常集群', value: kubernetesValid.value ? data?.kubernetes.unhealthy ?? null : null, route: '/kubernetes/overview' },
+    { id: 'delivery', type: 'domain', label: '交付中心', status: serviceStatus('delivery'), metric_label: '失败发布', metric_window: metricWindow, value: (summaryFailed.value || summaryStale.value) ? null : data?.delivery.failed ?? null, route: '/cicd/history' },
+    { id: 'automation', type: 'domain', label: '自动化', status: serviceStatus('automation'), metric_label: '失败执行', metric_window: metricWindow, value: (summaryFailed.value || summaryStale.value) ? null : data?.automation.failed ?? null, route: '/automation/executions' },
+    {
+      id: 'finops', type: 'domain', label: 'FinOps',
+      status: serviceStatus('finops'),
+      status_scope: '每日计划',
+      metric_label: '预算预警', value: governanceValid.value ? governance.value?.budget_warning_count ?? null : null, route: '/finops/overview',
+    },
+  ]
+})
+
+const topologyEdges = computed<DashboardTopologyEdge[]>(() => topologyNodes.value
+  .filter((node) => node.id !== 'ich')
+  .map((node) => ({
+    id: `${node.id}-ich`, source: node.id, target: 'ich', type: 'operations_signal', status: node.status, animated: node.status === 'healthy',
+  })))
 
 async function loadAll() {
-  loading.value = true
-  loadError.value = ''
-  const results = await Promise.allSettled([
-    dashboardApi.getOperationsSummary(),
-    dashboardApi.getActivityFeed(30),
-    dashboardApi.getServiceHealth(),
+  if (disposed || loading.value) return
+  async function read<T>(key: Partition, request: () => Promise<T>, accept: (value: T) => void, setFailed: (failed: boolean) => void) {
+    pending[key] = true
+    try {
+      const value = await request()
+      if (disposed) return
+      accept(value)
+      failures.delete(key)
+      setFailed(false)
+    } catch {
+      if (disposed) return
+      failures.add(key)
+      setFailed(true)
+    } finally {
+      if (!disposed) pending[key] = false
+    }
+  }
+  await Promise.all([
+    read('summary', dashboardApi.getOperationsSummary, (d:DashboardOperationsSummary) => { summary.value = d }, failed => { summaryFailed.value = failed }),
+    read('events', () => dashboardApi.getActivityFeed(30), (d:DashboardActivityFeed) => {
+      activity.value = d.items
+      eventsObservedAt.value = d.observed_at
+    }, failed => { eventsFailed.value = failed }),
+    read('services', dashboardApi.getServiceHealth, (d:DashboardServiceHealth) => { services.value = d.items }, failed => { servicesFailed.value = failed }),
+    read('governance', dashboardApi.getGovernanceSummary, (d:DashboardGovernanceSummary) => { governance.value = d }, failed => { if (failed) governance.value = null }),
+    read('signals', () => dashboardApi.getSignalTrends(24, 60), (d:DashboardSignalTrends) => {
+      trends.value = d.series
+      signalsObservedAt.value = d.observed_at
+    }, failed => { signalError.value = failed }),
+    read('tasks', dashboardApi.getTaskActivity, (d:DashboardTaskActivity) => { taskActivity.value = d }, failed => { activityError.value = failed }),
   ])
-  if (results[0].status === 'fulfilled') summary.value = results[0].value
-  if (results[1].status === 'fulfilled') activity.value = results[1].value?.items || []
-  if (results[2].status === 'fulfilled') services.value = results[2].value?.items || []
-  const failed = results.filter((item) => item.status === 'rejected')
-  if (failed.length) loadError.value = `${failed.length} 个数据分区读取失败，已保留其余可用结果。`
-  loading.value = false
 }
 
-onMounted(loadAll)
+const { remainingSeconds, paused, refreshNow } = useAutoRefresh(loadAll)
+
+function go(target?: DashboardRouteTarget | string | null) {
+  if (!target) return
+  if (typeof target === 'string') void router.push(target)
+  else void router.push({ path: target.path, query: target.query })
+}
+function goEvent(event: DashboardEvent) { go(event.target || event.route) }
+function goService(service: DashboardService) { go(service.route) }
+function goNode(node: DashboardTopologyNode) { go(node.route) }
+function selectMetric(metric: DashboardMetricView) {
+  if (metric.key === 'execution') showExecutionSources.value = true
+  else go(metric.target)
+}
+function goRisk(key: string) {
+  if (key === 'executions') { showExecutionSources.value = true; return }
+  const targets: Record<string, DashboardRouteTarget> = {
+    alerts: { path: '/monitoring/alerts', query: { status: 'firing,active', severity:'critical,fatal' } },
+    sync: syncFailureTarget.value,
+    kubernetes: { path: '/kubernetes/overview', query: { health: 'unhealthy' } },
+    cost: governanceTarget.value,
+  }
+  go(targets[key])
+}
+
+async function toggleFullscreen() {
+  if (!document.fullscreenElement && cockpitRoot.value) await cockpitRoot.value.requestFullscreen()
+  else if (document.fullscreenElement) await document.exitFullscreen()
+}
+function onFullscreenChange() { fullscreen.value = document.fullscreenElement === cockpitRoot.value }
+
+onMounted(() => {
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  void loadAll()
+})
+onBeforeUnmount(() => {
+  disposed = true
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+})
 </script>
 
 <style scoped>
-.ops-cockpit { --cockpit-line: color-mix(in srgb, var(--border-color) 78%, transparent); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.observed-at { color: var(--text-tertiary); font: 11px var(--font-mono); }
-.eyebrow { color: var(--color-primary); font: 650 10px var(--font-mono); letter-spacing: .15em; }
-.degraded-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--color-warning) 34%, transparent); background: color-mix(in srgb, var(--color-warning) 7%, var(--bg-container)); color: var(--color-warning); }
-.degraded-banner > div { display: grid; flex: 1; gap: 2px; }.degraded-banner span { color: var(--text-secondary); font-size: 12px; }
-
-.situation-stage { display: grid; grid-template-columns: minmax(380px, 1.05fr) minmax(520px, 1.45fr); min-height: 292px; border: 1px solid var(--cockpit-line); background: var(--bg-container); overflow: hidden; }
-.situation-lead { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 290px; padding: 28px 30px 24px; overflow: hidden; background: radial-gradient(circle at 86% 15%, rgba(77,203,255,.11), transparent 34%), color-mix(in srgb, var(--bg-container-strong) 74%, var(--bg-container)); border-right: 1px solid var(--cockpit-line); }
-.situation-lead.has-attention { background: radial-gradient(circle at 86% 15%, rgba(240,180,90,.12), transparent 34%), color-mix(in srgb, var(--bg-container-strong) 74%, var(--bg-container)); }.situation-lead.has-critical { background: radial-gradient(circle at 86% 15%, rgba(255,102,122,.13), transparent 36%), color-mix(in srgb, var(--bg-container-strong) 74%, var(--bg-container)); }
-.lead-copy { position: relative; z-index: 2; max-width: 520px; }.lead-copy h2 { max-width: 12ch; margin: 9px 0 10px; color: var(--text-primary); font-size: clamp(30px, 3.4vw, 48px); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }.lead-copy p { max-width: 48ch; margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.7; }
-.attention-count { position: relative; z-index: 2; display: grid; width: max-content; grid-template-columns: auto auto; align-items: baseline; gap: 3px 14px; }.attention-count span { color: var(--text-secondary); font-size: 12px; }.attention-count strong { grid-row: span 2; color: var(--text-primary); font: 650 42px var(--font-mono); font-variant-numeric: tabular-nums; }.attention-count small { color: var(--text-tertiary); }
-.lead-orbit { position: absolute; right: -54px; bottom: -62px; width: 240px; height: 240px; }.lead-orbit i { position: absolute; inset: calc(var(--orbit-index) * 20px); border: 1px solid rgba(77,203,255,.09); border-radius: 50%; }.lead-orbit span { position: absolute; inset: 102px; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 34px rgba(77,203,255,.65); }
-.signal-board { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); background: var(--cockpit-line); gap: 1px; }
-.signal-row { display: grid; grid-template-columns: 34px auto 1fr auto; align-items: center; gap: 11px; min-width: 0; padding: 17px 16px; border: 0; background: var(--bg-container); color: inherit; text-align: left; cursor: pointer; transition: background var(--motion), transform var(--motion); }.signal-row:hover { z-index: 1; background: var(--bg-container-strong); }.signal-row:active { transform: translateY(1px); }.signal-row:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
-.signal-icon { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--divider); color: var(--text-tertiary); background: var(--surface-hover); }.signal-copy { display: grid; gap: 3px; }.signal-copy small,.signal-context { color: var(--text-tertiary); font-size: 11px; }.signal-copy strong { color: var(--text-primary); font: 650 24px var(--font-mono); }.signal-context { justify-self: end; }.signal-arrow { color: var(--text-disabled); }.signal-row.is-danger .signal-icon,.signal-row.is-danger .signal-copy strong { color: var(--color-danger); }.signal-row.is-warning .signal-icon,.signal-row.is-warning .signal-copy strong { color: var(--color-warning); }.signal-row.is-success .signal-icon { color: var(--color-success); }
-
-.focus-strip { padding: 20px; border: 1px solid var(--cockpit-line); background: var(--bg-container); }.focus-strip > header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 14px; }.focus-strip h3,.panel-heading h3 { margin: 5px 0 0; font-size: 18px; letter-spacing: -.02em; }.focus-strip header p { max-width: 58ch; margin: 0; color: var(--text-tertiary); font-size: 12px; text-align: right; }
-.focus-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-top: 1px solid var(--cockpit-line); border-left: 1px solid var(--cockpit-line); }.focus-list button { position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; gap: 10px 12px; min-height: 112px; padding: 15px; border: 0; border-right: 1px solid var(--cockpit-line); border-bottom: 1px solid var(--cockpit-line); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background var(--motion); }.focus-list button:hover { background: var(--surface-hover); }.focus-index { color: var(--text-disabled); font: 10px var(--font-mono); }.focus-list button > span:nth-child(2) { display: grid; gap: 6px; }.focus-list strong { font-size: 13px; }.focus-list small { color: var(--text-tertiary); font-size: 11px; line-height: 1.45; }.focus-list b { color: var(--text-primary); font: 650 25px var(--font-mono); }.focus-list .el-icon { grid-column: 3; color: var(--text-disabled); }.focus-list .focus-danger b { color: var(--color-danger); }.focus-list .focus-warning b { color: var(--color-warning); }.focus-list .focus-accent b { color: var(--color-primary); }
-
-.operations-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(330px,.75fr); gap: 16px; }.activity-panel,.health-panel { min-width: 0; border: 1px solid var(--cockpit-line); background: var(--bg-container); }.panel-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 18px 19px 14px; border-bottom: 1px solid var(--cockpit-line); }.panel-heading > span { color: var(--text-tertiary); font-size: 11px; }
-.timeline { max-height: 510px; overflow: auto; }.timeline-row { display: grid; grid-template-columns: 18px 68px minmax(0,1fr) auto 124px; align-items: center; gap: 10px; width: 100%; padding: 12px 17px; border: 0; border-bottom: 1px solid var(--divider); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background var(--motion); }.timeline-row:hover { background: var(--surface-hover); }.timeline-mark { position: relative; align-self: stretch; }.timeline-mark::after { position: absolute; top: 19px; bottom: -20px; left: 4px; width: 1px; background: var(--divider); content: ''; }.timeline-row:last-child .timeline-mark::after { display: none; }.timeline-mark i { position: absolute; top: 7px; left: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-disabled); }.timeline-mark.danger i { background: var(--color-danger); box-shadow: 0 0 8px color-mix(in srgb,var(--color-danger) 60%,transparent); }.timeline-mark.warning i { background: var(--color-warning); }.timeline-mark.success i { background: var(--color-success); }.timeline-mark.info i { background: var(--color-primary); }.timeline-source { color: var(--text-tertiary); font: 10px var(--font-mono); }.timeline-content { display: grid; min-width: 0; gap: 4px; }.timeline-content strong,.timeline-content small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.timeline-content strong { font-size: 12px; }.timeline-content small { color: var(--text-tertiary); font-size: 11px; }.timeline-row time { color: var(--text-tertiary); font: 10px var(--font-mono); text-align: right; }
-.health-list { display: grid; }.health-list button { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--divider); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background var(--motion); }.health-list button:hover { background: var(--surface-hover); }.health-list button > span:nth-child(2) { display: grid; min-width: 0; gap: 4px; }.health-list strong { font-size: 12px; }.health-list small { overflow: hidden; color: var(--text-tertiary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }.health-pulse { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--divider); }.health-pulse i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-disabled); }.health-pulse.healthy i,.health-legend i.healthy { background: var(--color-success); }.health-pulse.degraded i,.health-legend i.degraded { background: var(--color-warning); }.health-pulse.unavailable i,.health-legend i.unavailable { background: var(--color-danger); }.health-pulse.unconfigured i,.health-legend i.unconfigured { background: var(--text-disabled); }.health-legend { display: flex; flex-wrap: wrap; gap: 13px; padding: 13px 16px; color: var(--text-tertiary); font-size: 10px; }.health-legend span { display: inline-flex; align-items: center; gap: 5px; }.health-legend i { width: 5px; height: 5px; border-radius: 50%; }
-.quick-actions { display: grid; grid-template-columns: 110px repeat(5,minmax(0,1fr)); align-items: stretch; border: 1px solid var(--cockpit-line); background: var(--cockpit-line); gap: 1px; }.quick-actions > .eyebrow { display: flex; align-items: center; padding: 16px; background: var(--bg-container-strong); }.quick-actions button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-width: 0; padding: 15px 13px; border: 0; background: var(--bg-container); color: inherit; text-align: left; cursor: pointer; transition: background var(--motion); }.quick-actions button:hover { background: var(--bg-container-strong); }.quick-actions button > .el-icon:first-child { color: var(--color-primary); }.quick-actions button > .el-icon:last-child { color: var(--text-disabled); }.quick-actions button span { display: grid; min-width: 0; gap: 3px; }.quick-actions strong { font-size: 11px; }.quick-actions small { overflow: hidden; color: var(--text-tertiary); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 1250px) { .situation-stage { grid-template-columns: 1fr; }.situation-lead { border-right: 0; border-bottom: 1px solid var(--cockpit-line); }.focus-list { grid-template-columns: repeat(2,1fr); }.quick-actions { grid-template-columns: repeat(3,1fr); }.quick-actions > .eyebrow { grid-column: 1/-1; } }
-@media (max-width: 920px) { .operations-grid { grid-template-columns: 1fr; }.signal-board { min-height: 260px; }.timeline-row { grid-template-columns: 16px 58px minmax(0,1fr) auto; }.timeline-row time { display: none; } }
-@media (max-width: 680px) { .situation-stage { border-left: 0; border-right: 0; }.situation-lead { min-height: 270px; padding: 24px 18px; }.signal-board,.focus-list { grid-template-columns: 1fr; }.focus-strip { padding: 17px 0; border-left: 0; border-right: 0; }.focus-strip > header { align-items: start; padding: 0 16px; flex-direction: column; }.focus-strip header p { text-align: left; }.quick-actions { grid-template-columns: 1fr; }.quick-actions > .eyebrow { grid-column: auto; }.timeline-row { grid-template-columns: 16px minmax(0,1fr) auto; }.timeline-source { display: none; } }
+.scope-note{color:var(--text-secondary);line-height:1.6;margin:0 0 12px}.execution-source{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 4px;border-bottom:1px solid var(--divider);color:var(--text-primary);text-decoration:none}.execution-source strong{margin-inline-start:auto;font-variant-numeric:tabular-nums}.execution-source:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.ops-cockpit{position:relative;isolation:isolate;gap:16px;min-width:0;color:var(--text-secondary);background:radial-gradient(circle at 50% 0,rgba(54,183,232,.045),transparent 40%),var(--bg-page)}
+.ops-cockpit:fullscreen{width:100%;max-width:none;height:100dvh;padding:20px;overflow:auto}
+.degraded-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--color-warning);background:var(--bg-container);color:var(--color-warning)}.degraded-banner>div{display:grid;flex:1;gap:4px}.degraded-banner span{font-size:13px;color:var(--text-secondary)}
+.metric-skeleton{min-height:108px;padding:18px;border:1px solid var(--border-color);background:var(--bg-container)}
+.metric-rail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.cockpit-priority,.cockpit-relations{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.cockpit-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media(max-width:1650px){.metric-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1100px){.cockpit-priority,.cockpit-relations{grid-template-columns:1fr}.cockpit-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}.cockpit-bottom>:last-child{grid-column:1/-1}}
+@media(max-width:600px){.ops-cockpit{padding:16px 12px}.metric-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cockpit-bottom{grid-template-columns:1fr}.cockpit-bottom>:last-child{grid-column:auto}.degraded-banner{align-items:flex-start;flex-wrap:wrap}}
 </style>

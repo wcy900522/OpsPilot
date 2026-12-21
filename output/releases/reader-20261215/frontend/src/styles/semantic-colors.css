@@ -1,0 +1,25 @@
+/* Element Plus uses its light palette for status tags, alerts and messages. */
+:root {
+  --el-color-success-light-8: color-mix(in srgb, var(--color-success) 24%, var(--bg-container));
+  --el-color-success-light-9: color-mix(in srgb, var(--color-success) 10%, var(--bg-container));
+  --el-color-warning-light-8: color-mix(in srgb, var(--color-warning) 24%, var(--bg-container));
+  --el-color-warning-light-9: color-mix(in srgb, var(--color-warning) 10%, var(--bg-container));
+  --el-color-danger-light-8: color-mix(in srgb, var(--color-danger) 24%, var(--bg-container));
+  --el-color-danger-light-9: color-mix(in srgb, var(--color-danger) 10%, var(--bg-container));
+  --el-color-info-light-8: color-mix(in srgb, var(--color-info) 24%, var(--bg-container));
+  --el-color-info-light-9: color-mix(in srgb, var(--color-info) 10%, var(--bg-container));
+  --el-color-error-light-8: var(--el-color-danger-light-8);
+  --el-color-error-light-9: var(--el-color-danger-light-9);
+}
+
+.el-tag.el-tag--dark {
+  --ops-tag-tone: var(--text-secondary);
+  --el-tag-bg-color: color-mix(in srgb, var(--ops-tag-tone) 20%, var(--bg-container));
+  --el-tag-border-color: color-mix(in srgb, var(--ops-tag-tone) 32%, var(--bg-container));
+  --el-tag-text-color: var(--ops-tag-tone);
+}
+
+.el-tag--dark.el-tag--primary { --ops-tag-tone: var(--color-primary-light); }
+.el-tag--dark.el-tag--success { --ops-tag-tone: var(--color-success); }
+.el-tag--dark.el-tag--warning { --ops-tag-tone: var(--color-warning); }
+.el-tag--dark:is(.el-tag--danger, .el-tag--error) { --ops-tag-tone: var(--color-danger); }

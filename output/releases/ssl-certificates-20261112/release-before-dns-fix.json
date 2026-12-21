@@ -1,0 +1,47 @@
+{
+  "release_id": "ssl-certificates-20261112",
+  "previous_release_id": "cluster-space-20261110",
+  "prepared_at": "2026-11-12T09:33:40.153614+00:00",
+  "backup_directory": "/work/my_cmdb/backups/ssl-certificates-20261112",
+  "before_index_sha256": "4c189e6570890be2bd7678fe7d30b98c793cc099399424f297c4749beb33e260",
+  "released_index_sha256": "7585df1e433c18344a54c3cec935440466bfa9a71e6b51f87fbc3eeaeb86e00e",
+  "source_sha256": {
+    "backend/app/api/router.py": "81bc92a9ffeb6b9d8724b6df2fa32a434c5c7c30010836849ad3c3b0246a890b",
+    "backend/app/api/ssl_certificates.py": "ea9c865258e615c16dc91dd3a012d0952e532d9b9950eec946405ec4ac75bef6",
+    "backend/app/models/__init__.py": "131c3654b58c9fcebaac2c5b4200e18cdb4e1a60b45a4074f9b81cb01f5dea7a",
+    "backend/app/models/ssl_certificate.py": "d3f774332fcf80872e952c34695a452c908231c541f018fc1b66fe8a8e28ac66",
+    "backend/app/schemas/ssl_certificate.py": "f5b76449dafade1802a3fa41a30ee7a26cdee208b7ea7d6366a721f85da5fa57",
+    "backend/app/services/ssl_certificate_service.py": "054e09128721260158178e7c5544748deb3f49e7ca5bdf44319fc0c2bf5174a5",
+    "backend/app/tasks/scheduler.py": "8925a2b5f0f7d86d3948ea4d5616807ec7645929bc92646006f8b55afe3507de",
+    "backend/app/middleware/operation_log.py": "4b78c8b0d3c99d548d906f3b8cf96fa1e9cbd4bcd14a17b9d6516f440ca8664e",
+    "backend/alembic/versions/0010_ssl_certificates.py": "60f30f419b44c132492994b0117415c0a4c52f3be58b14f0316f80922af103d0",
+    "frontend/src/router/index.ts": "76bd11921aa4540c29db437a81d68e690ec699984078d261f354ce42a7c206e1",
+    "frontend/src/api/ssl-certificates.js": "ca505b75228a95f5fda93c4ec9969943c0fe216c69ce151e90838abfe01a6acf",
+    "frontend/src/views/monitoring/Certificates.vue": "f696626e2ce7711869811805c6ec829ac433e4ebd861706800b6c39eea6b4044"
+  },
+  "accepted_entry_restored": true,
+  "deployment_complete": true,
+  "public_url": "http://129.211.221.190",
+  "live_directory": "/work/my_cmdb/cloudcmdb/frontend/dist",
+  "published_at": "2026-11-12T09:40:55.632911+00:00",
+  "database_schema_changed": true,
+  "migration_from": "0009_resource_type_catalog",
+  "migration_to": "0010_ssl_certificates",
+  "database_backup_verified": true,
+  "old_assets_retained": true,
+  "backend_services_restarted": true,
+  "stage_validation": {
+    "backend_tests": 88,
+    "build_passed": true,
+    "browser_flows_passed": true
+  },
+  "verification": {
+    "http_checks": 7,
+    "static_assets_verified": 280,
+    "previous_js_assets_verified": 121,
+    "api_ready": true,
+    "api_service_active": true,
+    "scheduler_service_active": true,
+    "migration_revision": "0010_ssl_certificates"
+  }
+}

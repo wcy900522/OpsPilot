@@ -22,3 +22,8 @@ export const listExecutionLogs = (id, query) => request.get(`/automation/executi
 export const approveExecution = (id, data) => request.post(`/automation/executions/${id}/approve`, data)
 export const listTemplates = (query) => request.get('/automation/templates', params(query))
 export const createTemplate = (data) => request.post('/automation/templates', data)
+export const getTemplate = (id) => request.get(`/automation/templates/${id}`)
+export const instantiateTemplate = (id, data) => request.post(`/automation/templates/${id}/instantiate`, data)
+export const listTargets = (query) => request.get('/automation/targets', params(query))
+export const updateTemplate = (id, data) => request.put(`/automation/templates/${id}`, data)
+export const deleteTemplate = (id) => request.delete(`/automation/templates/${id}`)

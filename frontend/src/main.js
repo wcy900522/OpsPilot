@@ -18,6 +18,9 @@ import './styles/index.css'
 import { useAuthStore } from './stores/auth'
 import { redirectExpiredSession } from './utils/authSession'
 
+import { initializeUiPreferences } from './composables/useUiPreferences'
+
+initializeUiPreferences()
 const app = createApp(App)
 const pinia = createPinia()
 
@@ -26,17 +29,16 @@ const pinia = createPinia()
 const API_BASE = import.meta.env.VITE_API_BASE || '/api'
 axios.defaults.timeout = 30000
 axios.defaults.baseURL = API_BASE
-axios.interceptors.request.use((config) => {
+axios.interceptors.request.use(async (config) => {
   // 兼容旧版页面：这些页面在 URL 里硬编码了 `/api` 前缀。剥离它，改由 baseURL
   // (VITE_API_BASE，默认 '/api') 统一拼接，避免出现 `/api/api/...` 双前缀。
   if (config.url && config.url.startsWith('/api/')) {
     config.url = config.url.slice(4)
   }
-  const token = sessionStorage.getItem('opspilot_token') || localStorage.getItem('opspilot_token') || localStorage.getItem('token')
+  const auth = useAuthStore(pinia)
+  await auth.ensureFreshToken()
+  const token = auth.token
   if (token) {
-    sessionStorage.setItem('opspilot_token', token)
-    localStorage.removeItem('opspilot_token')
-    localStorage.removeItem('token')
     config.headers = config.headers || {}
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -44,10 +46,21 @@ axios.interceptors.request.use((config) => {
 })
 axios.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    if (error.response?.data instanceof Blob && error.response.data.type.includes('json')) {
+      try {
+        error.response.data = JSON.parse(await error.response.data.text())
+      } catch {
+        // Keep the HTTP status when an upstream sends a malformed error body.
+      }
+    }
     if (error.response?.status === 401) {
       useAuthStore(pinia).clear()
       redirectExpiredSession(router)
+    } else if (error.response?.status === 403 && error.response?.data?.data?.reason === 'password_change_required') {
+      const auth = useAuthStore(pinia)
+      auth.setUser({ ...auth.user, must_change_password: true, permissions: [] })
+      router.replace('/change-password')
     } else {
       // 非 401 错误此前被静默吞掉；统一读后端 { code, message } 并提示。
       const data = error.response?.data

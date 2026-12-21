@@ -1,0 +1,16 @@
+{
+  "revision": "0009_resource_type_catalog",
+  "database_backup": "/work/my_cmdb/backups/ssl-certificates-20261112/database-before.dump",
+  "bytes": 2250311,
+  "sha256": "e32f2ca7a18067b41229271ed70300a8b09b7d026de985263711929b1fcc8bca",
+  "archive_verified": true,
+  "table_counts_before": {
+    "cloud_accounts": 6,
+    "cloud_resources": 154,
+    "users": 2,
+    "monitor_alert": 0,
+    "monitor_notification": 0
+  },
+  "running_sync_tasks": 0,
+  "backed_up_at": "2026-11-12T09:34:42.866471+00:00"
+}

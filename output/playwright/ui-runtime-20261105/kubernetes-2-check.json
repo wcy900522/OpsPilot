@@ -1,0 +1,876 @@
+{
+  "checks": [
+    {
+      "name": "/kubernetes/network/endpoints 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpoints 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpoints 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpoints 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpoints 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpoints empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpoints forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpointslices 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/network/endpointslices empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/endpointslices forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/network/ingresses 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/network/ingresses 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/network/ingresses 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/network/ingresses 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/network/ingresses empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/ingresses forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/networkpolicies forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumes forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/persistentvolumeclaims forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/storage/storageclasses forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/configuration/configmaps forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/kubernetes/network/endpoints",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/network/endpoints",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/network/endpointslices",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/network/ingresses",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/network/networkpolicies",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumes",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/storage/persistentvolumeclaims",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/storage/storageclasses",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/configuration/configmaps",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 8
+}

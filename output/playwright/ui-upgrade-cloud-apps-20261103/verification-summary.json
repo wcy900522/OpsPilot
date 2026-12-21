@@ -1,0 +1,46 @@
+{
+  "layout-check": {
+    "checks": 148,
+    "passed": 148,
+    "page_errors": []
+  },
+  "state-check": {
+    "checks": 72,
+    "passed": 72,
+    "page_errors": []
+  },
+  "interaction-check": {
+    "checks": 24,
+    "passed": 24,
+    "page_errors": []
+  },
+  "generic-resource-check": {
+    "checks": 5,
+    "passed": 5,
+    "page_errors": []
+  },
+  "total_checks": 249,
+  "scope": {
+    "page_files": 9,
+    "routes": 22,
+    "main_page_layouts": 45
+  },
+  "build": {
+    "command": "npm run build -- --outDir /tmp/ich-ui-cloud-apps-final-build",
+    "exit_code": 0,
+    "log": "build.log"
+  },
+  "production_deployed": true,
+  "real_business_flows_tested": false,
+  "diff_check": "passed",
+  "production_release_id": "ui-20261103-182321-phase2",
+  "production_verification": {
+    "http_checks": 42,
+    "static_assets_verified": 269,
+    "browser_checks": 10,
+    "page_errors": [],
+    "api_ready": true,
+    "scheduler_heartbeat_healthy": true,
+    "authenticated_business_flows_tested": false
+  }
+}

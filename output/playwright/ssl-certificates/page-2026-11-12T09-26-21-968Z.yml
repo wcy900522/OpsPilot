@@ -1,0 +1,127 @@
+- generic [ref=f2e4]:
+  - link "跳至主要内容" [ref=f2e5] [cursor=pointer]:
+    - /url: "#workspace-content"
+  - complementary [ref=f2e6]:
+    - generic [ref=f2e7] [cursor=pointer]:
+      - generic [ref=f2e8]: ICH
+      - generic [ref=f2e9]: InfraControlHub
+    - generic "主导航" [ref=f2e10]:
+      - menubar [ref=f2e11]:
+        - menuitem "运维驾驶舱" [ref=f2e12] [cursor=pointer]
+        - menuitem "CMDB" [ref=f2e17]
+        - menuitem "云资源" [ref=f2e26]
+        - menuitem "应用与业务" [ref=f2e35]
+        - menuitem "FinOps 云成本" [ref=f2e46]
+        - menuitem "交付中心" [ref=f2e57]
+        - menuitem "容器平台" [ref=f2e66]
+        - menuitem "监控与告警" [expanded] [ref=f2e75]:
+          - menu [ref=f2e84]:
+            - menuitem "监控总览" [ref=f2e85] [cursor=pointer]
+            - menuitem "主机监控" [ref=f2e90] [cursor=pointer]
+            - menuitem "Kubernetes监控" [ref=f2e95] [cursor=pointer]
+            - menuitem "应用监控" [ref=f2e100] [cursor=pointer]
+            - menuitem "数据库监控" [ref=f2e107] [cursor=pointer]
+            - menuitem "中间件监控" [ref=f2e114] [cursor=pointer]
+            - menuitem "自定义监控" [ref=f2e120] [cursor=pointer]
+            - menuitem "域名 SSL 证书" [ref=f2e125] [cursor=pointer]
+            - menuitem "Dashboard" [ref=f2e131] [cursor=pointer]
+            - menuitem "告警中心" [ref=f2e136] [cursor=pointer]
+            - menuitem "告警规则" [ref=f2e143] [cursor=pointer]
+            - menuitem "通知渠道" [ref=f2e151] [cursor=pointer]
+            - menuitem "SLA统计" [ref=f2e157] [cursor=pointer]
+            - menuitem "监控设置" [ref=f2e162] [cursor=pointer]
+        - menuitem "日志分析" [ref=f2e167]
+        - menuitem "自动化" [ref=f2e176]
+        - menuitem "主机运维" [ref=f2e185]
+        - menuitem "平台管理" [ref=f2e194]
+  - main [ref=f2e203]:
+    - generic [ref=f2e204]:
+      - generic [ref=f2e205]:
+        - button "折叠导航" [expanded] [ref=f2e206] [cursor=pointer]
+        - generic [ref=f2e210]: 运营工作台
+        - navigation "面包屑" [ref=f2e211]:
+          - link "首页" [ref=f2e213]
+          - link "监控与告警" [ref=f2e218]
+          - link "域名 SSL 证书" [ref=f2e223]
+      - generic [ref=f2e224]:
+        - button "搜索菜单" [ref=f2e225] [cursor=pointer]:
+          - generic [ref=f2e229]:
+            - text: 搜索菜单
+            - generic [ref=f2e230]: Ctrl K
+        - generic [ref=f2e232] [cursor=pointer]:
+          - generic:
+            - combobox "视觉动效" [ref=f2e234]
+            - generic [ref=f2e235]: 工作模式
+        - button "查看告警" [ref=f2e240] [cursor=pointer]
+        - button "用户菜单" [ref=f2e247] [cursor=pointer]:
+          - generic [ref=f2e248]: 验
+          - generic [ref=f2e249]:
+            - generic [ref=f2e250]: 验证账号
+            - generic [ref=f2e251]: 管理员
+    - generic [ref=f2e253]:
+      - generic [ref=f2e254]:
+        - generic [ref=f2e260]:
+          - heading "域名 SSL 证书" [level=2] [ref=f2e261]
+          - paragraph [ref=f2e262]: 自动读取线上证书有效期，持续跟踪到期风险与证书续期。
+        - generic [ref=f2e263]:
+          - button "刷新" [ref=f2e264] [cursor=pointer]
+          - button "添加域名" [ref=f2e269] [cursor=pointer]
+      - status [ref=f2e275]:
+        - generic [ref=f2e276]: 数据已读取
+        - time [ref=f2e278]: 读取 2026-11-12 17:26:20
+      - generic [ref=f2e279]:
+        - generic [ref=f2e285]:
+          - strong [ref=f2e286]: 有效期自动获取
+          - generic [ref=f2e287]: 默认每 6 小时检测，提前 30 天提醒，7 天内升级为紧急。续期后自动更新并恢复告警。
+        - link "配置通知渠道 →" [ref=f2e288] [cursor=pointer]:
+          - /url: /monitoring/notifications
+      - generic [ref=f2e289]:
+        - generic [ref=f2e290]:
+          - textbox "搜索证书" [ref=f2e297]:
+            - /placeholder: 搜索域名、名称或负责人
+            - text: new.example.com
+          - generic [ref=f2e300] [cursor=pointer]:
+            - generic:
+              - combobox "证书状态" [ref=f2e302]
+              - generic [ref=f2e303]: 全部状态
+          - button "查询" [active] [ref=f2e308] [cursor=pointer]
+          - generic [ref=f2e310]: 按到期时间排序 · 每 60 秒刷新
+        - generic [ref=f2e312]:
+          - table [ref=f2e314]:
+            - rowgroup [ref=f2e323]:
+              - row [ref=f2e324]:
+                - columnheader "域名 / 名称" [ref=f2e325]
+                - columnheader "监控状态" [ref=f2e327]
+                - columnheader "到期日期" [ref=f2e329]
+                - columnheader "剩余有效期" [ref=f2e331]
+                - columnheader "负责人" [ref=f2e333]
+                - columnheader "最近检测" [ref=f2e335]
+                - columnheader "操作" [ref=f2e337]
+          - table [ref=f2e343]:
+            - rowgroup [ref=f2e352]:
+              - row [ref=f2e513]:
+                - cell "new.example.com 新增验证" [ref=f2e514]:
+                  - generic [ref=f2e515]:
+                    - button "new.example.com" [ref=f2e516] [cursor=pointer]
+                    - generic [ref=f2e518]: 新增验证
+                - cell "正常" [ref=f2e519]
+                - cell "2027/2/10 17:09:07" [ref=f2e523]
+                - cell "90 天" [ref=f2e525]
+                - cell "测试运维" [ref=f2e527]
+                - cell "2026/11/12 17:09:07" [ref=f2e529]
+                - cell [ref=f2e531]:
+                  - generic [ref=f2e532]:
+                    - button "立即检测" [ref=f2e533] [cursor=pointer]
+                    - button "编辑" [ref=f2e535] [cursor=pointer]
+                    - button "删除" [ref=f2e537] [cursor=pointer]
+        - generic [ref=f2e380]:
+          - generic [ref=f2e381]: 共 1 条
+          - generic [ref=f2e382]:
+            - generic [ref=f2e385] [cursor=pointer]:
+              - generic:
+                - combobox [ref=f2e387]
+                - generic [ref=f2e388]: 20条/页
+            - button "上一页" [disabled] [ref=f2e393]
+            - list [ref=f2e394]:
+              - listitem "第 1 页" [ref=f2e395]: "1"
+            - button "下一页" [disabled] [ref=f2e396]

@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/health/ready",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/assets/index-hjhtmn8X.js",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "asset_count": 277,
+  "asset_failures": []
+}

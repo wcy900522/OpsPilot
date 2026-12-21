@@ -1,0 +1,24 @@
+[Unit]
+Description=Create a local PostgreSQL and knowledge attachment snapshot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=opspilot
+Group=opspilot
+UMask=0077
+WorkingDirectory=/work/my_cmdb/cloudcmdb/backend
+Environment=PYTHONPATH=.
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/work/my_cmdb/cloudcmdb/backend/data
+Environment=PATH=/work/my_cmdb/cloudcmdb/backend/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=KNOWLEDGE_STORAGE_DIR=/work/my_cmdb/cloudcmdb/backend/data/knowledge-attachments
+Environment=KNOWLEDGE_BACKUP_DIR=/work/my_cmdb/cloudcmdb/backend/data/knowledge-backups
+ExecStart=/work/my_cmdb/cloudcmdb/backend/.venv/bin/python -m scripts.knowledge_backup backup
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/work/my_cmdb/cloudcmdb/backend/data/knowledge-attachments
+ReadWritePaths=/work/my_cmdb/cloudcmdb/backend/data/knowledge-backups

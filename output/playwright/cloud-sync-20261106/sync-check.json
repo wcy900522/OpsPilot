@@ -1,0 +1,235 @@
+{
+  "checks": [
+    {
+      "name": "账号数量口径：云端5项与库存6项分别展示",
+      "pass": true
+    },
+    {
+      "name": "真实零值保留为0",
+      "pass": true
+    },
+    {
+      "name": "失败显示未知且保留22项库存",
+      "pass": true
+    },
+    {
+      "name": "部分成功明确标注",
+      "pass": true
+    },
+    {
+      "name": "执行中显示未知",
+      "pass": true
+    },
+    {
+      "name": "尚未同步时间明确",
+      "pass": true
+    },
+    {
+      "name": "账号跳转携带筛选参数",
+      "pass": true
+    },
+    {
+      "name": "账号筛选传递后端",
+      "pass": true
+    },
+    {
+      "name": "同一页面切换账号查询生效",
+      "pass": true
+    },
+    {
+      "name": "任务106资源数显示—",
+      "pass": true
+    },
+    {
+      "name": "任务105资源数显示0",
+      "pass": true
+    },
+    {
+      "name": "任务104资源数显示—",
+      "pass": true
+    },
+    {
+      "name": "任务103资源数显示—",
+      "pass": true
+    },
+    {
+      "name": "未开通范围使用提示样式",
+      "pass": true
+    },
+    {
+      "name": "成功任务可查看扫描范围与厂商原生区域",
+      "pass": true
+    },
+    {
+      "name": "范围提示不显示失败明细",
+      "pass": true
+    },
+    {
+      "name": "未接入产品提示保留库存",
+      "pass": true
+    },
+    {
+      "name": "部分失败分别展示失败与范围",
+      "pass": true
+    },
+    {
+      "name": "权限错误不会被解释为零资源",
+      "pass": true
+    },
+    {
+      "name": "历史错误兼容展示",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts 1440px无页面溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cmdb/accounts 980px无页面溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cmdb/accounts 390px无页面溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cmdb/accounts empty状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts empty不展示旧结果",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts error状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts error不展示旧结果",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts forbidden状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/accounts forbidden不展示旧结果",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks 1440px无页面溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks 980px无页面溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks 390px无页面溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/cmdb/sync-tasks empty状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks empty不展示旧结果",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks error状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks error不展示旧结果",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks forbidden状态明确",
+      "pass": true
+    },
+    {
+      "name": "/cmdb/sync-tasks forbidden不展示旧结果",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "layouts": [
+    {
+      "path": "/cmdb/accounts",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cmdb/accounts",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/cmdb/sync-tasks",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ]
+}

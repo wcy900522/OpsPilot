@@ -1,0 +1,4 @@
+<template><div class="finops-filter-bar"><slot /></div></template>
+<style scoped>
+.finops-filter-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; align-items:center; }.finops-filter-bar :deep(.el-select),.finops-filter-bar :deep(.el-date-editor){width:100%;--el-font-size-base:var(--font-size-body)}.finops-filter-bar :deep(.el-input__wrapper),.finops-filter-bar :deep(.el-select__wrapper){min-height:40px;padding-inline:13px;background:color-mix(in srgb,var(--bg-container-strong) 82%,transparent);box-shadow:inset 0 0 0 1px var(--border-color);transition:box-shadow var(--motion) var(--ease-out),background var(--motion) var(--ease-out)}.finops-filter-bar :deep(.el-input__wrapper:hover),.finops-filter-bar :deep(.el-select__wrapper:hover){background:var(--surface-hover);box-shadow:inset 0 0 0 1px rgba(77,203,255,.28)}.finops-filter-bar :deep(.el-segmented){min-height:40px;font-size:var(--font-size-body)}
+</style>

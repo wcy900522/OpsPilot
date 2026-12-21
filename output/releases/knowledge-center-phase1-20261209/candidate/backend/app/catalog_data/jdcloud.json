@@ -1,0 +1,2481 @@
+{
+  "provider": "jdcloud",
+  "version": "2026-11-19.r1",
+  "sources": [
+    {
+      "key": "jd",
+      "url": "https://www.jdcloud.com/cn/productsoverview",
+      "role": "product_listing",
+      "sha256": "7bd873501a721aad24421a89d0d7a686bd5054209f7e1ea3213780764903c160",
+      "fetched_at": "2026-11-19T09:51:25.380133+00:00"
+    },
+    {
+      "key": "jddoc",
+      "url": "https://docs.jdcloud.com/cn/",
+      "role": "product_reference",
+      "sha256": "4a4300c4b9712e39a3750fad5cf9dfdafa4af619c3c2a76807c0d7688b15eebc",
+      "fetched_at": "2026-11-19T09:51:25.381133+00:00"
+    }
+  ],
+  "fetched_at": "2026-11-19T09:51:25.381133+00:00",
+  "products": [
+    {
+      "product_code": "advisor",
+      "name": "优化顾问 Advisor",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 基础云交付服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/advisor"
+    },
+    {
+      "product_code": "agentengine",
+      "name": "Agent Engine",
+      "category": "security",
+      "source_category": "安全 / 安全运营与管理",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/agentengine",
+      "english_name": "Agent Engine"
+    },
+    {
+      "product_code": "aggregate-cashier",
+      "name": "聚合收银",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/aggregate-cashier"
+    },
+    {
+      "product_code": "aidc-ccs",
+      "name": "云托管服务",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 数据中心物理托管",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/p/aidc-ccs"
+    },
+    {
+      "product_code": "aidc-haas",
+      "name": "HaaS 服务器",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 数据中心物理托管",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/aidc-haas"
+    },
+    {
+      "product_code": "aifactory",
+      "name": "AI数据湖计算平台",
+      "category": "big_data",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/aifactory"
+    },
+    {
+      "product_code": "aiscrm",
+      "name": "微电云",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/aiscrm"
+    },
+    {
+      "product_code": "aisearch",
+      "name": "京东云智能搜索",
+      "category": "ai",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/aisearch"
+    },
+    {
+      "product_code": "aisoc",
+      "name": "JoySecurity 大模型安全网关",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/aisoc"
+    },
+    {
+      "product_code": "aistack",
+      "name": "京东云 AI Stack",
+      "category": "ai",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/aistack"
+    },
+    {
+      "product_code": "aiyinqingyouhua",
+      "name": "AI引擎优化GEO",
+      "category": "ai",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/aiyinqingyouhua"
+    },
+    {
+      "product_code": "aizhinengshentouceshipingtai",
+      "name": "AI 智能渗透测试",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/aizhinengshentouceshipingtai"
+    },
+    {
+      "product_code": "anti-ddos-basic",
+      "name": "DDoS 基础防护",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/anti-ddos-basic"
+    },
+    {
+      "product_code": "anti-ddos-premium-service",
+      "name": "DDoS 定制防护服务",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/anti-ddos-premium-service"
+    },
+    {
+      "product_code": "anti-ddos-pro",
+      "name": "DDoS IP高防",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/anti-ddos-pro"
+    },
+    {
+      "product_code": "api-gateway",
+      "name": "API 网关",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 微服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/api-gateway"
+    },
+    {
+      "product_code": "application-security-gateway",
+      "name": "Web 应用防火墙 负载均衡型",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/application-security-gateway"
+    },
+    {
+      "product_code": "audit-trail",
+      "name": "操作审计",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 管理与审计",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/audit-trail"
+    },
+    {
+      "product_code": "auto-scaling",
+      "name": "弹性伸缩",
+      "category": "compute",
+      "source_category": "计算 / 计算管理与服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/auto-scaling"
+    },
+    {
+      "product_code": "availability-group",
+      "name": "高可用组",
+      "category": "compute",
+      "source_category": "计算 / 计算管理与服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/availability-group"
+    },
+    {
+      "product_code": "b2bgyljy",
+      "name": "企业级B2B交易平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 产业供应链",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/b2bgyljy"
+    },
+    {
+      "product_code": "b2cdianzishangcheng",
+      "name": "企业级B2C电商平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 产业供应链",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/b2cdianzishangcheng"
+    },
+    {
+      "product_code": "bare-metal-virtual-machines",
+      "name": "裸金属云主机",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/bare-metal-virtual-machines"
+    },
+    {
+      "product_code": "baseline-check-service",
+      "name": "基线检测服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/baseline-check-service"
+    },
+    {
+      "product_code": "bastion",
+      "name": "堡垒机",
+      "category": "security",
+      "source_category": "安全 / 安全运营与管理",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/bastion"
+    },
+    {
+      "product_code": "bdp0910",
+      "name": "深海数据中台",
+      "category": "big_data",
+      "source_category": "大数据与智能物联 / 数据智能",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/bdp0910"
+    },
+    {
+      "product_code": "behalf",
+      "name": "代付",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/behalf"
+    },
+    {
+      "product_code": "bestservice",
+      "name": "金牌服务",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 基础云交付服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/bestService"
+    },
+    {
+      "product_code": "bigdata",
+      "name": "数据开发治理平台",
+      "category": "big_data",
+      "source_category": "大数据与智能物联 / 数据开发与服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pages/bigdata"
+    },
+    {
+      "product_code": "biz-devops",
+      "name": "京东云行云 DevOps",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/biz-devops"
+    },
+    {
+      "product_code": "c",
+      "name": "网关支付",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/c"
+    },
+    {
+      "product_code": "cabinet-physical-computing",
+      "name": "托管物理计算",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/cabinet-physical-computing"
+    },
+    {
+      "product_code": "callplatform",
+      "name": "全球外呼平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/callplatform"
+    },
+    {
+      "product_code": "captcha",
+      "name": "验证码",
+      "category": "security",
+      "source_category": "安全 / 业务安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/captcha"
+    },
+    {
+      "product_code": "cash-register",
+      "name": "智能收银",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cash-register"
+    },
+    {
+      "product_code": "ccpcs",
+      "name": "等保咨询服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/ccpcs"
+    },
+    {
+      "product_code": "cdn",
+      "name": "内容分发网络 CDN",
+      "category": "cdn_edge",
+      "source_category": "网络与 CDN / CDN 与边缘",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cdn"
+    },
+    {
+      "product_code": "cgrz",
+      "name": "采购融资",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/cgrz"
+    },
+    {
+      "product_code": "chengshifazhanjiancexitong",
+      "name": "政府产业发展监测系统",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/chengshifazhanjiancexitong"
+    },
+    {
+      "product_code": "clawlab",
+      "name": "JoyBuilder ClawLab 服务",
+      "category": "ai",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/clawlab"
+    },
+    {
+      "product_code": "cloud-detection",
+      "name": "云拨测",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cloud-detection"
+    },
+    {
+      "product_code": "cloud-disk-service",
+      "name": "云硬盘",
+      "category": "storage",
+      "source_category": "存储 / 基础存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cloud-disk-service",
+      "api_url": "https://docs.jdcloud.com/cn/cloud-disk-service/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "disk",
+          "api_url": "https://docs.jdcloud.com/cn/cloud-disk-service/product-overview",
+          "cmdb_type": "DISK",
+          "legacy_scan_type": "DISK",
+          "list_action": "describeDisks",
+          "name": "云盘",
+          "resource_type_code": "disk",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "disk",
+          "api_url": "https://docs.jdcloud.com/cn/cloud-disk-service/product-overview",
+          "cmdb_type": "SNAPSHOT",
+          "legacy_scan_type": "SNAPSHOT",
+          "list_action": "describeSnapshots",
+          "name": "快照",
+          "resource_type_code": "snapshot",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "cloud-events",
+      "name": "云事件服务",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cloud-events"
+    },
+    {
+      "product_code": "cloud-file-service",
+      "name": "云文件服务",
+      "category": "storage",
+      "source_category": "存储 / 基础存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cloud-file-service"
+    },
+    {
+      "product_code": "cloudfw",
+      "name": "云防火墙",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cloudfw"
+    },
+    {
+      "product_code": "coc-cloud-disk-service",
+      "name": "合作云硬盘",
+      "category": "storage",
+      "source_category": "计算 / 合作与伙伴云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/coc-cloud-disk-service"
+    },
+    {
+      "product_code": "coc-cloud-elastic-ip",
+      "name": "合作弹性公网IP",
+      "category": "network",
+      "source_category": "计算 / 合作与伙伴云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/coc-cloud-elastic-ip"
+    },
+    {
+      "product_code": "coc-cloud-virtual-private-cloud",
+      "name": "合作私有网络",
+      "category": "network",
+      "source_category": "计算 / 合作与伙伴云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/coc-cloud-virtual-private-cloud"
+    },
+    {
+      "product_code": "coc-virtual-machines",
+      "name": "合作云主机",
+      "category": "compute",
+      "source_category": "计算 / 合作与伙伴云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/coc-virtual-machines"
+    },
+    {
+      "product_code": "code-audit-service",
+      "name": "代码审计服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/code-audit-service"
+    },
+    {
+      "product_code": "collaboration",
+      "name": "京东协同办公平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/collaboration"
+    },
+    {
+      "product_code": "compute-warehouse",
+      "name": "云原生存算引擎 JCW",
+      "category": "compute",
+      "source_category": "大数据与智能物联 / 数据计算与分析",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/compute-warehouse"
+    },
+    {
+      "product_code": "container-registry",
+      "name": "容器镜像仓库",
+      "category": "container",
+      "source_category": "计算 / 容器服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/container-registry"
+    },
+    {
+      "product_code": "conversationalai",
+      "name": "对话式AI引擎",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/conversationalai"
+    },
+    {
+      "product_code": "cross-border",
+      "name": "京东支付跨境收银服务",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/cross-border"
+    },
+    {
+      "product_code": "data-transmission-service",
+      "name": "数据传输 DTS",
+      "category": "database",
+      "source_category": "数据库 / 数据库生态工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/data-transmission-service"
+    },
+    {
+      "product_code": "data-visualization",
+      "name": "京东莫奈可视化平台",
+      "category": "big_data",
+      "source_category": "大数据与智能物联 / 数据应用与可视化",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/data-visualization"
+    },
+    {
+      "product_code": "database-audit",
+      "name": "数据库审计",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/database-audit"
+    },
+    {
+      "product_code": "database-backup-service",
+      "name": "数据库备份 DBS",
+      "category": "database",
+      "source_category": "数据库 / 数据库生态工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/database-backup-service"
+    },
+    {
+      "product_code": "dataplatform",
+      "name": "智能营销增长平台",
+      "category": "ai",
+      "source_category": "人工智能 / 营销与客服",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/dataplatform"
+    },
+    {
+      "product_code": "dcrz",
+      "name": "动产融资",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/dcrz"
+    },
+    {
+      "product_code": "dedicated-host",
+      "name": "专有宿主机",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/dedicated-host"
+    },
+    {
+      "product_code": "direct-connection",
+      "name": "专线服务 DC",
+      "category": "network",
+      "source_category": "网络与 CDN / 混合云网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/direct-connection"
+    },
+    {
+      "product_code": "dms",
+      "name": "数据库管理服务 DMS",
+      "category": "database",
+      "source_category": "数据库 / 数据库生态工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/dms"
+    },
+    {
+      "product_code": "e-payment",
+      "name": "易企付",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/e-payment"
+    },
+    {
+      "product_code": "easy-account",
+      "name": "易帐通",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/easy-account"
+    },
+    {
+      "product_code": "ecss",
+      "name": "企业出海合规服务",
+      "category": "security",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/ecss"
+    },
+    {
+      "product_code": "edcps",
+      "name": "分布式云物理服务器",
+      "category": "cdn_edge",
+      "source_category": "计算 / 边缘计算",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/edcps"
+    },
+    {
+      "product_code": "edge-physical-computing-service",
+      "name": "边缘物理计算服务",
+      "category": "cdn_edge",
+      "source_category": "计算 / 边缘计算",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/edge-physical-computing-service"
+    },
+    {
+      "product_code": "elastic-ip",
+      "name": "弹性公网 IP",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/elastic-ip",
+      "api_url": "https://docs.jdcloud.com/cn/elastic-ip/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/elastic-ip/product-overview",
+          "cmdb_type": "EIP",
+          "legacy_scan_type": "EIP",
+          "list_action": "describeElasticIps",
+          "name": "弹性公网 IP",
+          "resource_type_code": "eip",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "elastic-network-interface",
+      "name": "弹性网卡",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/elastic-network-interface"
+    },
+    {
+      "product_code": "electronic-signature",
+      "name": "电子签章",
+      "category": "security",
+      "source_category": "安全 / 业务安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/electronic-signature"
+    },
+    {
+      "product_code": "endpoint-security",
+      "name": "主机安全",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/endpoint-security"
+    },
+    {
+      "product_code": "eplive",
+      "name": "企业直播",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/eplive"
+    },
+    {
+      "product_code": "function-compute",
+      "name": "函数计算",
+      "category": "compute",
+      "source_category": "计算 / 计算管理与服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/function-compute"
+    },
+    {
+      "product_code": "gb2c",
+      "name": "全球化B2C电商平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 产业供应链",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/gb2c"
+    },
+    {
+      "product_code": "gcs",
+      "name": "智算服务",
+      "category": "container",
+      "source_category": "计算 / 容器服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/gcs"
+    },
+    {
+      "product_code": "global-network",
+      "name": "全球部署服务 高速通道",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/global-network"
+    },
+    {
+      "product_code": "globalsdwan",
+      "name": "全球部署服务 SD-WAN",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/globalsdwan"
+    },
+    {
+      "product_code": "gpu-vm",
+      "name": "GPU 云主机",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/gpu-VM"
+    },
+    {
+      "product_code": "hpc",
+      "name": "异构计算",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/hpc"
+    },
+    {
+      "product_code": "httpswwwjdcloudcomcnproductsmdc",
+      "name": "模块化数据中心",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 数据中心物理托管",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/httpswwwjdcloudcomcnproductsmdc"
+    },
+    {
+      "product_code": "huizhanyunsaas",
+      "name": "京东会展云一站式数字会展平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/huizhanyunsaas"
+    },
+    {
+      "product_code": "iam",
+      "name": "访问控制",
+      "category": "security",
+      "source_category": "开发与运维 / 管理与审计",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/iam"
+    },
+    {
+      "product_code": "ias",
+      "name": "用户池",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 管理与审计",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/ias"
+    },
+    {
+      "product_code": "important-cybersecurity-guarantees-service",
+      "name": "网络安全重保服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/important-cybersecurity-guarantees-service"
+    },
+    {
+      "product_code": "incident-response-service",
+      "name": "应急响应服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/incident-response-service"
+    },
+    {
+      "product_code": "information-security-training",
+      "name": "安全培训",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/information-security-training"
+    },
+    {
+      "product_code": "iotcommunity",
+      "name": "智慧社区管理平台",
+      "category": "iot",
+      "source_category": "大数据与智能物联 / 智能物联网",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/iotcommunity"
+    },
+    {
+      "product_code": "iotpark",
+      "name": "智慧园区管理平台",
+      "category": "iot",
+      "source_category": "大数据与智能物联 / 智能物联网",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/iotpark"
+    },
+    {
+      "product_code": "jbb",
+      "name": "京保贝",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/jbb"
+    },
+    {
+      "product_code": "jc",
+      "name": "企业金采",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/jc"
+    },
+    {
+      "product_code": "jcs-for-elasticsearch",
+      "name": "云搜索 Elasticsearch",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 中间件",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-elasticsearch"
+    },
+    {
+      "product_code": "jcs-for-jchdb",
+      "name": "分析型云数据库 ClickHouse",
+      "category": "big_data",
+      "source_category": "数据库 / 数据分析",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-jchdb"
+    },
+    {
+      "product_code": "jcs-for-kafka",
+      "name": "消息队列 Kafka",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 中间件",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-kafka"
+    },
+    {
+      "product_code": "jcs-for-kubernetes",
+      "name": "Kubernetes 集群",
+      "category": "container",
+      "source_category": "计算 / 容器服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-kubernetes",
+      "api_url": "https://docs.jdcloud.com/cn/jcs-for-kubernetes/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "kubernetes",
+          "api_url": "https://docs.jdcloud.com/cn/jcs-for-kubernetes/product-overview",
+          "cmdb_type": "K8S",
+          "legacy_scan_type": "K8S",
+          "list_action": "describeClusters",
+          "name": "托管集群",
+          "resource_type_code": "k8s",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "jcs-for-mariadb",
+      "name": "云数据库 MariaDB",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-mariadb"
+    },
+    {
+      "product_code": "jcs-for-mongodb",
+      "name": "云数据库 MongoDB",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/p/jcs-for-mongodb"
+    },
+    {
+      "product_code": "jcs-for-mysql",
+      "name": "云数据库 MySQL",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-mysql",
+      "api_url": "https://docs.jdcloud.com/cn/rds/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "rds",
+          "api_url": "https://docs.jdcloud.com/cn/rds/product-overview",
+          "cmdb_type": "RDS",
+          "legacy_scan_type": "RDS",
+          "list_action": "describeInstances",
+          "name": "数据库实例",
+          "resource_type_code": "rds",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "jcs-for-percona",
+      "name": "云数据库 Percona",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-percona"
+    },
+    {
+      "product_code": "jcs-for-postgresql",
+      "name": "云数据库 PostgreSQL",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-postgresql"
+    },
+    {
+      "product_code": "jcs-for-redis",
+      "name": "分布式缓存(兼容Redis)",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-redis",
+      "api_url": "https://docs.jdcloud.com/cn/jcs-for-redis/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "redis",
+          "api_url": "https://docs.jdcloud.com/cn/jcs-for-redis/product-overview",
+          "cmdb_type": "REDIS",
+          "legacy_scan_type": "REDIS",
+          "list_action": "describeCacheInstances",
+          "name": "Redis 实例",
+          "resource_type_code": "redis",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "jcs-for-sql-server",
+      "name": "云数据库 SQL Server",
+      "category": "database",
+      "source_category": "数据库 / 关系型数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-sql-server"
+    },
+    {
+      "product_code": "jcs-for-zookeeper",
+      "name": "分布式协调服务Zookeeper版",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 中间件",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jcs-for-zookeeper"
+    },
+    {
+      "product_code": "jd-blockchain-open-platform",
+      "name": "智臻链区块链 BaaS 平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 区块链应用",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jd-blockchain-open-platform"
+    },
+    {
+      "product_code": "jd-cloud-dns",
+      "name": "云解析 DNS",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 域名与备案",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jd-cloud-dns",
+      "api_url": "https://docs.jdcloud.com/cn/jd-cloud-dns/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "domainservice",
+          "api_url": "https://docs.jdcloud.com/cn/jd-cloud-dns/product-overview",
+          "cmdb_type": "DNS",
+          "legacy_scan_type": "DNS",
+          "list_action": "describeDomains",
+          "name": "托管域",
+          "resource_type_code": "dns",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "jd-distributed-service-framework",
+      "name": "微服务平台",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 微服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jd-distributed-service-framework"
+    },
+    {
+      "product_code": "jd-mapreduce",
+      "name": "JMR",
+      "category": "compute",
+      "source_category": "大数据与智能物联 / 数据计算与分析",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jd-mapreduce",
+      "english_name": "JMR"
+    },
+    {
+      "product_code": "jdaip",
+      "name": "JoyBuilder 模型开发平台2.0",
+      "category": "developer_tools",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdaip"
+    },
+    {
+      "product_code": "jdbi",
+      "name": "智能可视化分析平台 JD BI",
+      "category": "big_data",
+      "source_category": "大数据与智能物联 / 数据应用与可视化",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdbi"
+    },
+    {
+      "product_code": "jdbios",
+      "name": "智臻链跨链互操作服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 区块链应用",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdbios"
+    },
+    {
+      "product_code": "jdbizdevopstraining",
+      "name": "卓越研效架构师研习营",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdbizdevopstraining"
+    },
+    {
+      "product_code": "jdchain",
+      "name": "智臻链JD Chain区块链引擎",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 区块链应用",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdchain"
+    },
+    {
+      "product_code": "jdcloud-site-custom",
+      "name": "京美建站定制开发",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 建站服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcloud-site-custom"
+    },
+    {
+      "product_code": "jdcloud-site-short",
+      "name": "京美建站",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 建站服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcloud-site-short"
+    },
+    {
+      "product_code": "jdcloudhsm",
+      "name": "数据加密服务",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcloudhsm"
+    },
+    {
+      "product_code": "jdcloudmail",
+      "name": "京东云邮箱",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcloudmail"
+    },
+    {
+      "product_code": "jdcloudobservabilityplatform",
+      "name": "京东云可观测平台",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/p/jdcloudobservabilityplatform"
+    },
+    {
+      "product_code": "jdcloudsite-global",
+      "name": "全球部署服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcloudsite-global"
+    },
+    {
+      "product_code": "jdcoudsitesc",
+      "name": "京美建站定制服务",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 建站服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcoudsitesc"
+    },
+    {
+      "product_code": "jddacs",
+      "name": "智臻链数字资产铸造服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 区块链应用",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jddacs"
+    },
+    {
+      "product_code": "jddids",
+      "name": "智臻链分布式身份服务",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 区块链应用",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jddids"
+    },
+    {
+      "product_code": "jdfusion",
+      "name": "云纳管",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 混合多云与专有云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdfusion"
+    },
+    {
+      "product_code": "jdmeeting",
+      "name": "京东会议",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdmeeting"
+    },
+    {
+      "product_code": "jdrabbitmq",
+      "name": "消息队列 RabbitMQ",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 中间件",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdrabbitmq"
+    },
+    {
+      "product_code": "jdstack",
+      "name": "JDStack",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 混合多云与专有云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/jdstack",
+      "english_name": "JDStack"
+    },
+    {
+      "product_code": "jdyqud",
+      "name": "地方特色产业带B2P供销平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 产业供应链",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/jdyqud"
+    },
+    {
+      "product_code": "jdz",
+      "name": "专属可用区 JDZ",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 混合多云与专有云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdz"
+    },
+    {
+      "product_code": "jez",
+      "name": "边缘可用区",
+      "category": "cdn_edge",
+      "source_category": "计算 / 边缘计算",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jez"
+    },
+    {
+      "product_code": "jienengbao",
+      "name": "节能宝 PUE 优化",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 数据中心物理托管",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/jienengbao"
+    },
+    {
+      "product_code": "jingdongwanxiang-yinsijisuan",
+      "name": "京东万象",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/jingdongwanxiang-yinsijisuan"
+    },
+    {
+      "product_code": "jingling",
+      "name": "京灵",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/jingling"
+    },
+    {
+      "product_code": "jlz",
+      "name": "本地可用区 JLZ",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 混合多云与专有云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jlz"
+    },
+    {
+      "product_code": "joy-me",
+      "name": "京ME协同办公系统",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/joy-me"
+    },
+    {
+      "product_code": "joyscale",
+      "name": "JoyScale AI算力平台",
+      "category": "ai",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/joyscale"
+    },
+    {
+      "product_code": "joysearch",
+      "name": "边缘云智搜服务",
+      "category": "cdn_edge",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/joysearch"
+    },
+    {
+      "product_code": "joyttsservice",
+      "name": "语音合成",
+      "category": "ai",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/joyttsservice"
+    },
+    {
+      "product_code": "joywork-official",
+      "name": "JD JoyWork",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI开发与智能体",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://joy-work.jd.com/joywork-official/",
+      "english_name": "JD JoyWork"
+    },
+    {
+      "product_code": "jpfs",
+      "name": "并行文件存储 JPFS",
+      "category": "storage",
+      "source_category": "存储 / 基础存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jpfs"
+    },
+    {
+      "product_code": "jstore",
+      "name": "门店产品",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 数字化办公与营销",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jstore"
+    },
+    {
+      "product_code": "jszn",
+      "name": "具身智能园区",
+      "category": "ai",
+      "source_category": "人工智能 / 园区及总集实施服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/jszn"
+    },
+    {
+      "product_code": "jxd",
+      "name": "京小贷",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/jxd"
+    },
+    {
+      "product_code": "key-management-service",
+      "name": "密钥管理服务",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/key-management-service"
+    },
+    {
+      "product_code": "kvcs",
+      "name": "分布式动态缓存 KVCache",
+      "category": "storage",
+      "source_category": "存储 / 基础存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/kvcs"
+    },
+    {
+      "product_code": "light-virtual-machines",
+      "name": "轻量云主机",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/light-virtual-machines"
+    },
+    {
+      "product_code": "lingjing",
+      "name": "灵境 AI 创作平台",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI开发与智能体",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/lingjing"
+    },
+    {
+      "product_code": "live-video",
+      "name": "视频直播",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/live-video"
+    },
+    {
+      "product_code": "llmsecurity",
+      "name": "大模型安全可信平台",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/llmsecurity"
+    },
+    {
+      "product_code": "load-balancer",
+      "name": "负载均衡",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/load-balancer",
+      "api_url": "https://docs.jdcloud.com/cn/load-balancer/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "lb",
+          "api_url": "https://docs.jdcloud.com/cn/load-balancer/product-overview",
+          "cmdb_type": "LB",
+          "legacy_scan_type": "LB",
+          "list_action": "describeLoadBalancers",
+          "name": "负载均衡实例",
+          "resource_type_code": "lb",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "log-service",
+      "name": "日志服务",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/log-service"
+    },
+    {
+      "product_code": "media-processing-service",
+      "name": "媒体处理服务",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/media-processing-service"
+    },
+    {
+      "product_code": "mesh",
+      "name": "云服务网格",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 微服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/mesh"
+    },
+    {
+      "product_code": "message-queue",
+      "name": "消息队列 JCQ",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 中间件",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/message-queue"
+    },
+    {
+      "product_code": "migration",
+      "name": "云迁移",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 混合多云与专有云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pages/migration"
+    },
+    {
+      "product_code": "milvus",
+      "name": "AI 向量数据库Milvus",
+      "category": "database",
+      "source_category": "数据库 / NoSQL 数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/milvus"
+    },
+    {
+      "product_code": "mixed-cdn",
+      "name": "MCDN",
+      "category": "cdn_edge",
+      "source_category": "网络与 CDN / CDN 与边缘",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/mixed-cdn",
+      "english_name": "MCDN"
+    },
+    {
+      "product_code": "mobile-live-video-sdk",
+      "name": "移动直播 SDK",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/mobile-live-video-sdk"
+    },
+    {
+      "product_code": "monitoring",
+      "name": "云监控",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/monitoring"
+    },
+    {
+      "product_code": "mss",
+      "name": "统一安全托管服务",
+      "category": "security",
+      "source_category": "安全 / 安全运营与管理",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/mss"
+    },
+    {
+      "product_code": "nat-gateway",
+      "name": "NAT 网关",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/nat-gateway"
+    },
+    {
+      "product_code": "native-container",
+      "name": "原生容器",
+      "category": "container",
+      "source_category": "计算 / 容器服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/native-container"
+    },
+    {
+      "product_code": "nf1-adc",
+      "name": "安全应用网关 NF1 SAG",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/nf1-adc"
+    },
+    {
+      "product_code": "object-storage-service",
+      "name": "对象存储",
+      "category": "storage",
+      "source_category": "存储 / 基础存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/object-storage-service",
+      "api_url": "https://docs.jdcloud.com/cn/object-storage-service/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "oss",
+          "api_url": "https://docs.jdcloud.com/cn/object-storage-service/product-overview",
+          "cmdb_type": "OSS",
+          "legacy_scan_type": "OSS",
+          "list_action": "listBuckets",
+          "name": "存储桶",
+          "resource_type_code": "oss",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "ocrservice",
+      "name": "文字识别 OCR",
+      "category": "ai",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/ocrservice"
+    },
+    {
+      "product_code": "online-chatbot",
+      "name": "在线咨询机器人",
+      "category": "ai",
+      "source_category": "人工智能 / 营销与客服",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/online-chatbot"
+    },
+    {
+      "product_code": "organization-management",
+      "name": "组织管理",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 管理与审计",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/organization-management"
+    },
+    {
+      "product_code": "p-0ca2b714201a",
+      "name": "JoyDesk 企业级原生AI工作台",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI开发与智能体",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://joydesk.jdcloud.com/"
+    },
+    {
+      "product_code": "p-5ca7895ce8fa",
+      "name": "JoyMaaS",
+      "category": "ai",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://joymaas.jdcloud.com/",
+      "english_name": "JoyMaaS"
+    },
+    {
+      "product_code": "p-6ac6694a08f9",
+      "name": "众智智能数据标审",
+      "category": "ai",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://biao.jd.com/"
+    },
+    {
+      "product_code": "p-81b41e49cb91",
+      "name": "域名服务",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 域名与备案",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://net.jdcloud.com/",
+      "resource_types": [
+        {
+          "adapter_status": "not_integrated",
+          "api_service": null,
+          "cmdb_type": "DOMAIN",
+          "list_action": null,
+          "name": "注册域名",
+          "resource_type_code": "domain",
+          "scope": "global"
+        }
+      ]
+    },
+    {
+      "product_code": "p-987e40e1517e",
+      "name": "京票秒贴",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://piaoju.jd.com/?ticket=jd.jd7"
+    },
+    {
+      "product_code": "p-ac2687a11f51",
+      "name": "GPU 裸金属云物理服务器",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/gpu-cloud-physical-server"
+    },
+    {
+      "product_code": "p-b2986e3a5981",
+      "name": "JoyCode 智能编码助手",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI开发与智能体",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://joycode.jd.com/"
+    },
+    {
+      "product_code": "p-bc2ee9a03709",
+      "name": "备案服务",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 域名与备案",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://record-console.jdcloud.com/"
+    },
+    {
+      "product_code": "p-c31dd5360ae2",
+      "name": "JoyClaw京东个人AI助手",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI开发与智能体",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://joyclaw.jdcloud.com/"
+    },
+    {
+      "product_code": "p-c77c901c3a50",
+      "name": "裸金属云物理服务器",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/gpu-cloud-physical-server"
+    },
+    {
+      "product_code": "pay-cashier",
+      "name": "京东支付收银服务",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/pay-cashier"
+    },
+    {
+      "product_code": "penetration-test-service",
+      "name": "渗透测试服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/penetration-test-service"
+    },
+    {
+      "product_code": "perftest",
+      "name": "性能测试",
+      "category": "developer_tools",
+      "source_category": "开发与运维 / 开发者工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/perftest"
+    },
+    {
+      "product_code": "pl",
+      "name": "JoyAgent 智能体平台",
+      "category": "developer_tools",
+      "source_category": "人工智能 / AI开发与智能体",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://joyagent.jd.com/pl/"
+    },
+    {
+      "product_code": "player-service-sdk",
+      "name": "播放器 SDK",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/player-service-sdk"
+    },
+    {
+      "product_code": "private-bare-metal-service",
+      "name": "私有化裸金属服务",
+      "category": "enterprise_other",
+      "source_category": "混合多云 / 混合多云与专有云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/private-bare-metal-service"
+    },
+    {
+      "product_code": "quick-payment",
+      "name": "快捷支付",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 支付结算科技",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/quick-payment"
+    },
+    {
+      "product_code": "qyzd",
+      "name": "企业主贷",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/qyzd"
+    },
+    {
+      "product_code": "real-name-authentication",
+      "name": "实名认证服务",
+      "category": "security",
+      "source_category": "安全 / 业务安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/real-name-authentication"
+    },
+    {
+      "product_code": "real-time-communication",
+      "name": "音视频通信 JRTC",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/real-time-communication"
+    },
+    {
+      "product_code": "rich-media-sms",
+      "name": "富媒体短信",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/rich-media-sms"
+    },
+    {
+      "product_code": "robocall",
+      "name": "智能语音外呼",
+      "category": "ai",
+      "source_category": "人工智能 / 营销与客服",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/robocall"
+    },
+    {
+      "product_code": "rocketmq",
+      "name": "消息队列RocketMQ",
+      "category": "middleware",
+      "source_category": "中间件与微服务 / 中间件",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/rocketmq"
+    },
+    {
+      "product_code": "scdn",
+      "name": "安全加速 SCDN",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/scdn"
+    },
+    {
+      "product_code": "scemp",
+      "name": "安全可信京碳惠 SCEMP 碳管理平台",
+      "category": "security",
+      "source_category": "安全 / 安全运营与管理",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/SCEMP"
+    },
+    {
+      "product_code": "sd-wan",
+      "name": "SD-WAN",
+      "category": "network",
+      "source_category": "网络与 CDN / 混合云网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/sd-wan",
+      "english_name": "SD-WAN"
+    },
+    {
+      "product_code": "security-consulting-service",
+      "name": "安全咨询服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/security-consulting-service"
+    },
+    {
+      "product_code": "security-crowdsourced-testing-service",
+      "name": "安全众测服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/security-crowdsourced-testing-service"
+    },
+    {
+      "product_code": "security-notification-service",
+      "name": "安全通告服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/security-notification-service"
+    },
+    {
+      "product_code": "sgm-mobile",
+      "name": "移动端应用监控 SGM-mobile",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/sgm-mobile"
+    },
+    {
+      "product_code": "sgm-server",
+      "name": "应用性能监控 SGM",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/sgm-server"
+    },
+    {
+      "product_code": "sgm-web",
+      "name": "前端应用监控 SGM-web",
+      "category": "observability",
+      "source_category": "开发与运维 / 监控与运维",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/sgm-web"
+    },
+    {
+      "product_code": "shared-bandwidth-package",
+      "name": "共享带宽包",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/shared-bandwidth-package"
+    },
+    {
+      "product_code": "shared-traffic-package",
+      "name": "共享流量包",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/shared-traffic-package"
+    },
+    {
+      "product_code": "smartdba",
+      "name": "数据库自治服务 SmartDBA",
+      "category": "database",
+      "source_category": "数据库 / 数据库生态工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/smartdba"
+    },
+    {
+      "product_code": "sms",
+      "name": "文本短信",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 云通信与出海服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/sms"
+    },
+    {
+      "product_code": "speechrecognition",
+      "name": "语音识别",
+      "category": "ai",
+      "source_category": "人工智能 / 基础工具",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/speechrecognition"
+    },
+    {
+      "product_code": "ssl-certificate",
+      "name": "SSL 数字证书",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/ssl-certificate"
+    },
+    {
+      "product_code": "stardb",
+      "name": "分布式数据库 StarDB",
+      "category": "database",
+      "source_category": "数据库 / 分布式数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/stardb"
+    },
+    {
+      "product_code": "starwift",
+      "name": "云原生实时数仓 Starwift",
+      "category": "big_data",
+      "source_category": "数据库 / 数据分析",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/starwift"
+    },
+    {
+      "product_code": "storage-gateway",
+      "name": "存储网关",
+      "category": "storage",
+      "source_category": "存储 / 企业存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/storage-gateway"
+    },
+    {
+      "product_code": "supply-chain-integration",
+      "name": "一体化供应链",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 产业供应链",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/supply-chain-integration"
+    },
+    {
+      "product_code": "template",
+      "name": "京美建站模板市场",
+      "category": "domain_web",
+      "source_category": "域名与建站 / 建站服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/jdcloud-site-short/template"
+    },
+    {
+      "product_code": "tidb-service",
+      "name": "分布式数据库 TiDB",
+      "category": "database",
+      "source_category": "数据库 / 分布式数据库",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/tidb-service"
+    },
+    {
+      "product_code": "token-router",
+      "name": "TokenRouter 聚合服务平台",
+      "category": "ai",
+      "source_category": "人工智能 / 模型与算力服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/token-router"
+    },
+    {
+      "product_code": "trusted-data-space",
+      "name": "可信数据空间",
+      "category": "security",
+      "source_category": "安全 / 数据与系统安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/trusted-data-space"
+    },
+    {
+      "product_code": "video-on-demand",
+      "name": "视频点播",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/video-on-demand"
+    },
+    {
+      "product_code": "virtual-machines",
+      "name": "云主机 CVM",
+      "category": "compute",
+      "source_category": "计算 / 云服务器",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/virtual-machines",
+      "api_url": "https://docs.jdcloud.com/cn/virtual-machines/product-overview",
+      "description": "管理云服务器实例，并提供实例信息查询。",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vm",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-machines/product-overview",
+          "cmdb_type": "ECS",
+          "legacy_scan_type": "ECS",
+          "list_action": "describeInstances",
+          "name": "实例",
+          "normalization": {
+            "instance_id": "instanceId",
+            "instance_name": "instanceName",
+            "region": "请求 regionId"
+          },
+          "resource_type_code": "ecs",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vm",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-machines/product-overview",
+          "cmdb_type": "IMAGE",
+          "legacy_scan_type": "IMAGE",
+          "list_action": "describeImages",
+          "name": "镜像",
+          "resource_type_code": "image",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "virtual-machines-x",
+      "name": "伙伴云主机",
+      "category": "compute",
+      "source_category": "计算 / 合作与伙伴云",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/virtual-machines-x"
+    },
+    {
+      "product_code": "virtual-private-cloud",
+      "name": "私有网络",
+      "category": "network",
+      "source_category": "网络与 CDN / 云上网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/virtual-private-cloud",
+      "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+      "resource_types": [
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+          "cmdb_type": "VPC",
+          "legacy_scan_type": "VPC",
+          "list_action": "describeVpcs",
+          "name": "私有网络",
+          "resource_type_code": "vpc",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+          "cmdb_type": "SECURITY_GROUP",
+          "legacy_scan_type": "SECURITY_GROUP",
+          "list_action": "describeNetworkSecurityGroups",
+          "name": "安全组",
+          "resource_type_code": "security_group",
+          "scope": "regional"
+        },
+        {
+          "adapter_status": "dedicated",
+          "api_service": "vpc",
+          "api_url": "https://docs.jdcloud.com/cn/virtual-private-cloud/product-overview",
+          "cmdb_type": "SUBNET",
+          "legacy_scan_type": "SUBNET",
+          "list_action": "describeSubnets",
+          "name": "子网",
+          "resource_type_code": "subnet",
+          "scope": "regional"
+        }
+      ]
+    },
+    {
+      "product_code": "vpn",
+      "name": "VPN 连接",
+      "category": "network",
+      "source_category": "网络与 CDN / 混合云网络",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/vpn"
+    },
+    {
+      "product_code": "vr-live",
+      "name": "VR 直播",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/vr-live"
+    },
+    {
+      "product_code": "vr-video-on-demand",
+      "name": "VR 点播",
+      "category": "media",
+      "source_category": "企业服务与云通信 / 智能音视频与VR",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/vr-video-on-demand"
+    },
+    {
+      "product_code": "vulnerability-scan-service",
+      "name": "漏洞扫描服务",
+      "category": "security",
+      "source_category": "安全 / 安全服务",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/vulnerability-scan-service"
+    },
+    {
+      "product_code": "web-application-firewall",
+      "name": "Web 应用防火墙",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/web-application-firewall"
+    },
+    {
+      "product_code": "yfbl",
+      "name": "运费保理",
+      "category": "enterprise_other",
+      "source_category": "金融科技 / 企业金融",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://qyjr.jd.com/yfbl"
+    },
+    {
+      "product_code": "yunhai",
+      "name": "京东云云海分布式存储系统",
+      "category": "storage",
+      "source_category": "存储 / 企业存储",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pai/yunhai"
+    },
+    {
+      "product_code": "zerotrust",
+      "name": "零信任安全平台 SASE",
+      "category": "security",
+      "source_category": "安全 / 网络与应用安全",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/products/zerotrust"
+    },
+    {
+      "product_code": "zzcode",
+      "name": "智臻链一物一码溯源营销平台",
+      "category": "enterprise_other",
+      "source_category": "企业服务与云通信 / 区块链应用",
+      "source_keys": [
+        "jd"
+      ],
+      "product_url": "https://www.jdcloud.com/cn/pages/zzcode"
+    }
+  ]
+}

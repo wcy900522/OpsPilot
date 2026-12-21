@@ -1,22 +1,21 @@
 <template>
-  <div class="monitoring-page">
-    <div class="page-head">
-      <div>
-        <h2>{{ route.meta.title }}</h2>
-        <p>来自 Prometheus Targets 同步结果，按类型关联 CMDB、应用和 Kubernetes 对象</p>
-      </div>
-      <div class="actions">
-        <el-input v-model="keyword" clearable placeholder="搜索 target、地址或 job" :prefix-icon="Search" @keyup.enter="loadData" />
-        <el-button :icon="Refresh" type="primary" @click="loadData">刷新</el-button>
-      </div>
-    </div>
+  <div class="monitoring-page ui-workbench">
+    <PageHeader :title="(route.meta.title)" :description="&quot;来自 Prometheus Targets 同步结果，按类型关联资产、应用和 Kubernetes 对象&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <ListFilterBar>
+        <el-input class="list-filter-search" v-model="keyword" clearable placeholder="搜索 target、地址或 job" :prefix-icon="Search" @keyup.enter="loadData" />
+        <template #actions>
+          <el-button :icon="Refresh" type="primary" @click="loadData">刷新</el-button>
+        </template>
 
-    <section class="panel">
-      <el-table v-loading="loading" :data="rows" empty-text="暂无同步目标">
-        <el-table-column prop="name" label="Target" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="address" label="地址" min-width="160" show-overflow-tooltip />
+    </ListFilterBar>
+    <QueryFeedback :state="pageQueryState" />
+
+    <DataTableCard>
+      <el-table class="list-data-table" v-loading="(loading) || pageQueryState.loading" :data="rows" empty-text="暂无同步目标">
+        <el-table-column v-bind="listColumns.name" prop="name" label="Target" />
+        <el-table-column v-bind="listColumns.location" prop="address" label="地址" />
         <el-table-column prop="target_type" label="类型" width="110" />
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.status === 'up' ? 'success' : row.status === 'down' ? 'danger' : 'info'">{{ row.status }}</el-tag>
           </template>
@@ -39,27 +38,29 @@
             </el-tooltip>
           </template>
         </el-table-column>
-      </el-table>
-      <div class="pagination">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :total="total"
-          :page-sizes="[20, 50, 100, 200]"
-          layout="total, sizes, prev, pager, next"
-          @size-change="loadData"
-          @current-change="loadData"
-        />
-      </div>
-    </section>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无同步目标&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination :page="page" :page-size="pageSize" :total="pageQueryState.error ? null : (total)" :page-sizes="[20, 50, 100, 200]" :disabled="pageQueryState.loading || !!pageQueryState.error" show-total @page-change="value => { page = value; loadData(value) }" @size-change="value => { pageSize = value; page = 1; loadData(value) }" />
+      </template>
+    </DataTableCard>
   </div>
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Refresh, Search } from '@element-plus/icons-vue'
 import * as api from '@/api/monitoring'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import ListPagination from '@/components/common/ListPagination.vue'
+const pageQueryState = usePageQuery()
+
 
 const route = useRoute()
 const loading = ref(false)
@@ -75,6 +76,10 @@ function compactLabels(labels) {
 }
 
 async function loadData() {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+rows.value=[]
+
+
   loading.value = true
   try {
     const data = await api.listTargets({
@@ -83,11 +88,15 @@ async function loadData() {
       keyword: keyword.value || undefined,
       target_type: route.meta.targetType,
     })
+ if (!_isCurrentQuery()) return;
+
     rows.value = data?.items || []
     total.value = data?.total || 0
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 watch(() => route.meta.targetType, () => {
@@ -95,6 +104,7 @@ watch(() => route.meta.targetType, () => {
   loadData()
 })
 
+watch([keyword],()=>{page.value=1})
 onMounted(loadData)
 </script>
 
@@ -105,8 +115,6 @@ onMounted(loadData)
 .page-head p { margin: 6px 0 0; color: var(--text-tertiary); }
 .actions { display: flex; gap: 10px; min-width: min(520px, 100%); }
 .actions .el-input { max-width: 320px; }
-.panel { padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-container); }
-.pagination { display: flex; justify-content: flex-end; padding-top: 16px; }
 .labels { color: var(--color-primary-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 :deep(.el-table) { --el-table-bg-color: var(--bg-container); --el-table-tr-bg-color: var(--bg-container); --el-table-header-bg-color: var(--bg-container-strong); --el-table-border-color: var(--border-color); color: var(--text-secondary); }
 @media (max-width: 760px) {

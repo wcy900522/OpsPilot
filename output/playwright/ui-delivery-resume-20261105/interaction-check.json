@@ -1,0 +1,125 @@
+{
+  "checks": [
+    {
+      "name": "筛选回到第一页",
+      "pass": true
+    },
+    {
+      "name": "详情保留零秒耗时",
+      "pass": true
+    },
+    {
+      "name": "详情含审批流和历史",
+      "pass": true
+    },
+    {
+      "name": "详情403独立错误",
+      "pass": true
+    },
+    {
+      "name": "慢旧详情不覆盖新记录",
+      "pass": true
+    },
+    {
+      "name": "慢旧列表不覆盖新查询",
+      "pass": true
+    },
+    {
+      "name": "拒绝原因不能为空",
+      "pass": true
+    },
+    {
+      "name": "拒绝提交正确原因",
+      "pass": true
+    },
+    {
+      "name": "审批提交中禁用重复操作",
+      "pass": true
+    },
+    {
+      "name": "审批只提交一次",
+      "pass": true
+    },
+    {
+      "name": "快速切换应用只显示新环境",
+      "pass": true
+    },
+    {
+      "name": "环境失败禁止创建",
+      "pass": true
+    },
+    {
+      "name": "触发参数拒绝数组",
+      "pass": true
+    },
+    {
+      "name": "触发参数正确提交",
+      "pass": true
+    },
+    {
+      "name": "写入失败保留表单并恢复重试",
+      "pass": true
+    },
+    {
+      "name": "写入失败不报告成功",
+      "pass": true
+    },
+    {
+      "name": "构建读取失败不展示空成功",
+      "pass": true
+    },
+    {
+      "name": "日志失败独立反馈",
+      "pass": true
+    },
+    {
+      "name": "连接失败不显示连接正常",
+      "pass": true
+    },
+    {
+      "name": "远端流水线旧响应不覆盖新项目",
+      "pass": true
+    },
+    {
+      "name": "当前版本禁止回滚",
+      "pass": true
+    },
+    {
+      "name": "回滚要求填写原因",
+      "pass": true
+    },
+    {
+      "name": "回滚目标与原因提交正确",
+      "pass": true
+    },
+    {
+      "name": "统计快速切周期保留最新",
+      "pass": true
+    },
+    {
+      "name": "统计图表渲染",
+      "pass": true
+    },
+    {
+      "name": "releases 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "pipelines 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "platforms 手机表单在视口内",
+      "pass": true
+    },
+    {
+      "name": "手机详情单列可读",
+      "pass": true
+    },
+    {
+      "name": "交互无脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

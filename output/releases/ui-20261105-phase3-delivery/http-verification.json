@@ -1,0 +1,92 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/applications/topology",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/platforms",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/pipelines",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/releases",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/approvals",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/history",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/rollback",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/cicd/statistics",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/health/ready",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/releases",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/pipelines",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/ci-platforms",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "path": "/assets/index-DPxJPO1A.js",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "asset_count": 275,
+  "asset_failures": [],
+  "passed": true
+}

@@ -1,0 +1,190 @@
+{
+  "release_id": "retired-regions-network-20261124",
+  "published": true,
+  "deployment_complete": true,
+  "started_at": "2026-11-24T10:18:37.430632+00:00",
+  "before": {
+    "ready": true,
+    "heartbeat": true,
+    "anonymous": {
+      "/api/auth/me": 401,
+      "/api/accounts": 401,
+      "/api/log-center/audit": 401,
+      "/api/log-center/providers": 401,
+      "/api/cloud-resource-center/audit-views": 401,
+      "/api/dashboard/summary": 401,
+      "/api/finops/cost-line-items/export": 401
+    },
+    "processes": {
+      "infracontrolhub-api": 3622054,
+      "infracontrolhub-scheduler": 3622055
+    },
+    "admin_controls": {
+      "mfa": false,
+      "network_allowlist": false
+    },
+    "database": {
+      "revision": "0011_cloud_product_catalog",
+      "active_work": {
+        "sync_tasks": 0,
+        "cloud_resource_task": 0,
+        "finops_tasks": 0,
+        "automation_execution": 0,
+        "ops_sessions": 0,
+        "ops_sessions_unified": 0,
+        "kubernetes_exec_sessions": 0
+      },
+      "admin_users": 1,
+      "cost_export_permission": 1,
+      "cloud_accounts": 6,
+      "bound_fields": 12
+    },
+    "credentials": {
+      "accounts": 6,
+      "bound": 12,
+      "legacy_encrypted": 0,
+      "legacy_plaintext": 0,
+      "converted": 0
+    }
+  },
+  "source_sha256": {
+    "backend/app/services/providers/aliyun.py": {
+      "before": "c92f9990bccc13c652c3eb72e961eefd6c7bea42115657708aded6c000b961a9",
+      "after": "dff6d3dd9fe07325968c2b0de77ebff6f8ccb2b7b1ca159c642d8604f799833a"
+    },
+    "backend/app/services/providers/base.py": {
+      "before": "00c33fd27814d9e97b675b2b9156336f35b1e01ce7a69af903739a330cf1c52c",
+      "after": "f4bb3ba874f09cd1326c3e591cd85c9e41a75523d25a4ac1095dfd787202a770"
+    },
+    "backend/app/services/providers/tencent.py": {
+      "before": "a43bcd0a39622d91cbb223f59b57cc90a19e821a54016647debc53237b1d9a63",
+      "after": "9d502a827f31b9e494a34cf08768b9121b76050fa5ebab61059a42a0064a7e5c"
+    },
+    "backend/app/services/region_directory_service.py": {
+      "before": "d62b277145891d179dc4677c8b6c0e58e3b959022a879253c07c0c653f183f76",
+      "after": "f3f93179ebddac2b8f6bd92e93c642de6fc1f5a74781b28caa5433b5e82a1898"
+    },
+    "backend/app/services/sync_service.py": {
+      "before": "50f454cbe355c26172b0610bf0ef8cc980691ffd3e8d818f9254ab796e4ffeb1",
+      "after": "f8e90229403e56948f20e82e1135372800700a3812079e35d1142c75de5fe3db"
+    },
+    "backend/tests/test_cloud_providers.py": {
+      "before": "de5e511d4250eaa24d5aba6a49cf0c12db4582d83fdec717cd5f1c7db55e1aa8",
+      "after": "548d57f2e15f1c5c5eccc401fbd3e2afcd4aec5a3f46ed2d02a3aaac7fab320b"
+    },
+    "backend/tests/test_cmdb_sync_safety.py": {
+      "before": "b8065360057ad702e6bb0d90804ae20f19c1493c2f22a79edd52738b6e5063eb",
+      "after": "adda95efde78cdfb662e26d48aeba5feed48d3125581b33ecf89c41e4b8e59f5"
+    }
+  },
+  "backup": "/work/my_cmdb/backups/retired-regions-network-20261124",
+  "tests": {
+    "passed": 1291,
+    "skipped": 3
+  },
+  "retirement": {
+    "before": {
+      "directory": [
+        {
+          "code": "cn-fuzhou",
+          "enabled": true,
+          "is_deleted": false
+        },
+        {
+          "code": "cn-nanjing",
+          "enabled": true,
+          "is_deleted": false
+        }
+      ],
+      "inventory": []
+    },
+    "after": {
+      "directory": [
+        {
+          "code": "cn-fuzhou",
+          "enabled": false,
+          "is_deleted": true
+        },
+        {
+          "code": "cn-nanjing",
+          "enabled": false,
+          "is_deleted": true
+        }
+      ],
+      "inventory": []
+    },
+    "assets_removed_from_active_inventory": 0
+  },
+  "published_at": "2026-11-24T10:19:00.295855+00:00",
+  "after": {
+    "ready": true,
+    "heartbeat": true,
+    "anonymous": {
+      "/api/auth/me": 401,
+      "/api/accounts": 401,
+      "/api/log-center/audit": 401,
+      "/api/log-center/providers": 401,
+      "/api/cloud-resource-center/audit-views": 401,
+      "/api/dashboard/summary": 401,
+      "/api/finops/cost-line-items/export": 401
+    },
+    "processes": {
+      "infracontrolhub-api": 3639884,
+      "infracontrolhub-scheduler": 3639885
+    },
+    "admin_controls": {
+      "mfa": false,
+      "network_allowlist": false
+    },
+    "database": {
+      "revision": "0011_cloud_product_catalog",
+      "active_work": {
+        "sync_tasks": 0,
+        "cloud_resource_task": 0,
+        "finops_tasks": 0,
+        "automation_execution": 0,
+        "ops_sessions": 0,
+        "ops_sessions_unified": 0,
+        "kubernetes_exec_sessions": 0
+      },
+      "admin_users": 1,
+      "cost_export_permission": 1,
+      "cloud_accounts": 6,
+      "bound_fields": 12
+    },
+    "credentials": {
+      "accounts": 6,
+      "bound": 12,
+      "legacy_encrypted": 0,
+      "legacy_plaintext": 0,
+      "converted": 0
+    }
+  },
+  "verified_at": "2026-11-24T10:19:11.637625+00:00",
+  "cloud_probes": [
+    {
+      "cloud": "aliyun",
+      "account_regions": 14,
+      "resource_counts": {
+        "VPC": 1
+      },
+      "subnet_counts_by_region": {},
+      "notice_types": [],
+      "error_types": [],
+      "incomplete_types": []
+    },
+    {
+      "cloud": "tencent",
+      "account_regions": 7,
+      "resource_counts": {
+        "SUBNET": 2
+      },
+      "subnet_counts_by_region": {
+        "ap-nanjing": 2
+      },
+      "notice_types": [],
+      "error_types": [],
+      "incomplete_types": []
+    }
+  ]
+}

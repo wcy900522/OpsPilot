@@ -1,0 +1,263 @@
+{
+  "live": false,
+  "errors": [],
+  "screens": [
+    {
+      "width": 1440,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 2049591787,
+      "counts": [
+        45637,
+        46836
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -280714130,
+      "counts": [
+        45160,
+        44284
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 1920,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -948535048,
+      "counts": [
+        52859,
+        50581
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 1920,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -774212069,
+      "counts": [
+        58219,
+        60703
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 1024,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 403283215,
+      "counts": [
+        32532,
+        33030
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 1024,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 1199147989,
+      "counts": [
+        31086,
+        31410
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 901,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -1238238590,
+      "counts": [
+        23644,
+        25062
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 901,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -1499847228,
+      "counts": [
+        22531,
+        24978
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 812,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 1658971388,
+      "counts": [
+        19128,
+        21150
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 812,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -1602472957,
+      "counts": [
+        21437,
+        22672
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": -1018818336,
+      "counts": [
+        9288,
+        9332
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 305442624,
+      "counts": [
+        9427,
+        9645
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 350,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 921182955,
+      "counts": [
+        8009,
+        8347
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 350,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 1944692775,
+      "counts": [
+        7685,
+        8084
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 483590615,
+      "counts": [
+        6759,
+        6770
+      ],
+      "palette": "#b4f9f2",
+      "moving": true
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "right": true,
+      "aligned": true,
+      "overflow": 0,
+      "full": true,
+      "hit": true,
+      "hash": 1043310255,
+      "counts": [
+        6543,
+        6333
+      ],
+      "palette": "#0369a1",
+      "moving": true
+    }
+  ],
+  "passed": true
+}

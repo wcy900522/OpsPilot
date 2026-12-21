@@ -1,0 +1,1 @@
+import{s}from"./index-q6sG5oZo.js";const c=()=>s.get("/resources/filters"),o=e=>s.get("/cloud-resource-center/resources",{params:e}),t=e=>s.get(`/cloud-resource-center/resources/${e}`),u=e=>s.post(`/resources/${e}/refresh`);export{c as f,t as g,o as l,u as r};

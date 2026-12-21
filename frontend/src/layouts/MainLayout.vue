@@ -4,8 +4,8 @@
     <el-header class="top-header">
       <div class="header-left">
         <div class="logo-brand">
-          <span class="logo-icon">OP</span>
-          <span class="logo-text">OpsPilot</span>
+          <span class="logo-icon">ICH</span>
+          <span class="logo-text">InfraControlHub</span>
         </div>
         <div class="breadcrumb-wrap">
           <el-breadcrumb separator-class="el-icon-arrow-right" class="breadcrumb">
@@ -179,7 +179,7 @@ async function onCommand(command) {
   justify-content: center;
   background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
   color: #fff;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
   box-shadow: 0 10px 24px rgba(47, 125, 246, 0.28);
 }

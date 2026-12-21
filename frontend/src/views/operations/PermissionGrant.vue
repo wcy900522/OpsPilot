@@ -1,31 +1,30 @@
 <template>
-  <div class="permission-grant">
-    <el-page-header :icon="DataAnalysis" title="权限授权" content="运维中心" />
+  <div class="permission-grant ui-workbench">
+    <PageHeader :title="&quot;权限授权&quot;" icon="Monitor" accent="var(--color-primary)" />
+    <QueryFeedback :state="pageQueryState" />
 
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>权限管理</span>
-          <div class="header-actions">
-            <el-input
+    <DataTableCard>
+      <template #header><span>权限管理</span></template>
+      <template #filters>
+        <ListFilterBar>
+            <el-input class="list-filter-search"
               v-model="searchKeyword"
               placeholder="搜索主体"
-              style="width: 200px"
               clearable
               @keyup.enter="loadData"
             />
             <el-button type="primary" @click="grantPermission">授予权限</el-button>
-            <el-button @click="loadData">刷新</el-button>
-          </div>
-        </div>
+            <template #actions>
+              <el-button @click="loadData">刷新</el-button>
+            </template>
+          </ListFilterBar>
       </template>
 
       <!-- 权限列表 -->
-      <el-table
-        v-loading="loading"
+      <el-table class="list-data-table"
+        v-loading="(loading) || pageQueryState.loading"
         :data="grantList"
         stripe
-        style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="subject_type" label="主体类型" width="110">
@@ -44,31 +43,26 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="120">
+        <el-table-column v-bind="listColumns.status" prop="status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'info'">
               {{ row.status === 'active' ? '活跃' : '已禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="granted_at" label="授予时间" width="170" />
+        <el-table-column v-bind="listColumns.date" prop="granted_at" label="授予时间" />
         <el-table-column prop="granted_by" label="授予人" width="120" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :max="1" :actions="permissionActions(row)" />
+            <TableActions :actions="permissionActions(row)" />
           </template>
         </el-table-column>
-      </el-table>
+      <template #empty><ListEmptyState :error="pageQueryState.error" :loading="pageQueryState.loading" :title="&quot;暂无记录&quot;" @retry="pageQueryState.retry" /></template></el-table>
+      <template #footer>
+        <ListPagination v-model:page="currentPage" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]" :total="total" show-total jumper />
+      </template>
 
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        style="margin-top: 20px; text-align: right"
-      />
-    </el-card>
+    </DataTableCard>
 
     <!-- 授权对话框 -->
     <el-dialog v-model="grantVisible" title="授予权限" width="600px">
@@ -107,6 +101,7 @@
             <el-checkbox label="terminal">终端</el-checkbox>
             <el-checkbox label="file">文件</el-checkbox>
             <el-checkbox label="audit">审计</el-checkbox>
+            <el-checkbox label="execute">自动化执行</el-checkbox>
             <el-checkbox label="admin">管理员</el-checkbox>
           </el-checkbox-group>
         </el-form-item>
@@ -144,11 +139,21 @@
 </template>
 
 <script setup>
+import DataTableCard from '@/components/common/DataTableCard.vue'
+import { listColumns } from '@/components/common/listColumns'
+import ListPagination from '@/components/common/ListPagination.vue'
+import ListFilterBar from '@/components/common/ListFilterBar.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { DataAnalysis, View, Delete } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePageQuery } from '@/composables/usePageQuery'
+import QueryFeedback from '@/components/common/QueryFeedback.vue'
+import ListEmptyState from '@/components/common/ListEmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+const pageQueryState = usePageQuery()
+
 
 const loading = ref(false)
 const grantList = ref([])
@@ -203,6 +208,10 @@ const formatResourceLabel = (resource) => {
 }
 
 const loadData = async () => {
+  return pageQueryState.run("loadData", async (_isCurrentQuery) => {
+grantList.value=[]
+
+
   loading.value = true
   try {
     const response = await axios.get('/api/ops/permissions', {
@@ -212,17 +221,27 @@ const loadData = async () => {
         keyword: searchKeyword.value || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
 
     grantList.value = response.data.data.items
     total.value = response.data.data.total
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadData", error);
+
     ElMessage.error('加载权限列表失败: ' + (error.response?.data?.message || error.message))
   } finally {
     loading.value = false
   }
+
+  })
 }
 
 const loadResources = async (keyword = '') => {
+  return pageQueryState.run("loadResources", async (_isCurrentQuery) => {
+resourceList.value=[]
+
+
   resourceLoading.value = true
   try {
     const response = await axios.get('/api/ops/resources', {
@@ -232,12 +251,18 @@ const loadResources = async (keyword = '') => {
         keyword: keyword || undefined,
       },
     })
+ if (!_isCurrentQuery()) return;
+
     resourceList.value = response.data.data.items || []
   } catch (error) {
+ if (!_isCurrentQuery()) return; pageQueryState.fail("loadResources", error);
+
     console.error('加载资源失败:', error)
   } finally {
     resourceLoading.value = false
   }
+
+  })
 }
 
 const grantPermission = async () => {
@@ -332,12 +357,6 @@ onMounted(() => {
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
   align-items: center;
 }
 </style>

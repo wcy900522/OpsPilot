@@ -1,0 +1,193 @@
+- generic [ref=f3e4]:
+  - complementary [ref=f3e5]:
+    - generic [ref=f3e6] [cursor=pointer]:
+      - generic [ref=f3e7]: OP
+      - generic [ref=f3e8]: OpsPilot V3.0
+    - menubar [ref=f3e10]:
+      - menuitem "运维驾驶舱" [ref=f3e11] [cursor=pointer]
+      - menuitem "CMDB" [ref=f3e16]
+      - menuitem "云资源" [ref=f3e25]
+      - menuitem "应用与业务" [ref=f3e34]
+      - menuitem "FinOps 云成本" [expanded] [ref=f3e45]:
+        - menu:
+          - menuitem "成本总览" [ref=f3e56] [cursor=pointer]
+          - menuitem "费用分析" [ref=f3e61] [cursor=pointer]
+          - menuitem "业务系统成本" [ref=f3e66] [cursor=pointer]
+          - menuitem "账单与分摊" [ref=f3e72] [cursor=pointer]
+          - menuitem "资源效率" [ref=f3e77] [cursor=pointer]
+          - menuitem "优化执行" [ref=f3e82] [cursor=pointer]
+          - menuitem "预算与治理配置" [ref=f3e88] [cursor=pointer]
+      - menuitem "交付中心" [ref=f3e96]
+      - menuitem "容器平台" [ref=f3e105]
+      - menuitem "监控与告警" [ref=f3e114]
+      - menuitem "日志分析" [ref=f3e123]
+      - menuitem "自动化" [ref=f3e132]
+      - menuitem "主机运维" [ref=f3e141]
+      - menuitem "平台管理" [ref=f3e150]
+  - main [ref=f3e159]:
+    - generic [ref=f3e160]:
+      - generic [ref=f3e161]:
+        - button [ref=f3e162] [cursor=pointer]
+        - generic [ref=f3e166]:
+          - generic [ref=f3e167]: OpsPilot Console
+          - strong [ref=f3e168]: 成本总览
+        - navigation "面包屑" [ref=f3e169]:
+          - link "首页" [ref=f3e171]
+          - link "FinOps 云成本" [ref=f3e176]
+          - link "成本总览" [ref=f3e181]
+      - generic [ref=f3e182]:
+        - textbox "搜索资源、菜单" [ref=f3e189]
+        - button [ref=f3e191] [cursor=pointer]
+        - button "A admin 管理员" [ref=f3e198] [cursor=pointer]:
+          - generic [ref=f3e199]: A
+          - generic [ref=f3e200]:
+            - generic [ref=f3e201]: admin
+            - generic [ref=f3e202]: 管理员
+    - main [ref=f3e204]:
+      - generic [ref=f3e205]:
+        - generic [ref=f3e206]: FO
+        - generic [ref=f3e208]:
+          - text: FINOPS COST OPERATIONS
+          - heading "成本总览" [level=1] [ref=f3e209]
+          - paragraph [ref=f3e210]: 统一观察成本、预算、归属和优化进度，所有金额来自 FinOps 标准账单事实
+        - generic [ref=f3e211]:
+          - generic [ref=f3e212]: 成本事实已连接
+          - generic [ref=f3e214]: 观测 等待数据
+        - generic [ref=f3e215]:
+          - combobox "选择成本账期" [ref=f3e222]: 2026-07
+          - button "刷新" [disabled]
+        - generic [ref=f3e224]:
+          - generic [ref=f3e226] [cursor=pointer]:
+            - generic:
+              - combobox [ref=f3e228]
+              - generic [ref=f3e229]: 全部部门
+          - generic [ref=f3e236]:
+            - combobox [ref=f3e238]
+            - generic [ref=f3e239]: 全部业务系统
+          - generic [ref=f3e246]:
+            - combobox [ref=f3e248]
+            - generic [ref=f3e249]: 全部应用
+          - generic [ref=f3e255] [cursor=pointer]:
+            - generic:
+              - combobox [ref=f3e257]
+              - generic [ref=f3e258]: 全部环境
+          - generic [ref=f3e265]:
+            - combobox [ref=f3e267]
+            - generic [ref=f3e268]: 全部成本中心
+          - generic [ref=f3e274] [cursor=pointer]:
+            - generic:
+              - combobox [ref=f3e276]
+              - generic [ref=f3e277]: 全部云厂商
+      - region "成本核心指标" [ref=f3e282]:
+        - article [ref=f3e283]:
+          - generic [ref=f3e284]: 本月云成本
+          - strong [ref=f3e286]: ¥0.00
+          - paragraph [ref=f3e287]: 2026-07 标准账单费用
+        - article [ref=f3e288]:
+          - generic [ref=f3e289]: 月末预测
+          - strong [ref=f3e291]: ¥0.00
+          - paragraph [ref=f3e292]: 基于 0 天真实费用
+        - article [ref=f3e293]:
+          - generic [ref=f3e294]: 预算偏差
+          - strong [ref=f3e296]: ¥0.00
+          - paragraph [ref=f3e297]: 当前预算 ¥0.00
+        - article [ref=f3e298]:
+          - generic [ref=f3e299]: 成本环比
+          - strong [ref=f3e301]: 0.0%
+          - paragraph [ref=f3e302]: 对比 上一账期
+        - article [ref=f3e303]:
+          - generic [ref=f3e304]: 优化空间
+          - strong [ref=f3e306]: ¥0.00
+          - paragraph [ref=f3e307]: 0 项责任逾期
+      - generic [ref=f3e308]:
+        - article [ref=f3e309]:
+          - generic [ref=f3e310]:
+            - generic [ref=f3e311]:
+              - text: COST TRAJECTORY
+              - heading "十二个月成本走势" [level=2] [ref=f3e312]
+              - paragraph [ref=f3e313]: 实际成本按月聚合；预算线与月末预测只表示当前选中账期
+            - generic [ref=f3e314]: 0 个真实账期
+          - img "费用趋势" [ref=f3e316]:
+            - generic [ref=f3e317]: 当前期间没有真实费用趋势
+            - generic [ref=f3e318]: 正在更新图表
+        - article [ref=f3e324]:
+          - generic [ref=f3e326]:
+            - text: ALLOCATION COVERAGE
+            - heading "成本归属结构" [level=2] [ref=f3e327]
+            - paragraph [ref=f3e328]: 已确认归属与待治理费用的真实比例
+          - img "成本归属覆盖率" [ref=f3e330]:
+            - generic [ref=f3e331]: 当前账期没有可分摊费用
+            - generic [ref=f3e332]: 正在更新图表
+      - generic [ref=f3e338]:
+        - article [ref=f3e339]:
+          - generic [ref=f3e340]:
+            - generic [ref=f3e341]:
+              - text: BUSINESS RANK
+              - heading "业务系统成本 Top 10" [level=2] [ref=f3e342]
+            - generic [ref=f3e343]:
+              - text: 点击进入完整视图
+              - button "查看全部" [ref=f3e344] [cursor=pointer]
+          - img "业务系统成本排名" [ref=f3e347]:
+            - generic [ref=f3e348]: 当前账期没有已归属业务成本
+        - article [ref=f3e353]:
+          - generic [ref=f3e354]:
+            - generic [ref=f3e355]:
+              - text: CLOUD MIX
+              - heading "云厂商费用构成" [level=2] [ref=f3e356]
+            - generic [ref=f3e357]: 0 家云厂商
+          - img "云厂商费用构成" [ref=f3e359]:
+            - generic [ref=f3e360]: 当前账期没有云费用
+        - article [ref=f3e365]:
+          - generic [ref=f3e366]:
+            - generic [ref=f3e367]:
+              - text: ENVIRONMENT MIX
+              - heading "环境费用构成" [level=2] [ref=f3e368]
+            - generic [ref=f3e369]: 0 个环境
+          - img "环境费用构成" [ref=f3e371]:
+            - generic [ref=f3e372]: 当前账期没有环境归属费用
+      - article [ref=f3e377]:
+        - generic [ref=f3e378]:
+          - generic [ref=f3e379]:
+            - text: COST FLOW
+            - heading "成本流向" [level=2] [ref=f3e380]
+            - paragraph [ref=f3e381]: 云厂商 → 产品 → 资源类型 → 业务系统；未归属费用单独进入治理节点
+          - generic [ref=f3e382]: 当前筛选无成本流
+        - img "成本流向桑基图" [ref=f3e385]:
+          - generic [ref=f3e386]: 成本流向数据尚未形成
+          - generic [ref=f3e387]: 正在更新图表
+      - generic [ref=f3e393]:
+        - article [ref=f3e394]:
+          - generic [ref=f3e395]:
+            - generic [ref=f3e396]:
+              - text: BUDGET RISK
+              - heading "预算风险" [level=2] [ref=f3e397]
+            - generic [ref=f3e398]: 0 项需关注
+          - generic [ref=f3e400]:
+            - strong [ref=f3e401]: 预算运行平稳
+            - generic [ref=f3e402]: 当前账期没有预算预警
+        - article [ref=f3e407]:
+          - generic [ref=f3e408]:
+            - generic [ref=f3e409]:
+              - text: SAVINGS DELIVERY
+              - heading "优化闭环" [level=2] [ref=f3e410]
+            - generic [ref=f3e411]:
+              - text: 0.0% 已闭环
+              - button "进入工作台" [ref=f3e412] [cursor=pointer]
+          - generic [ref=f3e415]:
+            - generic [ref=f3e416]:
+              - generic [ref=f3e417]: 建议处置进度
+              - strong [ref=f3e418]: 0.0%
+            - progressbar [ref=f3e419]
+            - generic [ref=f3e422]:
+              - generic [ref=f3e423]:
+                - term [ref=f3e424]: 待处理
+                - definition [ref=f3e425]: "0"
+              - generic [ref=f3e426]:
+                - term [ref=f3e427]: 责任逾期
+                - definition [ref=f3e428]: "0"
+              - generic [ref=f3e429]:
+                - term [ref=f3e430]: 预估节省
+                - definition [ref=f3e431]: ¥0.00
+              - generic [ref=f3e432]:
+                - term [ref=f3e433]: 已验证节省
+                - definition [ref=f3e434]: ¥0.00

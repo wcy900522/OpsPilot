@@ -1,0 +1,145 @@
+# ============================================================================
+# TLS / HTTPS 配置模板 —— 预留，当前【不生效】
+# ============================================================================
+#
+# 证书上线后再配置。本文件不会被 nginx 读取：镜像只加载 /etc/nginx/conf.d/*.conf，
+# 而本文件扩展名是 .conf.example，因此放进去也不会被加载。
+#
+# ---------------------------------------------------------------------------
+# 启用步骤（拿到证书后）
+# ---------------------------------------------------------------------------
+# 1. 把证书和私钥挂载进容器（docker-compose.yml 的 frontend 服务）：
+#
+#      volumes:
+#        - ./deploy/certs:/etc/nginx/certs:ro
+#
+#    目录内需要：
+#      fullchain.pem   服务器证书 + 中间证书（顺序：站点证书在前）
+#      privkey.pem     私钥，权限 600，不要提交进 git
+#
+# 2. 启用本文件：
+#
+#      cp frontend/nginx.tls.conf.example deploy/nginx/tls.conf
+#    并在 docker-compose.yml 挂载为 /etc/nginx/conf.d/tls.conf
+#
+# 3. 关闭明文入口。frontend/nginx.conf 里的 `listen 80` server 块要么删除，
+#    要么只保留下面第 1 个 server 块（仅做 ACME 校验 + 跳转 443）。
+#    两个文件同时监听 80 会导致 nginx 启动失败（duplicate default server）。
+#
+# 4. 后端同步开启（否则 Cookie/跳转链路会不一致）：
+#      APP_ENV=production
+#      CORS_ORIGINS=https://你的域名        # 不要用 *
+#
+# 5. 验证（务必逐条执行并留存输出）：
+#      curl -I  http://你的域名/            # 期望 301 -> https
+#      curl -I  https://你的域名/           # 期望 200 + 下面全部安全头
+#      openssl s_client -connect 你的域名:443 -tls1_1 </dev/null   # 期望握手失败
+#      nginx -t                             # 语法自检
+#
+# ---------------------------------------------------------------------------
+# 注意：HSTS 一旦下发，浏览器会在 max-age 期间强制 HTTPS。证书未就绪就下发
+# 会造成站点在缓存期内无法用 HTTP 访问。因此先用注释里的短 max-age 试跑，
+# 确认无误后再改成 31536000 并加 preload。
+# ---------------------------------------------------------------------------
+
+
+# --------------------------------------------------------------------------- #
+# 1) 明文入口：仅用于 ACME 续期校验，其余一律跳转 HTTPS
+# --------------------------------------------------------------------------- #
+limit_req_zone $binary_remote_addr zone=opspilot_tls_login:10m rate=5r/s;
+
+server {
+    listen 80;
+    server_name _;
+
+    # certbot webroot 校验路径，保持明文可访问
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+
+# --------------------------------------------------------------------------- #
+# 2) HTTPS 主入口
+# --------------------------------------------------------------------------- #
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name _;
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+
+    # 只保留 TLS 1.2/1.3；1.0/1.1 已被主流合规基线判定为不合格
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # OCSP stapling（需要 fullchain 含中间证书）
+    ssl_stapling        on;
+    ssl_stapling_verify on;
+    resolver            127.0.0.11 valid=300s;   # docker 内置 DNS
+    resolver_timeout    5s;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # ---- 安全响应头 ----
+    # 先用 max-age=300 观察一周，确认证书续期链路稳定后再换成下面那行。
+    add_header Strict-Transport-Security "max-age=300" always;
+    # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Resource-Policy "same-origin" always;
+
+    # CSP：Element Plus + Vue 运行时需要 inline style；xterm.js 用 blob worker。
+    # 'unsafe-inline' 仅授予 style-src，script-src 不放开。
+    # 上线前请按实际域名收紧 connect-src（含 wss:// 终端地址）。
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' wss: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+
+    client_max_body_size 200m;
+
+    location /assets/ {
+        expires 30d;
+        try_files $uri =404;
+    }
+
+    location = /api/auth/login {
+        limit_req zone=opspilot_tls_login burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass http://backend:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /api/ {
+        proxy_pass http://backend:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        # X-Real-IP 由 nginx 覆写，后端据此做登录限流（CLIENT_IP_HEADER=x-real-ip）
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

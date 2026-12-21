@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly isolated restore check for knowledge backups
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=10m
+Unit=opspilot-knowledge-restore-check.service
+
+[Install]
+WantedBy=timers.target

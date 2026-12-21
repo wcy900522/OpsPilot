@@ -1,0 +1,1 @@
+{"checks":[{"name":"全部资源入口提供类型筛选","pass":true},{"name":"全部资源入口可筛选云盘","pass":true},{"name":"重置恢复全部类型","pass":true},{"name":"全部资源入口手机无横向溢出","pass":true},{"name":"全部资源入口无脚本异常","pass":true}],"errors":[]}

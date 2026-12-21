@@ -11,19 +11,45 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_permission
+from app.core.audit_change import record_audit_change
 from app.database.session import get_db
 from app.models.user import User
 from app.models.operations import OpsCommandLog, OpsSession, OpsSessionRecord
 from app.schemas.common import ApiResponse, ok
 from app.core.exceptions import AppException
+from app.services.rbac_service import RBACService
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops", tags=["运维中心 Operations"])
+
+
+def _recording_with_access(
+    db: Session, user: User, recording_id: int, permission: str
+) -> OpsSession:
+    """Resolve a recording and enforce its resource-level permission."""
+    recording = db.get(OpsSession, recording_id)
+    if not recording:
+        raise AppException("Recording not found", status_code=404)
+    RBACService.require_resource_access(db, user, recording.resource_id, permission)
+    return recording
+
+
+def _audit_recording_snapshot(session: OpsSession) -> dict:
+    """Allowlist recording lifecycle state and exclude replay content."""
+    return {
+        "id": session.id,
+        "session_id": session.session_id,
+        "user_id": session.user_id,
+        "resource_id": session.resource_id,
+        "protocol": session.protocol,
+        "status": session.status,
+        "duration_seconds": session.duration_seconds,
+    }
 
 
 @router.get(
@@ -43,7 +69,13 @@ def list_recordings(
     try:
         filters = []
         if session_id:
+            _recording_with_access(db, user, session_id, "audit")
             filters.append(OpsSession.id == session_id)
+            resource_ids: set[int] | None = None
+        else:
+            resource_ids = RBACService.accessible_resource_ids(db, user, "audit")
+        if resource_ids is not None:
+            filters.append(OpsSession.resource_id.in_(resource_ids))
         if keyword:
             filters.append(OpsSession.session_id.ilike(f"%{keyword}%"))
 
@@ -96,9 +128,7 @@ def get_recording(
 ):
     """Get recording details."""
     try:
-        recording = db.get(OpsSession, recording_id)
-        if not recording:
-            raise AppException("Recording not found", status_code=404)
+        recording = _recording_with_access(db, user, recording_id, "audit")
 
         command_count = db.scalar(
             select(func.count(OpsCommandLog.id)).where(OpsCommandLog.session_id == recording.id)
@@ -135,9 +165,7 @@ def get_recording_playback(
 ):
     """Get recording playback data."""
     try:
-        recording = db.get(OpsSession, recording_id)
-        if not recording:
-            raise AppException("Recording not found", status_code=404)
+        recording = _recording_with_access(db, user, recording_id, "audit")
 
         started_at = recording.started_at or recording.created_at
         if end is None:
@@ -216,18 +244,22 @@ def get_recording_playback(
 )
 def start_recording(
     recording_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "session_manage")),
 ):
     """Start session recording."""
     try:
-        recording = db.get(OpsSession, recording_id)
-        if not recording:
-            raise AppException("Recording not found", status_code=404)
+        recording = _recording_with_access(db, user, recording_id, "terminal")
 
+        before = _audit_recording_snapshot(recording)
         recording.status = "online"
         recording.started_at = datetime.utcnow()
         db.commit()
+        record_audit_change(
+            request, entity="ops_session_recording", entity_id=recording.id,
+            before=before, after=_audit_recording_snapshot(recording),
+        )
 
         return ok({"message": "Recording started"})
     except AppException:
@@ -244,15 +276,15 @@ def start_recording(
 )
 def stop_recording(
     recording_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "session_manage")),
 ):
     """Stop session recording."""
     try:
-        recording = db.get(OpsSession, recording_id)
-        if not recording:
-            raise AppException("Recording not found", status_code=404)
+        recording = _recording_with_access(db, user, recording_id, "terminal")
 
+        before = _audit_recording_snapshot(recording)
         recording.status = "closed"
         recording.ended_at = datetime.utcnow()
 
@@ -262,6 +294,10 @@ def stop_recording(
             )
 
         db.commit()
+        record_audit_change(
+            request, entity="ops_session_recording", entity_id=recording.id,
+            before=before, after=_audit_recording_snapshot(recording),
+        )
 
         return ok({
             "message": "Recording stopped",
@@ -281,17 +317,21 @@ def stop_recording(
 )
 def delete_recording(
     recording_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_permission("ops", "session_manage")),
 ):
     """Delete recording."""
     try:
-        recording = db.get(OpsSession, recording_id)
-        if not recording:
-            raise AppException("Recording not found", status_code=404)
+        recording = _recording_with_access(db, user, recording_id, "terminal")
 
+        before = _audit_recording_snapshot(recording)
         db.delete(recording)
         db.commit()
+        record_audit_change(
+            request, entity="ops_session_recording", entity_id=recording_id,
+            before=before, after={"deleted": True},
+        )
 
         return ok({"message": "Recording deleted"})
     except AppException:

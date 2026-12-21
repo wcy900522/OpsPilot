@@ -1,0 +1,14 @@
+[
+  {
+    "name": "kubernetes/KubernetesArgoCD.vue",
+    "readers": [
+      "loadServers",
+      "loadActiveTab",
+      "loadApplications"
+    ],
+    "tables": 6,
+    "pagination": 0,
+    "statusColumns": 1,
+    "header": "PageHeader"
+  }
+]

@@ -1,0 +1,193 @@
+diff --git a/backend/app/api/sync_tasks.py b/backend/app/api/sync_tasks.py
+index 4c4f1e2..714401c 100644
+--- a/backend/app/api/sync_tasks.py
++++ b/backend/app/api/sync_tasks.py
+@@ -4,6 +4,7 @@ from __future__ import annotations
+ from typing import Optional
+ 
+ from fastapi import APIRouter, Depends, Query
++from pydantic import AwareDatetime
+ from sqlalchemy.orm import Session
+ 
+ from app.api.deps import require_permission
+@@ -27,9 +28,12 @@ def list_sync_tasks(
+     account_id: Optional[int] = Query(None),
+     page: int = Query(1, ge=1),
+     page_size: int = Query(20, ge=1, le=200),
++    status: str | None = None,
++    observed_at: AwareDatetime | None = None,
+ ):
+     return ok(
+         sync_task_service.list_sync_tasks(
+-            db, account_id=account_id, page=page, page_size=page_size
++            db, account_id=account_id, page=page, page_size=page_size,
++            status=status, observed_at=observed_at,
+         )
+     )
+diff --git a/backend/app/services/dashboard_service.py b/backend/app/services/dashboard_service.py
+index 21f381b..acac1e8 100644
+--- a/backend/app/services/dashboard_service.py
++++ b/backend/app/services/dashboard_service.py
+@@ -95,7 +95,7 @@ def get_operations_summary(db: Session) -> dict:
+         db,
+         SyncTask,
+         SyncTask.status == "failed",
+-        SyncTask.start_time >= cutoff,
++        SyncTask.start_time.between(cutoff, now),
+     )
+     cloud_task_backlog = _count(
+         db,
+diff --git a/backend/app/services/sync_task_service.py b/backend/app/services/sync_task_service.py
+index f57192a..d52df40 100644
+--- a/backend/app/services/sync_task_service.py
++++ b/backend/app/services/sync_task_service.py
+@@ -1,6 +1,7 @@
+ """Sync task (log) query service."""
+ from __future__ import annotations
+ 
++from datetime import datetime, timedelta, timezone
+ from typing import Optional
+ 
+ from sqlalchemy import func, select
+@@ -16,26 +17,32 @@ def list_sync_tasks(
+     db: Session,
+     *,
+     account_id: Optional[int] = None,
++    status: str | None = None,
++    observed_at: datetime | None = None,
+     page: int = 1,
+     page_size: int = 20,
+ ) -> Page[SyncTaskOut]:
+-    base = select(SyncTask)
++    filters = []
+     if account_id:
+-        base = base.where(SyncTask.account_id == account_id)
++        filters.append(SyncTask.account_id == account_id)
++    if status:
++        filters.append(SyncTask.status == status)
++    if observed_at is not None:
++        end = observed_at.astimezone(timezone.utc)
++        filters.append(SyncTask.start_time.between(end - timedelta(hours=24), end))
+ 
+     total = db.execute(
+-        select(func.count()).select_from(base.subquery())
++        select(func.count()).select_from(SyncTask).where(*filters)
+     ).scalar_one()
+ 
+     stmt = (
+         select(SyncTask, CloudAccount.name, CloudAccount.cloud_type)
+         .join(CloudAccount, CloudAccount.id == SyncTask.account_id)
++        .where(*filters)
+         .order_by(SyncTask.id.desc())
+         .offset((page - 1) * page_size)
+         .limit(page_size)
+     )
+-    if account_id:
+-        stmt = stmt.where(SyncTask.account_id == account_id)
+ 
+     rows = db.execute(stmt).all()
+     items = []
+diff --git a/frontend/src/views/Dashboard.vue b/frontend/src/views/Dashboard.vue
+index 587d3fb..2fa7fe8 100644
+--- a/frontend/src/views/Dashboard.vue
++++ b/frontend/src/views/Dashboard.vue
+@@ -111,6 +111,7 @@ const eventsStale = computed(() => !!eventsObservedAt.value && !isDashboardFresh
+ const signalStale = computed(() => !!signalsObservedAt.value && !isDashboardFresh(signalsObservedAt.value, now.value))
+ const kubernetesValid = computed(() => summaryValid.value && ['healthy', 'degraded', 'unavailable'].includes(serviceStatus('kubernetes')))
+ const observedAt = computed(() => summary.value?.observed_at || null)
++const syncFailureTarget = computed(() => ({ path: '/cmdb/sync-tasks', query: { status: 'failed', observed_at: observedAt.value || undefined } }))
+ const executionFailures = computed(() => Number(summary.value?.cloud_operations.failed || 0)
+   + Number(summary.value?.automation.failed || 0)
+   + Number(summary.value?.delivery.failed || 0))
+@@ -128,7 +129,7 @@ const coreMetrics = computed<DashboardMetricView[]>(() => {
+   return [
+     {key:'alerts',label:'活动告警',value:valid ? d.alerts.active : null,context:valid ? `严重 ${d.alerts.critical} · 当前活动` : '摘要不可用',tone:valid ? d.alerts.critical ? 'danger' : d.alerts.active ? 'warning' : 'success' : 'neutral',icon:Bell,target:{path:'/monitoring/alerts',query:{status:'firing,active'}}},
+     {key:'execution',label:'失败执行',value:valid ? executionFailures.value : null,context:'云操作 / 自动化 / 发布 · 24H',tone:valid ? executionFailures.value ? 'danger' : 'success' : 'neutral',icon:Operation,target:{path:'/cloud-resource-center/operations',query:{status:'failed'}}},
+-    {key:'sync',label:'同步失败',value:valid ? d.cloud_sync.failed : null,context:'按同步开始时间 · 24H',tone:valid ? d.cloud_sync.failed ? 'danger' : 'success' : 'neutral',icon:Connection,target:{path:'/cmdb/sync-tasks',query:{status:'failed'}}},
++    {key:'sync',label:'同步失败',value:valid ? d.cloud_sync.failed : null,context:'按同步开始时间 · 24H',tone:valid ? d.cloud_sync.failed ? 'danger' : 'success' : 'neutral',icon:Connection,target:syncFailureTarget.value},
+     {key:'kubernetes',label:'异常集群',value:k8sValid ? d.kubernetes.unhealthy : null,context:k8sValid ? `共 ${d.kubernetes.configured} 个已配置集群` : d?.kubernetes.status === 'unconfigured' ? '尚未配置集群' : '快照未知或过期',tone:k8sValid ? d.kubernetes.unhealthy ? 'danger' : 'success' : 'neutral',icon:Platform,target:{path:'/kubernetes/overview'}},
+     {key:'backlog',label:'云任务积压',value:valid ? d.cloud_operations.backlog : null,context:'排队与执行中 · 不等于故障',tone:valid ? 'info' : 'neutral',icon:Operation,target:{path:'/cloud-resource-center/tasks'}},
+     {key:'monitoring',label:'监控接入',value:monitorValid ? d.monitoring.healthy : null,display:monitorValid ? `${d.monitoring.healthy} / ${d.monitoring.configured}` : '—',context:monitorValid ? '健康 / 已配置数据源' : d?.monitoring.status === 'unconfigured' ? '尚未配置监控数据源' : '快照未知或过期',tone:monitorValid ? d.monitoring.status === 'healthy' ? 'success' : 'warning' : 'neutral',icon:Connection,target:{path:'/monitoring/overview'}},
+@@ -229,7 +230,7 @@ function goRisk(key: string) {
+   const targets: Record<string, DashboardRouteTarget> = {
+     alerts: { path: '/monitoring/alerts', query: { status: 'firing,active' } },
+     executions: { path: '/cloud-resource-center/operations', query: { status: 'failed' } },
+-    sync: { path: '/cmdb/sync-tasks', query: { status: 'failed' } },
++    sync: syncFailureTarget.value,
+     kubernetes: { path: '/kubernetes/overview', query: { health: 'unhealthy' } },
+     cost: { path: '/finops/governance' },
+   }
+diff --git a/frontend/src/views/cmdb/SyncTasks.vue b/frontend/src/views/cmdb/SyncTasks.vue
+index b6c4f06..32dd99e 100644
+--- a/frontend/src/views/cmdb/SyncTasks.vue
++++ b/frontend/src/views/cmdb/SyncTasks.vue
+@@ -16,9 +16,13 @@
+     <DataTableCard>
+       <template #filters>
+         <ListFilterBar label="同步日志筛选">
+-          <el-select v-model="accountId" placeholder="按云账号筛选" clearable filterable @change="applyFilter">
++          <el-select :model-value="accountId" aria-label="云账号" placeholder="按云账号筛选" clearable filterable @change="value => updateFilter('account_id', value)">
+             <el-option v-for="a in accounts" :key="a.id" :label="a.name" :value="a.id" />
+           </el-select>
++          <el-select :model-value="status" placeholder="全部状态" aria-label="同步状态" clearable @change="value => updateFilter('status', value)">
++            <el-option v-for="(label, key) in SYNC_STATUS_LABELS" :key="key" :label="label" :value="key" />
++          </el-select>
++          <el-tag v-if="observedAt" closable @close="updateFilter('observed_at', null)">截至 {{ formatTime(observedAt) }} 的 24 小时</el-tag>
+           <template #actions><el-button :icon="Refresh" @click="load">刷新</el-button></template>
+         </ListFilterBar>
+       </template>
+@@ -117,12 +121,13 @@ import ListFilterBar from '@/components/common/ListFilterBar.vue'
+ import DataTableCard from '@/components/common/DataTableCard.vue'
+ import { listColumns } from '@/components/common/listColumns'
+ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+-import { useRoute } from 'vue-router'
++import { useRoute, useRouter } from 'vue-router'
+ import { InfoFilled, Refresh, WarnTriangleFilled } from '@element-plus/icons-vue'
+ import * as syncTasksApi from '@/api/syncTasks'
+ import * as accountsApi from '@/api/accounts'
+ import {
+   CLOUD_TAG_TYPE,
++  SYNC_STATUS_LABELS,
+   cloudLabel,
+   syncStatusLabel,
+   syncTriggerLabel,
+@@ -144,11 +149,17 @@ const total = ref(0)
+ const page = ref(1)
+ const pageSize = ref(20)
+ const route = useRoute()
++const router = useRouter()
+ function accountFromQuery(value) {
+   const id = Number(value)
+   return Number.isInteger(id) && id > 0 ? id : null
+ }
+-const accountId = ref(accountFromQuery(route.query.account_id))
++const accountId = computed(() => accountFromQuery(route.query.account_id))
++const status = computed(() => typeof route.query.status === 'string' ? route.query.status : '')
++const observedAt = computed(() => typeof route.query.observed_at === 'string' ? route.query.observed_at : '')
++function updateFilter(key, value) {
++  router.replace({ path: route.path, query: { ...route.query, [key]: value || undefined }, hash: route.hash })
++}
+ const accounts = shallowRef([])
+ const errorVisible = ref(false)
+ const selectedError = ref(null)
+@@ -178,6 +189,8 @@ async function load() {
+   try {
+     const params = { page: page.value, page_size: pageSize.value }
+     if (accountId.value != null) params.account_id = accountId.value
++    if (status.value) params.status = status.value
++    if (observedAt.value) params.observed_at = observedAt.value
+     const data = await syncTasksApi.listSyncTasks(params)
+  if (!_isCurrentQuery()) return;
+ 
+@@ -195,10 +208,7 @@ function applyFilter() {
+   load()
+ }
+ 
+-watch(() => route.query.account_id, value => {
+-  accountId.value = accountFromQuery(value)
+-  applyFilter()
+-})
++watch([accountId, status, observedAt], applyFilter)
+ 
+ function onSizeChange() {
+   page.value = 1

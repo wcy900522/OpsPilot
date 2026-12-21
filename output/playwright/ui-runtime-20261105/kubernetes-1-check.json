@@ -1,0 +1,876 @@
+{
+  "checks": [
+    {
+      "name": "/kubernetes/workloads/pods 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/pods 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/pods 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/pods 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/pods 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/pods empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/pods forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/deployments 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/deployments empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/deployments forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/statefulsets forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/daemonsets forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/replicasets forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/jobs 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/jobs empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/jobs forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/workloads/cronjobs forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services 正常读取",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services 统一标题",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services 1440px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1440,
+        "content": 1216,
+        "client": 1216
+      }
+    },
+    {
+      "name": "/kubernetes/network/services 1280px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 1280,
+        "content": 1056,
+        "client": 1056
+      }
+    },
+    {
+      "name": "/kubernetes/network/services 980px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 980,
+        "content": 916,
+        "client": 916
+      }
+    },
+    {
+      "name": "/kubernetes/network/services 760px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 760,
+        "content": 696,
+        "client": 696
+      }
+    },
+    {
+      "name": "/kubernetes/network/services 390px 无横向溢出",
+      "pass": true,
+      "detail": {
+        "document": 390,
+        "content": 326,
+        "client": 326
+      }
+    },
+    {
+      "name": "/kubernetes/network/services empty 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services error 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services error 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services forbidden 状态明确",
+      "pass": true
+    },
+    {
+      "name": "/kubernetes/network/services forbidden 不显示旧列表",
+      "pass": true
+    },
+    {
+      "name": "页面无脚本异常",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "path": "/kubernetes/workloads/pods",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/pods",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/deployments",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/statefulsets",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/daemonsets",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/replicasets",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/jobs",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/workloads/cronjobs",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "width": 1440,
+      "document": 1440,
+      "content": 1216,
+      "client": 1216
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "width": 1280,
+      "document": 1280,
+      "content": 1056,
+      "client": 1056
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "width": 980,
+      "document": 980,
+      "content": 916,
+      "client": 916
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "width": 760,
+      "document": 760,
+      "content": 696,
+      "client": 696
+    },
+    {
+      "path": "/kubernetes/network/services",
+      "width": 390,
+      "document": 390,
+      "content": 326,
+      "client": 326
+    }
+  ],
+  "errors": [],
+  "routes": 8
+}

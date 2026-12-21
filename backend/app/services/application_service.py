@@ -1,13 +1,13 @@
 """Application Center domain service."""
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timezone
 from decimal import Decimal
 import re
 from typing import Any, Optional
 
-import httpx
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
@@ -18,6 +18,7 @@ from app.models.application_resource import ApplicationRuntimeBinding
 from app.models.ci_platform import CIPlatform, Pipeline
 from app.models.cloud_account import CloudAccount
 from app.models.cloud_resource import CloudResource
+from app.services.resource_visibility import resource_display_condition
 from app.models.environment import Environment
 from app.models.finops import ApplicationResourceBinding, BusinessSystem
 from app.models.k8s import K8sCluster, K8sDeployment, K8sIngressResource, K8sNamespace, K8sServiceResource
@@ -51,7 +52,14 @@ from app.schemas.application import (
     TopologyNode,
 )
 from app.schemas.common import Page
+from app.services.notification_sender import (
+    external_http_client,
+    guard_external_url,
+    resilient_external_request,
+)
+from app.services.kubernetes_access_service import KubernetesAccessService
 from app.services.release_service import ReleaseService
+from app.utils.name_matching import normalize_application_tags
 
 
 def utcnow() -> datetime:
@@ -62,7 +70,19 @@ class ApplicationService:
     """Service methods for application, environment and runtime asset bindings."""
 
     @staticmethod
-    def _audit_value(value: Any) -> Any:
+    def _audit_value(field: str, value: Any) -> Any:
+        """Return a safe value for the application-local audit table.
+
+        This table is separately queryable from the generic operation log, so
+        middleware redaction cannot protect it. URLs, tokens, arbitrary config
+        and free-form descriptions are evidence of a change only; their actual
+        values do not belong in an audit record.
+        """
+        if field in {
+            "api_token", "base_url", "config", "last_error", "description",
+            "tags", "git_repo", "access_url", "cost_center_code", "release_notes",
+        }:
+            return {"configured": bool(value)}
         if isinstance(value, datetime):
             return value.isoformat()
         return value
@@ -85,6 +105,7 @@ class ApplicationService:
     @staticmethod
     def _application_query(
         *,
+        application_ids: set[int] | None = None,
         keyword: Optional[str] = None,
         name: Optional[str] = None,
         code: Optional[str] = None,
@@ -96,6 +117,8 @@ class ApplicationService:
         created_end: Optional[datetime] = None,
     ) -> Select:
         stmt = select(Application)
+        if application_ids is not None:
+            stmt = stmt.where(Application.id.in_(application_ids))
         if keyword:
             like = f"%{keyword.strip()}%"
             stmt = stmt.where(
@@ -190,6 +213,7 @@ class ApplicationService:
     def list_applications(
         db: Session,
         *,
+        application_ids: set[int] | None = None,
         page: int = 1,
         page_size: int = 20,
         skip: Optional[int] = None,
@@ -216,6 +240,7 @@ class ApplicationService:
             page = (skip // page_size) + 1
 
         base = ApplicationService._application_query(
+            application_ids=application_ids,
             keyword=keyword,
             name=name,
             code=code,
@@ -309,19 +334,24 @@ class ApplicationService:
         ApplicationService._ensure_user(db, actual_owner_id)
         ApplicationService._ensure_business_system(db, payload.business_system_id)
         ApplicationService._assert_unique_application(db, name=payload.name, code=payload.code)
+        # Copy defaults once at creation; later master-data edits never overwrite overrides.
+        system = db.get(BusinessSystem, payload.business_system_id) if payload.business_system_id else None
+        inherited = {field: getattr(payload, field) or (getattr(system, field) if system else None)
+                     for field in ("department", "business_line", "cost_center_code")}
         app = Application(
             name=payload.name,
             code=payload.code,
             owner_id=actual_owner_id,
             business_system_id=payload.business_system_id,
-            business_line=payload.business_line,
-            department=payload.department,
-            cost_center_code=payload.cost_center_code,
+            business_line=inherited["business_line"],
+            department=inherited["department"],
+            cost_center_code=inherited["cost_center_code"],
             git_repo=payload.git_repo,
             access_url=str(payload.access_url) if payload.access_url else None,
             service_type=payload.service_type,
             level=payload.level,
             criticality=payload.criticality,
+            lifecycle_status=payload.lifecycle_status,
             tags=payload.tags,
             description=payload.description,
             status=payload.status,
@@ -357,6 +387,8 @@ class ApplicationService:
         data = payload.model_dump(exclude_unset=True) if payload is not None else {k: v for k, v in kwargs.items() if v is not None}
         if not data:
             return app
+        if "tags" in data:
+            data["tags"] = normalize_application_tags(data["tags"])
         if "owner_id" in data and data["owner_id"] is not None:
             ApplicationService._ensure_user(db, data["owner_id"])
         if "business_system_id" in data:
@@ -372,7 +404,10 @@ class ApplicationService:
             if field == "access_url" and value is not None:
                 value = str(value)
             if hasattr(app, field) and getattr(app, field) != value:
-                changes[field] = {"old": getattr(app, field), "new": value}
+                changes[field] = {
+                    "old": ApplicationService._audit_value(field, getattr(app, field)),
+                    "new": ApplicationService._audit_value(field, value),
+                }
                 setattr(app, field, value)
         if changes:
             ApplicationService.create_audit_log(
@@ -412,12 +447,15 @@ class ApplicationService:
     def _environment_query(
         *,
         app_id: Optional[int] = None,
+        application_ids: set[int] | None = None,
         keyword: Optional[str] = None,
         name: Optional[str] = None,
         env_type: Optional[str] = None,
         status: Optional[str] = None,
     ) -> Select:
         stmt = select(Environment)
+        if application_ids is not None:
+            stmt = stmt.where(Environment.application_id.in_(application_ids))
         if app_id:
             stmt = stmt.where(Environment.application_id == app_id)
         if keyword:
@@ -440,6 +478,9 @@ class ApplicationService:
             .where(
                 ApplicationResourceBinding.environment_id.in_(env_ids),
                 ApplicationResourceBinding.valid_to.is_(None),
+                ApplicationResourceBinding.cloud_resource_id.not_in(
+                    select(CloudResource.id).where(~resource_display_condition())
+                ),
             )
             .group_by(ApplicationResourceBinding.environment_id)
         ).all()
@@ -470,6 +511,7 @@ class ApplicationService:
         db: Session,
         application_id: Optional[int] = None,
         *,
+        application_ids: set[int] | None = None,
         page: int = 1,
         page_size: int = 100,
         keyword: Optional[str] = None,
@@ -482,6 +524,7 @@ class ApplicationService:
             raise AppException("应用不存在", status_code=404)
         base = ApplicationService._environment_query(
             app_id=application_id,
+            application_ids=application_ids,
             keyword=keyword,
             name=name,
             env_type=env_type,
@@ -603,7 +646,10 @@ class ApplicationService:
         changes: dict[str, Any] = {}
         for field, value in data.items():
             if hasattr(env, field) and getattr(env, field) != value:
-                changes[field] = {"old": getattr(env, field), "new": value}
+                changes[field] = {
+                    "old": ApplicationService._audit_value(field, getattr(env, field)),
+                    "new": ApplicationService._audit_value(field, value),
+                }
                 setattr(env, field, value)
         if changes:
             ApplicationService.create_audit_log(
@@ -641,6 +687,34 @@ class ApplicationService:
         db.commit()
 
     # ---- resource binding ------------------------------------------------ #
+    @staticmethod
+    def _binding_audit_detail(
+        binding: ApplicationResourceBinding | ApplicationRuntimeBinding,
+    ) -> dict[str, Any]:
+        """Keep relationship evidence without retaining target inventory data.
+
+        Binding audits are queryable through the application audit feed after a
+        CMDB/Kubernetes grant may have been withdrawn. Names, IPs, account
+        metadata and namespace text therefore must not be copied there.
+        """
+        if isinstance(binding, ApplicationResourceBinding):
+            return {
+                "binding_source": "cloud",
+                "target_type": "cloud_resource",
+                "resource_id": binding.cloud_resource_id,
+                "relation_type": binding.relation_role,
+            }
+        return {
+            "binding_source": "runtime",
+            "target_type": binding.target_type,
+            "k8s_cluster_id": binding.k8s_cluster_id,
+            "k8s_deployment_id": binding.k8s_deployment_id,
+            "k8s_service_id": binding.k8s_service_id,
+            "k8s_ingress_id": binding.k8s_ingress_id,
+            "namespace_configured": bool(binding.namespace),
+            "relation_type": binding.relation_type,
+        }
+
     @staticmethod
     def _binding_identity(payload: ResourceBindingCreate) -> tuple[str, Any]:
         if payload.target_type == "cloud_resource":
@@ -759,7 +833,7 @@ class ApplicationService:
         operator_id: Optional[int] = None,
     ) -> ApplicationResourceBinding | ApplicationRuntimeBinding:
         env = ApplicationService._ensure_environment(db, app_id, env_id)
-        target = ApplicationService._validate_binding_target(db, payload)
+        ApplicationService._validate_binding_target(db, payload)
         ApplicationService._assert_unique_binding(db, env_id, payload)
         if payload.target_type == "cloud_resource":
             binding = ApplicationResourceBinding(
@@ -798,8 +872,8 @@ class ApplicationService:
             action="resource.bind",
             target_type=payload.target_type,
             target_id=str(binding.id),
-            summary=f"绑定资源 {target['name']} 到环境 {env.name}",
-            detail=payload.model_dump(),
+            summary=f"绑定资源关联到环境 {env.name}",
+            detail=ApplicationService._binding_audit_detail(binding),
         )
         db.commit()
         db.refresh(binding)
@@ -816,6 +890,41 @@ class ApplicationService:
         operator_id: Optional[int] = None,
     ) -> None:
         env = ApplicationService._ensure_environment(db, app_id, env_id)
+        binding = ApplicationService.get_resource_binding(
+            db,
+            app_id=app_id,
+            env_id=env_id,
+            binding_id=binding_id,
+            binding_source=binding_source,
+        )
+        ApplicationService.create_audit_log(
+            db,
+            application_id=app_id,
+            environment_id=env_id,
+            operator_id=operator_id,
+            action="resource.unbind",
+            target_type="cloud_resource" if isinstance(binding, ApplicationResourceBinding) else binding.target_type,
+            target_id=str(binding.id),
+            summary=f"解绑资源关联从环境 {env.name}",
+            detail=ApplicationService._binding_audit_detail(binding),
+        )
+        if isinstance(binding, ApplicationResourceBinding):
+            binding.valid_to = datetime.now(timezone.utc).strftime("%Y-%m")
+            binding.note = "应用中心人工解绑"
+        else:
+            db.delete(binding)
+        db.commit()
+
+    @staticmethod
+    def get_resource_binding(
+        db: Session,
+        *,
+        app_id: int,
+        env_id: int,
+        binding_id: int,
+        binding_source: str | None = None,
+    ) -> ApplicationResourceBinding | ApplicationRuntimeBinding:
+        """Resolve one live binding inside its application/environment boundary."""
         cloud_binding = db.get(ApplicationResourceBinding, binding_id) if binding_source in {None, "cloud"} else None
         runtime_binding = db.get(ApplicationRuntimeBinding, binding_id) if binding_source in {None, "runtime"} else None
         if cloud_binding and (cloud_binding.environment_id != env_id or cloud_binding.application_id != app_id or cloud_binding.valid_to is not None):
@@ -827,24 +936,7 @@ class ApplicationService:
         binding = cloud_binding or runtime_binding
         if not binding:
             raise AppException("资源绑定关系不存在", status_code=404)
-        item = ApplicationService._to_resource_binding_item(db, binding)
-        ApplicationService.create_audit_log(
-            db,
-            application_id=app_id,
-            environment_id=env_id,
-            operator_id=operator_id,
-            action="resource.unbind",
-            target_type=item.target_type,
-            target_id=str(binding.id),
-            summary=f"解绑资源 {item.name} 从环境 {env.name}",
-            detail=item.model_dump(mode="json"),
-        )
-        if isinstance(binding, ApplicationResourceBinding):
-            binding.valid_to = datetime.now(timezone.utc).strftime("%Y-%m")
-            binding.note = "应用中心人工解绑"
-        else:
-            db.delete(binding)
-        db.commit()
+        return binding
 
     @staticmethod
     def _to_resource_binding_item(
@@ -1023,6 +1115,9 @@ class ApplicationService:
             select(ApplicationResourceBinding).where(
                 ApplicationResourceBinding.environment_id == environment_id,
                 ApplicationResourceBinding.valid_to.is_(None),
+                ApplicationResourceBinding.cloud_resource_id.not_in(
+                    select(CloudResource.id).where(~resource_display_condition())
+                ),
             )
         ).all()
         runtime = db.scalars(
@@ -1038,9 +1133,13 @@ class ApplicationService:
         *,
         app_id: Optional[int] = None,
         env_id: Optional[int] = None,
+        cloud_resource_ids: set[int] | None = None,
+        kubernetes_user: User | None = None,
     ) -> list[ResourceBindingItem]:
+        hidden_resources = select(CloudResource.id).where(~resource_display_condition())
         cloud_stmt = select(ApplicationResourceBinding).where(
-            ApplicationResourceBinding.valid_to.is_(None)
+            ApplicationResourceBinding.valid_to.is_(None),
+            ApplicationResourceBinding.cloud_resource_id.not_in(hidden_resources),
         )
         runtime_stmt = select(ApplicationRuntimeBinding)
         if env_id:
@@ -1049,6 +1148,28 @@ class ApplicationService:
         if app_id:
             cloud_stmt = cloud_stmt.where(ApplicationResourceBinding.application_id == app_id)
             runtime_stmt = runtime_stmt.where(ApplicationRuntimeBinding.application_id == app_id)
+        if cloud_resource_ids is not None:
+            cloud_stmt = cloud_stmt.where(ApplicationResourceBinding.cloud_resource_id.in_(cloud_resource_ids))
+        if kubernetes_user is not None:
+            namespaced_scope = KubernetesAccessService.sql_scope_filter(
+                db,
+                kubernetes_user,
+                ApplicationRuntimeBinding.k8s_cluster_id,
+                ApplicationRuntimeBinding.namespace,
+            )
+            if namespaced_scope is not None:
+                cluster_scope_ids = {
+                    grant.cluster_id
+                    for grant in KubernetesAccessService.grants_for_user(db, kubernetes_user)
+                    if grant.namespace == "*"
+                }
+                runtime_stmt = runtime_stmt.where(or_(
+                    and_(
+                        ApplicationRuntimeBinding.target_type == "k8s_cluster",
+                        ApplicationRuntimeBinding.k8s_cluster_id.in_(cluster_scope_ids),
+                    ),
+                    and_(ApplicationRuntimeBinding.target_type != "k8s_cluster", namespaced_scope),
+                ))
         cloud_bindings = db.scalars(cloud_stmt).all()
         runtime_bindings = db.scalars(runtime_stmt).all()
         items = [
@@ -1065,6 +1186,8 @@ class ApplicationService:
     def list_resource_candidates(
         db: Session,
         *,
+        cloud_resource_ids: set[int] | None = None,
+        kubernetes_user: User | None = None,
         target_type: str,
         page: int = 1,
         page_size: int = 20,
@@ -1075,7 +1198,9 @@ class ApplicationService:
     ) -> Page[ResourceCandidate]:
         offset = (page - 1) * page_size
         if target_type == "cloud_resource":
-            stmt = select(CloudResource, CloudAccount.name).join(CloudAccount, CloudAccount.id == CloudResource.account_id)
+            stmt = select(CloudResource, CloudAccount.name).join(CloudAccount, CloudAccount.id == CloudResource.account_id).where(resource_display_condition())
+            if cloud_resource_ids is not None:
+                stmt = stmt.where(CloudResource.id.in_(cloud_resource_ids))
             if keyword:
                 like = f"%{keyword.strip()}%"
                 stmt = stmt.where(
@@ -1112,6 +1237,10 @@ class ApplicationService:
             return Page.create(items, total=total, page=page, page_size=page_size)
         if target_type == "k8s_cluster":
             stmt = select(K8sCluster)
+            if kubernetes_user is not None:
+                cluster_ids = KubernetesAccessService.inventory_cluster_ids(db, kubernetes_user)
+                if cluster_ids is not None:
+                    stmt = stmt.where(K8sCluster.id.in_(cluster_ids))
             if keyword:
                 stmt = stmt.where(K8sCluster.name.ilike(f"%{keyword.strip()}%"))
             total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
@@ -1124,7 +1253,7 @@ class ApplicationService:
                     name=cluster.name,
                     display_type="K8S集群",
                     status=cluster.status,
-                    subtitle=cluster.api_server,
+                    subtitle=cluster.cluster_type,
                     meta={"k8s_cluster_id": cluster.id, "cluster_type": cluster.cluster_type},
                 )
                 for cluster in clusters
@@ -1132,6 +1261,12 @@ class ApplicationService:
             return Page.create(items, total=total, page=page, page_size=page_size)
         if target_type == "k8s_namespace":
             stmt = select(K8sNamespace, K8sCluster.name).join(K8sCluster, K8sCluster.id == K8sNamespace.cluster_id)
+            if kubernetes_user is not None:
+                scope_filter = KubernetesAccessService.sql_scope_filter(
+                    db, kubernetes_user, K8sNamespace.cluster_id, K8sNamespace.name,
+                )
+                if scope_filter is not None:
+                    stmt = stmt.where(scope_filter)
             if cluster_id:
                 stmt = stmt.where(K8sNamespace.cluster_id == cluster_id)
             if namespace:
@@ -1157,6 +1292,12 @@ class ApplicationService:
             return Page.create(items, total=total, page=page, page_size=page_size)
         if target_type == "k8s_deployment":
             stmt = select(K8sDeployment, K8sCluster.name).join(K8sCluster, K8sCluster.id == K8sDeployment.cluster_id)
+            if kubernetes_user is not None:
+                scope_filter = KubernetesAccessService.sql_scope_filter(
+                    db, kubernetes_user, K8sDeployment.cluster_id, K8sDeployment.namespace,
+                )
+                if scope_filter is not None:
+                    stmt = stmt.where(scope_filter)
             if cluster_id:
                 stmt = stmt.where(K8sDeployment.cluster_id == cluster_id)
             if namespace:
@@ -1187,6 +1328,12 @@ class ApplicationService:
             return Page.create(items, total=total, page=page, page_size=page_size)
         if target_type == "k8s_service":
             stmt = select(K8sServiceResource, K8sCluster.name).join(K8sCluster, K8sCluster.id == K8sServiceResource.cluster_id)
+            if kubernetes_user is not None:
+                scope_filter = KubernetesAccessService.sql_scope_filter(
+                    db, kubernetes_user, K8sServiceResource.cluster_id, K8sServiceResource.namespace,
+                )
+                if scope_filter is not None:
+                    stmt = stmt.where(scope_filter)
             if cluster_id:
                 stmt = stmt.where(K8sServiceResource.cluster_id == cluster_id)
             if namespace:
@@ -1217,6 +1364,12 @@ class ApplicationService:
             return Page.create(items, total=total, page=page, page_size=page_size)
         if target_type == "k8s_ingress":
             stmt = select(K8sIngressResource, K8sCluster.name).join(K8sCluster, K8sCluster.id == K8sIngressResource.cluster_id)
+            if kubernetes_user is not None:
+                scope_filter = KubernetesAccessService.sql_scope_filter(
+                    db, kubernetes_user, K8sIngressResource.cluster_id, K8sIngressResource.namespace,
+                )
+                if scope_filter is not None:
+                    stmt = stmt.where(scope_filter)
             if cluster_id:
                 stmt = stmt.where(K8sIngressResource.cluster_id == cluster_id)
             if namespace:
@@ -1249,7 +1402,13 @@ class ApplicationService:
 
     # ---- topology -------------------------------------------------------- #
     @staticmethod
-    def build_topology(db: Session, app_id: int) -> ApplicationTopologyData:
+    def build_topology(
+        db: Session,
+        app_id: int,
+        *,
+        cloud_resource_ids: set[int] | None = None,
+        kubernetes_user: User | None = None,
+    ) -> ApplicationTopologyData:
         app_item = ApplicationService.get_application_item(db, app_id)
         envs: list[EnvironmentItem] = []
         page = 1
@@ -1260,7 +1419,12 @@ class ApplicationService:
             if len(envs) >= env_page.total or not env_page.items:
                 break
             page += 1
-        resources = ApplicationService.list_resource_bindings(db, app_id=app_id)
+        resources = ApplicationService.list_resource_bindings(
+            db,
+            app_id=app_id,
+            cloud_resource_ids=cloud_resource_ids,
+            kubernetes_user=kubernetes_user,
+        )
         nodes: list[TopologyNode] = [
             TopologyNode(
                 id=f"app:{app_item.id}",
@@ -1662,8 +1826,8 @@ class ApplicationService:
         for field, value in data.items():
             if hasattr(release, field) and getattr(release, field) != value:
                 changes[field] = {
-                    "old": ApplicationService._audit_value(getattr(release, field)),
-                    "new": ApplicationService._audit_value(value),
+                    "old": ApplicationService._audit_value(field, getattr(release, field)),
+                    "new": ApplicationService._audit_value(field, value),
                 }
                 setattr(release, field, value)
         if changes:
@@ -1756,6 +1920,27 @@ class ApplicationService:
 
     # ---- monitoring ------------------------------------------------------ #
     @staticmethod
+    def _shared_monitoring_source(db: Session, datasource_id: int, provider_type: str):
+        from app.models.monitoring import MonitorDatasource
+        source = db.get(MonitorDatasource, datasource_id)
+        if not source or source.is_deleted or not source.enabled:
+            raise AppException("共享监控数据源已停用或不存在", status_code=400)
+        if source.datasource_type != provider_type:
+            raise AppException("共享数据源类型与应用集成不一致", status_code=400)
+        # Copy transport fields before any worker thread; never mutate the integration
+        # or persist decrypted shared credentials on an application record.
+        from types import SimpleNamespace
+        return SimpleNamespace(**{key: getattr(source, key) for key in
+            ("base_url", "auth_type", "token_encrypted", "username", "password_encrypted")})
+
+    @staticmethod
+    def _check_monitoring_reference(db: Session, datasource_id: int, provider_type: str, operator_id: int | None):
+        from app.services.rbac_service import RBACService
+        if not operator_id or not RBACService.check_permission(db, operator_id, "monitor", "view"):
+            raise AppException("引用共享数据源需要监控查看权限", status_code=403)
+        return ApplicationService._shared_monitoring_source(db, datasource_id, provider_type)
+
+    @staticmethod
     def _to_monitoring_integration_item(
         integration: ApplicationMonitoringIntegration,
     ) -> ApplicationMonitoringIntegrationItem:
@@ -1764,10 +1949,12 @@ class ApplicationService:
             application_id=integration.application_id,
             provider_type=integration.provider_type,
             name=integration.name,
-            base_url=integration.base_url,
+            datasource_id=(integration.config or {}).get("datasource_id"),
+            base_url_configured=bool(integration.base_url),
+            api_token_configured=bool(integration.api_token),
+            config_configured=bool(integration.config),
             status=integration.status,
-            config=integration.config,
-            last_error=integration.last_error,
+            connection_failed=integration.status == "error",
             created_at=integration.created_at,
             updated_at=integration.updated_at,
         )
@@ -1822,14 +2009,20 @@ class ApplicationService:
             provider_type=payload.provider_type,
             name=payload.name,
         )
+        config = dict(payload.config or {})
+        if "datasource_id" in config:
+            raise AppException("请使用共享数据源选择字段", status_code=400)
+        if payload.datasource_id:
+            ApplicationService._check_monitoring_reference(db, payload.datasource_id, payload.provider_type, operator_id)
+            config["datasource_id"] = payload.datasource_id
         integration = ApplicationMonitoringIntegration(
             application_id=app_id,
             provider_type=payload.provider_type,
             name=payload.name,
-            base_url=str(payload.base_url),
+            base_url=str(payload.base_url) if payload.base_url else "",
             api_token=payload.api_token,
             status=payload.status,
-            config=payload.config,
+            config=config,
         )
         db.add(integration)
         db.flush()
@@ -1841,7 +2034,12 @@ class ApplicationService:
             target_type="monitoring_integration",
             target_id=str(integration.id),
             summary=f"创建监控集成 {integration.name}",
-            detail={"provider_type": integration.provider_type, "base_url": integration.base_url},
+            detail={
+                "provider_type": integration.provider_type,
+                "base_url_configured": bool(integration.base_url),
+                "api_token_configured": bool(integration.api_token),
+                "config_configured": bool(integration.config),
+            },
         )
         db.commit()
         db.refresh(integration)
@@ -1871,14 +2069,32 @@ class ApplicationService:
             name=name,
             exclude_id=integration.id,
         )
+        old_reference = (integration.config or {}).get("datasource_id")
+        reference = data.pop("datasource_id", old_reference)
+        config = dict(data.get("config") or integration.config or {})
+        if "config" in data and "datasource_id" in (data["config"] or {}):
+            raise AppException("请使用共享数据源选择字段", status_code=400)
+        config.pop("datasource_id", None)
+        if reference:
+            if data.get("base_url") or data.get("api_token"):
+                raise AppException("共享数据源不接受独立连接凭据", status_code=400)
+            if reference != old_reference or provider_type != integration.provider_type:
+                ApplicationService._check_monitoring_reference(db, reference, provider_type, operator_id)
+            else:
+                ApplicationService._shared_monitoring_source(db, reference, provider_type)
+            config["datasource_id"] = reference
+            data.update(base_url="", api_token="")
+        elif old_reference and not data.get("base_url"):
+            raise AppException("切换为独立连接需要填写地址", status_code=400)
+        data["config"] = config
         changes: dict[str, Any] = {}
         for field, value in data.items():
             if field == "base_url" and value is not None:
                 value = str(value)
             if hasattr(integration, field) and value is not None and getattr(integration, field) != value:
                 changes[field] = {
-                    "old": ApplicationService._audit_value(getattr(integration, field)),
-                    "new": ApplicationService._audit_value(value),
+                    "old": ApplicationService._audit_value(field, getattr(integration, field)),
+                    "new": ApplicationService._audit_value(field, value),
                 }
                 setattr(integration, field, value)
         if changes:
@@ -1916,7 +2132,12 @@ class ApplicationService:
             target_type="monitoring_integration",
             target_id=str(integration.id),
             summary=f"删除监控集成 {integration.name}",
-            detail={"provider_type": integration.provider_type, "base_url": integration.base_url},
+            detail={
+                "provider_type": integration.provider_type,
+                "base_url_configured": bool(integration.base_url),
+                "api_token_configured": bool(integration.api_token),
+                "config_configured": bool(integration.config),
+            },
         )
         db.delete(integration)
         db.commit()
@@ -1931,6 +2152,7 @@ class ApplicationService:
         integration = db.get(ApplicationMonitoringIntegration, integration_id)
         if not integration or integration.application_id != app_id:
             raise AppException("监控集成不存在", status_code=404)
+        from app.services.monitoring_service import MonitoringService
         probe_path = {
             "prometheus": "/-/ready",
             "grafana": "/api/health",
@@ -1940,16 +2162,29 @@ class ApplicationService:
         if integration.api_token:
             headers["Authorization"] = f"Bearer {integration.api_token}"
         try:
-            async with httpx.AsyncClient(timeout=10) as client:
-                response = await client.get(f"{integration.base_url.rstrip('/')}{probe_path}", headers=headers)
-                response.raise_for_status()
+            # This endpoint is an external-request primitive. Validate the
+            # configured target and pin the checked address for the connection
+            # so an application editor cannot use it for private, metadata or
+            # DNS-rebinding requests.
+            source = None
+            if (integration.config or {}).get("datasource_id"):
+                source = ApplicationService._shared_monitoring_source(db, integration.config["datasource_id"], integration.provider_type)
+            else:
+                guard_external_url(integration.base_url)
+
+            def probe() -> None:
+                with (MonitoringService._http_client(source, timeout=10) if source else external_http_client(integration.base_url, timeout=10)) as client:
+                    response = resilient_external_request(client, "GET", probe_path, headers=headers)
+                    response.raise_for_status()
+
+            await asyncio.to_thread(probe)
             integration.status = "active"
             integration.last_error = None
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001 - never retain or return transport detail
             integration.status = "error"
-            integration.last_error = str(exc)
+            integration.last_error = "connection_failed"
             db.commit()
-            raise AppException(f"监控集成连接失败: {exc}", status_code=502) from exc
+            raise AppException("监控集成连接失败", status_code=502)
         db.commit()
         db.refresh(integration)
         return ApplicationService._to_monitoring_integration_item(integration)
@@ -2065,15 +2300,25 @@ class ApplicationService:
     async def _query_prometheus(
         integration: ApplicationMonitoringIntegration,
         query: str,
+        source=None,
     ) -> Optional[float]:
-        async with httpx.AsyncClient(timeout=15) as client:
-            response = await client.get(
-                f"{integration.base_url.rstrip('/')}/api/v1/query",
-                headers=ApplicationService._prometheus_headers(integration),
-                params={"query": query},
-            )
-            response.raise_for_status()
-            payload = response.json()
+        from app.services.monitoring_service import MonitoringService
+        if not source:
+            guard_external_url(integration.base_url)
+
+        def query_once() -> dict[str, Any]:
+            with (MonitoringService._http_client(source, timeout=15) if source else external_http_client(integration.base_url, timeout=15)) as client:
+                response = resilient_external_request(
+                    client,
+                    "GET",
+                    "/api/v1/query",
+                    headers={"Accept":"application/json"} if source else ApplicationService._prometheus_headers(integration),
+                    params={"query": query},
+                )
+                response.raise_for_status()
+                return response.json()
+
+        payload = await asyncio.to_thread(query_once)
         if payload.get("status") != "success":
             raise AppException(payload.get("error") or "Prometheus 查询失败", status_code=502)
         results = ((payload.get("data") or {}).get("result") or [])
@@ -2088,11 +2333,18 @@ class ApplicationService:
         app_id: int,
         provider_id: Optional[int] = None,
         environment_id: Optional[int] = None,
+        cloud_resource_ids: set[int] | None = None,
+        kubernetes_user: User | None = None,
     ) -> ApplicationMonitoringMetricsData:
         app = ApplicationService.get_application(db, app_id)
         if not app:
             raise AppException("应用不存在", status_code=404)
-        resources = ApplicationService.list_resource_bindings(db, app_id=app_id)
+        resources = ApplicationService.list_resource_bindings(
+            db,
+            app_id=app_id,
+            cloud_resource_ids=cloud_resource_ids,
+            kubernetes_user=kubernetes_user,
+        )
         if environment_id:
             ApplicationService._ensure_environment(db, app_id, environment_id)
             resources = [resource for resource in resources if resource.environment_id == environment_id]
@@ -2123,7 +2375,11 @@ class ApplicationService:
         any_success = False
         for query_def in query_defs:
             try:
-                value = await ApplicationService._query_prometheus(integration, query_def["query"])
+                if (integration.config or {}).get("datasource_id"):
+                    source = ApplicationService._shared_monitoring_source(db, integration.config["datasource_id"], integration.provider_type)
+                    value = await ApplicationService._query_prometheus(integration, query_def["query"], source=source)
+                else:
+                    value = await ApplicationService._query_prometheus(integration, query_def["query"])
                 metrics.append(
                     ApplicationMonitoringMetricItem(
                         key=query_def["key"],
@@ -2143,7 +2399,7 @@ class ApplicationService:
                         unit=query_def["unit"],
                         status="error",
                         query=query_def["query"],
-                        error=str(exc),
+                        error="监控查询失败",
                     )
                 )
         integration.status = "active" if any_success else "error"
@@ -2172,10 +2428,21 @@ class ApplicationService:
         return "unknown", "资源状态未知或未同步"
 
     @staticmethod
-    def get_monitoring_summary(db: Session, *, app_id: int) -> ApplicationMonitoringData:
+    def get_monitoring_summary(
+        db: Session,
+        *,
+        app_id: int,
+        cloud_resource_ids: set[int] | None = None,
+        kubernetes_user: User | None = None,
+    ) -> ApplicationMonitoringData:
         if not ApplicationService.get_application(db, app_id):
             raise AppException("应用不存在", status_code=404)
-        resources = ApplicationService.list_resource_bindings(db, app_id=app_id)
+        resources = ApplicationService.list_resource_bindings(
+            db,
+            app_id=app_id,
+            cloud_resource_ids=cloud_resource_ids,
+            kubernetes_user=kubernetes_user,
+        )
         integrations = ApplicationService.list_monitoring_integrations(db, app_id=app_id)
         health_items: list[ApplicationResourceHealthItem] = []
         counters = {"healthy": 0, "warning": 0, "unhealthy": 0, "unknown": 0}

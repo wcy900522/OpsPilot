@@ -1,0 +1,123 @@
+{
+  "release_id": "public-access-hardening-20261123",
+  "started_at": "2026-11-23T09:38:14.966015+00:00",
+  "backend_published": true,
+  "frontend_published": true,
+  "before": {
+    "production": {
+      "ready": true,
+      "heartbeat": true,
+      "anonymous": {
+        "/api/auth/me": 401,
+        "/api/accounts": 401,
+        "/api/log-center/audit": 401,
+        "/api/log-center/providers": 401,
+        "/api/cloud-resource-center/audit-views": 401,
+        "/api/dashboard/summary": 401,
+        "/api/finops/cost-line-items/export": 401
+      },
+      "processes": {
+        "infracontrolhub-api": 2977106,
+        "infracontrolhub-scheduler": 2977107
+      },
+      "admin_controls": {
+        "mfa": false,
+        "network_allowlist": false
+      }
+    },
+    "database": {
+      "revision": "0011_cloud_product_catalog",
+      "active_work": {
+        "sync_tasks": 0,
+        "cloud_resource_task": 0,
+        "finops_tasks": 0,
+        "automation_execution": 0,
+        "ops_sessions": 0,
+        "ops_sessions_unified": 0,
+        "kubernetes_exec_sessions": 0
+      },
+      "admin_users": 1,
+      "cost_export_permission": 0,
+      "cloud_accounts": 6,
+      "bound_fields": 12
+    },
+    "credentials": {
+      "accounts": 6,
+      "bound": 12,
+      "legacy_encrypted": 0,
+      "legacy_plaintext": 0,
+      "converted": 0
+    },
+    "frontend_release": "cloud-product-catalog-ui-20261119"
+  },
+  "backup_directory": "/work/my_cmdb/backups/public-access-hardening-20261123",
+  "production": {
+    "ready": true,
+    "heartbeat": true,
+    "anonymous": {
+      "/api/auth/me": 401,
+      "/api/accounts": 401,
+      "/api/log-center/audit": 401,
+      "/api/log-center/providers": 401,
+      "/api/cloud-resource-center/audit-views": 401,
+      "/api/dashboard/summary": 401,
+      "/api/finops/cost-line-items/export": 401
+    },
+    "processes": {
+      "infracontrolhub-api": 3034935,
+      "infracontrolhub-scheduler": 3444439
+    },
+    "admin_controls": {
+      "mfa": false,
+      "network_allowlist": false
+    }
+  },
+  "database": {
+    "revision": "0011_cloud_product_catalog",
+    "active_work": {
+      "sync_tasks": 0,
+      "cloud_resource_task": 0,
+      "finops_tasks": 0,
+      "automation_execution": 0,
+      "ops_sessions": 0,
+      "ops_sessions_unified": 0,
+      "kubernetes_exec_sessions": 0
+    },
+    "admin_users": 1,
+    "cost_export_permission": 1,
+    "cloud_accounts": 6,
+    "bound_fields": 12
+  },
+  "credentials": {
+    "accounts": 6,
+    "bound": 12,
+    "legacy_encrypted": 0,
+    "legacy_plaintext": 0,
+    "converted": 0
+  },
+  "backend_published_at": "2026-11-23T09:38:45.905455+00:00",
+  "frontend_published_at": "2026-11-24T02:58:55.272105+00:00",
+  "frontend_assets": 286,
+  "frontend_browser": {
+    "mfaPrompt": true,
+    "loginCompletes": true,
+    "logRouteRestricted": true,
+    "providerSettingsRestricted": true,
+    "exportPermission": true,
+    "mobile": true
+  },
+  "frontend_hash": "d102a0191e67e2db76fc40b1ab89110f592ee1d84526e3841d94bcd517219590",
+  "deployment_complete": true,
+  "acceptance_completed_at": "2026-11-24T02:59:42.752067+00:00",
+  "scheduler_build_pause_seconds": 58,
+  "production_browser": {
+    "mfaPrompt": true,
+    "loginCompletes": true,
+    "logRouteRestricted": true,
+    "providerSettingsRestricted": true,
+    "exportPermission": true,
+    "mobile": true,
+    "anonymousProfile401": true
+  },
+  "production_browser_uses_fixture_roles": true
+}

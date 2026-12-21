@@ -1,0 +1,17 @@
+<template>
+  <article class="finops-panel">
+    <header>
+      <div><h2>{{ title }}</h2><p v-if="description">{{ description }}</p></div>
+      <div class="panel-meta"><slot name="meta">{{ meta }}</slot><slot name="actions" /></div>
+    </header>
+    <div v-loading="loading" class="panel-body"><slot /></div>
+  </article>
+</template>
+<script setup lang="ts">
+withDefaults(defineProps<{title:string;kicker?:string;description?:string;meta?:string;loading?:boolean}>(),{kicker:'',description:'',meta:'',loading:false})
+</script>
+<style scoped>
+.finops-panel { position:relative; min-width:0; overflow:hidden; border:1px solid var(--border-color); background:radial-gradient(circle at 4% 0,rgba(57,201,145,.04),transparent 24%),linear-gradient(145deg,rgba(255,255,255,.012),transparent 42%),var(--bg-container); box-shadow:var(--shadow-panel),inset 0 1px 0 rgba(255,255,255,.025); transition:border-color var(--motion-slow) var(--ease-out),box-shadow var(--motion-slow) var(--ease-out); }.finops-panel::before{position:absolute;z-index:2;top:0;left:0;width:72px;height:2px;background:linear-gradient(90deg,var(--color-success),rgba(77,203,255,.46),transparent);box-shadow:0 0 13px rgba(57,201,145,.46);content:''}.finops-panel::after{position:absolute;z-index:2;inset:5px;background:linear-gradient(90deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) left top/16px 1px no-repeat,linear-gradient(180deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) left top/1px 16px no-repeat,linear-gradient(90deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) right top/16px 1px no-repeat,linear-gradient(180deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) right top/1px 16px no-repeat,linear-gradient(90deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) left bottom/16px 1px no-repeat,linear-gradient(180deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) left bottom/1px 16px no-repeat,linear-gradient(90deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) right bottom/16px 1px no-repeat,linear-gradient(180deg,rgba(77,203,255,.42),rgba(77,203,255,.42)) right bottom/1px 16px no-repeat;content:'';pointer-events:none;opacity:.7}.finops-panel:hover{border-color:color-mix(in srgb,var(--border-color) 56%,rgba(77,203,255,.34));box-shadow:0 14px 32px rgba(2,8,18,.2),0 0 24px rgba(77,203,255,.04),inset 0 1px 0 rgba(255,255,255,.035)}.finops-panel:hover::after{opacity:1}.finops-panel>header { min-height:78px; display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:18px 20px 15px; border-bottom:1px solid var(--divider); background:linear-gradient(90deg,rgba(57,201,145,.045),transparent 34%); }.finops-panel>header span { color:var(--color-success); font:700 var(--font-size-caption) var(--font-mono); letter-spacing:.135em; text-shadow:0 0 12px rgba(57,201,145,.26); }.finops-panel h2 { margin:4px 0 0; color:var(--text-primary); font-size:var(--font-size-panel-title); font-weight:650; line-height:var(--line-height-compact); letter-spacing:-.02em; }.finops-panel header p { max-width:68ch; margin:6px 0 0; color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-body); text-wrap:pretty; }.panel-meta { display:flex; align-items:center; gap:11px; color:var(--text-tertiary); font-size:var(--font-size-caption); white-space:nowrap; }.panel-body { position:relative; min-height:92px; }
+
+.finops-panel>header{min-height:68px;padding:16px 18px 13px}.finops-panel h2{margin:0}@media(max-width:700px){.finops-panel>header{flex-wrap:wrap;gap:8px}.panel-meta{white-space:normal}}
+</style>

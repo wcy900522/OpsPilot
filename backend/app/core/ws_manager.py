@@ -13,14 +13,20 @@ class ConnectionManager:
     def __init__(self):
         self.active_connections: Dict[str, List[WebSocket]] = {}
         self.user_subscriptions: Dict[str, Set[str]] = {}
+        self.connection_users = {}
+        self.connection_authorizers = {}
 
-    async def connect(self, websocket: WebSocket, channel: str, user_id: int, *, accepted: bool = False):
+    async def connect(self, websocket: WebSocket, channel: str, user_id: int, *, accepted: bool = False, authorize=None):
         """Connect a user to a channel."""
         if not accepted:
             await websocket.accept()
         if channel not in self.active_connections:
             self.active_connections[channel] = []
-        self.active_connections[channel].append(websocket)
+        if websocket not in self.active_connections[channel]:
+            self.active_connections[channel].append(websocket)
+        self.connection_users[websocket] = user_id
+        if authorize is not None:
+            self.connection_authorizers[websocket] = authorize
 
         user_key = f"user_{user_id}"
         if user_key not in self.user_subscriptions:
@@ -31,14 +37,20 @@ class ConnectionManager:
 
     def disconnect(self, websocket: WebSocket, channel: str, user_id: int):
         """Disconnect a user from a channel."""
-        if channel in self.active_connections:
-            self.active_connections[channel].remove(websocket)
-            if not self.active_connections[channel]:
-                del self.active_connections[channel]
+        user_id = self.connection_users.pop(websocket, user_id)
+        self.connection_authorizers.pop(websocket, None)
+        for name, connections in list(self.active_connections.items()):
+            if websocket in connections:
+                connections.remove(websocket)
+            if not connections:
+                del self.active_connections[name]
 
         user_key = f"user_{user_id}"
         if user_key in self.user_subscriptions:
-            self.user_subscriptions[user_key].discard(channel)
+            self.user_subscriptions[user_key] = {
+                name for name, connections in self.active_connections.items()
+                if any(self.connection_users.get(connection) == user_id for connection in connections)
+            }
             if not self.user_subscriptions[user_key]:
                 del self.user_subscriptions[user_key]
 
@@ -49,26 +61,31 @@ class ConnectionManager:
         if channel not in self.active_connections:
             return
 
-        disconnected = []
-        for connection in self.active_connections[channel]:
-            try:
-                await connection.send_json(message)
-            except Exception as e:
-                logger.error(f"Error sending message to channel {channel}: {e}")
-                disconnected.append(connection)
+        for connection in list(self.active_connections[channel]):
+            await self._send(connection, channel, message)
 
-        for connection in disconnected:
-            self.active_connections[channel].remove(connection)
+    async def _send(self, connection, channel: str, message: dict) -> None:
+        try:
+            authorize = self.connection_authorizers.get(connection)
+            if authorize is not None and not authorize(channel):
+                await connection.close(code=1008, reason="Forbidden")
+                self.disconnect(connection, channel, self.connection_users.get(connection))
+                return
+            await connection.send_json(message)
+        except Exception:
+            logger.warning("WebSocket delivery failed; removing connection")
+            self.disconnect(connection, channel, self.connection_users.get(connection))
 
     async def broadcast_to_user(self, user_id: int, message: dict):
         """Broadcast a message to all connections of a user."""
-        user_key = f"user_{user_id}"
-        if user_key not in self.user_subscriptions:
+        private_channel = f"user_events_{user_id}"
+        connections = list(self.active_connections.get(private_channel, []))
+        if not connections:
             return
-
-        channels = list(self.user_subscriptions[user_key])
-        for channel in channels:
-            await self.broadcast_to_channel(channel, message)
+        # A user's subscriptions can include shared release channels. Sending
+        # private events to those channels would disclose them to other users.
+        for connection in connections:
+            await self._send(connection, private_channel, message)
 
     async def broadcast_to_all(self, message: dict):
         """Broadcast a message to all connected users."""

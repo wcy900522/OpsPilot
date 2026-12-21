@@ -1,0 +1,201 @@
+{
+  "checks": [
+    {
+      "name": "platforms 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "platforms error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "platforms error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "platforms forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "platforms forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "pipelines 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "pipelines error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "pipelines error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "pipelines forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "pipelines forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "releases 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "releases error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "releases error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "releases forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "releases forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "approvals 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "approvals error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "approvals error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "approvals forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "approvals forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "history 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "history error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "history error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "history forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "history forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "rollback 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "rollback error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "rollback error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "rollback forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "rollback forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "statistics 空态无记录",
+      "pass": true
+    },
+    {
+      "name": "零发布成功率不适用",
+      "pass": true
+    },
+    {
+      "name": "statistics error 明确错误",
+      "pass": true
+    },
+    {
+      "name": "statistics error 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "error 指标未知",
+      "pass": true
+    },
+    {
+      "name": "error 隐藏旧曲线",
+      "pass": true
+    },
+    {
+      "name": "statistics forbidden 明确错误",
+      "pass": true
+    },
+    {
+      "name": "statistics forbidden 不显示旧记录",
+      "pass": true
+    },
+    {
+      "name": "forbidden 指标未知",
+      "pass": true
+    },
+    {
+      "name": "forbidden 隐藏旧曲线",
+      "pass": true
+    },
+    {
+      "name": "pipelines 选项失败保留独立主列表",
+      "pass": true
+    },
+    {
+      "name": "releases 选项失败保留独立主列表",
+      "pass": true
+    },
+    {
+      "name": "history 选项失败保留独立主列表",
+      "pass": true
+    },
+    {
+      "name": "rollback 选项失败保留独立主列表",
+      "pass": true
+    },
+    {
+      "name": "candidates-error 失败面板未知",
+      "pass": true
+    },
+    {
+      "name": "candidates-error 另一面板正常",
+      "pass": true
+    },
+    {
+      "name": "rollbacks-error 失败面板未知",
+      "pass": true
+    },
+    {
+      "name": "rollbacks-error 另一面板正常",
+      "pass": true
+    },
+    {
+      "name": "状态场景无脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

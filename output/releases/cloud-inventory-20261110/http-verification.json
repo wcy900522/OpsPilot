@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/resources",
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/domains",
+      "pass": true
+    },
+    {
+      "path": "/cloud-resource-center/dns",
+      "pass": true
+    },
+    {
+      "path": "/api/resources/type-catalog",
+      "pass": true
+    }
+  ],
+  "asset_count": 277,
+  "asset_failures": []
+}
