@@ -1,13 +1,16 @@
 <template>
   <div class="ui-workbench">
-    <PageHeader title="业务系统" description="统一维护应用与成本归属的业务主数据；应用创建时可使用默认部门、业务线和成本中心。" icon="Management"><template #actions><el-button v-if="can('finops:governance_manage')" type="primary" @click="open()">新增业务系统</el-button></template></PageHeader>
+    <PageHeader title="业务系统" description="在业务系统下管理应用，确认资源归属后可按系统查看成本、设置预算。" icon="Management"><template #actions><el-button v-if="can('finops:governance_manage')" type="primary" @click="open()">新增业务系统</el-button></template></PageHeader>
     <QueryFeedback :state="state" />
-    <SetupGuide v-if="!rows.length && !state.loading && !state.error" title="先建立业务归属" :steps="['创建业务系统并维护负责人、部门与成本中心。','应用关联业务系统，首次创建时补全未填写的归属字段。','在 FinOps 为业务系统设置预算和分摊规则。']"/>
+    <SetupGuide v-if="!rows.length && !state.loading && !state.error" title="先建立业务归属" :steps="['创建业务系统并维护负责人、部门与成本中心。','应用关联业务系统，首次创建时补全未填写的归属字段。','在应用中确认资源归属，再查看系统成本或按需设置预算。']"/>
     <DataTableCard><ListFilterBar><el-input class="list-filter-search" v-model="keyword" placeholder="搜索名称或编码" clearable @keyup.enter="load" @clear="load"/><template #actions>
       <el-button @click="load">搜索</el-button>
     </template></ListFilterBar>
-    <el-table class="list-data-table" :data="rows" v-loading="state.loading"><el-table-column v-bind="listColumns.name" prop="name" label="名称"/><el-table-column v-bind="listColumns.key" prop="code" label="编码"/><el-table-column prop="department" label="部门" min-width="130"/><el-table-column prop="business_line" label="业务线" min-width="130"/><el-table-column prop="cost_center_code" label="成本中心" min-width="140"/><el-table-column v-bind="listColumns.person" prop="owner_name" label="负责人"/><el-table-column prop="criticality" label="重要级别" width="100"/><el-table-column v-bind="listColumns.status" label="状态"><template #default="{row}"><StatusTag :status="row.status"/></template></el-table-column><el-table-column v-bind="listColumns.action" v-if="can('finops:governance_manage')" label="操作"><template #default="{row}"><TableActions :actions="[
-        { label: '编辑', type: 'primary', onClick: () => open(row) },
+    <el-table class="list-data-table" :data="rows" v-loading="state.loading"><el-table-column v-bind="listColumns.name" prop="name" label="名称"/><el-table-column v-bind="listColumns.key" prop="code" label="编码"/><el-table-column prop="department" label="部门" min-width="130"/><el-table-column prop="business_line" label="业务线" min-width="130"/><el-table-column prop="cost_center_code" label="成本中心" min-width="140"/><el-table-column v-bind="listColumns.person" prop="owner_name" label="负责人"/><el-table-column prop="criticality" label="重要级别" width="100"/><el-table-column v-bind="listColumns.status" label="状态"><template #default="{row}"><StatusTag :status="row.status"/></template></el-table-column><el-table-column v-bind="listColumns.actionWide" fixed="right" label="操作"><template #default="{row}"><TableActions :max="2" :actions="[
+        { label: '应用', onClick: () => router.push(systemApplications(row.id)) },
+        { label: '成本', show: can('finops:cost_read'), onClick: () => router.push(systemCosts(row.id)) },
+        { label: '编辑', show: can('finops:governance_manage'), onClick: () => open(row) },
+        { label: '新增预算', show: can('finops:governance_manage') && can('finops:budget_manage'), onClick: () => router.push(systemBudget(row.id)) },
       ]" /></template></el-table-column><template #empty><ListEmptyState :error="state.error" :loading="state.loading" title="暂无业务系统" @retry="load"/></template></el-table></DataTableCard>
     <el-dialog v-model="visible" :title="id?'编辑业务系统':'新增业务系统'" width="min(640px,94vw)" :close-on-click-modal="!busy" :show-close="!busy">
       <el-form label-width="100px"><el-form-item label="名称" required><el-input v-model="form.name" maxlength="128"/></el-form-item><el-form-item label="编码" required><el-input v-model="form.code" :disabled="!!id" maxlength="128"/></el-form-item><el-form-item label="部门"><el-input v-model="form.department" maxlength="128"/></el-form-item><el-form-item label="业务线"><el-input v-model="form.business_line" maxlength="128"/></el-form-item><el-form-item label="成本中心"><el-input v-model="form.cost_center_code" maxlength="128"/></el-form-item><el-form-item label="负责人"><UserPicker v-model="form.owner_id" :label="ownerLabel"/></el-form-item><el-form-item label="重要级别"><el-select v-model="form.criticality"><el-option v-for="value in ['low','standard','high','critical']" :key="value" :value="value" :label="value"/></el-select></el-form-item><el-form-item v-if="id" label="状态"><el-select v-model="form.status"><el-option v-for="value in ['active','inactive','archived']" :key="value" :value="value" :label="value"/></el-select></el-form-item><el-form-item label="说明"><el-input v-model="form.description" type="textarea" maxlength="2000"/></el-form-item></el-form>
@@ -16,6 +19,9 @@
   </div>
 </template>
 <script setup>
+import { useRouter } from 'vue-router'
+import { systemApplications, systemCosts, systemBudget } from '@/utils/business-links'
+const router = useRouter()
 import DataTableCard from '@/components/common/DataTableCard.vue'
 import { listColumns } from '@/components/common/listColumns'
 import TableActions from '@/components/common/TableActions.vue'

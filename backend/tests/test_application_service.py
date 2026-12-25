@@ -1100,3 +1100,29 @@ def test_resource_candidate_and_binding_routes_require_target_scope(db, user, cl
     ))
     db.commit()
     application_api._ensure_binding_target_scope(db, user, payload)
+
+
+def test_business_system_filter_respects_scope_and_pagination(db, user):
+    from app.models.application import Application
+    from app.models.finops import BusinessSystem
+
+    system = BusinessSystem(code="checkout", name="Checkout")
+    db.add(system)
+    db.flush()
+    apps = [
+        Application(name=f"API {i}", code=f"api-{i}", owner_id=user.id,
+                    business_system_id=system.id if i else None)
+        for i in range(4)
+    ]
+    db.add_all(apps)
+    db.flush()
+    scope = {app.id for app in apps[:3]}
+    pages = [
+        ApplicationService.list_applications(
+            db, application_ids=scope, business_system_id=system.id,
+            keyword="API", page=page, page_size=1,
+        )
+        for page in (1, 2)
+    ]
+    assert [page.total for page in pages] == [2, 2]
+    assert {page.items[0].id for page in pages} == {apps[1].id, apps[2].id}

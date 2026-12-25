@@ -50,7 +50,9 @@
         <p>未归属费用不会进入业务系统成本。当前还有 {{ money(summary.unallocated) }} 需要通过资源绑定或分摊规则处理。</p>
       </div>
       <div class="signal-facts"><span>已归属 <b>{{ money(summary.allocated) }}</b></span><span>未绑定资源 <b>{{ summary.unbound_resource_count ?? '—' }}</b></span></div>
-      <el-button type="primary" plain @click="$router.push('/finops/governance')">处理归属治理</el-button>
+      <el-button v-if="filters.application_id && can('app:read')" type="primary" plain @click="router.push(applicationBindings(filters.application_id, cycle))">查看资源归属</el-button>
+      <el-button v-else-if="can('app:read')" type="primary" plain @click="router.push(filters.business_system_id ? systemApplications(filters.business_system_id) : { name: 'Applications' })">管理应用归属</el-button>
+      <el-button v-else-if="can('finops:governance_manage') && can('finops:cost_read')" type="primary" plain @click="router.push({ name: 'FinOpsGovernance' })">查看分摊规则</el-button>
     </section>
 
     <section class="overview-grid primary-grid">
@@ -66,7 +68,7 @@
     <section class="overview-grid governance-grid">
       <FinOpsPanel title="预算风险" kicker="BUDGET RISK" :meta="summary?.budget_warning_count == null ? '预警数未知' : `${summary.budget_warning_count} 项需关注`" :loading="loading">
         <div v-if="summary?.budget_alerts?.length" class="risk-list">
-          <button v-for="item in summary.budget_alerts.slice(0, 6)" :key="item.budget_id" type="button" @click="$router.push('/finops/governance')">
+          <button v-for="item in summary.budget_alerts.slice(0, 6)" :key="item.budget_id" type="button" :disabled="!can('finops:governance_manage') || !can('finops:budget_manage')" @click="router.push({ name: 'FinOpsGovernance', query: { tab: 'budgets' } })">
             <span :class="`risk-dot ${item.status}`" /><strong>{{ item.scope_name }}</strong><span>{{ money(item.actual) }} / {{ money(item.budget) }}</span><em>{{ percent(item.ratio == null ? null : Number(item.ratio) * 100) }}</em>
           </button>
         </div>
@@ -83,9 +85,9 @@
     </section>
 
     <section class="overview-grid composition-grid">
-      <FinOpsPanel title="业务系统成本 Top 10" kicker="BUSINESS RANK" meta="点击进入完整视图" :loading="loading">
-        <template #actions><el-button link type="primary" @click="$router.push('/finops/business-costs')">查看全部</el-button></template>
-        <CostDistributionChart :items="businessRanking" height="310px" color="green" :empty-text="summary?.top_business_systems ? '当前账期没有已归属业务成本' : '业务排名数据暂不可用'" aria-label="业务系统成本排名" />
+      <FinOpsPanel title="业务系统成本 Top 10" kicker="BUSINESS RANK" :meta="can('finops:cost_read') ? '点击查看系统明细' : ''" :loading="loading">
+        <template #actions><el-button v-if="can('finops:cost_read')" link type="primary" @click="router.push({ name: 'FinOpsBusinessCosts', query: { billing_cycle: cycle } })">查看全部</el-button></template>
+        <CostDistributionChart :items="businessRanking" @item-click="openBusinessCost" height="310px" color="green" :empty-text="summary?.top_business_systems ? '当前账期没有已归属业务成本' : '业务排名数据暂不可用'" aria-label="业务系统成本排名" />
       </FinOpsPanel>
       <FinOpsPanel title="云厂商费用构成" kicker="CLOUD MIX" :meta="`${summary?.by_cloud?.length ?? '—'} 家云厂商`" :loading="loading">
         <CostDistributionChart :items="cloudDistribution" height="310px" color="blue" :empty-text="summary?.by_cloud ? '当前账期没有云费用' : '云费用数据暂不可用'" aria-label="云厂商费用构成" />
@@ -107,6 +109,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { usePermission } from '@/composables/usePermission'
+import { applicationBindings, systemApplications, systemCosts } from '@/utils/business-links'
 import { Refresh } from '@element-plus/icons-vue'
 import FinOpsPageHeader from '@/components/finops/FinOpsPageHeader.vue'
 import FinOpsFilterBar from '@/components/finops/FinOpsFilterBar.vue'
@@ -159,7 +163,13 @@ const metrics = computed<FinOpsMetricView[]>(() => [
   { label:'成本环比', value:signedPercent(summary.value?.month_over_month), hint:`对比 ${summary.value?.previous_cycle || '上一账期'}`, tone:Math.abs(Number(summary.value?.month_over_month || 0)) >= 20 ? 'warning' : 'neutral' },
   { label:'优化空间', value:money(summary.value?.estimated_saving), hint:`${summary.value?.overdue_recommendation_count ?? '—'} 项责任逾期`, tone:summary.value?.estimated_saving == null ? 'neutral' : 'success' },
 ])
-const businessRanking = computed(() => (summary.value?.top_business_systems || []).map(item => ({ name:item.business_system, amount:Number(item.amount || 0) })))
+const { can } = usePermission()
+function openBusinessCost(item: Record<string, unknown>) {
+  if (can('finops:cost_read') && item.business_system_id) {
+    router.push(systemCosts(Number(item.business_system_id), cycle.value))
+  }
+}
+const businessRanking = computed(() => (summary.value?.top_business_systems || []).map(item => ({ name:item.business_system, business_system_id:item.business_system_id, amount:Number(item.amount || 0) })))
 const cloudDistribution = computed(() => (summary.value?.by_cloud || []).map(item => ({ name:cloudLabel(item.cloud_type), amount:Number(item.amount || 0) })))
 const environmentDistribution = computed(() => (summary.value?.by_environment || []).map(item => ({ name:item.environment, amount:Number(item.amount || 0) })))
 // GROUP BY omits statuses with no rows; a missing result object is not an empty group.

@@ -15,6 +15,8 @@ async function main() {
   const rows = [{id:11, cloud_resource_id:304, confidence:'confirmed'}, {id:12, confidence:'pending'}, {id:13, confidence:'confirmed',valid_to:'2025-01-01'}]
   const empty = async () => []
   const modules = {
+    '@/composables/usePermission': {usePermission:()=>({can:()=>true})},
+    '@/utils/finops-context': await import('../../src/utils/finops-context.js'),
     vue: {...vue, onMounted() {}}, 'vue-router': {useRouter:()=>router,useRoute:()=>route},
     '@/api/applications': {listAllApplications:async()=>({items:[{id:5,name:'same'},{id:9,name:'same'}]}), listApplicationEnvironments:empty,
       listResourceCandidates:async()=>{candidates.push(1);return {items:[]}}},
@@ -36,6 +38,9 @@ async function main() {
     const count=bindingReads.length
     await router.replace('/apps?app_id=999&tab=bogus'); await vue.nextTick()
     assert.equal(state.applicationId.value,null); assert.equal(state.tab.value,'components'); assert.equal(bindingReads.length,count)
+    await router.replace('/apps?app_id=9&tab=bindings&billing_cycle=2026-06')
+    await vue.nextTick()
+    assert.equal(state.costCycle.value,'2026-06')
     state.bindingDialog.value=true; await vue.nextTick(); assert.deepEqual(candidates,[1])
     console.log('Application binding IDs, confirmed count, scoped selection, return route and lazy candidates passed')
   } finally { scope.stop() }

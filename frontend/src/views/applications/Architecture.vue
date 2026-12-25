@@ -2,7 +2,9 @@
   <div class="page-container architecture-page ui-workbench">
     <PageHeader title="应用资源架构" icon="Connection" accent="var(--color-primary)">
       <template #subtitle>定义应用服务、资源需求和实际云资源归属，作为成本分摊与资源对账的可信依据</template>
-      <template #actions><el-button :icon="Refresh" :loading="loading" @click="loadData">刷新</el-button></template>
+      <template #actions>
+        <el-button v-if="selectedApplication?.business_system_id && can('finops:cost_read')" @click="router.push(systemCosts(selectedApplication.business_system_id, costCycle))">查看系统成本</el-button>
+        <el-button :icon="Refresh" :loading="loading" @click="loadData">刷新</el-button></template>
     </PageHeader>
     <QueryFeedback :state="pageQueryState" />
 
@@ -31,16 +33,16 @@
           <el-card shadow="never"><el-table :data="requirements" v-loading="(loading) || pageQueryState.loading" stripe><el-table-column label="服务组件" min-width="150"><template #default="{row}">{{ componentName(row.application_service_id) }}</template></el-table-column><el-table-column label="环境" width="130"><template #default="{row}">{{ environmentName(row.environment_id) }}</template></el-table-column><el-table-column prop="resource_type" label="资源类型" width="140"/><el-table-column prop="role" label="角色" width="130"><template #default="{row}">{{row.role||'—'}}</template></el-table-column><el-table-column prop="quantity" label="期望数量" width="110"/><el-table-column label="共享" width="100"><template #default="{row}">{{row.shared_allowed?'允许':'不允许'}}</template></el-table-column><el-table-column v-bind="listColumns.action" label="操作" fixed="right"><template #default="{row}"><TableActions><el-button text type="danger" @click="removeRequirement(row)">删除</el-button></TableActions></template></el-table-column><template #empty><ListEmptyState v-if="pageQueryState.panel('requirements').error || pageQueryState.panel('requirements').loading" :error="pageQueryState.panel('requirements').error" :loading="pageQueryState.panel('requirements').loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="暂未定义资源需求"/></template></template></el-table></el-card>
         </el-tab-pane>
         <el-tab-pane label="资源归属" name="bindings">
-          <div class="tab-actions"><span>绑定资产台账中已同步的云资源；自动发现结果必须确认后才参与成本分摊</span><div class="action-set"><el-button :loading="matching" @click="autoMatch">自动发现</el-button><el-button type="primary" :icon="Plus" @click="bindingDialog=true">绑定资源</el-button></div></div>
-          <el-card shadow="never"><el-table :data="bindings" v-loading="(loading) || pageQueryState.loading" stripe><el-table-column label="云资源" min-width="210"><template #default="{row}"><AssetReference :resource-id="row.cloud_resource_id" :label="row.resource_name" /><div class="mono muted">{{row.cloud_type}} · {{row.resource_type}} · {{environmentName(row.environment_id)}}</div></template></el-table-column><el-table-column prop="region" label="地域" width="130"/><el-table-column prop="relation_role" label="业务角色" width="130"><template #default="{row}">{{row.relation_role||'—'}}</template></el-table-column><el-table-column prop="ownership_type" label="归属" width="110"/><el-table-column label="来源" width="110"><template #default="{row}"><el-tag size="small" effect="plain" :type="row.mapping_source==='name'?'success':'info'">{{sourceLabel(row.mapping_source)}}</el-tag></template></el-table-column><el-table-column label="比例" width="100"><template #default="{row}">{{(Number(row.allocation_ratio)*100).toFixed(0)}}%</template></el-table-column><el-table-column label="状态" width="110"><template #default="{row}"><el-tag :type="row.valid_to?'info':row.confidence==='confirmed'?'success':'warning'">{{row.valid_to?'已关闭':row.confidence==='confirmed'?'已确认':'待确认'}}</el-tag></template></el-table-column><el-table-column v-bind="listColumns.action" label="操作" fixed="right"><template #default="{row}"><TableActions><el-button v-if="!row.valid_to&&row.confidence!=='confirmed'" text type="primary" @click="confirmResourceBinding(row)">确认</el-button><el-button v-if="!row.valid_to" text type="warning" @click="closeResourceBinding(row)">关闭</el-button></TableActions></template></el-table-column><template #empty><ListEmptyState v-if="pageQueryState.panel('bindings').error || pageQueryState.panel('bindings').loading" :error="pageQueryState.panel('bindings').error" :loading="pageQueryState.panel('bindings').loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="暂未绑定云资源"/></template></template></el-table></el-card>
+          <div class="tab-actions"><span>绑定资产台账中已同步的云资源；自动发现结果必须确认后才参与成本分摊</span><div v-if="can('app:update')" class="action-set"><el-button :loading="matching" @click="autoMatch">自动发现</el-button><el-button type="primary" :icon="Plus" @click="bindingDialog=true">绑定资源</el-button></div></div>
+          <el-card shadow="never"><el-table :data="bindings" v-loading="(loading) || pageQueryState.loading" stripe><el-table-column label="云资源" min-width="210"><template #default="{row}"><AssetReference :resource-id="row.cloud_resource_id" :label="row.resource_name" /><div class="mono muted">{{row.cloud_type}} · {{row.resource_type}} · {{environmentName(row.environment_id)}}</div></template></el-table-column><el-table-column prop="region" label="地域" width="130"/><el-table-column prop="relation_role" label="业务角色" width="130"><template #default="{row}">{{row.relation_role||'—'}}</template></el-table-column><el-table-column prop="ownership_type" label="归属" width="110"/><el-table-column label="来源" width="110"><template #default="{row}"><el-tag size="small" effect="plain" :type="row.mapping_source==='name'?'success':'info'">{{sourceLabel(row.mapping_source)}}</el-tag></template></el-table-column><el-table-column label="比例" width="100"><template #default="{row}">{{(Number(row.allocation_ratio)*100).toFixed(0)}}%</template></el-table-column><el-table-column label="状态" width="110"><template #default="{row}"><el-tag :type="row.valid_to?'info':row.confidence==='confirmed'?'success':'warning'">{{row.valid_to?'已关闭':row.confidence==='confirmed'?'已确认':'待确认'}}</el-tag></template></el-table-column><el-table-column v-if="can('app:update')" v-bind="listColumns.action" label="操作" fixed="right"><template #default="{row}"><TableActions><el-button v-if="!row.valid_to&&row.confidence!=='confirmed'" text type="primary" @click="confirmResourceBinding(row)">确认</el-button><el-button v-if="!row.valid_to" text type="warning" @click="closeResourceBinding(row)">关闭</el-button></TableActions></template></el-table-column><template #empty><ListEmptyState v-if="pageQueryState.panel('bindings').error || pageQueryState.panel('bindings').loading" :error="pageQueryState.panel('bindings').error" :loading="pageQueryState.panel('bindings').loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="暂未绑定云资源"/></template></template></el-table></el-card>
         </el-tab-pane>
         <el-tab-pane label="资源对账" name="reconciliation">
           <div class="reconciliation-note">对账基于当前有效绑定和资源需求，不会修改资产台账中的云资源数据。</div>
           <el-card shadow="never"><el-table :data="reconciliation.items" v-loading="(loading) || pageQueryState.loading" stripe><el-table-column prop="resource_type" label="资源类型" min-width="150"/><el-table-column prop="role" label="角色" width="150"><template #default="{row}">{{row.role||'—'}}</template></el-table-column><el-table-column prop="expected" label="期望" width="120"/><el-table-column prop="actual" label="实际" width="120"/><el-table-column label="结果" width="120"><template #default="{row}"><el-tag :type="row.state==='matched'?'success':'danger'">{{row.state==='matched'?'匹配':'缺失'}}</el-tag></template></el-table-column><template #empty><ListEmptyState v-if="pageQueryState.panel('reconciliation').error || pageQueryState.panel('reconciliation').loading" :error="pageQueryState.panel('reconciliation').error" :loading="pageQueryState.panel('reconciliation').loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="暂无资源需求，无法生成对账结果"/></template></template></el-table></el-card>
           <el-card shadow="never" class="unexpected-card"><template #header>未声明的已绑定资源</template><el-table :data="reconciliation.unexpected_resources" size="small"><el-table-column label="资源" min-width="200"><template #default="{row}"><AssetReference :resource-id="row.cloud_resource_id" :label="row.resource_name" /></template></el-table-column><el-table-column prop="resource_type" label="类型" width="130"/><el-table-column prop="cloud_type" label="云厂商" width="120"/><template #empty><ListEmptyState v-if="pageQueryState.panel('reconciliation').error || pageQueryState.panel('reconciliation').loading" :error="pageQueryState.panel('reconciliation').error" :loading="pageQueryState.panel('reconciliation').loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="没有未声明的绑定资源" :image-size="64"/></template></template></el-table></el-card>
         </el-tab-pane>
-        <el-tab-pane label="成本证据" name="costs">
-          <div class="cost-summary">当前账期已匹配资源账单：<strong>{{ pageQueryState.display(money(appCost.total),'costs') }}</strong></div>
+        <el-tab-pane v-if="can('finops:cost_read')" label="成本证据" name="costs">
+          <div class="cost-summary">{{ costCycle }} 已匹配资源账单：<strong>{{ pageQueryState.display(money(appCost.total),'costs') }}</strong></div>
           <el-card shadow="never"><el-table :data="appCost.items" v-loading="(loading) || pageQueryState.loading" stripe><el-table-column prop="resource_name" label="资源" min-width="180"/><el-table-column prop="resource_type" label="类型" width="110"/><el-table-column prop="product_name" label="产品" min-width="140"/><el-table-column prop="cloud_type" label="云厂商" width="110"/><el-table-column prop="region" label="地域" width="120"/><el-table-column prop="amount" label="账单金额" width="130" align="right"><template #default="{row}">{{ money(row.amount,row.currency) }}</template></el-table-column><template #empty><ListEmptyState v-if="pageQueryState.panel('costs').error || pageQueryState.panel('costs').loading" :error="pageQueryState.panel('costs').error" :loading="pageQueryState.panel('costs').loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="尚无已匹配的资源级账单"/></template></template></el-table></el-card>
         </el-tab-pane>
       </el-tabs>
@@ -56,6 +58,9 @@
 <script setup>
 import { listColumns } from '@/components/common/listColumns'
 import TableActions from '@/components/common/TableActions.vue'
+import { usePermission } from '@/composables/usePermission'
+import { systemCosts } from '@/utils/business-links'
+import { readCostContext } from '@/utils/finops-context'
 import AssetReference from '@/components/common/AssetReference.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -68,6 +73,7 @@ import { usePageQuery } from '@/composables/usePageQuery'
 import QueryFeedback from '@/components/common/QueryFeedback.vue'
 import ListEmptyState from '@/components/common/ListEmptyState.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+const { can } = usePermission()
 const pageQueryState = usePageQuery()
 
 
@@ -76,7 +82,9 @@ const route = useRoute()
 const router = useRouter()
 const loading = ref(false), saving = ref(false), matching = ref(false)
 const applications = ref([]), environments = ref([]), resources = ref([]), components = ref([]), requirements = ref([]), bindings = ref([])
-const tabs = ['components', 'requirements', 'bindings', 'reconciliation', 'costs']
+const costCycle = computed(() => readCostContext(route.query).cycle)
+const tabs = ['components', 'requirements', 'bindings', 'reconciliation']
+if (can('finops:cost_read')) tabs.push('costs')
 const applicationId = computed({
   get() {
     const raw = route.query.app_id
@@ -113,7 +121,7 @@ async function loadData(){
     listReader('requirements',()=>listRequirements(id),requirements),
     listReader('bindings',()=>listBindings(id),bindings),
     pageQueryState.run('reconciliation',async current=>{Object.assign(reconciliation,{items:[],unexpected_resources:[]});const result=await getReconciliation(id);if(current())Object.assign(reconciliation,result||{})}),
-    pageQueryState.run('costs',async current=>{Object.assign(appCost,{total:null,items:[]});const result=await getApplicationCostOverview(id);if(!result||result.total==null)throw new Error('Missing cost summary');if(current())Object.assign(appCost,result)}),
+    can('finops:cost_read') && pageQueryState.run('costs',async current=>{Object.assign(appCost,{total:null,items:[]});const result=await getApplicationCostOverview(id, { billing_cycle: costCycle.value });if(!result||result.total==null)throw new Error('Missing cost summary');if(current())Object.assign(appCost,result)}),
   ])}finally{loading.value=false}
 }
 async function loadInitial() {
@@ -141,7 +149,7 @@ async function removeComponent(row) { await ElMessageBox.confirm(`删除组件�
 async function removeRequirement(row) { await ElMessageBox.confirm('确认删除这条资源需求？', '删除资源需求', { type: 'warning' }); await deleteRequirement(applicationId.value, row.id); await loadData(); ElMessage.success('资源需求已删除') }
 async function closeResourceBinding(row) { await ElMessageBox.confirm(`关闭“${row.resource_name}”的归属关系？历史成本记录会保留。`, '关闭资源绑定', { type: 'warning' }); await closeBinding(applicationId.value, row.id); await loadData(); ElMessage.success('资源绑定已关闭') }
 watch(() => bindingForm.ownership_type, value => { if (value === 'dedicated') bindingForm.allocation_ratio = 1 })
-watch(applicationId, loadData)
+watch([applicationId, costCycle], loadData)
 watch(bindingDialog, open => {
   if (!open) return
   pageQueryState.run('candidates', async current => {

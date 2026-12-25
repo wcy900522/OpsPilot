@@ -110,6 +110,7 @@ class ApplicationService:
         name: Optional[str] = None,
         code: Optional[str] = None,
         owner_id: Optional[int] = None,
+        business_system_id: Optional[int] = None,
         department: Optional[str] = None,
         business_line: Optional[str] = None,
         status: Optional[str] = None,
@@ -135,6 +136,8 @@ class ApplicationService:
             stmt = stmt.where(Application.code.ilike(f"%{code.strip()}%"))
         if owner_id:
             stmt = stmt.where(Application.owner_id == owner_id)
+        if business_system_id is not None:
+            stmt = stmt.where(Application.business_system_id == business_system_id)
         if department:
             stmt = stmt.where(Application.department.ilike(f"%{department.strip()}%"))
         if business_line:
@@ -222,6 +225,7 @@ class ApplicationService:
         name: Optional[str] = None,
         code: Optional[str] = None,
         owner_id: Optional[int] = None,
+        business_system_id: Optional[int] = None,
         department: Optional[str] = None,
         business_line: Optional[str] = None,
         status: Optional[str] = None,
@@ -245,6 +249,7 @@ class ApplicationService:
             name=name,
             code=code,
             owner_id=owner_id,
+            business_system_id=business_system_id,
             department=department,
             business_line=business_line,
             status=status,

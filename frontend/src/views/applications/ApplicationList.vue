@@ -1,6 +1,6 @@
 <template>
   <ListWorkbench class="app-center-page" title="应用管理" description="按业务、部门与生命周期管理应用，进入环境与资源架构。" icon="Box" :total="total" :count="applications.length" :loading="loading" :error="error" :observed-at="observedAt" @refresh="loadApplications">
-    <template #actions><el-button type="primary" :icon="Plus" v-if="can('app:create')" @click="openCreate">新增应用</el-button></template>
+    <template #actions><el-button type="primary" :icon="Plus" v-if="can('app:create')" :disabled="!!query.business_system_id && systemsLoading" @click="openCreate">新增应用</el-button></template>
     <template #summary>
     <div class="summary-grid">
       <button
@@ -29,6 +29,9 @@
           @keyup.enter="applyFilters"
           @clear="applyFilters"
         />
+        <el-select :model-value="query.business_system_id" aria-label="筛选业务系统" placeholder="业务系统" filterable clearable @change="selectSystem">
+          <el-option v-for="item in businessSystems" :key="item.id" :label="item.name" :value="item.id" />
+        </el-select>
         <el-select v-model="query.status" aria-label="应用状态" placeholder="状态" clearable @change="applyFilters">
           <el-option label="启用" value="active" />
           <el-option label="停用" value="inactive" />
@@ -81,9 +84,9 @@
         <el-table-column v-bind="listColumns.date" label="更新时间">
           <template #default="{ row }">{{ formatTime(row.updated_at) }}</template>
         </el-table-column>
-        <el-table-column v-bind="listColumns.action" label="操作" fixed="right">
+        <el-table-column v-bind="listColumns.actionWide" :width="228" label="操作" fixed="right">
           <template #default="{ row }">
-            <TableActions :actions="appActions(row)" />
+            <TableActions :max="2" :actions="appActions(row)" />
           </template>
         </el-table-column>
         <template #empty>
@@ -253,7 +256,8 @@
       </el-form>
       <template #footer>
         <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="saveApplication">保存</el-button>
+        <el-button v-if="can('app:update')" :loading="saving" @click="saveApplication(true)">保存并绑定资源</el-button>
+        <el-button type="primary" :loading="saving" @click="saveApplication()">保存</el-button>
       </template>
     </el-dialog>
     </template>
@@ -261,6 +265,7 @@
 </template>
 
 <script setup>
+import { applicationBindings, systemCosts, systemId } from '@/utils/business-links'
 import { listColumns } from '@/components/common/listColumns'
 import { usePermission } from '@/composables/usePermission'
 const {can}=usePermission()
@@ -286,6 +291,7 @@ const router = useRouter()
 const route = useRoute()
 
 const saving = ref(false)
+const systemsLoading = ref(true)
 const businessSystems = ref([])
 const selectedApp = ref(null)
 const detailTab = ref('overview')
@@ -301,7 +307,7 @@ const formVisible = ref(false)
 const editingId = ref(null)
 const formRef = ref()
 
-const {query,rows:applications,total,loading,error,observedAt,loadData:loadApplications,applyFilters,resetFilters,changePage,changePageSize:onSizeChange}=useListQuery(appApi.listApplications,{
+const {query,rows:applications,total,loading,error,observedAt,loadData:loadApplications,applyFilters,resetFilters:resetQuery,changePage,changePageSize:onSizeChange}=useListQuery(appApi.listApplications,{
   page: 1,
   page_size: 20,
   keyword: '',
@@ -312,7 +318,21 @@ const {query,rows:applications,total,loading,error,observedAt,loadData:loadAppli
   department: '',
   cost_center_code: '',
 })
-const hasFilters = computed(() => !!(query.keyword || query.status || query.business_line || query.department))
+function selectSystem(id) {
+  router.replace({ query: { ...route.query, business_system_id: id || undefined } })
+}
+function resetFilters() {
+  if (route.query.business_system_id) selectSystem(null)
+  resetQuery()
+}
+watch(() => route.query.business_system_id, (raw) => {
+  const id = systemId(raw)
+  if (route.name !== 'Applications' || query.business_system_id === id) return
+  query.business_system_id = id
+  applyFilters()
+})
+query.business_system_id = systemId(route.query.business_system_id)
+const hasFilters = computed(() => !!(query.business_system_id || query.keyword || query.status || query.business_line || query.department))
 
 const form = reactive({
   name: '',
@@ -387,6 +407,9 @@ const loadBusinessSystems = async () => {
     businessSystems.value = await listBusinessSystems()
   } catch {
     businessSystems.value = []
+    ElMessage.warning('业务系统加载失败，请刷新页面后重试')
+  } finally {
+    systemsLoading.value = false
   }
 }
 
@@ -395,10 +418,15 @@ const applyStatus = (status) => {
   applyFilters()
 }
 
+// Only replace fields filled automatically during this form session.
+const inherited = new Map()
 const inheritSystemDefaults = () => {
   const system=businessSystems.value.find(item=>item.id===form.business_system_id)
-  if(!system)return
-  for(const field of ['department','business_line','cost_center_code'])if(!form[field])form[field]=system[field]||''
+  for (const field of ['department', 'business_line', 'cost_center_code']) {
+    if (form[field] && form[field] !== inherited.get(field)) continue
+    form[field] = system?.[field] || ''
+    inherited.set(field, form[field])
+  }
 }
 const resetForm = () => {
   Object.assign(form, {
@@ -425,10 +453,19 @@ const resetForm = () => {
 const openCreate = () => {
   editingId.value = null
   resetForm()
+  inherited.clear()
+  if (query.business_system_id) {
+    if (!businessSystems.value.some(item => item.id === query.business_system_id)) {
+      return ElMessage.warning('当前业务系统不可用，请重新选择')
+    }
+    form.business_system_id = query.business_system_id
+    inheritSystemDefaults()
+  }
   formVisible.value = true
 }
 
 const openEdit = (row) => {
+  inherited.clear()
   editingId.value = row.id
   Object.assign(form, {
     name: row.name || '',
@@ -481,19 +518,26 @@ const buildTags = () => {
   return Object.keys(base).length ? base : null
 }
 
-const saveApplication = async () => {
+const saveApplication = async (bind = false) => {
+  if (saving.value) return
   await formRef.value?.validate()
   saving.value = true
   try {
-    if (editingId.value) {
+    let id = editingId.value
+    if (id) {
       await appApi.updateApplication(editingId.value, payloadFromForm())
       ElMessage.success('应用更新成功')
     } else {
-      await appApi.createApplication(payloadFromForm())
+      id = (await appApi.createApplication(payloadFromForm())).id
       ElMessage.success('应用创建成功')
     }
     formVisible.value = false
-    loadApplications()
+    if (bind && id) return router.push(applicationBindings(id))
+    if (query.business_system_id && query.business_system_id !== form.business_system_id) {
+      selectSystem(form.business_system_id)
+    } else {
+      loadApplications()
+    }
   } finally {
     saving.value = false
   }
@@ -566,6 +610,8 @@ const goArchitecture = (row) => {
 
 const appActions = (row) => [
   { label: '编辑', show: can('app:update'), icon: Edit, type: 'primary', pinned: true, onClick: () => openEdit(row) },
+  { label: '资源归属', onClick: () => router.push(applicationBindings(row.id)) },
+  { label: '系统成本', show: !!row.business_system_id && can('finops:cost_read'), onClick: () => router.push(systemCosts(row.business_system_id)) },
   { label: '环境', icon: Management, type: 'info', onClick: () => goEnvironments(row) },
   { label: '资源架构', icon: Connection, type: 'success', onClick: () => goArchitecture(row) },
   { label: '拓扑', icon: Position, type: 'success', onClick: () => goTopology(row) },

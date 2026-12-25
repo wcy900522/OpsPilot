@@ -2,13 +2,13 @@
   <main class="finops-cockpit business-costs ui-workbench">
     <FinOpsPageHeader
       title="业务系统成本"
-      subtitle="以已确认资源归属为优先证据，把云费用映射到业务责任单元；未归属费用进入治理队列"
+      subtitle="按业务系统核对费用，展开应用查看资源明细和归属。"
       :observed-at="pageQueryState.panel('load').hasData ? observedAt : null"
     >
       <template #actions>
-        <el-date-picker v-model="cycle" type="month" value-format="YYYY-MM" :clearable="false" aria-label="选择成本账期" @change="load" />
+        <el-date-picker :model-value="cycle" type="month" value-format="YYYY-MM" :clearable="false" aria-label="选择成本账期" @change="changeCycle" />
         <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
-        <el-button type="primary" :icon="Download" :loading="syncing" @click="sync">同步资源账单</el-button>
+        <el-button v-if="can('finops:cost_sync')" type="primary" :icon="Download" :loading="syncing" @click="sync">同步资源账单</el-button>
       </template>
     </FinOpsPageHeader>
     <QueryFeedback :state="pageQueryState" />
@@ -21,7 +21,7 @@
       <span class="signal-code">OWNERSHIP</span>
       <div>
         <h2>{{ pageQueryState.panel('load').error ? '费用归属读取失败' : !pageQueryState.panel('load').hasData ? '等待费用归属结果' : ownershipTitle }}</h2>
-        <p>资源级账单优先按已确认资源绑定分摊；产品级规则仅补充尚未接入资源账单的账号，避免重复计费。</p>
+        <p>先按已确认的资源归属分摊，剩余金额再按规则分配。仍未分配的金额计入待归属成本。</p>
       </div>
       <dl>
         <div><dt>业务系统</dt><dd>{{ pageQueryState.display(formatMoney(data.business_allocated),'load') }}</dd></div>
@@ -68,40 +68,50 @@
     <FinOpsPanel
       title="待匹配资源账单"
       kicker="GOVERNANCE QUEUE"
-      description="仅展示当前账期尚未关联云资源的账单行；完成资源同步和归属确认后将自动退出队列"
+      description="这些账单尚未匹配云资源，部分费用可能已按规则分摊。点击资源标识核对库存，匹配后到应用确认归属。"
       :meta="`${pageQueryState.display(unmatched.total,'loadUnmatched')} 条待处理`"
       :loading="unmatchedLoading"
     >
       <template #actions>
-        <el-button link type="primary" @click="$router.push('/finops/governance')">进入归属治理</el-button>
+        <el-button v-if="can('app:read')" link type="primary" @click="router.push({ name: 'Applications' })">管理应用归属</el-button>
         <el-button link :loading="unmatchedLoading" @click="loadUnmatched">刷新队列</el-button>
       </template>
       <el-table :data="unmatched.items" stripe class="governance-table" max-height="430">
         <el-table-column label="资源标识" min-width="210" show-overflow-tooltip>
-          <template #default="{ row }"><strong>{{ row.resource_identifier || '供应商未提供' }}</strong><small>{{ row.region || '地域未知' }}</small></template>
+          <template #default="{ row }"><el-button v-if="row.resource_identifier && can('cloud_resource:view')" link type="primary"
+            :title="'查找云资源 ' + row.resource_identifier"
+            @click="router.push({ name: 'CloudResources', query: { keyword: row.resource_identifier, cloud_type: row.cloud_type, account_id: row.account_id } })">{{ row.resource_identifier }}</el-button>
+            <strong v-else>{{ row.resource_identifier || '供应商未提供' }}</strong><small>{{ row.region || '地域未知' }}</small></template>
         </el-table-column>
         <el-table-column prop="product_name" label="产品" min-width="160" show-overflow-tooltip />
         <el-table-column label="云厂商" min-width="125"><template #default="{ row }">{{ cloudName(row.cloud_type) }}</template></el-table-column>
         <el-table-column prop="billing_date" label="账单日" min-width="125"><template #default="{ row }">{{ row.billing_date || '仅月粒度' }}</template></el-table-column>
         <el-table-column prop="billing_status" label="账单状态" min-width="110"><template #default="{ row }">{{ row.billing_status || '未标注' }}</template></el-table-column>
-        <el-table-column label="待归属金额" min-width="145" align="right"><template #default="{ row }"><strong class="money warning">{{ formatMoney(row.amount, row.currency) }}</strong></template></el-table-column>
+        <el-table-column label="账单金额" min-width="145" align="right"><template #default="{ row }"><strong class="money warning">{{ formatMoney(row.amount, row.currency) }}</strong></template></el-table-column>
         <template #empty><ListEmptyState v-if="pageQueryState.error || pageQueryState.loading" :error="pageQueryState.error" :loading="pageQueryState.loading" @retry="pageQueryState.retry" /><template v-else><el-empty description="当前账期没有待匹配资源账单" :image-size="64" /></template></template>
       </el-table>
     </FinOpsPanel>
 
-    <el-drawer v-model="detailVisible" size="780px" class="cost-detail-drawer" destroy-on-close>
+    <el-drawer :model-value="!!selectedId" size="min(780px, 100vw)" @update:model-value="closeSystem" class="cost-detail-drawer" destroy-on-close>
       <template #header>
         <div class="drawer-heading"><span>BUSINESS COST DRILLDOWN</span><h2>{{ systemDetail.business_system || '业务成本下钻' }}</h2><p>{{ systemDetail.department || '未设置部门' }} · {{ systemDetail.billing_cycle || cycle }}</p></div>
       </template>
       <QueryFeedback :state="pageQueryState.panel('openSystem')" /><div v-loading="detailLoading" class="drawer-content">
+        <template v-if="pageQueryState.panel('openSystem').hasData && selectedId">
         <section class="detail-metrics">
-          <div><span>业务系统成本</span><strong>{{ formatMoney(systemDetail.total) }}</strong></div>
-          <div><span>应用数量</span><strong>{{ systemDetail.applications?.length || 0 }}</strong></div>
+          <div><span>启用应用资源成本</span><strong>{{ formatMoney(systemDetail.total) }}</strong></div>
+          <div><span>启用应用</span><strong>{{ systemDetail.applications?.length || 0 }}</strong></div>
           <div><span>成本中心</span><strong class="text-value">{{ systemDetail.cost_center_code || '未设置' }}</strong></div>
         </section>
+        <div class="detail-actions">
+          <el-button v-if="can('app:read')" @click="router.push(systemApplications(selectedId))">管理应用</el-button>
+          <el-button v-if="can('app:read') && can('finops:governance_manage') && can('finops:budget_manage')" @click="router.push(systemBudget(selectedId, cycle))">新增预算</el-button>
+        </div>
+        <el-empty v-if="!systemDetail.applications.length" description="该系统暂无启用的应用" :image-size="64" />
         <el-collapse accordion class="application-costs">
           <el-collapse-item v-for="app in systemDetail.applications || []" :key="app.application_id">
             <template #title><div class="application-title"><span>{{ app.application }}</span><em>{{ app.criticality || '未定级' }}</em><strong>{{ formatMoney(app.total) }}</strong></div></template>
+            <el-button v-if="can('app:read')" link type="primary" @click="router.push(applicationBindings(app.application_id, cycle))">查看资源归属</el-button>
             <el-table :data="app.items" size="small" max-height="360">
               <el-table-column prop="environment" label="环境" min-width="110" />
               <el-table-column prop="resource_name" label="资源" min-width="180" show-overflow-tooltip />
@@ -111,13 +121,18 @@
             </el-table>
           </el-collapse-item>
         </el-collapse>
+        </template>
       </div>
     </el-drawer>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { usePermission } from '@/composables/usePermission'
+import { readCostContext } from '@/utils/finops-context'
+import { applicationBindings, systemApplications, systemBudget, systemCosts, systemId } from '@/utils/business-links'
 import { ElMessage } from 'element-plus'
 import { Download, Refresh } from '@element-plus/icons-vue'
 import FinOpsPageHeader from '@/components/finops/FinOpsPageHeader.vue'
@@ -137,12 +152,22 @@ const pageQueryState = usePageQuery()
 interface UnmatchedResult { total:number; items:CostLineItem[] }
 interface BusinessChartItem { name:string; amount:number; business_system_id:number; [key:string]:unknown }
 
-const cycle = ref(new Date().toISOString().slice(0, 7))
+const route = useRoute()
+const router = useRouter()
+const { can } = usePermission()
+const cycle = computed(() => readCostContext(route.query).cycle)
+const selectedId = computed(() => systemId(route.query.business_system_id))
+
+function changeCycle(value: string) {
+  router.replace({ query: { ...route.query, billing_cycle: value } })
+}
+function closeSystem() {
+  router.replace({ query: { ...route.query, business_system_id: undefined } })
+}
 const loading = ref(false)
 const syncing = ref(false)
 const unmatchedLoading = ref(false)
 const detailLoading = ref(false)
-const detailVisible = ref(false)
 const observedAt = ref<string | null>(null)
 const data = reactive<BusinessCostSummary>({ billing_cycle:'', total:0, allocated:0, business_allocated:0, platform:0, unallocated:0, allocation_coverage:0, resource_billed:0, product_billed:0, direct_resource_allocated:0, resource_line_count:0, items:[] })
 const unmatched = reactive<UnmatchedResult>({ total:0, items:[] })
@@ -153,7 +178,7 @@ const businessRanking = computed<BusinessChartItem[]>(() => activeSystems.value.
 const ownershipTitle = computed(() => Number(data.total || 0) === 0 ? '当前账期暂无已读取费用' : Number(data.unallocated || 0) > 0 ? `${formatMoney(data.unallocated)} 成本等待责任归属` : '当前账期成本已完成责任归属')
 const metrics = computed<FinOpsMetricView[]>(() => [
   { label:'已分摊成本', value:formatMoney(data.allocated), hint:`${cycle.value} 业务系统与平台已归属费用`, tone:'primary', featured:true },
-  { label:'待归属成本', value:formatMoney(data.unallocated), hint:`${unmatched.total || 0} 条资源账单进入治理队列`, tone:Number(data.unallocated || 0) ? 'warning' : 'success' },
+  { label:'待归属成本', value:formatMoney(data.unallocated), hint:'资源绑定及规则分摊后的剩余金额', tone:Number(data.unallocated || 0) ? 'warning' : 'success' },
   { label:'分摊覆盖率', value:data.total ? formatPercent(data.allocation_coverage) : '—', hint:'已归属费用占当前账期总成本', tone:Number(data.allocation_coverage || 0) >= 95 ? 'success' : 'warning' },
   { label:'资源级账单', value:formatMoney(data.resource_billed), hint:`${data.resource_line_count || 0} 条可追溯资源明细`, tone:'neutral' },
 ])
@@ -197,19 +222,28 @@ async function sync() {
     window.setTimeout(load, 800)
   } finally { syncing.value = false }
 }
-async function openSystem(row:{business_system_id:number}){
+async function openSystem(id: number){
  return pageQueryState.run('openSystem',async current=>{
-  detailVisible.value=true;detailLoading.value=true
+  detailLoading.value=true
   Object.assign(systemDetail,{business_system:'',department:'',applications:[]})
-  try{const result=await getBusinessSystemCosts(row.business_system_id,{billing_cycle:cycle.value});if(current())Object.assign(systemDetail,result)}finally{if(current())detailLoading.value=false}
+  try{const result=await getBusinessSystemCosts(id,{billing_cycle:cycle.value});if(current())Object.assign(systemDetail,result)}finally{if(current())detailLoading.value=false}
  })
 }
-function openSystemByChart(item:{[key:string]:unknown}) { if (item.business_system_id) openSystem({ business_system_id:Number(item.business_system_id) }) }
+function openSystemByChart(item:{[key:string]:unknown}) { if (item.business_system_id) router.replace(systemCosts(Number(item.business_system_id), cycle.value)) }
 
-onMounted(load)
+watch(cycle, () => {
+  if (route.name === 'FinOpsBusinessCosts') load()
+}, { immediate: true })
+watch([selectedId, cycle], ([id]) => {
+  if (route.name === 'FinOpsBusinessCosts' && id) openSystem(id)
+  else pageQueryState.clear('openSystem')
+}, { immediate: true })
 </script>
 
 <style scoped>
+.detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.detail-actions .el-button { margin: 0; }
+
 .finops-cockpit { display:flex; flex-direction:column; gap:14px; min-width:0; color:var(--text-secondary); }
 .metric-stage { display:grid; grid-template-columns:1.35fr repeat(3,minmax(0,1fr)); gap:10px; }
 .ownership-signal { position:relative;display:grid; grid-template-columns:auto minmax(300px,1fr) minmax(420px,.8fr); align-items:center; gap:22px; padding:19px 21px; overflow:hidden;border:1px solid rgba(57,201,145,.28); background:radial-gradient(circle at 5% 50%,rgba(57,201,145,.13),transparent 20%),linear-gradient(90deg,rgba(57,201,145,.075),transparent 64%),var(--bg-container); box-shadow:inset 3px 0 0 rgba(57,201,145,.55),0 12px 28px rgba(2,8,18,.12);}
